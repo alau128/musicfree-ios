@@ -29,6 +29,54 @@ function toItem(song) {
     };
 }
 
+function toPlaylistItem(playlist) {
+    return {
+        id: String(playlist.id),
+        platform: PLATFORM,
+        title: playlist.name || "未知歌单",
+        artist: (playlist.creator && playlist.creator.nickname) || "",
+        artwork: playlist.coverImgUrl || playlist.coverImg || "",
+        description: playlist.description || "",
+        worksNum: Number(playlist.trackCount || 0),
+        playCount: Number(playlist.playCount || 0),
+        updateTime: playlist.updateTime || 0,
+    };
+}
+
+async function fetchPlaylistDetail(sheetId) {
+    const res = await axios.get(OFFICIAL + "/api/v6/playlist/detail", {
+        params: { id: sheetId, n: 1000 },
+        headers: HEADERS,
+        timeout: 20000,
+    });
+    const playlist = res.data && res.data.playlist;
+    if (!playlist) {
+        throw new Error("歌单不存在或不可见");
+    }
+    return playlist;
+}
+
+async function fetchSongsByIds(ids) {
+    const items = [];
+    for (let i = 0; i < ids.length; i += 100) {
+        const chunk = ids.slice(i, i + 100);
+        const body =
+            "c=" +
+            encodeURIComponent(JSON.stringify(chunk.map(id => ({ id }))));
+        const res = await axios.post(OFFICIAL + "/api/v3/song/detail", body, {
+            headers: {
+                ...HEADERS,
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+            timeout: 20000,
+        });
+        (res.data && res.data.songs ? res.data.songs : []).forEach(song =>
+            items.push(toItem(song)),
+        );
+    }
+    return items;
+}
+
 function parseSheetId(input) {
     const text = String(input == null ? "" : input).trim();
     if (/^\d{5,}$/.test(text)) {
@@ -46,10 +94,10 @@ function parseSheetId(input) {
 
 module.exports = {
     platform: PLATFORM,
-    version: "1.0.0",
+    version: "1.1.0",
     author: "local",
     cacheControl: "no-cache",
-    supportedSearchType: ["music"],
+    supportedSearchType: ["music", "sheet"],
     hints: {
         importMusicSheet: [
             "粘贴网易云歌单链接（music.163.com/playlist?id=xxx）或纯数字歌单 ID",
@@ -58,7 +106,7 @@ module.exports = {
     },
 
     async search(query, page, type) {
-        if (type && type !== "music") {
+        if (type && type !== "music" && type !== "sheet") {
             return { isEnd: true, data: [] };
         }
         const keyword = String(query || "").trim();
@@ -68,7 +116,13 @@ module.exports = {
         const limit = 30;
         const offset = (Math.max(1, Math.floor(Number(page) || 1)) - 1) * limit;
         const res = await axios.get(OFFICIAL + "/api/cloudsearch/pc", {
-            params: { s: keyword, type: 1, limit, offset },
+            params: {
+                s: keyword,
+                // 1=单曲 1000=歌单
+                type: type === "sheet" ? 1000 : 1,
+                limit,
+                offset,
+            },
             headers: HEADERS,
             timeout: 15000,
         });
@@ -76,10 +130,36 @@ module.exports = {
         if (!result) {
             return { isEnd: true, data: [] };
         }
+        if (type === "sheet") {
+            const playlists = result.playlists || [];
+            return {
+                isEnd:
+                    offset + playlists.length >=
+                    Number(result.playlistCount || 0),
+                data: playlists.map(toPlaylistItem),
+            };
+        }
         const songs = result.songs || [];
         return {
             isEnd: offset + songs.length >= Number(result.songCount || 0),
             data: songs.map(toItem),
+        };
+    },
+
+    async getMusicSheetInfo(sheetItem, page) {
+        const playlist = await fetchPlaylistDetail(String(sheetItem.id));
+        const trackIds = (playlist.trackIds || [])
+            .map(it => it && it.id)
+            .filter(Boolean);
+        const pageSize = 100;
+        const current = Math.max(1, Math.floor(Number(page) || 1));
+        const start = (current - 1) * pageSize;
+        const ids = trackIds.slice(start, start + pageSize);
+        const musicList = ids.length ? await fetchSongsByIds(ids) : [];
+        return {
+            isEnd: start + ids.length >= trackIds.length,
+            sheetItem: toPlaylistItem(playlist),
+            musicList,
         };
     },
 
@@ -135,44 +215,14 @@ module.exports = {
 
     async importMusicSheet(input) {
         const sheetId = parseSheetId(input);
-        const detail = await axios.get(OFFICIAL + "/api/v6/playlist/detail", {
-            params: { id: sheetId, n: 1000 },
-            headers: HEADERS,
-            timeout: 20000,
-        });
-        const playlist = detail.data && detail.data.playlist;
-        if (!playlist) {
-            throw new Error("歌单不存在或不可见");
-        }
+        const playlist = await fetchPlaylistDetail(sheetId);
         const ids = (playlist.trackIds || [])
             .map(it => it && it.id)
             .filter(Boolean);
         if (!ids.length) {
             throw new Error("歌单为空（或私密歌单无法读取）");
         }
-        const items = [];
-        for (let i = 0; i < ids.length; i += 100) {
-            const chunk = ids.slice(i, i + 100);
-            const body =
-                "c=" +
-                encodeURIComponent(
-                    JSON.stringify(chunk.map(id => ({ id }))),
-                );
-            const res = await axios.post(
-                OFFICIAL + "/api/v3/song/detail",
-                body,
-                {
-                    headers: {
-                        ...HEADERS,
-                        "Content-Type": "application/x-www-form-urlencoded",
-                    },
-                    timeout: 20000,
-                },
-            );
-            (res.data && res.data.songs ? res.data.songs : []).forEach(song =>
-                items.push(toItem(song)),
-            );
-        }
+        const items = await fetchSongsByIds(ids);
         if (!items.length) {
             throw new Error("拉取歌曲失败");
         }

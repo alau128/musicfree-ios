@@ -21,6 +21,10 @@ import {
     retry,
     todayStr,
 } from "./aiDailyService";
+import {
+    modelStatusAtom,
+    openModelSetup,
+} from "@/core/model/modelManager";
 import SongRow from "./components/songRow";
 
 const STAGE_TEXT: Record<string, string> = {
@@ -34,6 +38,8 @@ const STAGE_TEXT: Record<string, string> = {
 export default function AiDaily() {
     const params = useParams<"ai-daily">();
     const status = useAtomValue(aiDailyStatusAtom);
+    const modelStatus = useAtomValue(modelStatusAtom);
+    const colors = useColors();
 
     const targetDate =
         params?.date ??
@@ -45,7 +51,32 @@ export default function AiDaily() {
         <VerticalSafeAreaView style={globalStyle.fwflex1}>
             <StatusBar />
             <AppBar>AI 日推</AppBar>
-            {record ? (
+            {modelStatus.setup !== "installed" ? (
+                <View style={globalStyle.fullCenter}>
+                    <ThemeText
+                        fontSize="subTitle"
+                        fontColor="textSecondary"
+                        style={styles.placeholderText}>
+                        {modelStatus.setup === "downloading" ||
+                        modelStatus.setup === "verifying"
+                            ? "正在准备离线模型…"
+                            : "需先安装离线模型"}
+                    </ThemeText>
+                    <Pressable
+                        style={[
+                            styles.retryButton,
+                            { backgroundColor: colors.primary ?? "#4F8EF7" },
+                        ]}
+                        onPress={openModelSetup}>
+                        <ThemeText
+                            fontSize="content"
+                            fontWeight="bold"
+                            color="#fff">
+                            去安装
+                        </ThemeText>
+                    </Pressable>
+                </View>
+            ) : record ? (
                 <AiDailyContent key={record.sheetId} record={record} />
             ) : (
                 <AiDailyPlaceholder status={status} />

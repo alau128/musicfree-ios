@@ -3,9 +3,7 @@
 import { initLlama, LlamaContext } from "llama.rn";
 import RNFS from "react-native-fs";
 import { Platform } from "react-native";
-
-const MODEL_ASSET = "models/qwen2.5-3b-music-q4_k_m.gguf";
-const MODEL_FILENAME = "qwen2.5-3b-music-q4_k_m.gguf";
+import { getActiveModel } from "@/core/model/modelManager";
 
 // 强制模型输出该 JSON 结构 (llama.rn 原生 schema → grammar 约束)
 export const AI_JSON_SCHEMA = {
@@ -64,7 +62,7 @@ export function getLastInitError() {
  * 清理 files 目录里除当前模型外的历史 gguf (改动模型文件名后旧文件会残留数 GB)
  * 清理前后清单写入外部目录 model_cleanup.json, 便于 adb 排查
  */
-async function cleanupLegacyModels() {
+async function cleanupLegacyModels(activeFileName: string) {
     // iOS 模型由用户手动导入, 不能按文件名清理 (可能被换成任意 gguf)
     if (Platform.OS !== "android") {
         return;
@@ -79,7 +77,7 @@ async function cleanupLegacyModels() {
                 )
                 .map(it => ({ name: it.name, size: it.size }));
         const before = await listModels();
-        const stale = before.filter(it => it.name !== MODEL_FILENAME);
+        const stale = before.filter(it => it.name !== activeFileName);
         const deleted: Array<{ name: string; size?: number }> = [];
         for (const item of stale) {
             try {
@@ -103,11 +101,13 @@ async function cleanupLegacyModels() {
 }
 
 /** iOS: 模型不内置, 扫描沙盒 Documents 里用户导入的 gguf */
-async function discoverIosModelPath(): Promise<string | null> {
+async function discoverIosModelPath(
+    preferredFileName: string,
+): Promise<string | null> {
     try {
         const entries = await RNFS.readDir(RNFS.DocumentDirectoryPath);
         const exact = entries.find(
-            it => it.isFile() && it.name === MODEL_FILENAME,
+            it => it.isFile() && it.name === preferredFileName,
         );
         if (exact) {
             return exact.path;
@@ -133,30 +133,14 @@ async function discoverIosModelPath(): Promise<string | null> {
     return null;
 }
 
-/** 设置页展示用: iOS 返回已导入模型路径 (Android 返回 null, 避免触发内置模型复制) */
-export async function probeIosModel(): Promise<string | null> {
-    if (Platform.OS !== "ios") {
-        return null;
-    }
-    return discoverIosModelPath();
-}
-
 async function getModelFilePath(): Promise<string | null> {
+    const model = getActiveModel();
     if (Platform.OS === "ios") {
-        return discoverIosModelPath();
+        return discoverIosModelPath(model.fileName);
     }
-    await cleanupLegacyModels();
-    const dest = `${RNFS.DocumentDirectoryPath}/${MODEL_FILENAME}`;
-    if (await RNFS.exists(dest)) {
-        return dest;
-    }
-    const existsInAssets = await RNFS.existsAssets(MODEL_ASSET);
-    if (!existsInAssets) {
-        return null;
-    }
-    // 首启: assets → filesDir (本地 IO, 0 网络流量)
-    await RNFS.copyFileAssets(MODEL_ASSET, dest);
-    return dest;
+    await cleanupLegacyModels(model.fileName);
+    const dest = `${RNFS.DocumentDirectoryPath}/${model.fileName}`;
+    return (await RNFS.exists(dest)) ? dest : null;
 }
 
 /** 初始化本地模型 (幂等, 带进度回调) */
@@ -173,8 +157,8 @@ export function initLocalLlama(
                 if (!modelPath) {
                     lastInitError =
                         Platform.OS === "ios"
-                            ? "未检测到本地模型：请用「文件」App 把 .gguf 放到 我的iPhone → MusicFree"
-                            : "模型文件缺失";
+                            ? "未检测到本地模型：请在「设置 → 本地模型」下载，或用「文件」App 导入 .gguf"
+                            : "模型文件缺失，请在「设置 → 本地模型」安装";
                     return false;
                 }
                 context = await initLlama(

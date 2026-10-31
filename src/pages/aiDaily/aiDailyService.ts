@@ -12,6 +12,7 @@ import {
     getFeedbackEntries,
 } from "@/core/aiProfile";
 import MusicSheet from "@/core/musicSheet";
+import { isModelInstalled } from "@/core/model/modelManager";
 import pluginManager from "@/core/pluginManager";
 import type { Plugin } from "@/core/pluginManager";
 import {
@@ -48,6 +49,17 @@ const MAX_EXPLORATION_HITS_PER_KEYWORD = 2;
 const COLD_START_KEYWORDS = 4;
 const MAX_EXPLORATION_HITS_COLD_START = 3;
 const SEED_CONCURRENCY = 2;
+const SEED_PHASE_LIMIT =
+    MAX_HITS_TOTAL - EXPLORATION_KEYWORDS * MAX_EXPLORATION_HITS_PER_KEYWORD;
+const SHEET_HITS_BUDGET = 3;
+const SHEET_SEED_COUNT = 3;
+const SHEET_PLAYLISTS_PER_SEED = 2;
+const SHEET_PLAYLIST_SCAN = 5;
+const SHEET_TRACKS_LIMIT = 100;
+const SHEET_MIN_MATCHED_ARTISTS = 2;
+const SHEET_MIN_NEW_TRACKS = 5;
+const SHEET_PHASE_BUDGET = 45_000;
+const SHEET_DETAIL_TIMEOUT = 25_000;
 const SEARCH_TIMEOUT = 12_000;
 const SOURCE_TIMEOUT = 10_000;
 const TOTAL_BUDGET = 150_000;
@@ -58,6 +70,7 @@ export type IAiDailyErrorCode =
     | "OFFLINE"
     | "NO_PLUGIN"
     | "MODEL_UNAVAILABLE"
+    | "MODEL_NOT_INSTALLED"
     | "INVALID_OUTPUT"
     | "SEARCH_EMPTY"
     | "SAVE_FAILED"
@@ -384,11 +397,12 @@ async function searchSeedArtist(
     artist: string,
     plugins: Plugin[],
     ctx: ISearchContext,
+    hitLimit: number,
 ): Promise<void> {
     const seedKey = normalizeName(artist);
     for (const plugin of plugins) {
         if (
-            ctx.hits.length >= MAX_HITS_TOTAL ||
+            ctx.hits.length >= hitLimit ||
             (ctx.artistCounts.get(seedKey) ?? 0) >= SEED_HITS_PER_ARTIST
         ) {
             return;
@@ -407,7 +421,7 @@ async function searchSeedArtist(
         ).slice(0, SEED_CANDIDATES);
         for (const candidate of candidates) {
             if (
-                ctx.hits.length >= MAX_HITS_TOTAL ||
+                ctx.hits.length >= hitLimit ||
                 (ctx.artistCounts.get(seedKey) ?? 0) >= SEED_HITS_PER_ARTIST
             ) {
                 return;
@@ -430,6 +444,217 @@ async function searchSeedArtist(
             };
             ctx.hits.push({ item: tagged, plan: { keyword: artist, reason } });
         }
+    }
+}
+
+interface ISheetTrackCandidate {
+    item: IMusic.IMusicItem;
+    plugin: Plugin;
+    score: number;
+    seeds: Set<string>;
+}
+
+/**
+ * 歌单共现: 以常听歌手搜 UGC 歌单, 把每张歌单当作一个"相似小号",
+ * 歌单里出现的其他艺人按共现次数打分 (小号协同过滤的降级实现)。
+ */
+async function collectSheetCandidatesForSeed(
+    seed: string,
+    sheetPlugins: Plugin[],
+    ctx: ISearchContext,
+    phaseDeadline: number,
+    candidates: Map<string, ISheetTrackCandidate>,
+    usedPlaylistKeys: Set<string>,
+    seedKeys: Set<string>,
+): Promise<void> {
+    const playlists: Array<{
+        plugin: Plugin;
+        sheet: IMusic.IMusicSheetItemBase;
+    }> = [];
+    for (const plugin of sheetPlugins) {
+        const remaining = Math.min(phaseDeadline, ctx.deadline) - Date.now();
+        if (remaining <= 0) {
+            break;
+        }
+        const result = await withTimeout(
+            plugin.methods.search(seed, 1, "sheet"),
+            Math.min(SEARCH_TIMEOUT, remaining),
+        ).catch(() => null);
+        const list = (
+            (result?.data ?? []) as unknown as IMusic.IMusicSheetItemBase[]
+        ).slice(0, SHEET_PLAYLIST_SCAN);
+        list.forEach(sheet => {
+            if (!sheet?.id || playlists.length >= SHEET_PLAYLIST_SCAN) {
+                return;
+            }
+            const key = `${sheet.platform}@${sheet.id}`;
+            if (usedPlaylistKeys.has(key)) {
+                return;
+            }
+            usedPlaylistKeys.add(key);
+            playlists.push({ plugin, sheet });
+        });
+        if (playlists.length >= SHEET_PLAYLIST_SCAN) {
+            break;
+        }
+    }
+
+    let accepted = 0;
+    for (const { plugin, sheet } of playlists) {
+        if (accepted >= SHEET_PLAYLISTS_PER_SEED) {
+            break;
+        }
+        const remaining = Math.min(phaseDeadline, ctx.deadline) - Date.now();
+        if (remaining <= 0) {
+            return;
+        }
+        const detail = await withTimeout(
+            plugin.methods.getMusicSheetInfo(
+                sheet as IMusic.IMusicSheetItem,
+                1,
+            ),
+            Math.min(SHEET_DETAIL_TIMEOUT, remaining),
+        ).catch(() => null);
+        const tracks = (
+            (detail?.musicList ?? []) as unknown as IMusic.IMusicItem[]
+        ).slice(0, SHEET_TRACKS_LIMIT);
+        if (!tracks.length) {
+            continue;
+        }
+        const seedKey = normalizeName(seed);
+        const matchedArtists = new Set<string>();
+        const fresh = new Map<string, IMusic.IMusicItem>();
+        let seedTracks = 0;
+        tracks.forEach(track => {
+            const names = artistNamesOf(track);
+            const keys = names.map(normalizeName);
+            keys.forEach(key => {
+                if (seedKeys.has(key)) {
+                    matchedArtists.add(key);
+                }
+            });
+            if (keys.includes(seedKey)) {
+                seedTracks += 1;
+            }
+            if (
+                !keys.length ||
+                keys.some(key => seedKeys.has(key)) ||
+                keys.some(key => ctx.dislikedArtists.has(key))
+            ) {
+                return;
+            }
+            const signature = signatureOf(track);
+            if (
+                !signature ||
+                ctx.knownSignatures.has(signature) ||
+                ctx.usedSigs.has(signature) ||
+                fresh.has(signature)
+            ) {
+                return;
+            }
+            fresh.set(signature, track);
+        });
+        // 质量门槛: 必含种子歌手, 且命中多位常听歌手的混合歌单才可信
+        const titleHit = normalizeName(sheet.title).includes(seedKey);
+        if (
+            !matchedArtists.has(seedKey) ||
+            (seedTracks < 2 && !titleHit) ||
+            matchedArtists.size < SHEET_MIN_MATCHED_ARTISTS ||
+            fresh.size < SHEET_MIN_NEW_TRACKS
+        ) {
+            continue;
+        }
+        accepted += 1;
+        // 命中的常听歌手越多、种子歌手越集中, 这张"小号"越相似
+        const weight =
+            matchedArtists.size +
+            (titleHit ? 1 : 0) +
+            Math.min(seedTracks, 5) * 0.5;
+        for (const [signature, track] of fresh) {
+            const existing = candidates.get(signature);
+            if (existing) {
+                existing.score += weight;
+                matchedArtists.forEach(name => existing.seeds.add(name));
+                continue;
+            }
+            candidates.set(signature, {
+                item: track,
+                plugin,
+                score: weight,
+                seeds: new Set(matchedArtists),
+            });
+        }
+    }
+}
+
+async function searchSheetCooccurrence(
+    seedArtists: string[],
+    sheetPlugins: Plugin[],
+    ctx: ISearchContext,
+    maxHits: number,
+): Promise<void> {
+    if (!seedArtists.length || !sheetPlugins.length || maxHits <= 0) {
+        return;
+    }
+    const phaseDeadline = Math.min(
+        ctx.deadline,
+        Date.now() + SHEET_PHASE_BUDGET,
+    );
+    const seeds = seedArtists.slice(0, SHEET_SEED_COUNT);
+    const seedKeys = new Set(seedArtists.map(normalizeName));
+    const seedLabelByKey = new Map(
+        seedArtists.map(artist => [normalizeName(artist), artist]),
+    );
+    const candidates = new Map<string, ISheetTrackCandidate>();
+    const usedPlaylistKeys = new Set<string>();
+
+    await runWithConcurrency(seeds, SEED_CONCURRENCY, async seed => {
+        await collectSheetCandidatesForSeed(
+            seed,
+            sheetPlugins,
+            ctx,
+            phaseDeadline,
+            candidates,
+            usedPlaylistKeys,
+            seedKeys,
+        ).catch(() => {});
+    });
+    if (!candidates.size) {
+        return;
+    }
+
+    const ranked = [...candidates.values()].sort((a, b) => b.score - a.score);
+    const pickedArtists = new Set<string>();
+    let picked = 0;
+    for (const candidate of ranked) {
+        if (picked >= maxHits || ctx.hits.length >= MAX_HITS_TOTAL) {
+            break;
+        }
+        if (Date.now() >= ctx.deadline) {
+            break;
+        }
+        const names = artistNamesOf(candidate.item).map(normalizeName);
+        if (!names.length || names.some(name => pickedArtists.has(name))) {
+            continue;
+        }
+        if (shouldSkipCandidate(candidate.item, ctx)) {
+            continue;
+        }
+        if (!(await tryCollectCandidate(candidate.item, candidate.plugin, ctx))) {
+            continue;
+        }
+        names.forEach(name => pickedArtists.add(name));
+        picked += 1;
+        const normalizedSeed = [...candidate.seeds][0] ?? "";
+        const seed =
+            seedLabelByKey.get(normalizedSeed) ?? normalizedSeed;
+        const reason = seed ? `歌单共现 · ${seed}` : "歌单共现";
+        const tagged: IMusic.IMusicItem = {
+            ...candidate.item,
+            aiDailyDate: ctx.date,
+            aiDailyReason: reason,
+        };
+        ctx.hits.push({ item: tagged, plan: { keyword: seed, reason } });
     }
 }
 
@@ -514,6 +739,7 @@ const ERROR_MESSAGES: Record<IAiDailyErrorCode, string> = {
     OFFLINE: "当前无网络，恢复后再试",
     NO_PLUGIN: "没有可用的音源插件，请先安装并启用插件",
     MODEL_UNAVAILABLE: "本地 AI 模型不可用",
+    MODEL_NOT_INSTALLED: "需先安装离线模型",
     INVALID_OUTPUT: "AI 输出格式异常，请重试",
     SEARCH_EMPTY: "没有搜到足够的可用歌曲，请重试",
     SAVE_FAILED: "保存歌单失败，请重试",
@@ -540,6 +766,14 @@ async function runPipeline(date: string): Promise<void> {
 
 async function runPipelineInner(date: string): Promise<void> {
     // 1. 环境检查
+    if (!isModelInstalled()) {
+        await fail(
+            date,
+            "MODEL_NOT_INSTALLED",
+            ERROR_MESSAGES.MODEL_NOT_INSTALLED,
+        );
+        return;
+    }
     if (MusicSheet.backupSheets().length === 0) {
         await fail(date, "NOT_READY", ERROR_MESSAGES.NOT_READY);
         return;
@@ -647,7 +881,12 @@ async function runPipelineInner(date: string): Promise<void> {
         0,
         isColdStart ? COLD_START_KEYWORDS : EXPLORATION_KEYWORDS,
     );
-    const totalSteps = seedArtists.length + explorationPlans.length;
+    const sheetPlugins = isColdStart
+        ? []
+        : pluginManager.getSortedSearchablePlugins("sheet");
+    const sheetPhaseEnabled = sheetPlugins.length > 0;
+    const totalSteps =
+        seedArtists.length + (sheetPhaseEnabled ? 1 : 0) + explorationPlans.length;
     const ctx: ISearchContext = {
         date,
         deadline: Date.now() + TOTAL_BUDGET,
@@ -676,9 +915,23 @@ async function runPipelineInner(date: string): Promise<void> {
     });
     if (seedArtists.length) {
         await runWithConcurrency(seedArtists, SEED_CONCURRENCY, async artist => {
-            await searchSeedArtist(artist, plugins, ctx).catch(() => {});
+            await searchSeedArtist(
+                artist,
+                plugins,
+                ctx,
+                SEED_PHASE_LIMIT,
+            ).catch(() => {});
             reportStep();
         });
+    }
+    if (sheetPhaseEnabled) {
+        await searchSheetCooccurrence(
+            seedArtists,
+            sheetPlugins,
+            ctx,
+            SHEET_HITS_BUDGET,
+        ).catch(() => {});
+        reportStep();
     }
     if (explorationPlans.length) {
         await runWithConcurrency(explorationPlans, 1, async plan => {

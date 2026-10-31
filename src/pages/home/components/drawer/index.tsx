@@ -8,6 +8,7 @@ import { showPanel } from "@/components/panels/usePanel";
 import { useI18N } from "@/core/i18n";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
 import TrackPlayer from "@/core/trackPlayer";
+import { openModelSetup } from "@/core/model/modelManager";
 import { checkUpdateAndShowResult } from "@/hooks/useCheckUpdate.ts";
 import NativeUtils from "@/native/utils";
 import rpx from "@/utils/rpx";
@@ -49,6 +50,11 @@ function HomeDrawer(props: any) {
             onPress: () => {
                 navigateToSetting("plugin");
             },
+        },
+        {
+            icon: "arrow-down-tray",
+            title: "本地模型",
+            onPress: openModelSetup,
         },
         {
             icon: "t-shirt-outline",

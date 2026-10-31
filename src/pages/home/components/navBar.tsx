@@ -9,6 +9,12 @@ import Color from "color";
 import IconButton from "@/components/base/iconButton";
 import Icon from "@/components/base/icon.tsx";
 import { useI18N } from "@/core/i18n";
+import {
+    ensureModelSynced,
+    isModelInstalled,
+    openModelSetup,
+} from "@/core/model/modelManager";
+import Toast from "@/utils/toast";
 
 // todo icon: = musicFree(引入自定义字体 居中) search
 export default function NavBar() {
@@ -59,7 +65,13 @@ export default function NavBar() {
                 name="chat-bubble-oval-left-ellipsis"
                 style={styles.aiButton}
                 color={colors.text}
-                onPress={() => {
+                onPress={async () => {
+                    await ensureModelSynced().catch(() => {});
+                    if (!isModelInstalled()) {
+                        Toast.warn("需先安装离线模型");
+                        openModelSetup();
+                        return;
+                    }
                     navigation.navigate(ROUTE_PATH.AI_CHAT);
                 }}
             />

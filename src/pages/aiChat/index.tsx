@@ -24,13 +24,17 @@ import {
 import InputBar from "./components/inputBar";
 import MessageBubble, { IChatMessage } from "./components/messageBubble";
 import { aiReply, IChatTurn, testCloudConnection } from "./aiService";
-import { probeIosModel } from "./llamaService";
-import { startIosModelDownload } from "./modelDownload";
+import {
+    formatStatusLabel,
+    modelStatusAtom,
+    openModelSetup,
+} from "@/core/model/modelManager";
 import {
     CLOUD_PRESETS,
     getCloudConfig,
     saveCloudConfig,
 } from "./cloudConfig";
+import { useAtomValue } from "jotai";
 
 let tempId = 0;
 
@@ -106,12 +110,11 @@ function buildHistory(messages: IChatMessage[]): IChatTurn[] {
 /** AIChat 页面: 自然语言点歌 (本地模型流式 + 多轮上下文) */
 export default function AiChat() {
     const colors = useColors();
+    const modelStatus = useAtomValue(modelStatusAtom);
+    const modelReady = modelStatus.setup === "installed";
     const [messages, setMessages] = useState<IChatMessage[]>(loadMessages);
     const [loading, setLoading] = useState(false);
     const [cloudOpen, setCloudOpen] = useState(false);
-    const [iosModelFile, setIosModelFile] = useState<
-        string | null | undefined
-    >(undefined);
     const [cloudDraft, setCloudDraft] = useState(getCloudConfig);
     const [cloudEnabled, setCloudEnabled] = useState(
         () => getCloudConfig().enabled,
@@ -141,18 +144,6 @@ export default function AiChat() {
     function openCloudSettings() {
         setCloudDraft(getCloudConfig());
         setCloudOpen(true);
-        if (Platform.OS === "ios") {
-            refreshIosModel();
-        }
-    }
-
-    async function refreshIosModel() {
-        setIosModelFile(undefined);
-        try {
-            setIosModelFile(await probeIosModel());
-        } catch {
-            setIosModelFile(null);
-        }
     }
 
     function saveCloudSettings() {
@@ -177,6 +168,11 @@ export default function AiChat() {
 
     async function runReply(text: string, appendUser: boolean) {
         if (runningRef.current) {
+            return;
+        }
+        if (!modelReady) {
+            Toast.warn("需先安装离线模型");
+            openModelSetup();
             return;
         }
         runningRef.current = true;
@@ -285,39 +281,88 @@ export default function AiChat() {
             <KeyboardAvoidingView
                 style={globalStyle.flex1}
                 behavior={Platform.OS === "ios" ? "padding" : undefined}>
-                <FlatList
-                    ref={listRef}
-                    style={globalStyle.flex1}
-                    contentContainerStyle={{ padding: rpx(24) }}
-                    data={messages}
-                    keyExtractor={it => it.id}
-                    renderItem={({ item }) => (
-                        <MessageBubble message={item} onRetry={onRetry} />
-                    )}
-                    onContentSizeChange={() =>
-                        listRef.current?.scrollToEnd({ animated: true })
-                    }
-                />
-                {showQuickPrompts ? (
-                    <View style={styles.chips}>
-                        {QUICK_PROMPTS.map(prompt => (
-                            <Pressable
-                                key={prompt}
-                                style={[
-                                    styles.chip,
-                                    { backgroundColor: colors.placeholder },
-                                ]}
-                                onPress={() => onSend(prompt)}>
-                                <ThemeText
-                                    fontSize="description"
-                                    fontColor="textSecondary">
-                                    {prompt}
-                                </ThemeText>
-                            </Pressable>
-                        ))}
+                {modelReady ? (
+                    <>
+                        <FlatList
+                            ref={listRef}
+                            style={globalStyle.flex1}
+                            contentContainerStyle={{ padding: rpx(24) }}
+                            data={messages}
+                            keyExtractor={it => it.id}
+                            renderItem={({ item }) => (
+                                <MessageBubble
+                                    message={item}
+                                    onRetry={onRetry}
+                                />
+                            )}
+                            onContentSizeChange={() =>
+                                listRef.current?.scrollToEnd({
+                                    animated: true,
+                                })
+                            }
+                        />
+                        {showQuickPrompts ? (
+                            <View style={styles.chips}>
+                                {QUICK_PROMPTS.map(prompt => (
+                                    <Pressable
+                                        key={prompt}
+                                        style={[
+                                            styles.chip,
+                                            {
+                                                backgroundColor:
+                                                    colors.placeholder,
+                                            },
+                                        ]}
+                                        onPress={() => onSend(prompt)}>
+                                        <ThemeText
+                                            fontSize="description"
+                                            fontColor="textSecondary">
+                                            {prompt}
+                                        </ThemeText>
+                                    </Pressable>
+                                ))}
+                            </View>
+                        ) : null}
+                        <InputBar onSend={onSend} disabled={loading} />
+                    </>
+                ) : (
+                    <View style={globalStyle.fullCenter}>
+                        <ThemeText
+                            fontSize="subTitle"
+                            fontColor="textSecondary"
+                            style={styles.gateText}>
+                            {modelStatus.setup === "downloading" ||
+                            modelStatus.setup === "verifying"
+                                ? "正在准备离线模型…"
+                                : modelStatus.setup === "failed"
+                                    ? "模型安装失败"
+                                    : "需先安装离线模型"}
+                        </ThemeText>
+                        <ThemeText
+                            fontSize="description"
+                            fontColor="textSecondary"
+                            style={styles.gateHint}>
+                            AI
+                            点歌依赖本机模型；普通播放、搜索和插件导入不受影响。
+                        </ThemeText>
+                        <Pressable
+                            style={[
+                                styles.gateButton,
+                                {
+                                    backgroundColor:
+                                        colors.primary ?? "#4F8EF7",
+                                },
+                            ]}
+                            onPress={openModelSetup}>
+                            <ThemeText
+                                fontSize="content"
+                                fontWeight="bold"
+                                color="#fff">
+                                去安装
+                            </ThemeText>
+                        </Pressable>
                     </View>
-                ) : null}
-                <InputBar onSend={onSend} disabled={loading} />
+                )}
             </KeyboardAvoidingView>
             <Modal
                 visible={cloudOpen}
@@ -336,66 +381,30 @@ export default function AiChat() {
                         <ScrollView
                             keyboardShouldPersistTaps="handled"
                             showsVerticalScrollIndicator={false}>
-                            {Platform.OS === "ios" ? (
-                                <>
-                                    <ThemeText
-                                        fontSize="subTitle"
-                                        fontWeight="bold">
-                                        本地模型（iOS）
+                            <Pressable
+                                style={styles.modelRow}
+                                onPress={() => {
+                                    setCloudOpen(false);
+                                    // 等待当前 Modal 关闭后再打开, 避免 iOS 连续 present
+                                    setTimeout(openModelSetup, 300);
+                                }}>
+                                <View>
+                                    <ThemeText fontSize="content">
+                                        本地模型
                                     </ThemeText>
                                     <ThemeText
-                                        fontSize="description"
+                                        fontSize="tag"
                                         fontColor="textSecondary"
-                                        style={styles.modalHint}>
-                                        安装包未内置模型：点「下载模型」自动获取（约
-                                        1.9GB，建议 Wi-Fi，一次性下载后完全离线）；也可用「文件」App
-                                        把 qwen2.5-3b-music-q4_k_m.gguf
-                                        放到「我的 iPhone → MusicFree」手动导入。
+                                        style={styles.modelHint}>
+                                        {formatStatusLabel(modelStatus)}
                                     </ThemeText>
-                                    <ThemeText
-                                        fontSize="description"
-                                        fontColor={
-                                            iosModelFile
-                                                ? "textHighlight"
-                                                : "textSecondary"
-                                        }
-                                        style={styles.modalHint}>
-                                        {iosModelFile === undefined
-                                            ? "检测中…"
-                                            : iosModelFile
-                                                ? "已检测到：" +
-                                                iosModelFile
-                                                    .split("/")
-                                                    .pop()
-                                                : "未检测到 .gguf 模型文件"}
-                                    </ThemeText>
-                                    <View style={styles.modalActions}>
-                                        <Pressable
-                                            style={styles.modalButton}
-                                            onPress={refreshIosModel}>
-                                            <ThemeText
-                                                fontSize="content"
-                                                fontColor="textSecondary">
-                                                重新检测
-                                            </ThemeText>
-                                        </Pressable>
-                                        <Pressable
-                                            style={styles.modalButton}
-                                            onPress={() => {
-                                                setCloudOpen(false);
-                                                startIosModelDownload().catch(
-                                                    () => {},
-                                                );
-                                            }}>
-                                            <ThemeText
-                                                fontSize="content"
-                                                fontColor="textHighlight">
-                                                下载模型（1.9GB）
-                                            </ThemeText>
-                                        </Pressable>
-                                    </View>
-                                </>
-                            ) : null}
+                                </View>
+                                <ThemeText
+                                    fontSize="content"
+                                    fontColor="textHighlight">
+                                    管理
+                                </ThemeText>
+                            </Pressable>
                             <ThemeText fontSize="subTitle" fontWeight="bold">
                             云端 AI（可选）
                             </ThemeText>
@@ -671,5 +680,31 @@ const styles = StyleSheet.create({
     fieldInput: {
         height: rpx(72),
         marginTop: rpx(8),
+    },
+    modelRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        paddingVertical: rpx(12),
+        marginBottom: rpx(16),
+    },
+    modelHint: {
+        marginTop: rpx(4),
+    },
+    gateText: {
+        textAlign: "center",
+        paddingHorizontal: rpx(48),
+    },
+    gateHint: {
+        textAlign: "center",
+        marginTop: rpx(12),
+        paddingHorizontal: rpx(48),
+        lineHeight: rpx(36),
+    },
+    gateButton: {
+        marginTop: rpx(28),
+        paddingHorizontal: rpx(40),
+        paddingVertical: rpx(18),
+        borderRadius: rpx(44),
     },
 });

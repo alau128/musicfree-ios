@@ -3,6 +3,10 @@ import ThemeText from "@/components/base/themeText";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
 import useColors from "@/hooks/useColors";
 import { aiDailyStatusAtom, retry } from "@/pages/aiDaily/aiDailyService";
+import {
+    modelStatusAtom,
+    openModelSetup,
+} from "@/core/model/modelManager";
 import rpx from "@/utils/rpx";
 import { useAtomValue } from "jotai";
 import React from "react";
@@ -18,11 +22,17 @@ const STAGE_TEXT: Record<string, string> = {
 /** 首页 AI 日推卡片: idle / generating / done / failed 四态 */
 export default function AiDailyCard() {
     const status = useAtomValue(aiDailyStatusAtom);
+    const modelStatus = useAtomValue(modelStatusAtom);
     const colors = useColors();
     const navigate = useNavigate();
     const highlightColor = colors.textHighlight ?? colors.primary;
+    const modelReady = modelStatus.setup === "installed";
 
     function onPress() {
+        if (!modelReady) {
+            openModelSetup();
+            return;
+        }
         if (status.state === "done") {
             navigate(ROUTE_PATH.AI_DAILY, { date: status.date });
         } else if (status.state === "idle" || status.state === "failed") {
@@ -31,7 +41,26 @@ export default function AiDailyCard() {
     }
 
     let body: React.ReactNode = null;
-    if (status.state === "idle") {
+    if (!modelReady) {
+        body = (
+            <View>
+                <ThemeText fontSize="subTitle" fontColor="textSecondary">
+                    {modelStatus.setup === "downloading" ||
+                    modelStatus.setup === "verifying"
+                        ? "正在准备离线模型…"
+                        : modelStatus.setup === "failed"
+                            ? "安装失败，点我重试"
+                            : "需先安装离线模型"}
+                </ThemeText>
+                <ThemeText
+                    fontSize="tag"
+                    fontColor="textSecondary"
+                    style={styles.description}>
+                    AI 日推依赖本机模型，点我安装
+                </ThemeText>
+            </View>
+        );
+    } else if (status.state === "idle") {
         body = (
             <ThemeText fontSize="subTitle" fontColor="textSecondary">
                 今日日推还没生成，点我生成
@@ -80,7 +109,7 @@ export default function AiDailyCard() {
                                 fontSize="tag"
                                 fontColor="textSecondary"
                                 style={styles.hint}>
-                                首次需复制约 2GB 模型，仅一次
+                                首次加载模型需要一些时间
                             </ThemeText>
                         ) : null}
                     </>

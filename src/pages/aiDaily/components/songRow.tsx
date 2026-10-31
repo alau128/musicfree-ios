@@ -32,6 +32,8 @@ export default function SongRow(props: ISongRowProps) {
 
     const isPlaying = isSameMediaItem(currentMusic, item);
     const keyword: string | undefined = item.aiDailyKeyword;
+    const reason: string | undefined = item.aiDailyReason;
+    const note = keyword || reason;
     const dailyDate: string = item.aiDailyDate ?? fallbackDate;
     const secondaryColor = colors.textSecondary;
 
@@ -81,7 +83,7 @@ export default function SongRow(props: ISongRowProps) {
                     fontColor="textSecondary"
                     numberOfLines={1}>
                     {item.artist}
-                    {keyword ? ` · ${keyword}` : ""}
+                    {note ? ` · ${note}` : ""}
                 </ThemeText>
             </View>
             <Icon
