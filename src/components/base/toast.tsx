@@ -142,7 +142,12 @@ export function ToastBaseComponent() {
                                 { backgroundColor: colors.primary },
                             ]}
                             onPress={activeToast.onActionClick}>
-                            <Text style={styles.actionText} numberOfLines={1}>
+                            <Text
+                                style={[
+                                    styles.actionText,
+                                    { color: colors.onPrimary ?? "white" },
+                                ]}
+                                numberOfLines={1}>
                                 {activeToast.actionText}
                             </Text>
                         </Pressable>

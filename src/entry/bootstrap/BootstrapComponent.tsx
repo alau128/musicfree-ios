@@ -9,12 +9,17 @@ import bootstrapAtom from "./bootstrap.atom";
 import { initTrackPlayer } from "./bootstrap";
 import { showDialog } from "@/components/dialogs/useDialog";
 import i18n from "@/core/i18n";
+import { cleanupStaleUpdateFiles } from "@/core/update/updateService";
 
 export function BootstrapComponent() {
     const bootstrapState = useAtomValue(bootstrapAtom);
 
     useListenOrientationChange();
     useCheckUpdate();
+
+    useEffect(() => {
+        cleanupStaleUpdateFiles();
+    }, []);
 
     const followSystem = useAppConfig("theme.followSystem");
 

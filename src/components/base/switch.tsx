@@ -52,11 +52,20 @@ export default function ThemeSwitch(props: ISwitchProps) {
                     {
                         backgroundColor: value
                             ? colors.primary
-                            : colors.textSecondary,
+                            : colors.placeholder ?? colors.textSecondary,
                     },
                     props?.style,
                 ]}>
-                <Animated.View style={[styles.thumb, thumbStyle]} />
+                <Animated.View
+                    style={[
+                        styles.thumb,
+                        {
+                            backgroundColor:
+                                colors.onPrimary ?? "white",
+                        },
+                        thumbStyle,
+                    ]}
+                />
             </View>
         </TouchableWithoutFeedback>
     );

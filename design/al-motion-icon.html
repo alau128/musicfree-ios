@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALmusic · AL 动态图标</title>
+<style>
+    :root {
+        --ink: #070708;
+        --surface: #0c0c0f;
+        --raised: #141418;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.14);
+        --text: #f5f5f7;
+        --text-2: #a6a6b0;
+        --text-3: #6e6e78;
+        --lime: #d7ff5f;
+        --lime-ink: #0c0e05;
+        --ai: #b7a6ff;
+        --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; min-height: 100vh; background: var(--ink); color: var(--text);
+        font-family: var(--font); -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+        content: ""; position: fixed; inset: 0; pointer-events: none;
+        background:
+            radial-gradient(700px 460px at 82% 0%, rgba(183,166,255,.09), transparent 66%),
+            radial-gradient(800px 600px at 2% 42%, rgba(215,255,95,.045), transparent 62%);
+    }
+    button { font: inherit; cursor: pointer; color: inherit; }
+    .page { position: relative; z-index: 1; max-width: 1300px; margin: 0 auto; padding: 38px 44px 70px; }
+
+    .masthead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px; margin-bottom: 10px; }
+    .eyebrow { margin: 0 0 8px; color: var(--lime); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+    .masthead h1 { margin: 0; font-size: 35px; line-height: 1.12; letter-spacing: -.035em; font-weight: 650; }
+    .masthead h1 em { font-style: normal; color: var(--ai); }
+    .masthead p.lede { margin: 12px 0 0; max-width: 720px; color: var(--text-2); font-size: 13px; line-height: 1.75; }
+    .actions { display: flex; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; padding: 10px 16px; font-size: 12px; font-weight: 600; border: 1px solid var(--line-strong); background: transparent; color: var(--text); }
+    .btn.lime { background: var(--lime); color: var(--lime-ink); border-color: transparent; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
+    .motion-card {
+        position: relative; border: 1px solid var(--line); border-radius: 24px;
+        background: linear-gradient(160deg, rgba(255,255,255,.025), transparent 42%), var(--surface);
+        padding: 24px 24px 20px; overflow: hidden;
+    }
+    .motion-card::before {
+        content: ""; position: absolute; width: 280px; height: 280px; left: 50%; top: 16%;
+        transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+        background: radial-gradient(circle, rgba(215,255,95,.055), transparent 68%);
+    }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: relative; z-index: 2; }
+    .card-no { color: var(--lime); font-size: 9px; letter-spacing: .18em; font-weight: 700; }
+    .card-head h3 { margin: 6px 0 5px; font-size: 18px; letter-spacing: -.025em; }
+    .card-head p { margin: 0; color: var(--text-3); font-size: 10.5px; line-height: 1.65; max-width: 300px; }
+    .tag { flex: none; padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(215,255,95,.24); background: rgba(215,255,95,.06); color: var(--lime); font-size: 8px; font-weight: 700; letter-spacing: .04em; }
+    .tag.ai { color: var(--ai); border-color: rgba(183,166,255,.26); background: rgba(183,166,255,.07); }
+
+    .icon-stage { position: relative; z-index: 2; height: 168px; display: flex; align-items: center; justify-content: center; }
+    .icon-slot { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .icon-slot svg { width: 100%; height: 100%; overflow: visible; }
+
+    .size-row { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .size-item { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+    .size-item span { color: var(--text-3); font-size: 8px; letter-spacing: .08em; }
+
+    /* AL mark */
+    .al-icon path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .al-icon .leg1, .al-icon .bar { stroke: var(--lime); }
+    .al-icon .l { stroke: var(--ai); }
+    .al-icon .leg1 { stroke-width: 40; }
+    .al-icon .bar { stroke-width: 36; }
+    .al-icon .l { stroke-width: 40; }
+    .al-icon .dot { display: none; fill: var(--lime); }
+    .al-icon .orbit-ring { display: none; fill: none; stroke: rgba(255,255,255,.10); stroke-width: 2; }
+    .al-icon .orbit-group { display: none; }
+    .al-icon .orbit-dot { fill: var(--lime); filter: drop-shadow(0 0 8px rgba(215,255,95,.9)); }
+    .al-icon .eq-bars { display: none; }
+
+    /* motion: draw */
+    .motion-draw .leg1, .motion-draw .bar, .motion-draw .l {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: drawLoop 3.6s infinite both;
+    }
+    .motion-draw .leg1 { animation-delay: 0s; }
+    .motion-draw .bar { animation-delay: .26s; }
+    .motion-draw .l { animation-delay: .46s; }
+    @keyframes drawLoop {
+        0% { stroke-dashoffset: 1; opacity: 1; }
+        32%, 82% { stroke-dashoffset: 0; opacity: 1; }
+        94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+    }
+
+    /* motion: beat */
+    .motion-beat .gA { transform-origin: 50% 50%; animation: beatA 1.5s ease-in-out infinite; }
+    .motion-beat .gL { transform-origin: 50% 50%; animation: beatL 1.5s ease-in-out infinite; }
+    .motion-beat .dot { display: block; animation: beatDot 1.5s ease-in-out infinite; }
+    @keyframes beatA { 0%,100% { transform: scale(1); } 32% { transform: scale(1.06, .97); } 64% { transform: scale(.985, 1.03); } }
+    @keyframes beatL { 0%,100% { transform: scale(1); } 32% { transform: scale(.98, 1.05); } 64% { transform: scale(1.02, .98); } }
+    @keyframes beatDot { 0%,100% { transform: scale(.7); opacity: .4; } 45% { transform: scale(1.15); opacity: 1; } }
+
+    /* motion: orbit */
+    .motion-orbit .orbit-ring { display: block; }
+    .motion-orbit .orbit-group { display: block; transform-origin: 256px 256px; animation: spin 2.8s linear infinite; }
+    .motion-orbit .orbit-dot { display: block; }
+    .motion-orbit .gA { animation: orbitBreathe 3.2s ease-in-out infinite; transform-origin: 50% 50%; }
+    .motion-orbit .gL { animation: orbitBreathe 3.2s ease-in-out infinite .3s; transform-origin: 50% 50%; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes orbitBreathe { 0%,100% { opacity: .92; } 50% { opacity: 1; } }
+
+    /* motion: eq */
+    .motion-eq .eq-bars { display: block; }
+    .motion-eq .eq-bars rect { fill: var(--lime); transform-box: fill-box; transform-origin: center bottom; animation: eqJump 1.1s ease-in-out infinite alternate; }
+    .motion-eq .eq-bars rect:nth-child(2n) { fill: var(--ai); animation-delay: .18s; }
+    .motion-eq .eq-bars rect:nth-child(3n) { animation-delay: .36s; }
+    .motion-eq .eq-bars rect:nth-child(4n) { animation-delay: .54s; }
+    .motion-eq .gA, .motion-eq .gL { animation: eqBreathe 1.6s ease-in-out infinite; transform-origin: 50% 50%; }
+    @keyframes eqJump { from { transform: scaleY(.35); opacity: .6; } to { transform: scaleY(1); opacity: 1; } }
+    @keyframes eqBreathe { 0%,100% { opacity: .92; } 50% { opacity: 1; } }
+
+    body.paused .icon-slot * { animation-play-state: paused !important; }
+
+    .notes { margin-top: 26px; border: 1px solid var(--line); border-radius: 18px; background: rgba(16,16,19,.5); padding: 18px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 30px; }
+    .notes p { margin: 0; color: var(--text-2); font-size: 11px; line-height: 1.75; }
+    .notes p b { color: var(--text); }
+    .notes .eyebrow { grid-column: 1 / -1; margin-bottom: 2px; }
+    .hint { margin-top: 14px; color: var(--text-3); font-size: 10px; }
+    @media (max-width: 900px) {
+        .page { padding: 26px 18px 50px; }
+        .grid { grid-template-columns: 1fr; }
+        .masthead h1 { font-size: 27px; }
+        .notes { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+<template id="al-template">
+    <svg class="al-icon" viewBox="0 0 512 512" aria-hidden="true">
+        <circle class="orbit-ring" cx="256" cy="256" r="208" />
+        <g class="orbit-group"><circle class="orbit-dot" cx="256" cy="48" r="13" /></g>
+        <g class="gL"><path class="l" d="M328 136L328 392L412 392" /></g>
+        <g class="gA">
+            <path class="leg1" d="M96 392L186 136L276 392" pathLength="1" />
+            <path class="bar" d="M128 304L244 304" pathLength="1" />
+        </g>
+        <circle class="dot" cx="424" cy="112" r="14" />
+        <g class="eq-bars">
+            <rect x="164" y="438" width="22" height="38" rx="11" />
+            <rect x="206" y="426" width="22" height="62" rx="11" />
+            <rect x="248" y="418" width="22" height="78" rx="11" />
+            <rect x="290" y="432" width="22" height="52" rx="11" />
+        </g>
+    </svg>
+</template>
+
+<div class="page">
+    <header class="masthead">
+        <div>
+            <p class="eyebrow">ALMUSIC · MOTION MARK</p>
+            <h1>AL · 小动态图标</h1>
+            <p class="lede">四种动作都从 AL Monogram 出发，能在 24–96px 小尺寸里辨认。可以用于启动页标记、AI 思考/续歌的小指示器，或加载按钮。</p>
+        </div>
+        <div class="actions">
+            <button class="btn" id="pauseBtn">暂停动效</button>
+            <button class="btn lime" id="replayBtn">重播</button>
+        </div>
+    </header>
+
+    <main class="grid" id="grid">
+        <section class="motion-card">
+            <div class="card-head">
+                <div>
+                    <div class="card-no">01 / DRAW</div>
+                    <h3>描边生长</h3>
+                    <p>先画 A，再画横杠，最后补上 L；停一拍后淡出重来。最像品牌签名，适合启动页。</p>
+                </div>
+                <span class="tag">推荐 · 启动</span>
+            </div>
+            <div class="icon-stage"><span class="icon-slot" data-motion="draw" data-size="104"></span></div>
+            <div class="size-row">
+                <div class="size-item"><span class="icon-slot" data-motion="draw" data-size="48"></span><span>48</span></div>
+                <div class="size-item"><span class="icon-slot" data-motion="draw" data-size="32"></span><span>32</span></div>
+                <div class="size-item"><span class="icon-slot" data-motion="draw" data-size="24"></span><span>24</span></div>
+            </div>
+        </section>
+
+        <section class="motion-card">
+            <div class="card-head">
+                <div>
+                    <div class="card-no">02 / BEAT</div>
+                    <h3>呼吸节拍</h3>
+                    <p>A 和 L 轻微错拍起伏，右上角一颗柠檬绿点跟着呼吸。克制、耐看，最适合小尺寸加载态。</p>
+                </div>
+                <span class="tag">推荐 · 加载</span>
+            </div>
+            <div class="icon-stage"><span class="icon-slot" data-motion="beat" data-size="104"></span></div>
+            <div class="size-row">
+                <div class="size-item"><span class="icon-slot" data-motion="beat" data-size="48"></span><span>48</span></div>
+                <div class="size-item"><span class="icon-slot" data-motion="beat" data-size="32"></span><span>32</span></div>
+                <div class="size-item"><span class="icon-slot" data-motion="beat" data-size="24"></span><span>24</span></div>
+            </div>
+        </section>
+
+        <section class="motion-card">
+            <div class="card-head">
+                <div>
+                    <div class="card-no">03 / ORBIT</div>
+                    <h3>轨道</h3>
+                    <p>一颗淡绿小点绕 AL 慢慢转，像 AI 在“听”。适合无限听续歌、AI 思考这类持续状态。</p>
+                </div>
+                <span class="tag ai">推荐 · AI 状态</span>
+            </div>
+            <div class="icon-stage"><span class="icon-slot" data-motion="orbit" data-size="104"></span></div>
+            <div class="size-row">
+                <div class="size-item"><span class="icon-slot" data-motion="orbit" data-size="48"></span><span>48</span></div>
+                <div class="size-item"><span class="icon-slot" data-motion="orbit" data-size="32"></span><span>32</span></div>
+                <div class="size-item"><span class="icon-slot" data-motion="orbit" data-size="24"></span><span>24</span></div>
+            </div>
+        </section>
+
+        <section class="motion-card">
+            <div class="card-head">
+                <div>
+                    <div class="card-no">04 / EQ</div>
+                    <h3>声波</h3>
+                    <p>AL 下面四根小波形轻轻跳，像正在播放。适合播放中/音频加载这类有声音语义的位置。</p>
+                </div>
+                <span class="tag">播放态</span>
+            </div>
+            <div class="icon-stage"><span class="icon-slot" data-motion="eq" data-size="104"></span></div>
+            <div class="size-row">
+                <div class="size-item"><span class="icon-slot" data-motion="eq" data-size="48"></span><span>48</span></div>
+                <div class="size-item"><span class="icon-slot" data-motion="eq" data-size="32"></span><span>32</span></div>
+                <div class="size-item"><span class="icon-slot" data-motion="eq" data-size="24"></span><span>24</span></div>
+            </div>
+        </section>
+    </main>
+
+    <div class="notes">
+        <p class="eyebrow">IMPLEMENTATION</p>
+        <p><b>Draw：</b>react-native-svg 的 Path 加 `pathLength=1`，用 Reanimated 或 Animated 驱动 strokeDashoffset 1→0，A → 横杠 → L 错开 260/460ms；停顿 1.4s 后淡出重置。启动页只用一次，可停住不收尾。</p>
+        <p><b>Beat / EQ：</b>只动 scale / opacity，transform-origin 正确即可；24px 下仍然可读。适合做按钮内的加载态，不会推布局。</p>
+        <p><b>Orbit：</b>外层 g 以中心旋转，dot 放在环上；2.8s 一圈，小尺寸下就是一颗移动的绿点，语义是“AI 在想/在续”。</p>
+        <p><b>原生启动页：</b>Android 12 的系统启动图标只支持简单属性动画，画不了描边生长；Draw 在 RN 启动层做，原生层仍显示静态 Monogram。iOS 同理。</p>
+        <p><b>成本：</b>不新增依赖，全部用现有 react-native-svg + Reanimated 实现；大图标 96–120px 可作启动页标记，小图标 24–32px 可做 AI/加载状态。</p>
+        <p><b>建议：</b>启动页用 Draw 的一遍版（不循环），AI 续歌用 Orbit，按钮加载用 Beat。三者都是同一个 AL，不会打架。</p>
+    </div>
+
+    <p class="hint">右上「暂停动效」看静态形态，「重播」重新跑动画。先看动作，选定后我再接进启动页或对应状态。</p>
+</div>
+
+<script>
+    (function () {
+        var template = document.getElementById('al-template');
+
+        function mountIcons() {
+            document.querySelectorAll('.icon-slot').forEach(function (slot) {
+                slot.innerHTML = '';
+                var node = template.content.firstElementChild.cloneNode(true);
+                var size = slot.getAttribute('data-size');
+                var motion = slot.getAttribute('data-motion');
+                node.classList.add('motion-' + motion);
+                slot.style.width = size + 'px';
+                slot.style.height = size + 'px';
+                slot.appendChild(node);
+            });
+        }
+
+        mountIcons();
+
+        var paused = false;
+        var pauseBtn = document.getElementById('pauseBtn');
+        pauseBtn.addEventListener('click', function () {
+            paused = !paused;
+            document.body.classList.toggle('paused', paused);
+            pauseBtn.textContent = paused ? '继续动效' : '暂停动效';
+        });
+
+        document.getElementById('replayBtn').addEventListener('click', function () {
+            mountIcons();
+        });
+    })();
+</script>
+</body>
+</html>

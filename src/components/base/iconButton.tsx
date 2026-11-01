@@ -10,6 +10,7 @@ interface IIconButtonProps extends SvgProps {
     name: IIconName;
     style?: SvgProps["style"];
     sizeType?: keyof typeof iconSizeConst;
+    size?: number;
     fontColor?: ColorKey;
     color?: string;
     onPress?: () => void;
@@ -44,9 +45,15 @@ export function IconButtonWithGesture(props: IIconButtonProps) {
 }
 
 export default function IconButton(props: IIconButtonProps) {
-    const { sizeType = "normal", fontColor = "normal", style, color } = props;
+    const {
+        sizeType = "normal",
+        fontColor = "normal",
+        style,
+        color,
+        size: sizeOverride,
+    } = props;
     const colors = useColors();
-    const size = iconSizeConst[sizeType];
+    const size = sizeOverride ?? iconSizeConst[sizeType];
 
     return (
         <Icon

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALmusic · Identity</title>
+<style>
+    :root {
+        --ink: #070708;
+        --surface: #101013;
+        --raised: #17171c;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.14);
+        --text: #f5f5f7;
+        --text-2: #a6a6b0;
+        --text-3: #6e6e78;
+        --lime: #d7ff5f;
+        --ai: #b7a6ff;
+        --coral: #ff5b35;
+        --teal: #71e3cf;
+        --paper: #f3efe7;
+        --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--text);
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(700px 420px at 80% 0%, rgba(183, 166, 255, 0.10), transparent 65%),
+            radial-gradient(700px 500px at 4% 35%, rgba(215, 255, 95, 0.055), transparent 62%);
+        z-index: 0;
+    }
+    .page {
+        position: relative;
+        z-index: 1;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 34px 40px 60px;
+    }
+    .masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+    }
+    .brandline { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        background: var(--lime);
+        color: #0c0e05;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 28px rgba(215, 255, 95, 0.16);
+    }
+    .brand-mark svg { width: 17px; height: 17px; fill: currentColor; margin-left: 2px; }
+    .brand-name { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { margin-top: 2px; color: var(--text-3); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; }
+    .masthead-meta { color: var(--text-3); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; }
+    .masthead-meta i { display: inline-block; width: 5px; height: 5px; margin-right: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 7px rgba(215, 255, 95, 0.7); vertical-align: 1px; }
+    .intro { max-width: 800px; padding: 52px 0 28px; }
+    .eyebrow { margin: 0 0 12px; color: var(--text-3); font-size: 9px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+    .intro h1 {
+        margin: 0;
+        font-size: clamp(40px, 5vw, 66px);
+        line-height: 1.02;
+        letter-spacing: -0.055em;
+        font-weight: 600;
+    }
+    .intro h1 em { font-style: normal; color: var(--lime); }
+    .intro .lede { max-width: 660px; margin: 19px 0 0; color: var(--text-2); font-size: 13.5px; line-height: 1.85; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 30px 0 16px; }
+    .section-head h2 { margin: 0; font-size: 24px; letter-spacing: -0.03em; font-weight: 600; }
+    .section-head p { margin: 0 0 2px; color: var(--text-3); font-size: 10px; }
+    .icon-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .concept-card {
+        position: relative;
+        padding: 17px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background:
+            radial-gradient(260px 150px at 50% 0%, rgba(215, 255, 95, 0.045), transparent 72%),
+            rgba(255, 255, 255, 0.014);
+    }
+    .concept-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .concept-no { margin: 0; color: var(--text-3); font-size: 8.5px; font-weight: 600; letter-spacing: 0.14em; }
+    .concept-card h3 { margin: 5px 0 0; font-size: 18px; letter-spacing: -0.025em; font-weight: 600; }
+    .concept-card .sub { margin: 4px 0 0; color: var(--text-2); font-size: 9.5px; }
+    .mini-tag {
+        color: var(--text-3);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 7px;
+        font-size: 8px;
+        white-space: nowrap;
+    }
+    .icon-stage { display: flex; align-items: center; gap: 14px; }
+    .icon-tile {
+        position: relative;
+        width: 168px;
+        height: 168px;
+        border-radius: 38px;
+        flex: none;
+        background:
+            radial-gradient(90% 90% at 30% 14%, rgba(255, 255, 255, 0.09), transparent 55%),
+            radial-gradient(80% 80% at 80% 100%, rgba(183, 166, 255, 0.08), transparent 65%),
+            #09090c;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .icon-tile::after {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border-radius: 31px;
+        border: 1px solid rgba(255, 255, 255, 0.045);
+        pointer-events: none;
+    }
+    .mark { width: 112px; height: 112px; display: block; }
+    .icon-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .mask-caption { color: var(--text-3); font-size: 7.5px; letter-spacing: 0.08em; }
+    .mask-row { display: flex; align-items: center; gap: 9px; }
+    .mask-tile {
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        background: #09090c;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .mask-tile .mark { width: 45px; height: 45px; }
+    .sizes { display: flex; align-items: flex-end; gap: 7px; margin-top: 4px; }
+    .size-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .size-item span { color: var(--text-3); font-size: 7px; }
+    .size-tile {
+        background: #09090c;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .size-tile .mark { width: 64%; height: 64%; }
+    .size-tile.s48 { width: 44px; height: 44px; border-radius: 11px; }
+    .size-tile.s32 { width: 32px; height: 32px; border-radius: 8px; }
+    .size-tile.s24 { width: 24px; height: 24px; border-radius: 6px; }
+    .on-light {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 14px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: var(--paper);
+        color: #1d1913;
+        font-size: 8px;
+    }
+    .on-light .size-tile {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border-color: rgba(0, 0, 0, 0.12);
+        background: #09090c;
+    }
+    .concept-desc { margin: 13px 0 0; color: var(--text-3); font-size: 9.5px; line-height: 1.65; }
+    .name-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .name-card {
+        padding: 17px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.016);
+    }
+    .name-card .name { font-size: 26px; line-height: 1.08; letter-spacing: -0.045em; font-weight: 600; }
+    .name-card .roman { margin-top: 5px; color: var(--text-3); font-size: 8.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .name-card .meaning { margin: 11px 0 0; color: var(--text-2); font-size: 10px; line-height: 1.65; }
+    .name-card .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
+    .name-card .tags span {
+        color: var(--text-3);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 6px;
+        font-size: 7.5px;
+    }
+    .name-card.recommended { border-color: rgba(215, 255, 95, 0.22); background: linear-gradient(145deg, rgba(215, 255, 95, 0.055), rgba(255, 255, 255, 0.014)); }
+    .wordmark-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .wordmark-card {
+        padding: 20px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.016);
+    }
+    .wordmark-card.recommended {
+        border-color: rgba(215, 255, 95, 0.22);
+        background: linear-gradient(145deg, rgba(215, 255, 95, 0.055), rgba(255, 255, 255, 0.014));
+    }
+    .wm { font-size: 34px; line-height: 1.05; letter-spacing: -0.06em; font-weight: 600; }
+    .wm .accent { color: var(--lime); }
+    .wm .slash { color: var(--ai); margin: 0 3px; font-weight: 400; }
+    .wm.lowercase { letter-spacing: -0.08em; }
+    .wm-desc { margin: 12px 0 0; color: var(--text-2); font-size: 10px; line-height: 1.65; }
+    .wordmark-card .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
+    .wordmark-card .tags span {
+        color: var(--text-3);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 6px;
+        font-size: 7.5px;
+    }
+    .name-note { margin-top: 12px; color: var(--text-3); font-size: 9px; line-height: 1.6; }
+    .next-steps {
+        margin-top: 34px;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.016);
+    }
+    .next-steps h2 { margin: 0 0 12px; font-size: 19px; letter-spacing: -0.025em; }
+    .next-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+    .next-item { display: flex; gap: 10px; color: var(--text-2); font-size: 10px; line-height: 1.65; }
+    .next-item > span { color: var(--lime); font-size: 9px; flex: none; padding-top: 1px; }
+    .next-reply { margin: 16px 0 0; color: var(--text-3); font-size: 9.5px; line-height: 1.7; }
+    .site-footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; }
+    @media (max-width: 1000px) {
+        .icon-grid, .name-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+        .page { padding: 22px 16px 40px; }
+        .icon-grid, .name-grid, .next-grid { grid-template-columns: 1fr; }
+        .masthead-meta { display: none; }
+        .icon-stage { align-items: flex-start; flex-wrap: wrap; }
+        .icon-tile { width: 150px; height: 150px; border-radius: 34px; }
+        .mark { width: 100px; height: 100px; }
+    }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark-pulse" viewBox="0 0 512 512">
+        <rect x="113" y="216" width="38" height="80" rx="19" fill="#D7FF5F"/>
+        <rect x="175" y="172" width="38" height="168" rx="19" fill="#D7FF5F"/>
+        <rect x="237" y="112" width="38" height="288" rx="19" fill="#D7FF5F"/>
+        <rect x="299" y="172" width="38" height="168" rx="19" fill="#D7FF5F"/>
+        <rect x="361" y="216" width="38" height="80" rx="19" fill="#D7FF5F"/>
+        <circle cx="256" cy="76" r="12" fill="#B7A6FF"/>
+    </symbol>
+    <symbol id="mark-orbit" viewBox="0 0 512 512">
+        <circle cx="256" cy="256" r="150" fill="none" stroke="#D7FF5F" stroke-width="24"/>
+        <circle cx="256" cy="256" r="92" fill="none" stroke="#B7A6FF" stroke-width="18"/>
+        <circle cx="256" cy="256" r="16" fill="#D7FF5F"/>
+        <circle cx="375" cy="165" r="30" fill="#D7FF5F"/>
+    </symbol>
+    <symbol id="mark-note" viewBox="0 0 512 512">
+        <path d="M178 166v178M178 166l164-40v178" fill="none" stroke="#D7FF5F" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="148" cy="350" r="44" fill="#D7FF5F"/>
+        <circle cx="312" cy="310" r="44" fill="#D7FF5F"/>
+        <path d="M401 90l11 31 31 11-31 11-11 31-11-31-31-11 31-11z" fill="#B7A6FF"/>
+    </symbol>
+    <symbol id="mark-stack" viewBox="0 0 512 512">
+        <rect x="139" y="206" width="234" height="154" rx="38" fill="#B7A6FF" opacity=".32" transform="rotate(-10 256 283)"/>
+        <rect x="139" y="184" width="234" height="154" rx="38" fill="#71E3CF" opacity=".6" transform="rotate(-5 256 261)"/>
+        <rect x="139" y="162" width="234" height="154" rx="38" fill="#D7FF5F"/>
+        <path d="M238 216v46l40-23z" fill="#070708"/>
+    </symbol>
+    <symbol id="mark-moon" viewBox="0 0 512 512">
+        <defs>
+            <mask id="moonCut">
+                <rect width="512" height="512" fill="#fff"/>
+                <circle cx="330" cy="196" r="130" fill="#000"/>
+            </mask>
+        </defs>
+        <circle cx="256" cy="256" r="148" fill="#D7FF5F" mask="url(#moonCut)"/>
+        <path d="M393 134l9 25 25 9-25 9-9 25-9-25-25-9 25-9z" fill="#B7A6FF"/>
+    </symbol>
+    <symbol id="mark-al" viewBox="0 0 512 512">
+        <path d="M96 392L186 136l90 256" fill="none" stroke="#D7FF5F" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M128 304h116" fill="none" stroke="#D7FF5F" stroke-width="36" stroke-linecap="round"/>
+        <path d="M328 136v256h84" fill="none" stroke="#B7A6FF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+</svg>
+
+<div class="page">
+    <header class="masthead">
+        <div class="brandline">
+            <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></div>
+            <div>
+                <div class="brand-name">ALmusic</div>
+                <div class="brand-sub">New Identity / Icon Study</div>
+            </div>
+        </div>
+        <div class="masthead-meta"><i></i> 6 marks · ALmusic</div>
+    </header>
+
+    <section class="intro">
+        <p class="eyebrow">APP ICON / NAMING</p>
+        <h1>换一个名字，<br><em>也换一张脸。</em></h1>
+        <p class="lede">
+            六个图标方案都按 48px 可辨识设计，图标本身不含文字。名字已定为 ALmusic；选定图标和字标写法后，我会生成 Android adaptive icon、iOS 1024 图标，并替换桌面显示名。
+        </p>
+    </section>
+
+    <div class="section-head">
+        <h2>图标方案</h2>
+        <p>缩略图按 48 / 32 / 24 px 检查可辨识度</p>
+    </div>
+    <section class="icon-grid">
+        <article class="concept-card">
+            <div class="concept-meta">
+                <div><p class="concept-no">01 / MARK</p><h3>Pulse</h3><p class="sub">波形 · 节奏</p></div>
+                <span class="mini-tag">最稳</span>
+            </div>
+            <div class="icon-stage">
+                <div class="icon-tile"><svg class="mark"><use href="#mark-pulse"/></svg></div>
+                <div class="icon-side">
+                    <div class="mask-row"><div class="mask-tile"><svg class="mark"><use href="#mark-pulse"/></svg></div><span class="mask-caption">圆形 / 自适应遮罩</span></div>
+                    <div class="sizes">
+                        <div class="size-item"><div class="size-tile s48"><svg class="mark"><use href="#mark-pulse"/></svg></div><span>48</span></div>
+                        <div class="size-item"><div class="size-tile s32"><svg class="mark"><use href="#mark-pulse"/></svg></div><span>32</span></div>
+                        <div class="size-item"><div class="size-tile s24"><svg class="mark"><use href="#mark-pulse"/></svg></div><span>24</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="on-light"><div class="size-tile"><svg class="mark"><use href="#mark-pulse"/></svg></div><span>ALmusic</span></div>
+            <p class="concept-desc">五根节拍柱，像一段正在播放的波形。最像“音乐”，也最不容易看腻。</p>
+        </article>
+
+        <article class="concept-card">
+            <div class="concept-meta">
+                <div><p class="concept-no">02 / MARK</p><h3>Orbit</h3><p class="sub">轨道 · 循环</p></div>
+                <span class="mini-tag">最安静</span>
+            </div>
+            <div class="icon-stage">
+                <div class="icon-tile"><svg class="mark"><use href="#mark-orbit"/></svg></div>
+                <div class="icon-side">
+                    <div class="mask-row"><div class="mask-tile"><svg class="mark"><use href="#mark-orbit"/></svg></div><span class="mask-caption">圆形 / 自适应遮罩</span></div>
+                    <div class="sizes">
+                        <div class="size-item"><div class="size-tile s48"><svg class="mark"><use href="#mark-orbit"/></svg></div><span>48</span></div>
+                        <div class="size-item"><div class="size-tile s32"><svg class="mark"><use href="#mark-orbit"/></svg></div><span>32</span></div>
+                        <div class="size-item"><div class="size-tile s24"><svg class="mark"><use href="#mark-orbit"/></svg></div><span>24</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="on-light"><div class="size-tile"><svg class="mark"><use href="#mark-orbit"/></svg></div><span>ALmusic</span></div>
+            <p class="concept-desc">唱片、轨道、循环播放三种联想，双环加一颗星球点，克制且有 AI 感。</p>
+        </article>
+
+        <article class="concept-card">
+            <div class="concept-meta">
+                <div><p class="concept-no">03 / MARK</p><h3>Spark Note</h3><p class="sub">音符 · AI</p></div>
+                <span class="mini-tag">最 AI</span>
+            </div>
+            <div class="icon-stage">
+                <div class="icon-tile"><svg class="mark"><use href="#mark-note"/></svg></div>
+                <div class="icon-side">
+                    <div class="mask-row"><div class="mask-tile"><svg class="mark"><use href="#mark-note"/></svg></div><span class="mask-caption">圆形 / 自适应遮罩</span></div>
+                    <div class="sizes">
+                        <div class="size-item"><div class="size-tile s48"><svg class="mark"><use href="#mark-note"/></svg></div><span>48</span></div>
+                        <div class="size-item"><div class="size-tile s32"><svg class="mark"><use href="#mark-note"/></svg></div><span>32</span></div>
+                        <div class="size-item"><div class="size-tile s24"><svg class="mark"><use href="#mark-note"/></svg></div><span>24</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="on-light"><div class="size-tile"><svg class="mark"><use href="#mark-note"/></svg></div><span>ALmusic</span></div>
+            <p class="concept-desc">两个音符组成一个视觉上的“双拍”，右上角淡紫火花点明 AI。适合把 AI 当核心卖点的方向。</p>
+        </article>
+
+        <article class="concept-card">
+            <div class="concept-meta">
+                <div><p class="concept-no">04 / MARK</p><h3>Stack</h3><p class="sub">场景 · 歌单</p></div>
+                <span class="mini-tag">最贴合首页</span>
+            </div>
+            <div class="icon-stage">
+                <div class="icon-tile"><svg class="mark"><use href="#mark-stack"/></svg></div>
+                <div class="icon-side">
+                    <div class="mask-row"><div class="mask-tile"><svg class="mark"><use href="#mark-stack"/></svg></div><span class="mask-caption">圆形 / 自适应遮罩</span></div>
+                    <div class="sizes">
+                        <div class="size-item"><div class="size-tile s48"><svg class="mark"><use href="#mark-stack"/></svg></div><span>48</span></div>
+                        <div class="size-item"><div class="size-tile s32"><svg class="mark"><use href="#mark-stack"/></svg></div><span>32</span></div>
+                        <div class="size-item"><div class="size-tile s24"><svg class="mark"><use href="#mark-stack"/></svg></div><span>24</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="on-light"><div class="size-tile"><svg class="mark"><use href="#mark-stack"/></svg></div><span>ALmusic</span></div>
+            <p class="concept-desc">三张叠放的情境卡，对应首页的场景流。和产品结构最一致，但音乐联想稍弱。</p>
+        </article>
+
+        <article class="concept-card">
+            <div class="concept-meta">
+                <div><p class="concept-no">05 / MARK</p><h3>Night Moon</h3><p class="sub">夜晚 · 陪伴</p></div>
+                <span class="mini-tag">最夜</span>
+            </div>
+            <div class="icon-stage">
+                <div class="icon-tile"><svg class="mark"><use href="#mark-aloon"/></svg></div>
+                <div class="icon-side">
+                    <div class="mask-row"><div class="mask-tile"><svg class="mark"><use href="#mark-aloon"/></svg></div><span class="mask-caption">圆形 / 自适应遮罩</span></div>
+                    <div class="sizes">
+                        <div class="size-item"><div class="size-tile s48"><svg class="mark"><use href="#mark-aloon"/></svg></div><span>48</span></div>
+                        <div class="size-item"><div class="size-tile s32"><svg class="mark"><use href="#mark-aloon"/></svg></div><span>32</span></div>
+                        <div class="size-item"><div class="size-tile s24"><svg class="mark"><use href="#mark-aloon"/></svg></div><span>24</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="on-light"><div class="size-tile"><svg class="mark"><use href="#mark-aloon"/></svg></div><span>ALmusic</span></div>
+            <p class="concept-desc">月牙和一颗星，对应深夜、通勤和日推。情绪最强，但“音乐”要靠在名字和界面上补。</p>
+        </article>
+
+        <article class="concept-card">
+            <div class="concept-meta">
+                <div><p class="concept-no">06 / MARK</p><h3>AL Monogram</h3><p class="sub">字母 · 名字定制</p></div>
+                <span class="mini-tag">为 ALmusic</span>
+            </div>
+            <div class="icon-stage">
+                <div class="icon-tile"><svg class="mark"><use href="#mark-al"/></svg></div>
+                <div class="icon-side">
+                    <div class="mask-row"><div class="mask-tile"><svg class="mark"><use href="#mark-al"/></svg></div><span class="mask-caption">圆形 / 自适应遮罩</span></div>
+                    <div class="sizes">
+                        <div class="size-item"><div class="size-tile s48"><svg class="mark"><use href="#mark-al"/></svg></div><span>48</span></div>
+                        <div class="size-item"><div class="size-tile s32"><svg class="mark"><use href="#mark-al"/></svg></div><span>32</span></div>
+                        <div class="size-item"><div class="size-tile s24"><svg class="mark"><use href="#mark-al"/></svg></div><span>24</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="on-light"><div class="size-tile"><svg class="mark"><use href="#mark-al"/></svg></div><span>ALmusic</span></div>
+            <p class="concept-desc">用 A 和 L 组成的字母标：A 是波形折线，L 是紫色收尾。为 ALmusic 定制，辨识度最高。</p>
+        </article>
+    </section>
+
+    <div class="section-head">
+        <h2>名字已定 / ALmusic</h2>
+        <p>选一个常用字标；启动页、商店标题、关于页都用它</p>
+    </div>
+    <section class="wordmark-grid">
+        <article class="wordmark-card recommended">
+            <div class="wm"><span class="accent">AL</span>music</div>
+            <p class="wm-desc">标准写法；AL 用柠檬绿，music 保持白色。最稳，推荐。</p>
+            <div class="tags"><span>标准</span><span>推荐</span></div>
+        </article>
+        <article class="wordmark-card">
+            <div class="wm lowercase"><span class="accent">al</span>music</div>
+            <p class="wm-desc">全小写；更轻、更年轻，适合偏社交和潮流的方向。</p>
+            <div class="tags"><span>全小写</span><span>年轻</span></div>
+        </article>
+        <article class="wordmark-card">
+            <div class="wm split"><span class="accent">AL</span><span class="slash">/</span>Music</div>
+            <p class="wm-desc">分体字标；像厂牌或杂志刊头，适合做大标题和启动页。</p>
+            <div class="tags"><span>分体</span><span>品牌感</span></div>
+        </article>
+    </section>
+    <p class="name-note">ALmusic 的商标、应用商店重名和域名可用性仍需最终确认；名字拼写以你确定的 ALmusic 为准。</p>
+
+    <section class="next-steps">
+        <h2>选定之后我会做</h2>
+        <div class="next-grid">
+            <div class="next-item"><span>01</span>生成 Android adaptive icon（前景/背景、圆形遮罩）+ 各密度 mipmap</div>
+            <div class="next-item"><span>02</span>生成 iOS 1024 AppIcon，并替换桌面显示名</div>
+            <div class="next-item"><span>03</span>保留 applicationId 和签名，确保老用户能覆盖更新</div>
+            <div class="next-item"><span>04</span>名字做一轮商标/应用商店/域名查重，再最终定稿</div>
+        </div>
+        <p class="next-reply">回复格式示例：<b>图标：01，字标：标准，日推：25 首</b>。</p>
+    </section>
+
+    <footer class="site-footer">
+        <span><b>ALmusic</b> · Identity Study</span>
+        <span>6 marks · ALmusic · 2026.10</span>
+    </footer>
+</div>
+</body>
+</html>

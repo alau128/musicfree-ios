@@ -276,7 +276,7 @@ export default function AiChat() {
                         onPress: openCloudSettings,
                     },
                 ]}>
-                AI 点歌
+                AI 聊天
             </AppBar>
             <KeyboardAvoidingView
                 style={globalStyle.flex1}
@@ -343,7 +343,7 @@ export default function AiChat() {
                             fontColor="textSecondary"
                             style={styles.gateHint}>
                             AI
-                            点歌依赖本机模型；普通播放、搜索和插件导入不受影响。
+                            聊天依赖本机模型；普通播放、搜索和插件导入不受影响。
                         </ThemeText>
                         <Pressable
                             style={[
@@ -356,8 +356,8 @@ export default function AiChat() {
                             onPress={openModelSetup}>
                             <ThemeText
                                 fontSize="content"
-                                fontWeight="bold"
-                                color="#fff">
+                                fontWeight="semibold"
+                                color={colors.onPrimary ?? "#fff"}>
                                 去安装
                             </ThemeText>
                         </Pressable>

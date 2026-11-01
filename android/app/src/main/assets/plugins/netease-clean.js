@@ -43,6 +43,55 @@ function toPlaylistItem(playlist) {
     };
 }
 
+function tagItem(id, title) {
+    return { id, title, platform: PLATFORM };
+}
+
+// 官方固定榜单用白名单，过滤品牌/活动榜
+const TOP_LIST_WHITELIST = ["飙升榜", "新歌榜", "原创榜", "热歌榜"];
+
+// 推荐歌单分类（网易云歌单列表的 cat 参数）
+const RECOMMEND_TAG_GROUPS = [
+    {
+        title: "语种",
+        data: [
+            ["全部", "全部"],
+            ["华语", "华语"],
+            ["欧美", "欧美"],
+            ["日语", "日语"],
+            ["韩语", "韩语"],
+            ["粤语", "粤语"],
+            ["小语种", "小语种"],
+        ],
+    },
+    {
+        title: "风格",
+        data: [
+            ["流行", "流行"],
+            ["摇滚", "摇滚"],
+            ["民谣", "民谣"],
+            ["电子", "电子"],
+            ["说唱", "说唱"],
+            ["R&B/Soul", "R&B/Soul"],
+            ["爵士", "爵士"],
+            ["轻音乐", "轻音乐"],
+        ],
+    },
+    {
+        title: "场景",
+        data: [
+            ["夜晚", "夜晚"],
+            ["清晨", "清晨"],
+            ["学习", "学习"],
+            ["运动", "运动"],
+            ["驾车", "驾车"],
+            ["旅行", "旅行"],
+            ["治愈", "治愈"],
+            ["怀旧", "怀旧"],
+        ],
+    },
+];
+
 async function fetchPlaylistDetail(sheetId) {
     const res = await axios.get(OFFICIAL + "/api/v6/playlist/detail", {
         params: { id: sheetId, n: 1000 },
@@ -94,7 +143,7 @@ function parseSheetId(input) {
 
 module.exports = {
     platform: PLATFORM,
-    version: "1.1.0",
+    version: "1.2.0",
     author: "local",
     cacheControl: "no-cache",
     supportedSearchType: ["music", "sheet"],
@@ -159,6 +208,82 @@ module.exports = {
         return {
             isEnd: start + ids.length >= trackIds.length,
             sheetItem: toPlaylistItem(playlist),
+            musicList,
+        };
+    },
+
+    async getRecommendSheetTags() {
+        return {
+            pinned: [
+                tagItem("全部", "全部"),
+                tagItem("华语", "华语"),
+                tagItem("欧美", "欧美"),
+                tagItem("夜晚", "夜晚"),
+            ],
+            data: RECOMMEND_TAG_GROUPS.map(group => ({
+                title: group.title,
+                data: group.data.map(([id, title]) => tagItem(id, title)),
+            })),
+        };
+    },
+
+    async getRecommendSheetsByTag(tag, page) {
+        const cat = String((tag && tag.id) || "全部");
+        const limit = 30;
+        const current = Math.max(1, Math.floor(Number(page) || 1));
+        const offset = (current - 1) * limit;
+        const res = await axios.get(OFFICIAL + "/api/playlist/list", {
+            params: { cat, order: "hot", offset, limit, total: true },
+            headers: HEADERS,
+            timeout: 15000,
+        });
+        const playlists = (res.data && res.data.playlists) || [];
+        return {
+            isEnd: playlists.length < limit,
+            data: playlists.map(toPlaylistItem),
+        };
+    },
+
+    async getTopLists() {
+        const res = await axios.get(OFFICIAL + "/api/toplist/detail", {
+            headers: HEADERS,
+            timeout: 15000,
+        });
+        const list = (res.data && res.data.list) || [];
+        const data = list
+            .filter(
+                it =>
+                    it &&
+                    it.id &&
+                    (TOP_LIST_WHITELIST.indexOf(it.name) >= 0 ||
+                        String(it.name || "").startsWith("网易云")),
+            )
+            .map(it => ({
+                id: String(it.id),
+                platform: PLATFORM,
+                title: it.name || "网易云榜单",
+                artist: "",
+                artwork: it.coverImgUrl || "",
+                description: it.description || "",
+                worksNum: Number(it.trackCount || 0),
+                playCount: Number(it.playCount || 0),
+            }));
+        return data.length ? [{ title: "网易云音乐", data }] : [];
+    },
+
+    async getTopListDetail(topListItem, page) {
+        const playlist = await fetchPlaylistDetail(String(topListItem.id));
+        const trackIds = (playlist.trackIds || [])
+            .map(it => it && it.id)
+            .filter(Boolean);
+        const pageSize = 50;
+        const current = Math.max(1, Math.floor(Number(page) || 1));
+        const start = (current - 1) * pageSize;
+        const ids = trackIds.slice(start, start + pageSize);
+        const musicList = ids.length ? await fetchSongsByIds(ids) : [];
+        return {
+            isEnd: start + ids.length >= trackIds.length,
+            topListItem: toPlaylistItem(playlist),
             musicList,
         };
     },

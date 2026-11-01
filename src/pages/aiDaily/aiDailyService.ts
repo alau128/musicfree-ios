@@ -37,21 +37,21 @@ const RECORD_LIMIT = 14;
 const MAX_KEYWORDS = 6;
 const MIN_KEYWORDS = 4;
 const SEARCH_PER_KEYWORD = 6;
-const MAX_HITS_TOTAL = 15;
+const MAX_HITS_TOTAL = 30;
 const MIN_HITS = 5;
-const DEGRADED_HITS = 12;
-const MAX_SEED_ARTISTS = 7;
-const SEED_CANDIDATES = 10;
+const DEGRADED_HITS = 24;
+const MAX_SEED_ARTISTS = 10;
+const SEED_CANDIDATES = 16;
 const SEED_HITS_PER_ARTIST = 2;
 const MAX_PER_ARTIST = 2;
-const EXPLORATION_KEYWORDS = 2;
+const EXPLORATION_KEYWORDS = 4;
 const MAX_EXPLORATION_HITS_PER_KEYWORD = 2;
-const COLD_START_KEYWORDS = 4;
-const MAX_EXPLORATION_HITS_COLD_START = 3;
-const SEED_CONCURRENCY = 2;
+const COLD_START_KEYWORDS = 6;
+const MAX_EXPLORATION_HITS_COLD_START = 5;
+const SEED_CONCURRENCY = 3;
 const SEED_PHASE_LIMIT =
     MAX_HITS_TOTAL - EXPLORATION_KEYWORDS * MAX_EXPLORATION_HITS_PER_KEYWORD;
-const SHEET_HITS_BUDGET = 3;
+const SHEET_HITS_BUDGET = 5;
 const SHEET_SEED_COUNT = 3;
 const SHEET_PLAYLISTS_PER_SEED = 2;
 const SHEET_PLAYLIST_SCAN = 5;
@@ -62,7 +62,7 @@ const SHEET_PHASE_BUDGET = 45_000;
 const SHEET_DETAIL_TIMEOUT = 25_000;
 const SEARCH_TIMEOUT = 12_000;
 const SOURCE_TIMEOUT = 10_000;
-const TOTAL_BUDGET = 150_000;
+const TOTAL_BUDGET = 180_000;
 const DISLIKE_WINDOW_MS = 60 * 24 * 3600 * 1000;
 
 export type IAiDailyErrorCode =
@@ -185,7 +185,10 @@ interface IRawDailyJson {
     searches?: Array<{ keyword?: string; reason?: string }>;
 }
 
-function buildDailyPrompt(date: string): {
+function buildDailyPrompt(
+    date: string,
+    moodHint?: string,
+): {
     system: string;
     user: string;
 } {
@@ -197,7 +200,7 @@ function buildDailyPrompt(date: string): {
 1. searches 输出 5-6 个关键词，每个关键词 2-12 个字，风格要差异化（例如：华语流行、深夜民谣、City Pop、轻电子）
 2. reason 是不超过 20 字的推荐理由
 3. playlistName 不超过 8 个字，description 不超过 60 个字
-4. 不推荐用户回避的歌手或关键词`;
+4. 不推荐用户回避的歌手或关键词${moodHint ? `\n5. 用户此刻想听：${moodHint}，关键词要贴合这个氛围` : ""}`;
     const profile = buildProfileSummary();
     const user = profile
         ? `${profile}。\n请根据以上偏好生成今天的歌单。`
@@ -764,69 +767,60 @@ async function runPipeline(date: string): Promise<void> {
     }
 }
 
-async function runPipelineInner(date: string): Promise<void> {
-    // 1. 环境检查
+interface IGenerateOptions {
+    date: string;
+    extraKnownSignatures?: Set<string>;
+    emit?: (status: IAiDailyStatus) => void;
+    moodHint?: string;
+}
+
+interface IGeneratedCandidates {
+    hits: ISearchHit[];
+    searches: IAiDailySearchPlan[];
+    playlistName: string;
+    description: string;
+}
+
+type IGenerateResult =
+    | { ok: true; data: IGeneratedCandidates }
+    | { ok: false; code: IAiDailyErrorCode; message: string };
+
+/** 模型选词 + 搜真实歌曲，日推与发现页共用 */
+async function generateCandidates(
+    options: IGenerateOptions,
+): Promise<IGenerateResult> {
+    const { date, extraKnownSignatures, emit = setStatus, moodHint } =
+        options;
     if (!isModelInstalled()) {
-        await fail(
-            date,
-            "MODEL_NOT_INSTALLED",
-            ERROR_MESSAGES.MODEL_NOT_INSTALLED,
-        );
-        return;
+        return {
+            ok: false,
+            code: "MODEL_NOT_INSTALLED",
+            message: ERROR_MESSAGES.MODEL_NOT_INSTALLED,
+        };
     }
     if (MusicSheet.backupSheets().length === 0) {
-        await fail(date, "NOT_READY", ERROR_MESSAGES.NOT_READY);
-        return;
+        return {
+            ok: false,
+            code: "NOT_READY",
+            message: ERROR_MESSAGES.NOT_READY,
+        };
     }
     if (Network.isOffline) {
-        await fail(date, "OFFLINE", ERROR_MESSAGES.OFFLINE);
-        return;
+        return { ok: false, code: "OFFLINE", message: ERROR_MESSAGES.OFFLINE };
     }
     const plugins = pluginManager.getSortedSearchablePlugins("music");
     if (!plugins.length) {
-        await fail(date, "NO_PLUGIN", ERROR_MESSAGES.NO_PLUGIN);
-        return;
+        return {
+            ok: false,
+            code: "NO_PLUGIN",
+            message: ERROR_MESSAGES.NO_PLUGIN,
+        };
     }
     const seeds = buildProfileSeeds();
 
-    // 2. 当日残骸恢复
-    const title = sheetTitleForDate(date);
-    const existingSheet = findSheetByTitle(title);
-    let reuseSheetId: string | null = null;
-    if (existingSheet) {
-        const existingList = MusicSheet.getSortedMusicListBySheetId(
-            existingSheet.id,
-        ).musicList;
-        if (existingList.length > 0) {
-            const record: IAiDailyRecord = {
-                date,
-                sheetId: existingSheet.id,
-                songCount: existingList.length,
-                playlistName: title,
-                description: "",
-                searches: [],
-                ts: Date.now(),
-            };
-            saveRecord(record);
-            store.set(LAST_GENERATED_KEY, date);
-            setStatus({
-                state: "done",
-                date,
-                sheetId: existingSheet.id,
-                songCount: existingList.length,
-                playlistName: title,
-                description: "",
-                source: "stored",
-            });
-            return;
-        }
-        reuseSheetId = existingSheet.id;
-    }
-
-    // 3. 模型初始化
-    setStatus({ state: "generating", stage: "model-init" });
+    emit({ state: "generating", stage: "model-init" });
     const unsubscribe = subscribeLlamaInitProgress(progress => {
-        setStatus({
+        emit({
             state: "generating",
             stage: "model-init",
             progress: Math.max(0, Math.min(1, progress)),
@@ -840,17 +834,15 @@ async function runPipelineInner(date: string): Promise<void> {
     }
     if (!ready) {
         const reason = getLastInitError();
-        await fail(
-            date,
-            "MODEL_UNAVAILABLE",
-            `${ERROR_MESSAGES.MODEL_UNAVAILABLE}${reason ? `（${reason}）` : ""}`,
-        );
-        return;
+        return {
+            ok: false,
+            code: "MODEL_UNAVAILABLE",
+            message: `${ERROR_MESSAGES.MODEL_UNAVAILABLE}${reason ? `（${reason}）` : ""}`,
+        };
     }
 
-    // 4. 生成关键词
-    setStatus({ state: "generating", stage: "thinking" });
-    const { system, user } = buildDailyPrompt(date);
+    emit({ state: "generating", stage: "thinking" });
+    const { system, user } = buildDailyPrompt(date, moodHint);
     const { fullText } = await localCompletion(
         [
             { role: "system", content: system },
@@ -865,16 +857,21 @@ async function runPipelineInner(date: string): Promise<void> {
         typeof parsed.description !== "string" ||
         !Array.isArray(parsed.searches)
     ) {
-        await fail(date, "INVALID_OUTPUT", ERROR_MESSAGES.INVALID_OUTPUT);
-        return;
+        return {
+            ok: false,
+            code: "INVALID_OUTPUT",
+            message: ERROR_MESSAGES.INVALID_OUTPUT,
+        };
     }
     const searches = normalizeSearches(parsed);
     if (!searches.length && !seeds.likedArtists.length) {
-        await fail(date, "INVALID_OUTPUT", ERROR_MESSAGES.INVALID_OUTPUT);
-        return;
+        return {
+            ok: false,
+            code: "INVALID_OUTPUT",
+            message: ERROR_MESSAGES.INVALID_OUTPUT,
+        };
     }
 
-    // 5. 生成候选: 常听歌手主体 + AI 关键词探索位
     const seedArtists = seeds.likedArtists.slice(0, MAX_SEED_ARTISTS);
     const isColdStart = seedArtists.length === 0;
     const explorationPlans = searches.slice(
@@ -887,6 +884,9 @@ async function runPipelineInner(date: string): Promise<void> {
     const sheetPhaseEnabled = sheetPlugins.length > 0;
     const totalSteps =
         seedArtists.length + (sheetPhaseEnabled ? 1 : 0) + explorationPlans.length;
+    const knownSignatures = extraKnownSignatures?.size
+        ? new Set([...seeds.knownSignatures, ...extraKnownSignatures])
+        : seeds.knownSignatures;
     const ctx: ISearchContext = {
         date,
         deadline: Date.now() + TOTAL_BUDGET,
@@ -894,20 +894,20 @@ async function runPipelineInner(date: string): Promise<void> {
         usedSigs: new Set<string>(),
         artistCounts: new Map<string, number>(),
         dislikedArtists: new Set(seeds.dislikedArtists.map(normalizeName)),
-        knownSignatures: seeds.knownSignatures,
+        knownSignatures,
         hits: [],
     };
     let completed = 0;
     const reportStep = () => {
         completed += 1;
-        setStatus({
+        emit({
             state: "generating",
             stage: "searching",
             progress: totalSteps ? completed / totalSteps : 0,
             detail: `${completed}/${totalSteps}`,
         });
     };
-    setStatus({
+    emit({
         state: "generating",
         stage: "searching",
         progress: 0,
@@ -946,14 +946,69 @@ async function runPipelineInner(date: string): Promise<void> {
             reportStep();
         });
     }
-    const hits = ctx.hits;
 
-    if (hits.length < MIN_HITS) {
-        await fail(date, "SEARCH_EMPTY", ERROR_MESSAGES.SEARCH_EMPTY);
-        return;
+    if (ctx.hits.length < MIN_HITS) {
+        return {
+            ok: false,
+            code: "SEARCH_EMPTY",
+            message: ERROR_MESSAGES.SEARCH_EMPTY,
+        };
+    }
+    return {
+        ok: true,
+        data: {
+            hits: ctx.hits,
+            searches,
+            playlistName: parsed.playlistName.trim(),
+            description: parsed.description.trim(),
+        },
+    };
+}
+
+async function runPipelineInner(date: string): Promise<void> {
+    // 1. 当日残骸恢复
+    const title = sheetTitleForDate(date);
+    const existingSheet = findSheetByTitle(title);
+    let reuseSheetId: string | null = null;
+    if (existingSheet) {
+        const existingList = MusicSheet.getSortedMusicListBySheetId(
+            existingSheet.id,
+        ).musicList;
+        if (existingList.length > 0) {
+            const record: IAiDailyRecord = {
+                date,
+                sheetId: existingSheet.id,
+                songCount: existingList.length,
+                playlistName: title,
+                description: "",
+                searches: [],
+                ts: Date.now(),
+            };
+            saveRecord(record);
+            store.set(LAST_GENERATED_KEY, date);
+            setStatus({
+                state: "done",
+                date,
+                sheetId: existingSheet.id,
+                songCount: existingList.length,
+                playlistName: title,
+                description: "",
+                source: "stored",
+            });
+            return;
+        }
+        reuseSheetId = existingSheet.id;
     }
 
-    // 6. 保存歌单
+    // 2. 生成候选: 模型选词 + 常听歌手主体 + 歌单共现 + 关键词探索
+    const generated = await generateCandidates({ date });
+    if (!generated.ok) {
+        await fail(date, generated.code, generated.message);
+        return;
+    }
+    const { hits, searches, playlistName, description } = generated.data;
+
+    // 3. 保存歌单
     setStatus({ state: "generating", stage: "saving" });
     let sheetId = reuseSheetId;
     let created = false;
@@ -987,15 +1042,14 @@ async function runPipelineInner(date: string): Promise<void> {
         return;
     }
 
-    // 7. 落库
-    const playlistName = parsed.playlistName.trim() || title;
-    const description = parsed.description.trim();
+    // 4. 落库
+    const finalName = playlistName || title;
     const degraded = hits.length < DEGRADED_HITS;
     saveRecord({
         date,
         sheetId,
         songCount,
-        playlistName,
+        playlistName: finalName,
         description,
         searches,
         degraded,
@@ -1007,7 +1061,7 @@ async function runPipelineInner(date: string): Promise<void> {
         date,
         sheetId,
         songCount,
-        playlistName,
+        playlistName: finalName,
         description,
         degraded,
         source: "generated",
@@ -1083,4 +1137,88 @@ export async function retry(): Promise<void> {
     }
     store.set(AUTO_ATTEMPT_KEY, date);
     await runPipeline(date);
+}
+
+/** 重新生成今日日推：删除旧记录与歌单后重跑 */
+export async function regenerateToday(): Promise<void> {
+    if (running) {
+        return;
+    }
+    const date = todayStr();
+    const record = getRecordByDate(date);
+    if (record) {
+        await MusicSheet.removeSheet(record.sheetId).catch(() => {});
+        store.set(
+            RECORDS_KEY,
+            safeStringify(getRecords().filter(it => it.date !== date)),
+        );
+    }
+    const existingSheet = findSheetByTitle(sheetTitleForDate(date));
+    if (existingSheet) {
+        await MusicSheet.removeSheet(existingSheet.id).catch(() => {});
+    }
+    store.delete(LAST_GENERATED_KEY);
+    store.set(AUTO_ATTEMPT_KEY, date);
+    setStatus({ state: "idle" });
+    await runPipeline(date);
+}
+
+export class DiscoverBatchError extends Error {
+    code: IAiDailyErrorCode;
+    constructor(code: IAiDailyErrorCode, message: string) {
+        super(message);
+        this.name = "DiscoverBatchError";
+        this.code = code;
+    }
+}
+
+const DISCOVER_STAGE_TEXT: Record<string, string> = {
+    "model-init": "正在准备本地 AI 模型",
+    thinking: "AI 正在挑选新的口味关键词",
+    searching: "正在搜索新歌",
+};
+
+/** 发现页「再来一组」：复用选歌管线，但不保存为日推歌单 */
+export async function generateDiscoverBatch(options: {
+    excludeItems: IMusic.IMusicItem[];
+    onStatus?: (text: string) => void;
+    moodHint?: string;
+}): Promise<IMusic.IMusicItem[]> {
+    if (running) {
+        throw new DiscoverBatchError("UNKNOWN", "正在生成中，请稍候");
+    }
+    running = true;
+    try {
+        const excluded = new Set<string>();
+        options.excludeItems.forEach(item => {
+            const signature = signatureOf(item);
+            if (signature) {
+                excluded.add(signature);
+            }
+        });
+        const result = await generateCandidates({
+            date: todayStr(),
+            extraKnownSignatures: excluded,
+            moodHint: options.moodHint,
+            emit: status => {
+                if (status.state !== "generating" || !options.onStatus) {
+                    return;
+                }
+                let text = DISCOVER_STAGE_TEXT[status.stage] ?? "AI 正在挑歌";
+                if (status.stage === "model-init" && status.progress != null) {
+                    text += ` ${Math.round(status.progress * 100)}%`;
+                }
+                if (status.stage === "searching" && status.detail) {
+                    text += ` ${status.detail}`;
+                }
+                options.onStatus(text);
+            },
+        });
+        if (!result.ok) {
+            throw new DiscoverBatchError(result.code, result.message);
+        }
+        return result.data.hits.map(hit => hit.item);
+    } finally {
+        running = false;
+    }
 }

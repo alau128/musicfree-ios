@@ -1,15 +1,19 @@
-import React, { useState } from "react";
+import React from "react";
 import { View } from "react-native";
 import AlbumCover from "./albumCover";
 import Lyric from "./lyric";
 import useOrientation from "@/hooks/useOrientation";
-import Config from "@/core/appConfig";
 import globalStyle from "@/constants/globalStyle";
 
-export default function Content() {
-    const [tab, selectTab] = useState<"album" | "lyric">(
-        Config.getConfig("basic.musicDetailDefault") || "album",
-    );
+export type MusicDetailTab = "album" | "lyric";
+
+interface IContentProps {
+    tab: MusicDetailTab;
+    onChangeTab: (tab: MusicDetailTab) => void;
+}
+
+export default function Content(props: IContentProps) {
+    const { tab, onChangeTab } = props;
     const orientation = useOrientation();
     const showAlbumCover = tab === "album" || orientation === "horizontal";
 
@@ -17,11 +21,7 @@ export default function Content() {
         if (orientation === "horizontal") {
             return;
         }
-        if (tab === "album") {
-            selectTab("lyric");
-        } else {
-            selectTab("album");
-        }
+        onChangeTab(tab === "album" ? "lyric" : "album");
     };
 
     return (

@@ -107,7 +107,7 @@ interface RouterParams extends RouterParamsBase {
         sheetInfo: IMusic.IMusicSheetItemBase;
     };
     "ai-chat": undefined;
-    "ai-daily": { date?: string } | undefined;
+    "ai-daily": { date?: string; openDeck?: boolean } | undefined;
 }
 
 /** 路由参数Hook */

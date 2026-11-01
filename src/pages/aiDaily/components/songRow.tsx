@@ -1,5 +1,7 @@
+import FastImage from "@/components/base/fastImage";
 import Icon from "@/components/base/icon";
 import ThemeText from "@/components/base/themeText";
+import { ImgAsset } from "@/constants/assetsConst";
 import {
     clearFeedback,
     getFeedbackAction,
@@ -7,9 +9,10 @@ import {
 } from "@/core/aiProfile";
 import MusicSheet, { useFavorite } from "@/core/musicSheet";
 import TrackPlayer, { useCurrentMusic } from "@/core/trackPlayer";
-import useColors from "@/hooks/useColors";
+import htmlPx from "@/utils/htmlPx";
 import { isSameMediaItem } from "@/utils/mediaUtils";
-import rpx from "@/utils/rpx";
+import timeformat from "@/utils/timeformat";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -25,17 +28,19 @@ interface ISongRowProps {
 /** 日推歌曲行: 点击播放 / ❤️ 收藏 / 👎 点踩 (可取消) */
 export default function SongRow(props: ISongRowProps) {
     const { item, index, musicList, fallbackDate } = props;
-    const colors = useColors();
     const favorite = useFavorite(item);
     const currentMusic = useCurrentMusic();
     const [feedback, setFeedback] = useState(() => getFeedbackAction(item));
 
     const isPlaying = isSameMediaItem(currentMusic, item);
     const keyword: string | undefined = item.aiDailyKeyword;
-    const reason: string | undefined = item.aiDailyReason;
-    const note = keyword || reason;
+    const fullReason: string | undefined = item.aiDailyReason;
+    const reason = fullReason
+        ? fullReason.split("·")[0]?.trim()
+        : undefined;
+    const note = reason || keyword;
+    const noteIsAi = !!reason;
     const dailyDate: string = item.aiDailyDate ?? fallbackDate;
-    const secondaryColor = colors.textSecondary;
 
     async function onFavorite() {
         if (favorite) {
@@ -65,48 +70,69 @@ export default function SongRow(props: ISongRowProps) {
             onPress={() =>
                 TrackPlayer.playWithReplacePlayList(item, musicList)
             }>
-            <ThemeText
-                fontSize="description"
-                fontColor="textSecondary"
-                style={styles.index}>
-                {index + 1}
-            </ThemeText>
-            <View style={styles.info}>
+            {isPlaying ? (
+                <Icon
+                    name="motion-play"
+                    size={htmlPx(12)}
+                    color={SCENE_COLORS.lime}
+                    style={styles.idx}
+                />
+            ) : (
+                <ThemeText color={SCENE_COLORS.text3} style={styles.idx}>
+                    {String(index + 1).padStart(2, "0")}
+                </ThemeText>
+            )}
+            <FastImage
+                style={styles.cover}
+                source={item.artwork}
+                placeholderSource={ImgAsset.albumDefault}
+            />
+            <View style={styles.meta}>
                 <ThemeText
-                    fontSize="content"
+                    color={isPlaying ? SCENE_COLORS.lime : SCENE_COLORS.text}
                     numberOfLines={1}
-                    fontColor={isPlaying ? "textHighlight" : "text"}>
+                    style={styles.metaTitle}>
                     {item.title}
                 </ThemeText>
                 <ThemeText
-                    fontSize="description"
-                    fontColor="textSecondary"
-                    numberOfLines={1}>
+                    color={SCENE_COLORS.text3}
+                    numberOfLines={1}
+                    style={styles.metaArtist}>
                     {item.artist}
-                    {note ? ` · ${note}` : ""}
                 </ThemeText>
             </View>
+            {note ? (
+                <View style={[styles.why, noteIsAi ? styles.whyAi : null]}>
+                    <ThemeText
+                        color={
+                            noteIsAi ? SCENE_COLORS.ai : SCENE_COLORS.text3
+                        }
+                        numberOfLines={1}
+                        style={styles.whyText}>
+                        {note}
+                    </ThemeText>
+                </View>
+            ) : null}
+            {item.duration > 0 ? (
+                <ThemeText color={SCENE_COLORS.text3} style={styles.dur}>
+                    {timeformat(item.duration)}
+                </ThemeText>
+            ) : null}
             <Icon
                 name="x-mark"
-                size={rpx(36)}
+                size={htmlPx(16)}
                 color={
-                    feedback === "dislike" ? ACCENT_RED : secondaryColor
+                    feedback === "dislike" ? ACCENT_RED : SCENE_COLORS.text3
                 }
-                style={styles.action}
+                hitSlop={htmlPx(7)}
                 onPress={onDislike}
             />
             <Icon
                 name={favorite ? "heart" : "heart-outline"}
-                size={rpx(36)}
-                color={favorite ? ACCENT_RED : secondaryColor}
-                style={styles.action}
+                size={htmlPx(16)}
+                color={favorite ? ACCENT_RED : SCENE_COLORS.text3}
+                hitSlop={htmlPx(7)}
                 onPress={onFavorite}
-            />
-            <Icon
-                name={isPlaying ? "motion-play" : "play-circle-outline"}
-                size={rpx(40)}
-                color={colors.textHighlight ?? colors.primary}
-                style={styles.action}
             />
         </Pressable>
     );
@@ -116,17 +142,48 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: "row",
         alignItems: "center",
-        paddingHorizontal: rpx(24),
-        paddingVertical: rpx(16),
+        gap: htmlPx(8),
+        paddingVertical: htmlPx(6),
+        paddingHorizontal: htmlPx(7),
+        borderRadius: htmlPx(12),
     },
-    index: {
-        width: rpx(48),
+    idx: {
+        width: htmlPx(14),
+        textAlign: "center",
+        fontSize: htmlPx(9),
     },
-    info: {
+    cover: {
+        width: htmlPx(40),
+        height: htmlPx(40),
+        borderRadius: htmlPx(10),
+    },
+    meta: {
         flex: 1,
-        marginRight: rpx(12),
+        minWidth: 0,
     },
-    action: {
-        marginLeft: rpx(20),
+    metaTitle: {
+        fontSize: htmlPx(10.5),
+        fontWeight: "600",
+    },
+    metaArtist: {
+        marginTop: htmlPx(2),
+        fontSize: htmlPx(8.5),
+    },
+    why: {
+        maxWidth: htmlPx(92),
+        paddingHorizontal: htmlPx(5),
+        paddingVertical: htmlPx(2),
+        borderRadius: htmlPx(5),
+        borderWidth: 1,
+        borderColor: SCENE_COLORS.line,
+    },
+    whyAi: {
+        borderColor: "rgba(183,166,255,0.25)",
+    },
+    whyText: {
+        fontSize: htmlPx(8),
+    },
+    dur: {
+        fontSize: htmlPx(8.5),
     },
 });

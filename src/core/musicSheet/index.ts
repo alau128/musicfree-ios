@@ -515,6 +515,17 @@ function useSheetItem(sheetId: string) {
         musicList: musicListMap.get(sheetId)?.musicList || [],
     });
 
+    const sheetBase = sheetsBase.find(it => it.id === sheetId);
+
+    // 启动时 setup 可能晚于首屏渲染，atom 更新后同步一次基础信息和列表
+    useEffect(() => {
+        setSheetItem(prev => ({
+            ...prev,
+            ...(sheetBase ?? {}),
+            musicList: musicListMap.get(sheetId)?.musicList || [],
+        }));
+    }, [sheetBase, sheetId]);
+
     useEffect(() => {
         const onUpdateMusicList = ({ sheetId: updatedSheetId }) => {
             if (updatedSheetId !== sheetId) {

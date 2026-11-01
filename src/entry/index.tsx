@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import bootstrap from "./bootstrap/bootstrap";
@@ -18,6 +18,9 @@ import { StatusBar } from "react-native";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { routes } from "@/core/router/routes.tsx";
 import ErrorBoundary from "@/components/errorBoundary";
+import SplashOverlay from "./SplashOverlay";
+import LicenseGate from "@/core/license/LicenseGate";
+import { isActivated } from "@/core/license/license";
 
 /**
  * 字体颜色
@@ -31,6 +34,7 @@ const Stack = createNativeStackNavigator<any>();
 
 export default function Pages() {
     const theme = Theme.useTheme();
+    const [activated, setActivated] = useState(isActivated);
 
     return (
         <ErrorBoundary>
@@ -38,30 +42,35 @@ export default function Pages() {
             <ReducedMotionConfig mode={ReduceMotion.Never} />
             <GestureHandlerRootView style={globalStyle.flex1}>
                 <SafeAreaProvider>
-                    <NavigationContainer theme={theme}>
-                        <PageBackground />
-                        <Stack.Navigator
-                            initialRouteName={routes[0].path}
-                            screenOptions={{
-                                headerShown: false,
-                                animation: "slide_from_right",
-                                animationDuration: 100,
-                            }}>
-                            {routes.map(route => (
-                                <Stack.Screen
-                                    key={route.path}
-                                    name={route.path}
-                                    component={route.component}
-                                />
-                            ))}
-                        </Stack.Navigator>
-                        <Panels />
-                        <Dialogs />
-                        <ModelDownloadOverlay />
-                        <Debug />
-                        <ToastBaseComponent />
-                        <PortalHost />
-                    </NavigationContainer>
+                    {activated ? (
+                        <NavigationContainer theme={theme}>
+                            <PageBackground />
+                            <Stack.Navigator
+                                initialRouteName={routes[0].path}
+                                screenOptions={{
+                                    headerShown: false,
+                                    animation: "slide_from_right",
+                                    animationDuration: 100,
+                                }}>
+                                {routes.map(route => (
+                                    <Stack.Screen
+                                        key={route.path}
+                                        name={route.path}
+                                        component={route.component}
+                                    />
+                                ))}
+                            </Stack.Navigator>
+                            <Panels />
+                            <Dialogs />
+                            <ModelDownloadOverlay />
+                            <Debug />
+                            <ToastBaseComponent />
+                            <PortalHost />
+                        </NavigationContainer>
+                    ) : (
+                        <LicenseGate onActivated={() => setActivated(true)} />
+                    )}
+                    <SplashOverlay />
                 </SafeAreaProvider>
             </GestureHandlerRootView>
         </ErrorBoundary>

@@ -1,5 +1,4 @@
 import CheckStorage from "@/components/dialogs/components/checkStorage.tsx";
-import DownloadDialog from "./downloadDialog";
 import EditSheetDetailDialog from "./editSheetDetail";
 import LoadingDialog from "./loadingDialog";
 import MarkdownDialog from "./markdownDialog";
@@ -7,11 +6,12 @@ import RadioDialog from "./radioDialog";
 import SimpleDialog from "./simpleDialog";
 import SubscribePluginDialog from "./subscribePluginDialog";
 import SetScheduleCloseTimeDialog from "./setScheduleCloseTimeDialog";
+import UpdateDialog from "./updateDialog";
 
 const dialogs = {
     SimpleDialog,
     RadioDialog,
-    DownloadDialog,
+    UpdateDialog,
     SubscribePluginDialog,
     LoadingDialog,
     EditSheetDetailDialog,

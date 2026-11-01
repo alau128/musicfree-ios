@@ -101,8 +101,8 @@ export default function Background() {
                     }}
                 />
                 <ThemeCard
-                    preview="#131313"
-                    title={t("themeSettings.darkMode")}
+                    preview="#0E0F12"
+                    title="Mono 暗色"
                     selected={themeSelectedTheme === "p-dark"}
                     onPress={() => {
                         if (themeSelectedTheme !== "p-dark") {

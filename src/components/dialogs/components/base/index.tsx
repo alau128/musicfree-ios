@@ -96,7 +96,13 @@ function Dialog(props: IDialogProps) {
             <TouchableWithoutFeedback
                 style={styles.container}
                 onPress={onDismiss}>
-                <Animated.View style={[styles.container, containerStyle]} />
+                <Animated.View
+                    style={[
+                        styles.container,
+                        containerStyle,
+                        { backgroundColor: colors.mask },
+                    ]}
+                />
             </TouchableWithoutFeedback>
             <Animated.View
                 style={[
@@ -106,6 +112,7 @@ function Dialog(props: IDialogProps) {
                     scaleAnimationStyle,
                     {
                         backgroundColor: colors.backdrop,
+                        borderColor: colors.divider,
                         shadowColor: colors.shadow,
                     },
                 ]}>
@@ -243,11 +250,15 @@ function BottomButton(props: {
                 styles.bottomBtn,
                 {
                     backgroundColor:
-                        type === "normal" ? colors.placeholder : colors.primary,
+                        type === "normal" ? colors.raised : colors.primary,
+                    borderWidth: type === "normal" ? 1 : 0,
+                    borderColor: colors.divider,
                 },
                 style,
             ]}>
-            <ThemeText color={type === "normal" ? undefined : "white"}>
+            <ThemeText
+                color={type === "normal" ? undefined : colors.onPrimary ?? "white"}
+                fontWeight="medium">
                 {text}
             </ThemeText>
         </TouchableOpacity>
@@ -256,12 +267,12 @@ function BottomButton(props: {
 
 const styles = StyleSheet.create({
     bottomBtn: {
-        borderRadius: rpx(8),
+        borderRadius: rpx(26),
         flex: 1,
         flexShrink: 0,
         justifyContent: "center",
         alignItems: "center",
-        height: rpx(72),
+        height: rpx(76),
     },
     backContainer: {
         position: "absolute",
@@ -286,16 +297,17 @@ const styles = StyleSheet.create({
         position: "absolute",
         width: "80%",
         zIndex: 16310,
-        borderRadius: rpx(16),
+        borderRadius: rpx(28),
+        borderWidth: 1,
         backgroundColor: "red",
         shadowOffset: {
             width: 0,
-            height: 2,
+            height: 12,
         },
-        shadowOpacity: 0.5,
-        shadowRadius: 4,
+        shadowOpacity: 0.35,
+        shadowRadius: 28,
 
-        elevation: 5,
+        elevation: 12,
     },
 
     defaultFontStyle: {
@@ -304,27 +316,27 @@ const styles = StyleSheet.create({
 
     /**** title */
     titleContainer: {
-        height: rpx(88),
+        height: rpx(96),
         width: "100%",
         alignItems: "center",
         justifyContent: "center",
         flexDirection: "row",
-        paddingHorizontal: rpx(24),
+        paddingHorizontal: rpx(28),
     },
     /** content */
     contentContainer: {
         width: "100%",
-        paddingHorizontal: rpx(24),
-        paddingVertical: rpx(36),
+        paddingHorizontal: rpx(28),
+        paddingVertical: rpx(30),
     },
     /** actions */
     actionsContainer: {
         width: "100%",
-        height: rpx(88),
+        height: rpx(96),
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "flex-end",
-        paddingHorizontal: rpx(24),
+        paddingHorizontal: rpx(28),
         marginBottom: rpx(12),
         flexWrap: "nowrap",
     },

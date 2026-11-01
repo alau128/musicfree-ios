@@ -188,6 +188,9 @@ class TrackPlayer extends EventEmitter<{
             ReactNativeTrackPlayer.addEventListener(
                 Event.PlaybackActiveTrackChanged,
                 async evt => {
+                    if (this.previewing) {
+                        return;
+                    }
                     if (
                         evt.index === 1 &&
                         evt.lastIndex === 0 &&
@@ -211,6 +214,9 @@ class TrackPlayer extends EventEmitter<{
             ReactNativeTrackPlayer.addEventListener(
                 Event.PlaybackError,
                 async e => {
+                    if (this.previewing) {
+                        return;
+                    }
                     errorLog("播放出错", e.message);
                     // WARNING: 不稳定，报错的时候有可能track已经变到下一首歌去了
                     const currentTrack =
@@ -701,6 +707,136 @@ class TrackPlayer extends EventEmitter<{
             // 修改失败
             return false;
         }
+    }
+
+    /**************** 试听模式 ******************/
+    private previewing = false;
+    private previewToken = 0;
+    private previewBackup: {
+        musicItem: IMusic.IMusicItem | null;
+        position: number;
+        wasPlaying: boolean;
+    } | null = null;
+
+    async playPreview(
+        musicItem: IMusic.IMusicItem,
+        source?: IPlugin.IMediaSourceResult | null,
+    ): Promise<boolean> {
+        const token = ++this.previewToken;
+        if (!this.previewBackup) {
+            let position = 0;
+            let wasPlaying = false;
+            try {
+                const progress = await ReactNativeTrackPlayer.getProgress();
+                position = progress?.position ?? 0;
+                const state = (
+                    await ReactNativeTrackPlayer.getPlaybackState()
+                ).state;
+                wasPlaying = !musicIsPaused(state);
+            } catch {}
+            this.previewBackup = {
+                musicItem: this.currentMusic,
+                position,
+                wasPlaying,
+            };
+        }
+
+        let previewSource = source;
+        if (!previewSource?.url) {
+            try {
+                previewSource = await this.pluginManagerService
+                    .getByMedia(musicItem)
+                    ?.methods.getMediaSource(musicItem, "standard");
+            } catch {}
+        }
+        if (!previewSource?.url) {
+            return false;
+        }
+
+        this.previewing = true;
+        try {
+            await ReactNativeTrackPlayer.setQueue([
+                {
+                    ...musicItem,
+                    ...previewSource,
+                    id: musicItem.id,
+                    platform: musicItem.platform,
+                    artwork: musicItem.artwork,
+                } as Track,
+                this.getFakeNextTrack(),
+            ]);
+            if (token !== this.previewToken) {
+                return false;
+            }
+            await ReactNativeTrackPlayer.play();
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    async pausePreview(): Promise<void> {
+        if (!this.previewing) {
+            return;
+        }
+        await ReactNativeTrackPlayer.pause();
+    }
+
+    async stopPreview(restore = true): Promise<void> {
+        this.previewToken++;
+        const backup = this.previewBackup;
+        this.previewBackup = null;
+        if (!this.previewing) {
+            return;
+        }
+        this.previewing = false;
+        await ReactNativeTrackPlayer.pause();
+
+        if (!restore || !backup) {
+            return;
+        }
+
+        const { musicItem, position, wasPlaying } = backup;
+        if (!musicItem) {
+            await ReactNativeTrackPlayer.reset();
+            return;
+        }
+
+        let track: Track | null = null;
+        try {
+            const source = await this.pluginManagerService
+                .getByMedia(musicItem)
+                ?.methods.getMediaSource(musicItem, this.quality);
+            if (source?.url) {
+                track = {
+                    ...musicItem,
+                    ...source,
+                    id: musicItem.id,
+                    platform: musicItem.platform,
+                    artwork: musicItem.artwork,
+                } as unknown as Track;
+            }
+        } catch {}
+        if (!track && musicItem.url) {
+            track = {
+                ...musicItem,
+                artwork: musicItem.artwork,
+            } as unknown as Track;
+        }
+        if (!track) {
+            await ReactNativeTrackPlayer.reset();
+            return;
+        }
+        try {
+            await ReactNativeTrackPlayer.setQueue([
+                track,
+                this.getFakeNextTrack(),
+            ]);
+            await ReactNativeTrackPlayer.seekTo(position);
+            if (wasPlaying) {
+                await ReactNativeTrackPlayer.play();
+            }
+        } catch {}
     }
 
     async playWithReplacePlayList(

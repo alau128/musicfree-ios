@@ -58,7 +58,8 @@ export default function NavBar() {
                         style.searchBar,
                         {
                             color: colors.text,
-                            backgroundColor: colors.pageBackground,
+                            backgroundColor: colors.placeholder,
+                            borderColor: colors.divider,
                         },
                     ]}
                     accessible
@@ -122,18 +123,19 @@ const style = StyleSheet.create({
         minWidth: rpx(375),
         flex: 1,
         paddingHorizontal: rpx(64),
-        borderRadius: rpx(64),
-        height: rpx(64),
-        maxHeight: rpx(64),
+        borderRadius: rpx(36),
+        borderWidth: 1,
+        height: rpx(72),
+        maxHeight: rpx(72),
         alignItems: "center",
     },
     magnify: {
         position: "absolute",
-        left: rpx(16),
+        left: rpx(20),
         zIndex: 100,
     },
     close: {
         position: "absolute",
-        right: rpx(16),
+        right: rpx(20),
     },
 });

@@ -31,7 +31,11 @@ export function Button(props: {
                 },
                 style,
             ]}>
-            <ThemeText color={type === "normal" ? undefined : "white"}>
+            <ThemeText
+                color={
+                    type === "normal" ? undefined : colors.onPrimary ?? "white"
+                }
+                fontWeight="medium">
                 {text}
             </ThemeText>
         </TouchableOpacity>
@@ -40,10 +44,10 @@ export function Button(props: {
 
 const styles = StyleSheet.create({
     bottomBtn: {
-        borderRadius: rpx(8),
+        borderRadius: rpx(28),
         flexShrink: 0,
         justifyContent: "center",
         alignItems: "center",
-        height: rpx(72),
+        height: rpx(76),
     },
 });

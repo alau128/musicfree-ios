@@ -1,8 +1,8 @@
 import React, { memo } from "react";
 import { StyleSheet, Text } from "react-native";
 import rpx from "@/utils/rpx";
-import useColors from "@/hooks/useColors";
 import { fontSizeConst } from "@/constants/uiConst";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 
 interface ILyricItemComponentProps {
     // 行号
@@ -22,8 +22,6 @@ interface ILyricItemComponentProps {
 function _LyricItemComponent(props: ILyricItemComponentProps) {
     const { light, highlight, text, onLayout, index, fontSize } = props;
 
-    const colors = useColors();
-
     return (
         <Text
             onLayout={({ nativeEvent }) => {
@@ -36,14 +34,7 @@ function _LyricItemComponent(props: ILyricItemComponentProps) {
                 {
                     fontSize: fontSize || fontSizeConst.content,
                 },
-                highlight
-                    ? [
-                        lyricStyles.highlightItem,
-                        {
-                            color: colors.primary,
-                        },
-                    ]
-                    : null,
+                highlight ? lyricStyles.highlightItem : null,
                 light ? lyricStyles.draggingItem : null,
             ]}>
             {text}
@@ -66,6 +57,11 @@ export default LyricItemComponent;
 const lyricStyles = StyleSheet.create({
     highlightItem: {
         opacity: 1,
+        fontWeight: "700",
+        color: SCENE_COLORS.lime,
+        textShadowColor: "rgba(215,255,95,0.24)",
+        textShadowOffset: { width: 0, height: 0 },
+        textShadowRadius: 28,
     },
     item: {
         color: "white",

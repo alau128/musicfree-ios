@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALmusic · 启动页方案</title>
+<style>
+    :root {
+        --ink: #070708;
+        --surface: #101013;
+        --raised: #17171c;
+        --raised-2: #1f1f26;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.14);
+        --text: #f5f5f7;
+        --text-2: #a6a6b0;
+        --text-3: #6e6e78;
+        --lime: #d7ff5f;
+        --lime-ink: #0c0e05;
+        --ai: #b7a6ff;
+        --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+        --shadow-phone: 0 50px 140px rgba(0, 0, 0, 0.72), 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; min-height: 100vh; background: var(--ink); color: var(--text);
+        font-family: var(--font); -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+        content: ""; position: fixed; inset: 0; pointer-events: none;
+        background:
+            radial-gradient(700px 460px at 84% 2%, rgba(183,166,255,.10), transparent 66%),
+            radial-gradient(800px 600px at 2% 36%, rgba(215,255,95,.055), transparent 62%);
+    }
+    button { font: inherit; cursor: pointer; color: inherit; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .page { position: relative; z-index: 1; max-width: 1780px; margin: 0 auto; padding: 38px 44px 70px; }
+
+    .masthead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px; margin-bottom: 10px; }
+    .eyebrow { margin: 0 0 8px; color: var(--lime); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+    .masthead h1 { margin: 0; font-size: 35px; line-height: 1.12; letter-spacing: -.035em; font-weight: 650; }
+    .masthead h1 em { font-style: normal; color: var(--ai); }
+    .masthead p.lede { margin: 12px 0 0; max-width: 760px; color: var(--text-2); font-size: 13px; line-height: 1.75; }
+    .masthead-actions { display: flex; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; padding: 10px 16px; font-size: 12px; font-weight: 600; border: 1px solid var(--line-strong); background: transparent; color: var(--text); }
+    .btn.lime { background: var(--lime); color: var(--lime-ink); border-color: transparent; }
+
+    .stage { display: flex; gap: 38px; align-items: flex-start; overflow-x: auto; padding: 28px 4px 16px; scrollbar-width: thin; }
+    .phone-block { flex: none; width: 390px; }
+    .phone-label { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 12px; font-weight: 600; }
+    .phone-label span { color: var(--text-3); font-weight: 500; }
+    .phone-label i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px var(--lime); }
+    .phone-label.ai i { background: var(--ai); box-shadow: 0 0 12px var(--ai); }
+    .phone-label.pink i { background: #ffb3d1; box-shadow: 0 0 12px #ffb3d1; }
+    .phone-label.glass i { background: #9fd8ff; box-shadow: 0 0 12px #9fd8ff; }
+    .phone-caption { margin: 12px 2px 0; color: var(--text-3); font-size: 10.5px; line-height: 1.7; }
+    .phone-caption b { color: var(--text-2); font-weight: 600; }
+
+    .phone {
+        position: relative; width: 390px; height: 844px; border-radius: 48px;
+        background: var(--ink); border: 1px solid rgba(255,255,255,.14);
+        box-shadow: var(--shadow-phone), inset 0 0 0 2px rgba(0,0,0,.55);
+        display: flex; flex-direction: column; overflow: hidden;
+    }
+    .phone::after { content: ""; position: absolute; inset: 6px; border-radius: 42px; border: 1px solid rgba(255,255,255,.04); pointer-events: none; z-index: 40; }
+    .statusbar { height: 44px; flex: none; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 24px 7px; font-size: 10.5px; font-weight: 600; position: relative; z-index: 30; color: rgba(255,255,255,.9); }
+    .status-icons { display: flex; align-items: center; gap: 5px; }
+    .status-icons svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+    .battery { width: 21px; height: 10px; border: 1px solid rgba(255,255,255,.5); border-radius: 3px; padding: 1px; position: relative; }
+    .battery i { display: block; width: 70%; height: 100%; background: currentColor; border-radius: 1px; }
+    .battery::after { content:""; position:absolute; right:-4px; top:2px; width:2px; height:4px; border-radius:0 1px 1px 0; background: rgba(255,255,255,.45); }
+    .punch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 11px; height: 11px; border-radius: 50%; background: #000; border: 1px solid rgba(255,255,255,.08); z-index: 35; }
+    .gesture { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 118px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.32); z-index: 30; }
+
+    .splash { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+    .mark { fill: none; stroke-linecap: round; stroke-linejoin: round; display: block; }
+    .mark .a { stroke: var(--lime); }
+    .mark .l { stroke: var(--ai); }
+
+    /* shared loader */
+    .loader-track { width: 120px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .loader-bar { width: 44px; height: 2px; border-radius: 2px; background: var(--lime); animation: sweep 1.7s ease-in-out infinite; }
+    @keyframes sweep { 0% { transform: translateX(-52px); } 100% { transform: translateX(128px); } }
+    .tagline { color: var(--text-3); font-size: 10px; letter-spacing: 3px; }
+    .wordmark { display: flex; align-items: baseline; }
+    .wordmark .al { color: var(--lime); font-weight: 800; letter-spacing: -.6px; }
+    .wordmark .music { color: var(--text); font-weight: 700; letter-spacing: -.6px; }
+
+    /* ---------- A · 光晕 ---------- */
+    .a-splash { background: #070708; }
+    .a-halo { position: absolute; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(183,166,255,.10), rgba(215,255,95,.035) 42%, transparent 68%); animation: breathe 4.2s ease-in-out infinite; }
+    .a-halo2 { position: absolute; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(215,255,95,.09), transparent 66%); animation: breathe 4.2s ease-in-out infinite .7s; }
+    @keyframes breathe { 0%,100% { transform: scale(.94); opacity: .65; } 50% { transform: scale(1.06); opacity: 1; } }
+    .a-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; transform: translateY(-28px); }
+    .a-mark { width: 168px; height: 168px; filter: drop-shadow(0 0 26px rgba(215,255,95,.14)) drop-shadow(0 0 40px rgba(183,166,255,.10)); animation: markIn .8s cubic-bezier(.16,1,.3,1) both; }
+    .a-mark .a { stroke-width: 40; }
+    .a-mark .l { stroke-width: 40; }
+    .a-wordmark { margin-top: 6px; font-size: 30px; }
+    .a-tagline { margin-top: 9px; }
+    .a-loader { position: absolute; bottom: 62px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .a-footer { color: #34343a; font-size: 8px; letter-spacing: 2.4px; font-weight: 600; }
+    @keyframes markIn { from { opacity: 0; transform: scale(.9) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+    /* ---------- B · 文字标 ---------- */
+    .b-splash { background: #070708; }
+    .b-bg { position: absolute; inset: 0; background: radial-gradient(320px 220px at 50% 46%, rgba(215,255,95,.045), transparent 70%); }
+    .b-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; transform: translateY(-30px); }
+    .b-mark { width: 64px; height: 64px; margin-bottom: 22px; opacity: .9; }
+    .b-mark .a, .b-mark .l { stroke-width: 52; }
+    .b-wordmark { font-size: 44px; letter-spacing: -1.4px; }
+    .b-divider { width: 1px; height: 28px; background: linear-gradient(to bottom, rgba(255,255,255,.22), transparent); margin: 18px 0 14px; }
+    .b-tagline { font-size: 10.5px; letter-spacing: 4px; }
+    .b-captionline { margin-top: 44px; display: flex; align-items: center; gap: 8px; color: #34343a; font-size: 8px; letter-spacing: 2.4px; }
+    .b-captionline::before, .b-captionline::after { content: ""; width: 26px; height: 1px; background: #26262b; }
+    .b-loader { position: absolute; bottom: 62px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .b-loader .ag { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); animation: dotPulse 1.6s ease-in-out infinite; }
+    @keyframes dotPulse { 0%,100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
+    .b-inner { animation: fadeUp .8s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ---------- C · 轨道 ---------- */
+    .c-splash { background: #070708; }
+    .c-bg { position: absolute; inset: 0; background: radial-gradient(360px 300px at 50% 44%, rgba(183,166,255,.08), transparent 70%); }
+    .c-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; transform: translateY(-28px); }
+    .c-orbit-wrap { position: relative; width: 288px; height: 288px; display: flex; align-items: center; justify-content: center; }
+    .c-orbit { position: absolute; inset: 0; animation: spin 18s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .c-orbit .track { fill: none; stroke: rgba(255,255,255,.07); stroke-width: 1; }
+    .c-orbit .arc { fill: none; stroke: url(#orbitGrad); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 170 736; }
+    .c-orbit .dot { fill: var(--lime); filter: drop-shadow(0 0 8px rgba(215,255,95,.8)); }
+    .c-orbit2 { position: absolute; inset: 36px; border-radius: 50%; border: 1px solid rgba(183,166,255,.12); animation: spin 26s linear infinite reverse; }
+    .c-orbit2::after { content: ""; position: absolute; top: 50%; right: -3px; width: 5px; height: 5px; border-radius: 50%; background: var(--ai); box-shadow: 0 0 10px rgba(183,166,255,.8); }
+    .c-mark { position: relative; z-index: 3; width: 108px; height: 108px; filter: drop-shadow(0 0 22px rgba(215,255,95,.12)); }
+    .c-mark .a, .c-mark .l { stroke-width: 40; }
+    .c-wordmark { margin-top: 10px; font-size: 27px; }
+    .c-tagline { margin-top: 9px; }
+    .c-loader { position: absolute; bottom: 62px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .c-footer { color: #34343a; font-size: 8px; letter-spacing: 2.4px; font-weight: 600; }
+    .c-inner { animation: fadeUp .9s cubic-bezier(.16,1,.3,1) both; }
+
+    /* ---------- D · 编辑感 ---------- */
+    .d-splash { background: #070708; align-items: stretch; justify-content: flex-end; padding: 0 30px; }
+    .d-bg { position: absolute; inset: 0; background:
+        radial-gradient(420px 340px at 88% 6%, rgba(183,166,255,.16), transparent 66%),
+        radial-gradient(420px 380px at 4% 92%, rgba(215,255,95,.08), transparent 66%);
+    }
+    .d-grid { position: absolute; inset: 0; opacity: .30; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px); background-size: 100% 96px; }
+    .d-top { position: absolute; top: 62px; left: 30px; right: 30px; display: flex; align-items: center; justify-content: space-between; color: var(--text-3); font-size: 8px; letter-spacing: 2.6px; font-weight: 600; }
+    .d-top .live { display: inline-flex; align-items: center; gap: 6px; }
+    .d-top .live i { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); animation: dotPulse 1.8s infinite; }
+    .d-mark { position: absolute; top: 150px; left: 30px; width: 244px; height: 244px; filter: drop-shadow(0 26px 50px rgba(0,0,0,.5)); }
+    .d-mark .a, .d-mark .l { stroke-width: 40; }
+    .d-vertical { position: absolute; right: 28px; bottom: 210px; writing-mode: vertical-rl; color: #3a3a41; font-size: 9px; letter-spacing: 6px; font-weight: 600; }
+    .d-bottom { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 82px; animation: fadeUp .9s cubic-bezier(.16,1,.3,1) both; }
+    .d-wordmark { font-size: 38px; }
+    .d-sub { margin-top: 10px; color: var(--text-3); font-size: 10px; letter-spacing: 3.2px; }
+    .d-line { width: 100%; height: 1px; background: linear-gradient(to right, rgba(215,255,95,.55), rgba(255,255,255,.06) 42%, transparent); margin-top: 22px; position: relative; overflow: hidden; }
+    .d-line i { position: absolute; top: 0; left: 0; width: 34%; height: 100%; background: linear-gradient(to right, var(--lime), transparent); animation: dSweep 2.1s ease-in-out infinite; }
+    @keyframes dSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+    .d-meta { margin-top: 12px; display: flex; justify-content: space-between; width: 100%; color: #34343a; font-size: 7.5px; letter-spacing: 2px; }
+
+    /* ---------- E · 玻璃卡 ---------- */
+    .e-splash { background: #070708; }
+    .e-bg { position: absolute; inset: -20%; background:
+        radial-gradient(420px 320px at 24% 16%, rgba(183,166,255,.30), transparent 62%),
+        radial-gradient(480px 360px at 82% 86%, rgba(215,255,95,.14), transparent 64%);
+        filter: blur(12px); animation: aurora 10s ease-in-out infinite alternate;
+    }
+    @keyframes aurora { from { transform: translate(-2%, -1%) scale(1); } to { transform: translate(2%, 2%) scale(1.07); } }
+    .e-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; transform: translateY(-26px); }
+    .e-card { position: relative; width: 200px; height: 200px; border-radius: 46px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); background: linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.025)); box-shadow: 0 30px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.22); backdrop-filter: blur(18px); display: flex; align-items: center; justify-content: center; animation: floatY 5.4s ease-in-out infinite; }
+    .e-card::after { content: ""; position: absolute; top: -40%; left: -80%; width: 60%; height: 180%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); transform: rotate(20deg); animation: shine 6.5s ease-in-out infinite; }
+    @keyframes shine { 0%, 55% { left: -80%; } 90%, 100% { left: 140%; } }
+    @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .e-mark { width: 132px; height: 132px; }
+    .e-wordmark { margin-top: 26px; font-size: 28px; animation: fadeUp .9s cubic-bezier(.16,1,.3,1) both; }
+    .e-tagline { margin-top: 9px; color: var(--text-3); font-size: 9.5px; letter-spacing: 3.4px; }
+    .e-loader { position: absolute; bottom: 62px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .e-footer { color: #34343a; font-size: 8px; letter-spacing: 2.4px; font-weight: 600; }
+
+    /* ---------- F · 声波 ---------- */
+    .f-splash { background: #070708; }
+    .f-bg { position: absolute; inset: 0; background: radial-gradient(330px 240px at 50% 42%, rgba(215,255,95,.06), transparent 70%); }
+    .f-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; transform: translateY(-24px); }
+    .f-mark { width: 126px; height: 126px; filter: drop-shadow(0 0 26px rgba(215,255,95,.14)); }
+    .f-wave { display: flex; align-items: center; gap: 5px; height: 42px; margin-top: 20px; }
+    .f-wave i { width: 4px; border-radius: 3px; background: var(--lime); height: 10px; animation: waveF 1.2s ease-in-out infinite alternate; }
+    .f-wave i:nth-child(2n) { background: var(--ai); animation-delay: .15s; }
+    .f-wave i:nth-child(3n) { animation-delay: .3s; }
+    .f-wave i:nth-child(4n) { animation-delay: .45s; }
+    .f-wave i:nth-child(5n) { animation-delay: .6s; }
+    .f-wave i:nth-child(1) { height: 8px; } .f-wave i:nth-child(2) { height: 22px; }
+    .f-wave i:nth-child(3) { height: 14px; } .f-wave i:nth-child(4) { height: 32px; }
+    .f-wave i:nth-child(5) { height: 20px; } .f-wave i:nth-child(6) { height: 38px; }
+    .f-wave i:nth-child(7) { height: 24px; } .f-wave i:nth-child(8) { height: 16px; }
+    .f-wave i:nth-child(9) { height: 10px; }
+    @keyframes waveF { from { transform: scaleY(.45); opacity: .55; } to { transform: scaleY(1.15); opacity: 1; } }
+    .f-wordmark { margin-top: 22px; font-size: 28px; }
+    .f-tagline { margin-top: 9px; color: var(--text-3); font-size: 9.5px; letter-spacing: 3.2px; }
+    .f-loader { position: absolute; bottom: 62px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .f-footer { color: #34343a; font-size: 8px; letter-spacing: 2.4px; font-weight: 600; }
+
+    /* ---------- G · 磁贴 ---------- */
+    .g-splash { background: #070708; }
+    .g-bg { position: absolute; inset: 0; background: radial-gradient(360px 280px at 50% 42%, rgba(183,166,255,.07), transparent 70%); }
+    .g-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; transform: translateY(-20px); }
+    .g-grid { display: grid; grid-template-columns: repeat(3, 72px); gap: 10px; animation: fadeUp .9s cubic-bezier(.16,1,.3,1) both; }
+    .g-tile { width: 72px; height: 72px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.025); display: flex; align-items: center; justify-content: center; color: var(--text-3); }
+    .g-tile svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .g-center { border-color: rgba(215,255,95,.30); background: rgba(215,255,95,.045); }
+    .g-center .mark { width: 48px; height: 48px; }
+    .g-lime { background: var(--lime); border-color: transparent; color: var(--lime-ink); animation: limePulse 2.6s ease-in-out infinite; }
+    @keyframes limePulse { 0%,100% { box-shadow: 0 0 0 rgba(215,255,95,0); } 50% { box-shadow: 0 0 26px rgba(215,255,95,.18); } }
+    .g-wordmark { margin-top: 24px; font-size: 26px; }
+    .g-tagline { margin-top: 8px; color: var(--text-3); font-size: 9.5px; letter-spacing: 3.2px; }
+    .g-loader { position: absolute; bottom: 62px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .g-footer { color: #34343a; font-size: 8px; letter-spacing: 2.4px; font-weight: 600; }
+
+    /* ---------- H · 地平线 ---------- */
+    .h-splash { background: #070708; }
+    .h-bg { position: absolute; inset: 0; background:
+        radial-gradient(520px 260px at 50% 22%, rgba(183,166,255,.16), transparent 66%),
+        radial-gradient(420px 220px at 50% 52%, rgba(215,255,95,.08), transparent 70%);
+    }
+    .h-horizon { position: absolute; left: 0; right: 0; top: 52%; height: 1px; background: linear-gradient(90deg, transparent, rgba(215,255,95,.65) 34%, rgba(183,166,255,.55) 68%, transparent); box-shadow: 0 0 26px rgba(215,255,95,.18); }
+    .h-floor { position: absolute; left: 0; right: 0; top: 52%; bottom: 0; background-image: radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px); background-size: 22px 22px; opacity: .5; mask-image: linear-gradient(to bottom, rgba(0,0,0,.9), transparent 82%); }
+    .h-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 100%; transform: translateY(-6px); }
+    .h-mark-wrap { position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 84px; }
+    .h-glow { position: absolute; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(215,255,95,.16), transparent 66%); animation: breathe 4.6s ease-in-out infinite; }
+    .h-mark { position: relative; width: 154px; height: 154px; filter: drop-shadow(0 0 30px rgba(215,255,95,.16)); animation: floatY 6.2s ease-in-out infinite; }
+    .h-wordmark { font-size: 28px; }
+    .h-tagline { margin-top: 9px; color: var(--text-3); font-size: 9.5px; letter-spacing: 3.2px; }
+    .h-loader { position: absolute; bottom: 62px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .h-footer { color: #34343a; font-size: 8px; letter-spacing: 2.4px; font-weight: 600; }
+
+    /* pause animations */
+    body.paused .splash * { animation-play-state: paused !important; }
+
+    .row-head { display: flex; align-items: baseline; gap: 12px; margin: 26px 2px 0; }
+    .row-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .row-head span { color: var(--text-3); font-size: 10.5px; }
+    .row-head .line { flex: 1; height: 1px; background: var(--line); align-self: center; }
+
+    .notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 34px; }
+    .note-card { border: 1px solid var(--line); border-radius: 16px; background: rgba(16,16,19,.6); padding: 16px; }
+    .note-card .n { color: var(--lime); font-size: 9px; letter-spacing: .18em; font-weight: 700; }
+    .note-card h4 { margin: 7px 0 6px; font-size: 13px; letter-spacing: -.02em; }
+    .note-card p { margin: 0; color: var(--text-3); font-size: 10.5px; line-height: 1.7; }
+    .note-card p b { color: var(--text-2); font-weight: 600; }
+    .rules { margin-top: 22px; border: 1px solid var(--line); border-radius: 18px; background: rgba(16,16,19,.5); padding: 18px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 30px; }
+    .rules p { margin: 0; color: var(--text-2); font-size: 11px; line-height: 1.75; }
+    .rules p b { color: var(--text); }
+    .rules .eyebrow { grid-column: 1 / -1; margin-bottom: 2px; }
+    .hint { margin-top: 14px; color: var(--text-3); font-size: 10px; }
+    @media (max-width: 900px) {
+        .page { padding: 26px 18px 50px; }
+        .masthead h1 { font-size: 26px; }
+        .stage { gap: 24px; }
+        .notes { grid-template-columns: 1fr 1fr; }
+        .rules { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+    <symbol id="mark-al" viewBox="0 0 512 512">
+        <path d="M96 392L186 136L276 392" fill="none" stroke="#D7FF5F" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M128 304L244 304" fill="none" stroke="#D7FF5F" stroke-width="36" stroke-linecap="round" />
+        <path d="M328 136L328 392L412 392" fill="none" stroke="#B7A6FF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 18v-3M9 18v-6M14 18V8M19 18V5"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 9.5a13 13 0 0 1 16 0"/><path d="M7 13a9 9 0 0 1 10 0"/><path d="M10 16.5a4.5 4.5 0 0 1 4 0"/><circle cx="12" cy="19.5" r="1"/></symbol>
+</svg>
+
+<div class="page">
+    <header class="masthead">
+        <div>
+            <p class="eyebrow">ALMUSIC · SPLASH CONCEPTS</p>
+            <h1>启动页 · 八个方向</h1>
+            <p class="lede">全部基于现有 AL Monogram 和 Mono Lime，不改应用内其它地方。每个方向都说明原生层与 RN 启动层各自负责什么，选定后只替换启动页。</p>
+        </div>
+        <div class="masthead-actions">
+            <button class="btn" id="pauseBtn">暂停动效</button>
+        </div>
+    </header>
+
+    <main class="stage">
+        <!-- A -->
+        <section class="phone-block">
+            <div class="phone-label"><i></i>方案 A · 光晕 <span>Monogram Glow</span></div>
+            <div class="phone">
+                <div class="statusbar"><span>22:45</span><div class="status-icons"><svg><use href="#i-signal"/></svg><svg><use href="#i-wifi"/></svg><span class="battery"><i></i></span></div></div>
+                <div class="punch"></div>
+                <div class="splash a-splash">
+                    <div class="a-halo"></div>
+                    <div class="a-halo2"></div>
+                    <div class="a-inner">
+                        <svg class="mark a-mark" viewBox="0 0 512 512"><use href="#mark-al"/></svg>
+                        <div class="wordmark a-wordmark"><span class="al">AL</span><span class="music">music</span></div>
+                        <div class="tagline a-tagline">本地 AI · 只属于你</div>
+                    </div>
+                    <div class="a-loader">
+                        <div class="loader-track"><div class="loader-bar"></div></div>
+                        <div class="a-footer">LOCAL-FIRST MUSIC</div>
+                    </div>
+                </div>
+                <div class="gesture"></div>
+            </div>
+            <div class="phone-caption"><b>A：</b>最稳的一版，发光字母 + 呼吸光晕。原生层只放 Monogram，文字与进度线由 RN 启动层渲染，过渡最自然。</div>
+        </section>
+
+        <!-- B -->
+        <section class="phone-block">
+            <div class="phone-label ai"><i></i>方案 B · 文字标 <span>Wordmark</span></div>
+            <div class="phone">
+                <div class="statusbar"><span>22:45</span><div class="status-icons"><svg><use href="#i-signal"/></svg><svg><use href="#i-wifi"/></svg><span class="battery"><i></i></span></div></div>
+                <div class="punch"></div>
+                <div class="splash b-splash">
+                    <div class="b-bg"></div>
+                    <div class="b-inner">
+                        <svg class="mark b-mark" viewBox="0 0 512 512"><use href="#mark-al"/></svg>
+                        <div class="wordmark b-wordmark"><span class="al">AL</span><span class="music">music</span></div>
+                        <div class="b-divider"></div>
+                        <div class="tagline b-tagline">LOCAL AI · 只属于你</div>
+                        <div class="b-captionline">MUSIC PLAYER</div>
+                    </div>
+                    <div class="b-loader">
+                        <div class="ag"></div>
+                        <div class="a-footer">ALMUSIC</div>
+                    </div>
+                </div>
+                <div class="gesture"></div>
+            </div>
+            <div class="phone-caption"><b>B：</b>字标当主角，极简、更像品牌海报。原生层用缩小版 Monogram，字标在 RN 层出现，适合想要“安静、贵一点”的启动页。</div>
+        </section>
+
+        <!-- C -->
+        <section class="phone-block">
+            <div class="phone-label pink"><i></i>方案 C · 轨道 <span>Orbit / Vinyl</span></div>
+            <div class="phone">
+                <div class="statusbar"><span>22:45</span><div class="status-icons"><svg><use href="#i-signal"/></svg><svg><use href="#i-wifi"/></svg><span class="battery"><i></i></span></div></div>
+                <div class="punch"></div>
+                <div class="splash c-splash">
+                    <div class="c-bg"></div>
+                    <div class="c-inner">
+                        <div class="c-orbit-wrap">
+                            <svg class="c-orbit" viewBox="0 0 288 288">
+                                <defs>
+                                    <linearGradient id="orbitGrad" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0" stop-color="#D7FF5F"/>
+                                        <stop offset="1" stop-color="#B7A6FF"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle class="track" cx="144" cy="144" r="136"/>
+                                <circle class="arc" cx="144" cy="144" r="136"/>
+                                <circle class="dot" cx="144" cy="8" r="4"/>
+                            </svg>
+                            <div class="c-orbit2"></div>
+                            <svg class="mark c-mark" viewBox="0 0 512 512"><use href="#mark-al"/></svg>
+                        </div>
+                        <div class="wordmark c-wordmark"><span class="al">AL</span><span class="music">music</span></div>
+                        <div class="tagline c-tagline">无限听 · 一直在</div>
+                    </div>
+                    <div class="c-loader">
+                        <div class="loader-track"><div class="loader-bar"></div></div>
+                        <div class="c-footer">LOCAL AI · ALWAYS ON</div>
+                    </div>
+                </div>
+                <div class="gesture"></div>
+            </div>
+            <div class="phone-caption"><b>C：</b>把 Monogram 放进唱片轨道，一条弧光缓慢旋转；最音乐、也最像“无限听”。原生层仍是 Monogram，轨道动画在 RN 层。</div>
+        </section>
+
+        <!-- D -->
+        <section class="phone-block">
+            <div class="phone-label glass"><i></i>方案 D · 编辑感 <span>Editorial</span></div>
+            <div class="phone">
+                <div class="statusbar"><span>22:45</span><div class="status-icons"><svg><use href="#i-signal"/></svg><svg><use href="#i-wifi"/></svg><span class="battery"><i></i></span></div></div>
+                <div class="punch"></div>
+                <div class="splash d-splash">
+                    <div class="d-bg"></div>
+                    <div class="d-grid"></div>
+                    <div class="d-top"><span>ALMUSIC / 01</span><span class="live"><i></i>LOCAL AI</span></div>
+                    <svg class="mark d-mark" viewBox="0 0 512 512"><use href="#mark-al"/></svg>
+                    <div class="d-vertical">PRIVATE · LOCAL · YOURS</div>
+                    <div class="d-bottom">
+                        <div class="wordmark d-wordmark"><span class="al">AL</span><span class="music">music</span></div>
+                        <div class="d-sub">本地 AI 音乐 · 不上传你的歌</div>
+                        <div class="d-line"><i></i></div>
+                        <div class="d-meta"><span>NO ACCOUNT</span><span>NO ADS</span><span>0 CLOUD</span></div>
+                    </div>
+                </div>
+                <div class="gesture"></div>
+            </div>
+            <div class="phone-caption"><b>D：</b>左对齐、留白、网格和竖排小字，偏杂志封面。把 Monogram 当主视觉，品牌感最强，也最不像“普通 App 启动页”。</div>
+        </section>
+    </main>
+
+    <div class="row-head"><h2>更多方向</h2><span>E 玻璃卡 / F 声波 / G 磁贴 / H 地平线</span><div class="line"></div></div>
+    <main class="stage">
+        <!-- E -->
+        <section class="phone-block">
+            <div class="phone-label glass"><i></i>方案 E · 玻璃卡 <span>Aurora Glass</span></div>
+            <div class="phone">
+                <div class="statusbar"><span>22:45</span><div class="status-icons"><svg><use href="#i-signal"/></svg><svg><use href="#i-wifi"/></svg><span class="battery"><i></i></span></div></div>
+                <div class="punch"></div>
+                <div class="splash e-splash">
+                    <div class="e-bg"></div>
+                    <div class="e-inner">
+                        <div class="e-card">
+                            <svg class="mark e-mark" viewBox="0 0 512 512"><use href="#mark-al"/></svg>
+                        </div>
+                        <div class="wordmark e-wordmark"><span class="al">AL</span><span class="music">music</span></div>
+                        <div class="tagline e-tagline">LOCAL AI · 只属于你</div>
+                    </div>
+                    <div class="e-loader">
+                        <div class="loader-track"><div class="loader-bar"></div></div>
+                        <div class="e-footer">PRIVATE · NO ACCOUNT</div>
+                    </div>
+                </div>
+                <div class="gesture"></div>
+            </div>
+            <div class="phone-caption"><b>E：</b>极光背景里一块磨砂玻璃卡托住 Monogram，偏产品发布会气质。RN 端没有 blur 库时用半透明卡面 + 斜向高光模拟，效果接近。</div>
+        </section>
+
+        <!-- F -->
+        <section class="phone-block">
+            <div class="phone-label"><i></i>方案 F · 声波 <span>Waveform</span></div>
+            <div class="phone">
+                <div class="statusbar"><span>22:45</span><div class="status-icons"><svg><use href="#i-signal"/></svg><svg><use href="#i-wifi"/></svg><span class="battery"><i></i></span></div></div>
+                <div class="punch"></div>
+                <div class="splash f-splash">
+                    <div class="f-bg"></div>
+                    <div class="f-inner">
+                        <svg class="mark f-mark" viewBox="0 0 512 512"><use href="#mark-al"/></svg>
+                        <div class="f-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        <div class="wordmark f-wordmark"><span class="al">AL</span><span class="music">music</span></div>
+                        <div class="tagline f-tagline">把此刻的声音加载出来</div>
+                    </div>
+                    <div class="f-loader">
+                        <div class="loader-track"><div class="loader-bar"></div></div>
+                        <div class="f-footer">ALMUSIC · NOW LOADING</div>
+                    </div>
+                </div>
+                <div class="gesture"></div>
+            </div>
+            <div class="phone-caption"><b>F：</b>Monogram 下接一段跳动的声波，最直白地表达“音乐”。动效只有 scaleY/opacity，开销小；喜欢“正在播放”的感觉可以选它。</div>
+        </section>
+
+        <!-- G -->
+        <section class="phone-block">
+            <div class="phone-label ai"><i></i>方案 G · 磁贴 <span>Mono Tiles</span></div>
+            <div class="phone">
+                <div class="statusbar"><span>22:45</span><div class="status-icons"><svg><use href="#i-signal"/></svg><svg><use href="#i-wifi"/></svg><span class="battery"><i></i></span></div></div>
+                <div class="punch"></div>
+                <div class="splash g-splash">
+                    <div class="g-bg"></div>
+                    <div class="g-inner">
+                        <div class="g-grid">
+                            <div class="g-tile"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.2 5.2 5.2 0 0 1 21.3 11c-1.8 4.4-9.3 9-9.3 9z"/></svg></div>
+                            <div class="g-tile"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></div>
+                            <div class="g-tile g-lime"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></svg></div>
+                            <div class="g-tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></div>
+                            <div class="g-tile g-center"><svg class="mark" viewBox="0 0 512 512"><use href="#mark-al"/></svg></div>
+                            <div class="g-tile"><svg viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7"/><path d="M18 8v9.2a2.4 2.4 0 1 1-2-2.4"/></svg></div>
+                            <div class="g-tile"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M19.5 19.5l-3.4-3.4"/></svg></div>
+                            <div class="g-tile"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8L12 3z"/></svg></div>
+                            <div class="g-tile"><svg viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9z"/></svg></div>
+                        </div>
+                        <div class="wordmark g-wordmark"><span class="al">AL</span><span class="music">music</span></div>
+                        <div class="tagline g-tagline">你的歌 · 你的口味 · 只在本机</div>
+                    </div>
+                    <div class="g-loader">
+                        <div class="loader-track"><div class="loader-bar"></div></div>
+                        <div class="g-footer">LOCAL LIBRARY</div>
+                    </div>
+                </div>
+                <div class="gesture"></div>
+            </div>
+            <div class="phone-caption"><b>G：</b>九宫格磁贴对应首页的模块与本地音乐库，中心放 Monogram，一块柠檬绿磁贴做呼吸强调。最有“产品系统”感，但比前几版更满。</div>
+        </section>
+
+        <!-- H -->
+        <section class="phone-block">
+            <div class="phone-label pink"><i></i>方案 H · 地平线 <span>First Light</span></div>
+            <div class="phone">
+                <div class="statusbar"><span>22:45</span><div class="status-icons"><svg><use href="#i-signal"/></svg><svg><use href="#i-wifi"/></svg><span class="battery"><i></i></span></div></div>
+                <div class="punch"></div>
+                <div class="splash h-splash">
+                    <div class="h-bg"></div>
+                    <div class="h-horizon"></div>
+                    <div class="h-floor"></div>
+                    <div class="h-inner">
+                        <div class="h-mark-wrap">
+                            <div class="h-glow"></div>
+                            <svg class="mark h-mark" viewBox="0 0 512 512"><use href="#mark-al"/></svg>
+                        </div>
+                        <div class="wordmark h-wordmark"><span class="al">AL</span><span class="music">music</span></div>
+                        <div class="tagline h-tagline">第一束光 · 第一首歌</div>
+                    </div>
+                    <div class="h-loader">
+                        <div class="loader-track"><div class="loader-bar"></div></div>
+                        <div class="h-footer">LOCAL AI · FIRST LIGHT</div>
+                    </div>
+                </div>
+                <div class="gesture"></div>
+            </div>
+            <div class="phone-caption"><b>H：</b>Monogram 像一轮日出停在地平线上，下面是点阵地面。构图最简洁、也最有记忆点；实现成本最低（渐变线 + 点阵 + 一个光晕）。</div>
+        </section>
+    </main>
+
+    <section class="notes">
+        <div class="note-card"><div class="n">01 / NATIVE</div><h4>原生层只能放图标</h4><p>Android 12+ 的系统启动页只显示一个图标（圆形遮罩）和背景色；字标、进度线、光晕都要在 <b>RN 启动层</b> 里出现。四版原生层可以统一用同一个 Monogram。</p></div>
+        <div class="note-card"><div class="n">02 / HANDOFF</div><h4>无缝衔接</h4><p>RN 层第一帧显示后立刻隐藏原生 splash；两者背景同为 <b>#070708</b>，图标位置一致，用户不会看到闪白或跳位。</p></div>
+        <div class="note-card"><div class="n">03 / MOTION</div><h4>轻动效</h4><p>A 呼吸光晕 · B 字标上浮和圆点 · C 轨道旋转 · D 底部光扫。全部是低开销的 transform/opacity 动画，不动画布局，也不影响启动速度。</p></div>
+        <div class="note-card"><div class="n">04 / SCOPE</div><h4>只改启动页</h4><p>本次不会动首页、日推、播放器或任何功能；选定一版后只替换原生图标、RN SplashOverlay 和 iOS LaunchScreen。</p></div>
+    </section>
+
+    <div class="rules">
+        <p class="eyebrow">IMPLEMENTATION</p>
+        <p><b>A 光晕：</b>原生 Monogram + RN 层两层 radial 光晕（CSS 版用渐变圆，RN 用低透明度圆或预渲染光晕图），呼吸 scale 0.94→1.06。</p>
+        <p><b>B 文字标：</b>原生小 Monogram；RN 层 ALmusic 字标上浮 14px，副标和竖线淡入；底部圆点呼吸。</p>
+        <p><b>C 轨道：</b>原生 Monogram；RN 层用两根旋转环（SVG/canvas 或 transform 圆环），外环 18s、内环 26s 反向。</p>
+        <p><b>D 编辑感：</b>原生 Monogram 保持居中；RN 层改为左对齐排版，大 Monogram + 网格 + 竖排文案；进场时字标和线从下往上淡入。</p>
+        <p><b>E 玻璃卡：</b>原生 Monogram；RN 层用半透明渐变卡面 + 斜向高光（项目目前没有 blur 库，不新增原生依赖）+ 缓慢漂浮。</p>
+        <p><b>F 声波：</b>原生 Monogram；RN 层 9 根 4px 声波条 scaleY 循环，柠檬绿/淡紫交替；字标和底部加载线沿用。</p>
+        <p><b>G 磁贴：</b>原生 Monogram；RN 层 3×3 磁贴（收藏/音符/播放/时钟/队列/搜索/AI/文件夹 + 中心 Monogram），一块柠檬绿磁贴呼吸。</p>
+        <p><b>H 地平线：</b>原生 Monogram；RN 层渐变地平线 + 点阵地面 + Monogram 光晕，实现最简单，动画只有呼吸和漂浮。</p>
+    </div>
+
+    <p class="hint">右上「暂停动效」可以静态看八版的构图；选定后我只把那一版接回现有 SplashOverlay，其它地方不动。</p>
+</div>
+
+<script>
+    (function () {
+        var paused = false;
+        var btn = document.getElementById('pauseBtn');
+        btn.addEventListener('click', function () {
+            paused = !paused;
+            document.body.classList.toggle('paused', paused);
+            btn.textContent = paused ? '继续动效' : '暂停动效';
+        });
+    })();
+</script>
+</body>
+</html>

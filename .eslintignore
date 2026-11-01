@@ -1,1 +1,5 @@
 src/lib/*
+# 临时脚本与训练工程（git 忽略目录，不参与 lint）
+tmp/
+.ai-train/
+design/

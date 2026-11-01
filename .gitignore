@@ -98,3 +98,6 @@ local-repo/
 .bundle/
 .adb/
 .plugin-check/
+
+# 离线授权（内含授权码 HMAC 密钥，不入库）
+src/core/license/

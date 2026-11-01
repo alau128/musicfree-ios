@@ -11,6 +11,12 @@ export interface CustomizedColors extends IColors {
     textSecondary?: string;
     /** 高亮文本颜色，也就是主色调 */
     textHighlight?: string;
+    /** 主色按钮上的文字/图标颜色 */
+    onPrimary?: string;
+    /** 基础表面 */
+    surface?: string;
+    /** 抬起表面 */
+    raised?: string;
     /** 页面背景 */
     pageBackground?: string;
     /** 阴影 */
@@ -31,6 +37,12 @@ export interface CustomizedColors extends IColors {
     placeholder?: string;
     /** 弹窗、浮层、菜单背景色 */
     backdrop?: string;
+    /** 遮罩色 */
+    mask?: string;
+    /** 成功/危险/信息色 */
+    success?: string;
+    danger?: string;
+    info?: string;
     /** 卡片背景色 */
     card: string;
     /** paneltabbar 背景色 */

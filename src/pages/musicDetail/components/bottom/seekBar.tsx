@@ -1,20 +1,10 @@
 import React, { useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import rpx from "@/utils/rpx";
+import htmlPx from "@/utils/htmlPx";
 import Slider from "@react-native-community/slider";
 import timeformat from "@/utils/timeformat";
-import { fontSizeConst } from "@/constants/uiConst";
 import TrackPlayer, { useProgress } from "@/core/trackPlayer";
-
-interface ITimeLabelProps {
-    time: number;
-}
-
-function TimeLabel(props: ITimeLabelProps) {
-    return (
-        <Text style={style.text}>{timeformat(Math.max(props.time, 0))}</Text>
-    );
-}
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 
 export default function SeekBar() {
     const progress = useProgress(1000);
@@ -22,13 +12,12 @@ export default function SeekBar() {
     const slidingRef = useRef(false);
 
     return (
-        <View style={style.wrapper}>
-            <TimeLabel time={tmpProgress ?? progress.position} />
+        <View style={styles.wrapper}>
             <Slider
-                style={style.slider}
-                minimumTrackTintColor={"#cccccc"}
-                maximumTrackTintColor={"#999999"}
-                thumbTintColor={"#dddddd"}
+                style={styles.slider}
+                minimumTrackTintColor={SCENE_COLORS.lime}
+                maximumTrackTintColor="rgba(255,255,255,0.10)"
+                thumbTintColor={SCENE_COLORS.lime}
                 minimumValue={0}
                 maximumValue={progress.duration}
                 onSlidingStart={() => {
@@ -49,26 +38,36 @@ export default function SeekBar() {
                 }}
                 value={progress.position}
             />
-            <TimeLabel time={progress.duration} />
+            <View style={styles.times}>
+                <Text style={styles.text}>
+                    {timeformat(Math.max(tmpProgress ?? progress.position, 0))}
+                </Text>
+                <Text style={styles.text}>
+                    {timeformat(progress.duration)}
+                </Text>
+            </View>
         </View>
     );
 }
 
-const style = StyleSheet.create({
+const styles = StyleSheet.create({
     wrapper: {
         width: "100%",
-        height: rpx(40),
-        justifyContent: "center",
-        alignItems: "center",
-        flexDirection: "row",
+        marginTop: htmlPx(10),
     },
     slider: {
-        width: "73%",
-        height: rpx(40),
+        width: "100%",
+        height: htmlPx(28),
+    },
+    times: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingHorizontal: htmlPx(6),
+        marginTop: htmlPx(6),
     },
     text: {
-        fontSize: fontSizeConst.description,
+        fontSize: htmlPx(8.5),
         includeFontPadding: false,
-        color: "#cccccc",
+        color: SCENE_COLORS.text3,
     },
 });

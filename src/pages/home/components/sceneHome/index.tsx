@@ -1,0 +1,590 @@
+import React, { useMemo } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { useAtomValue } from "jotai";
+import LinearGradient from "react-native-linear-gradient";
+
+import FastImage from "@/components/base/fastImage";
+import Icon, { IIconName } from "@/components/base/icon";
+import ThemeText from "@/components/base/themeText";
+import { ImgAsset } from "@/constants/assetsConst";
+import { useMusicHistory } from "@/core/musicHistory";
+import {
+    modelStatusAtom,
+    openModelSetup,
+} from "@/core/model/modelManager";
+import MusicSheet, { useSheetsBase, useStarredSheets } from "@/core/musicSheet";
+import { ROUTE_PATH, useNavigate } from "@/core/router";
+import {
+    aiDailyStatusAtom,
+    getLatestRecord,
+    retry,
+} from "@/pages/aiDaily/aiDailyService";
+import { confirmRegenerateToday } from "@/pages/aiDaily/regenerate";
+import htmlPx from "@/utils/htmlPx";
+import HomePluginSections from "./pluginSections";
+import { SCENE_COLORS } from "./palette";
+import DailyScene from "./scenes";
+
+const WEEK_NAMES = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+function isAiDailySheetTitle(title?: string) {
+    return !!title?.startsWith("AI日推 ");
+}
+
+function formatOverline() {
+    const now = new Date();
+    const hour = `${now.getHours()}`.padStart(2, "0");
+    const minute = `${now.getMinutes()}`.padStart(2, "0");
+    return `${WEEK_NAMES[now.getDay()]} · ${hour}:${minute}`;
+}
+
+function greeting() {
+    const hour = new Date().getHours();
+    if (hour < 6) {
+        return "夜深了，想听什么？";
+    }
+    if (hour < 12) {
+        return "早上好，想听什么？";
+    }
+    if (hour < 18) {
+        return "下午好，想听什么？";
+    }
+    return "此刻，想听什么？";
+}
+
+interface IRailCardProps {
+    title: string;
+    subtitle: string;
+    badge?: string;
+    uri?: string;
+    icon?: IIconName;
+    accent?: string;
+    artBg?: string;
+    artGradient?: string[];
+    onPress: () => void;
+}
+
+function RailCard(props: IRailCardProps) {
+    const {
+        title,
+        subtitle,
+        badge,
+        uri,
+        icon,
+        accent = SCENE_COLORS.text2,
+        artBg = SCENE_COLORS.raised,
+        artGradient,
+        onPress,
+    } = props;
+
+    return (
+        <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${title}，${subtitle}`}
+            onPress={onPress}
+            style={styles.railCard}>
+            <View style={[styles.railArt, { backgroundColor: artBg }]}>
+                {uri ? (
+                    <FastImage
+                        style={styles.railArtImage}
+                        source={uri}
+                        placeholderSource={ImgAsset.albumDefault}
+                    />
+                ) : (
+                    <>
+                        {artGradient ? (
+                            <LinearGradient
+                                colors={artGradient}
+                                start={{ x: 0.2, y: 0.1 }}
+                                end={{ x: 0.9, y: 1 }}
+                                style={StyleSheet.absoluteFillObject}
+                            />
+                        ) : null}
+                        <Icon
+                            name={icon ?? "musical-note"}
+                            size={htmlPx(24)}
+                            color={accent}
+                        />
+                    </>
+                )}
+                {badge ? (
+                    <View style={styles.railBadge}>
+                        <ThemeText
+                            color={SCENE_COLORS.text}
+                            numberOfLines={1}
+                            style={styles.railBadgeText}>
+                            {badge}
+                        </ThemeText>
+                    </View>
+                ) : null}
+            </View>
+            <ThemeText
+                fontSize="description"
+                fontWeight="semibold"
+                color={SCENE_COLORS.text}
+                numberOfLines={1}
+                style={styles.railTitle}>
+                {title}
+            </ThemeText>
+            <ThemeText
+                fontSize="tag"
+                color={SCENE_COLORS.text3}
+                numberOfLines={1}
+                style={styles.railSubtitle}>
+                {subtitle}
+            </ThemeText>
+        </Pressable>
+    );
+}
+
+export default function SceneHome() {
+    const navigation = useNavigation<any>();
+    const navigate = useNavigate();
+    const allSheets = useSheetsBase();
+    const starredSheets = useStarredSheets();
+    const history = useMusicHistory();
+    const dailyStatus = useAtomValue(aiDailyStatusAtom);
+    const modelStatus = useAtomValue(modelStatusAtom);
+
+    const modelReady = modelStatus.setup === "installed";
+    const latestRecord = getLatestRecord();
+    const overline = formatOverline();
+    const title = greeting();
+
+    const createdSheets = useMemo(
+        () =>
+            allSheets.filter(
+                sheet =>
+                    sheet.id !== MusicSheet.defaultSheet.id &&
+                    !isAiDailySheetTitle(sheet.title),
+            ),
+        [allSheets],
+    );
+
+    let dailySubtitle = "点我生成今日歌单";
+    let dailyBadge = "AI";
+    if (!modelReady) {
+        dailySubtitle = "安装模型后可用";
+    } else if (dailyStatus.state === "generating") {
+        dailySubtitle = "正在生成";
+        dailyBadge = "生成中";
+    } else if (dailyStatus.state === "done") {
+        dailySubtitle = `${dailyStatus.songCount} 首 · 今日已生成`;
+        dailyBadge = `${dailyStatus.songCount} 首`;
+    } else if (latestRecord) {
+        dailySubtitle = `${latestRecord.songCount} 首 · ${latestRecord.date}`;
+        dailyBadge = `${latestRecord.songCount} 首`;
+    } else if (dailyStatus.state === "failed") {
+        dailySubtitle = "生成失败，点我重试";
+        dailyBadge = "重试";
+    }
+
+    const openDrawer = () => {
+        navigation?.openDrawer?.();
+    };
+
+    const openDaily = () => {
+        if (dailyStatus.state === "done") {
+            navigate(ROUTE_PATH.AI_DAILY, { date: dailyStatus.date });
+        } else if (latestRecord) {
+            navigate(ROUTE_PATH.AI_DAILY, { date: latestRecord.date });
+        } else {
+            navigate(ROUTE_PATH.AI_DAILY);
+        }
+    };
+
+    const onDailyPress = () => {
+        if (!modelReady) {
+            openModelSetup();
+            return;
+        }
+        if (dailyStatus.state === "generating") {
+            openDaily();
+            return;
+        }
+        if (dailyStatus.state === "failed") {
+            retry().catch(() => {});
+            return;
+        }
+        if (dailyStatus.state === "done" || latestRecord) {
+            openDaily();
+            return;
+        }
+        retry().catch(() => {});
+    };
+
+    const generateDaily = () => {
+        retry().catch(() => {});
+    };
+
+    const refreshRecommendations = () => {
+        if (!modelReady) {
+            openModelSetup();
+            return;
+        }
+        if (dailyStatus.state === "done") {
+            confirmRegenerateToday();
+            return;
+        }
+        retry().catch(() => {});
+    };
+
+    const openDailyDeck = () => {
+        if (!modelReady) {
+            openModelSetup();
+            return;
+        }
+        const date =
+            dailyStatus.state === "done"
+                ? dailyStatus.date
+                : latestRecord?.date;
+        if (!date) {
+            retry().catch(() => {});
+            return;
+        }
+        navigate(ROUTE_PATH.AI_DAILY, { date, openDeck: true });
+    };
+
+    return (
+        <View style={styles.root}>
+            <ScrollView
+                style={styles.scroll}
+                contentContainerStyle={styles.content}
+                showsVerticalScrollIndicator={false}>
+                <View style={styles.header}>
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="打开侧边栏"
+                        onPress={openDrawer}
+                        style={styles.avatar}>
+                        <ThemeText
+                            fontWeight="bold"
+                            color={SCENE_COLORS.lime}
+                            style={styles.avatarText}>
+                            AL
+                        </ThemeText>
+                        <View style={styles.avatarDot} />
+                    </Pressable>
+                    <View style={styles.headerText}>
+                        <ThemeText
+                            color={SCENE_COLORS.text3}
+                            numberOfLines={1}
+                            style={styles.overline}>
+                            {overline}
+                        </ThemeText>
+                        <ThemeText
+                            fontWeight="semibold"
+                            color={SCENE_COLORS.text}
+                            numberOfLines={1}
+                            style={styles.headerTitle}>
+                            {title}
+                        </ThemeText>
+                    </View>
+                    <View style={styles.headerActions}>
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel="搜索"
+                            onPress={() => navigate(ROUTE_PATH.SEARCH_PAGE)}
+                            style={styles.searchButton}>
+                            <Icon
+                                name="magnifying-glass"
+                                size={htmlPx(17)}
+                                color={SCENE_COLORS.text2}
+                            />
+                        </Pressable>
+                    </View>
+                </View>
+
+                <View style={styles.sectionHead}>
+                    <ThemeText
+                        fontWeight="semibold"
+                        color={SCENE_COLORS.text}
+                        style={styles.sectionTitle}>
+                        我的歌单
+                    </ThemeText>
+                    <Pressable onPress={openDrawer} style={styles.sectionLink}>
+                        <ThemeText
+                            color={SCENE_COLORS.text3}
+                            style={styles.sectionLinkText}>
+                            全部
+                        </ThemeText>
+                    </Pressable>
+                </View>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.railContent}>
+                    <RailCard
+                        title="我喜欢的"
+                        subtitle={
+                            starredSheets.length
+                                ? `${starredSheets.length} 个收藏歌单`
+                                : "收藏的歌单"
+                        }
+                        badge={`${starredSheets.length} 个`}
+                        icon="heart"
+                        accent="#ffffff"
+                        artBg="#872235"
+                        artGradient={["#ffa0a8", "#872235", "#280b12"]}
+                        onPress={openDrawer}
+                    />
+                    <RailCard
+                        title="我创建的"
+                        subtitle={
+                            createdSheets.length
+                                ? `${createdSheets.length} 个自建歌单`
+                                : "还没有自建歌单"
+                        }
+                        badge={`${createdSheets.length} 个`}
+                        icon="plus"
+                        accent={SCENE_COLORS.limeInk}
+                        artBg="#a3c63f"
+                        artGradient={["#e9ffb0", "#a3c63f", "#3d4c11"]}
+                        onPress={openDrawer}
+                    />
+                    <RailCard
+                        title="最近播放"
+                        subtitle={history.length ? "继续上次" : "暂无记录"}
+                        badge={history.length ? `${history.length} 首` : "空"}
+                        icon="clock-outline"
+                        accent="#ffffff"
+                        artBg="#2f628d"
+                        artGradient={["#8fddff", "#2f628d", "#0c1b27"]}
+                        onPress={() => navigate(ROUTE_PATH.HISTORY)}
+                    />
+                    <RailCard
+                        title="AI 日推"
+                        subtitle={dailySubtitle}
+                        badge={dailyBadge}
+                        icon="musical-note"
+                        accent={SCENE_COLORS.limeInk}
+                        artBg="#4c3a8a"
+                        artGradient={[
+                            "#d7ff5f",
+                            "#6f8f2d",
+                            "#4c3a8a",
+                            "#120f1c",
+                        ]}
+                        onPress={onDailyPress}
+                    />
+                </ScrollView>
+
+                <View style={styles.sectionHead}>
+                    <View style={styles.sectionTitleRow}>
+                        <ThemeText
+                            fontWeight="semibold"
+                            color={SCENE_COLORS.text}
+                            style={styles.sectionTitle}>
+                            此刻推荐
+                        </ThemeText>
+                        <ThemeText
+                            fontSize="tag"
+                            color={SCENE_COLORS.text3}
+                            style={styles.sectionSub}>
+                            按你的收藏与播放
+                        </ThemeText>
+                    </View>
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="换一换今日推荐"
+                        onPress={refreshRecommendations}
+                        style={styles.refreshButton}>
+                        <ThemeText fontSize="tag" color={SCENE_COLORS.text3}>
+                            换一换
+                        </ThemeText>
+                        <Icon
+                            name="arrow-path"
+                            size={htmlPx(11)}
+                            color={SCENE_COLORS.text3}
+                        />
+                    </Pressable>
+                </View>
+
+                <View style={styles.feed}>
+                    <DailyScene
+                        status={dailyStatus}
+                        modelReady={modelReady}
+                        latestRecord={latestRecord}
+                        onOpenDaily={openDaily}
+                        onInstallModel={openModelSetup}
+                        onGenerate={generateDaily}
+                        onStartDeck={openDailyDeck}
+                    />
+                    <HomePluginSections />
+                </View>
+
+                <ThemeText
+                    fontSize="tag"
+                    color={SCENE_COLORS.text3}
+                    style={styles.footerNote}>
+                    搜索在顶部 · 所有原功能在左上角抽屉
+                </ThemeText>
+            </ScrollView>
+        </View>
+    );
+}
+
+const styles = StyleSheet.create({
+    root: {
+        flex: 1,
+        backgroundColor: SCENE_COLORS.bg,
+    },
+    scroll: {
+        flex: 1,
+    },
+    content: {
+        paddingTop: htmlPx(4),
+        paddingBottom: htmlPx(6),
+    },
+    header: {
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: htmlPx(20),
+        paddingTop: htmlPx(6),
+        paddingBottom: htmlPx(2),
+    },
+    avatar: {
+        width: htmlPx(42),
+        height: htmlPx(42),
+        borderRadius: htmlPx(21),
+        backgroundColor: SCENE_COLORS.raised2,
+        borderWidth: 1,
+        borderColor: SCENE_COLORS.lineStrong,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    avatarText: {
+        fontSize: htmlPx(15),
+        lineHeight: htmlPx(18),
+    },
+    avatarDot: {
+        position: "absolute",
+        right: htmlPx(1),
+        bottom: htmlPx(1),
+        width: htmlPx(9),
+        height: htmlPx(9),
+        borderRadius: htmlPx(4.5),
+        backgroundColor: SCENE_COLORS.lime,
+        borderWidth: 2,
+        borderColor: SCENE_COLORS.bg,
+    },
+    headerText: {
+        flex: 1,
+        marginLeft: htmlPx(11),
+        marginRight: htmlPx(8),
+    },
+    overline: {
+        fontSize: htmlPx(9.5),
+        letterSpacing: 0.2,
+        marginBottom: htmlPx(1),
+    },
+    headerTitle: {
+        fontSize: htmlPx(23),
+        lineHeight: htmlPx(26),
+        letterSpacing: -0.7,
+    },
+    headerActions: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: htmlPx(7),
+    },
+    searchButton: {
+        width: htmlPx(36),
+        height: htmlPx(36),
+        borderRadius: htmlPx(18),
+        backgroundColor: SCENE_COLORS.surface,
+        borderWidth: 1,
+        borderColor: SCENE_COLORS.line,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    sectionHead: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingHorizontal: htmlPx(20),
+        marginTop: htmlPx(20),
+        marginBottom: htmlPx(9),
+    },
+    sectionTitleRow: {
+        flexDirection: "row",
+        alignItems: "baseline",
+    },
+    sectionTitle: {
+        fontSize: htmlPx(14),
+        letterSpacing: -0.2,
+    },
+    sectionSub: {
+        marginLeft: htmlPx(7),
+        fontSize: htmlPx(9.5),
+    },
+    refreshButton: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: htmlPx(3),
+        paddingVertical: htmlPx(4),
+        paddingLeft: htmlPx(8),
+    },
+    sectionLink: {
+        flexDirection: "row",
+        alignItems: "center",
+        paddingVertical: htmlPx(4),
+    },
+    sectionLinkText: {
+        fontSize: htmlPx(10),
+    },
+    railContent: {
+        paddingHorizontal: htmlPx(20),
+        paddingBottom: htmlPx(4),
+    },
+    railCard: {
+        width: htmlPx(84),
+        marginRight: htmlPx(9),
+    },
+    railArt: {
+        width: htmlPx(84),
+        height: htmlPx(84),
+        borderRadius: htmlPx(15),
+        overflow: "hidden",
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: 1,
+        borderColor: SCENE_COLORS.line,
+    },
+    railArtImage: {
+        width: "100%",
+        height: "100%",
+    },
+    railBadge: {
+        position: "absolute",
+        left: htmlPx(5),
+        bottom: htmlPx(5),
+        maxWidth: htmlPx(78),
+        paddingHorizontal: htmlPx(5),
+        paddingVertical: htmlPx(2),
+        borderRadius: htmlPx(6),
+        backgroundColor: "rgba(7,7,8,0.55)",
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.1)",
+    },
+    railBadgeText: {
+        fontSize: htmlPx(7.5),
+        lineHeight: htmlPx(10),
+    },
+    railTitle: {
+        marginTop: htmlPx(6),
+        marginBottom: htmlPx(1),
+        fontSize: htmlPx(10.5),
+    },
+    railSubtitle: {
+        fontSize: htmlPx(8.5),
+    },
+    feed: {
+        paddingHorizontal: htmlPx(20),
+    },
+    footerNote: {
+        textAlign: "center",
+        marginTop: htmlPx(8),
+    },
+});

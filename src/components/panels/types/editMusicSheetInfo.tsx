@@ -144,7 +144,9 @@ export default function EditMusicSheetInfo(props: IEditSheetDetailProps) {
                         },
                         style.button,
                     ]}>
-                    <ThemeText color={"white"}>{t("common.confirm")}</ThemeText>
+                    <ThemeText color={colors.onPrimary ?? "white"}>
+                        {t("common.confirm")}
+                    </ThemeText>
                 </TouchableOpacity>
             </VerticalSafeAreaView>
         </PanelFullscreen>

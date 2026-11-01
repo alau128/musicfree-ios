@@ -96,7 +96,11 @@ export default function MessageBubble(props: {
                 ) : (
                     <>
                         <ThemeText
-                            color={isUser ? "#ffffff" : colors.text}
+                            color={
+                                isUser
+                                    ? colors.onPrimary ?? "#ffffff"
+                                    : colors.text
+                            }
                             fontSize="content">
                             {message.text}
                         </ThemeText>

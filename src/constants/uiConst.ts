@@ -5,15 +5,15 @@ const fontSizeConst = {
     /** 标签 */
     tag: rpx(20),
     /** 描述文本等字体 */
-    description: rpx(22),
+    description: rpx(24),
     /** 副标题 */
-    subTitle: rpx(26),
+    subTitle: rpx(28),
     /** 正文字体 */
     content: rpx(28),
     /** 标题字体 */
-    title: rpx(32),
+    title: rpx(36),
     /** appbar的字体 */
-    appbar: rpx(36),
+    appbar: rpx(40),
 };
 
 const fontWeightConst = {

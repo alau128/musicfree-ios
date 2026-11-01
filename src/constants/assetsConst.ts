@@ -5,6 +5,7 @@ export const ImgAsset = {
     logo: require("@/assets/imgs/logo.png"),
     author: require("@/assets/imgs/author.jpg"),
     logoTransparent: require("@/assets/imgs/logo-transparent.png"),
+    splashMonogram: require("@/assets/splash/monogram.png"),
     wechatChannel: require("@/assets/imgs/wechat_channel.jpg"),
     // 音质
     quality: {

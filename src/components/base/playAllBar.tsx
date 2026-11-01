@@ -1,7 +1,6 @@
 import React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import rpx from "@/utils/rpx";
-import { iconSizeConst } from "@/constants/uiConst";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
 import ThemeText from "./themeText";
 import useColors from "@/hooks/useColors";
@@ -34,7 +33,10 @@ export default function (props: IProps) {
     return (
         <View style={style.topWrapper}>
             <Pressable
-                style={style.playAll}
+                style={[
+                    style.playAll,
+                    { backgroundColor: colors.primary },
+                ]}
                 onPress={() => {
                     if (musicList) {
                         let defaultPlayMusic = musicList[0];
@@ -54,18 +56,23 @@ export default function (props: IProps) {
                     }
                 }}>
                 <Icon
-                    name="play-circle"
+                    name="play"
                     style={style.playAllIcon}
-                    size={iconSizeConst.normal}
-                    color={colors.text}
+                    size={rpx(28)}
+                    color={colors.onPrimary ?? "white"}
                 />
-                <ThemeText fontWeight="bold">{t("playAllBar.title")}</ThemeText>
+                <ThemeText
+                    fontWeight="semibold"
+                    color={colors.onPrimary ?? "white"}>
+                    {t("playAllBar.title")}
+                </ThemeText>
             </Pressable>
+            <View style={style.spacer} />
             {canStar && musicSheet ? (
                 <IconButton
                     name={starred ? "heart" : "heart-outline"}
                     sizeType={"normal"}
-                    color={starred ? "#e31639" : undefined}
+                    color={starred ? colors.danger : undefined}
                     style={style.optionButton}
                     onPress={async () => {
                         if (!starred) {
@@ -110,20 +117,25 @@ export default function (props: IProps) {
 const style = StyleSheet.create({
     /** playall */
     topWrapper: {
-        height: rpx(84),
-        paddingHorizontal: rpx(24),
+        height: rpx(104),
+        paddingHorizontal: rpx(28),
         flexDirection: "row",
         alignItems: "center",
     },
     playAll: {
-        flex: 1,
         flexDirection: "row",
         alignItems: "center",
+        height: rpx(64),
+        paddingHorizontal: rpx(20),
+        borderRadius: rpx(32),
     },
     playAllIcon: {
-        marginRight: rpx(12),
+        marginRight: rpx(8),
+    },
+    spacer: {
+        flex: 1,
     },
     optionButton: {
-        marginLeft: rpx(36),
+        marginLeft: rpx(26),
     },
 });

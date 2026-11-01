@@ -1,0 +1,18 @@
+export const SCENE_COLORS = {
+    bg: "#070708",
+    surface: "#101013",
+    raised: "#17171C",
+    raised2: "#1F1F26",
+    line: "rgba(255,255,255,0.08)",
+    lineStrong: "rgba(255,255,255,0.14)",
+    text: "#F5F5F7",
+    text2: "#A6A6B0",
+    text3: "#6E6E78",
+    lime: "#D7FF5F",
+    limeInk: "#0C0E05",
+    ai: "#B7A6FF",
+    pink: "#FF8FA3",
+    teal: "#71E3CF",
+    danger: "#FF7A7A",
+    success: "#8BE28B",
+};

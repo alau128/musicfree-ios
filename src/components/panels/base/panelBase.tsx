@@ -108,7 +108,7 @@ export default function (props: IPanelBaseProps) {
 
     const maskAnimated = useAnimatedStyle(() => {
         return {
-            opacity: snapPoint.value * 0.5,
+            opacity: snapPoint.value * 0.85,
         };
     });
 
@@ -170,6 +170,8 @@ export default function (props: IPanelBaseProps) {
                 },
                 {
                     backgroundColor: colors.backdrop,
+                    borderColor: colors.divider,
+                    shadowColor: colors.shadow,
                 },
                 panelAnimated,
             ]}>
@@ -214,14 +216,21 @@ const style = StyleSheet.create({
     },
     mask: {
         backgroundColor: "#000",
-        opacity: 0.5,
     },
     wrapper: {
         position: "absolute",
         width: rpx(750),
         right: 0,
-        borderTopLeftRadius: rpx(28),
-        borderTopRightRadius: rpx(28),
+        borderTopLeftRadius: rpx(32),
+        borderTopRightRadius: rpx(32),
+        borderTopWidth: 1,
+        shadowOffset: {
+            width: 0,
+            height: -12,
+        },
+        shadowOpacity: 0.35,
+        shadowRadius: 28,
+        elevation: 20,
         zIndex: 15010,
     },
     kbContainer: {

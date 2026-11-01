@@ -1,6 +1,7 @@
 import React, { memo, useLayoutEffect, useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import rpx from "@/utils/rpx";
+import htmlPx from "@/utils/htmlPx";
 import FastImage from "../base/fastImage";
 import { ImgAsset } from "@/constants/assetsConst";
 import Color from "color";
@@ -18,14 +19,16 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { timingConfig } from "@/constants/commonConst";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 
 interface IBarMusicItemProps {
     musicItem: IMusic.IMusicItem | null;
     activeIndex: number; // 当前展示的是0/1/2
     transformSharedValue: SharedValue<number>;
+    scene?: boolean;
 }
 function _BarMusicItem(props: IBarMusicItemProps) {
-    const { musicItem, activeIndex, transformSharedValue } = props;
+    const { musicItem, activeIndex, transformSharedValue, scene } = props;
     const colors = useColors();
     const safeAreaInsets = useSafeAreaInsets();
 
@@ -44,12 +47,17 @@ function _BarMusicItem(props: IBarMusicItemProps) {
             style={[
                 styles.container,
                 {
-                    paddingLeft: rpx(24) + safeAreaInsets.left,
+                    paddingLeft: scene
+                        ? htmlPx(9)
+                        : rpx(24) + safeAreaInsets.left,
                 },
                 animatedStyles,
             ]}>
             <FastImage
-                style={styles.artworkImg}
+                style={[
+                    styles.artworkImg,
+                    scene ? styles.artworkImgScene : null,
+                ]}
                 source={musicItem.artwork}
                 placeholderSource={ImgAsset.albumDefault}
             />
@@ -58,17 +66,27 @@ function _BarMusicItem(props: IBarMusicItemProps) {
                 accessible={false}
                 style={styles.textWrapper}
                 numberOfLines={1}>
-                <ThemeText fontSize="content" fontColor="musicBarText">
+                <ThemeText
+                    fontSize="content"
+                    fontColor="musicBarText"
+                    color={scene ? SCENE_COLORS.text : undefined}
+                    style={scene ? styles.sceneTitle : undefined}>
                     {musicItem?.title}
                 </ThemeText>
                 {musicItem?.artist && (
                     <ThemeText
                         fontSize="description"
-                        color={Color(colors.musicBarText)
-                            .alpha(0.6)
-                            .toString()}>
-                        {" "}
-                        -{musicItem.artist}
+                        color={
+                            scene
+                                ? SCENE_COLORS.text3
+                                : Color(colors.musicBarText)
+                                    .alpha(0.6)
+                                    .toString()
+                        }
+                        style={scene ? styles.sceneArtist : undefined}>
+                        {scene ? " · " : " "}
+                        {scene ? "" : "-"}
+                        {musicItem.artist}
                     </ThemeText>
                 )}
             </Text>
@@ -80,7 +98,8 @@ const BarMusicItem = memo(
     _BarMusicItem,
     (prev, curr) =>
         prev.musicItem === curr.musicItem &&
-        prev.activeIndex === curr.activeIndex,
+        prev.activeIndex === curr.activeIndex &&
+        prev.scene === curr.scene,
 );
 
 const styles = StyleSheet.create({
@@ -97,14 +116,28 @@ const styles = StyleSheet.create({
     artworkImg: {
         width: rpx(96),
         height: rpx(96),
-        borderRadius: rpx(48),
+        borderRadius: rpx(24),
         marginRight: rpx(24),
+    },
+    artworkImgScene: {
+        width: htmlPx(48),
+        height: htmlPx(48),
+        borderRadius: htmlPx(13),
+        marginRight: htmlPx(10),
+    },
+    sceneTitle: {
+        fontSize: htmlPx(11),
+        fontWeight: "600",
+    },
+    sceneArtist: {
+        fontSize: htmlPx(8.5),
     },
 });
 
 interface IMusicInfoProps {
     musicItem: IMusic.IMusicItem | null;
     paddingLeft?: number;
+    scene?: boolean;
 }
 
 function skipMusicItem(direction: number) {
@@ -116,7 +149,7 @@ function skipMusicItem(direction: number) {
 }
 
 export default function MusicInfo(props: IMusicInfoProps) {
-    const { musicItem } = props;
+    const { musicItem, scene } = props;
     const navigate = useNavigate();
     const playLists = usePlayList();
     const siblingMusicItems = useMemo(() => {
@@ -212,16 +245,19 @@ export default function MusicInfo(props: IMusicInfoProps) {
                     transformSharedValue={transformSharedValue}
                     musicItem={siblingMusicItems.prev}
                     activeIndex={-1}
+                    scene={scene}
                 />
                 <BarMusicItem
                     transformSharedValue={transformSharedValue}
                     musicItem={musicItem}
                     activeIndex={0}
+                    scene={scene}
                 />
                 <BarMusicItem
                     transformSharedValue={transformSharedValue}
                     musicItem={siblingMusicItems.next}
                     activeIndex={1}
+                    scene={scene}
                 />
             </View>
         </GestureDetector>

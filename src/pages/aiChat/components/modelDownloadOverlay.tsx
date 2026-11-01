@@ -674,7 +674,10 @@ export default function ModelSetupOverlay() {
                     ]}
                     disabled={!canInstall}
                     onPress={() => beginInstall()}>
-                    <ThemeText fontSize="content" fontWeight="bold" color="#fff">
+                    <ThemeText
+                        fontSize="content"
+                        fontWeight="semibold"
+                        color={colors.onPrimary ?? "#fff"}>
                         {switching
                             ? "下载并更换模型"
                             : "下载并启用离线 AI"}

@@ -7,17 +7,28 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { showPanel } from "../panels/usePanel";
 import useColors from "@/hooks/useColors";
 import IconButton from "../base/iconButton";
-import TrackPlayer, { useCurrentMusic, useMusicState, useProgress } from "@/core/trackPlayer";
+import ThemeText from "../base/themeText";
+import TrackPlayer, {
+    useCurrentMusic,
+    useMusicState,
+    usePlayList,
+    useProgress,
+} from "@/core/trackPlayer";
 import { musicIsPaused } from "@/utils/trackUtils";
 import MusicInfo from "./musicInfo";
 import Icon from "@/components/base/icon.tsx";
+import htmlPx from "@/utils/htmlPx";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
+import { Pressable } from "react-native";
 
-function CircularPlayBtn() {
+function CircularPlayBtn(props: { scene?: boolean }) {
+    const { scene } = props;
     const progress = useProgress();
     const musicState = useMusicState();
     const colors = useColors();
 
     const isPaused = musicIsPaused(musicState);
+    const iconColor = scene ? SCENE_COLORS.text : colors.musicBarText;
 
     return (
         <CircularProgressBase
@@ -31,19 +42,21 @@ function CircularPlayBtn() {
             }
             duration={100}
             radius={rpx(36)}
-            activeStrokeColor={colors.musicBarText}
-            inActiveStrokeColor={colors.textSecondary}>
+            activeStrokeColor={iconColor}
+            inActiveStrokeColor={
+                scene ? SCENE_COLORS.text3 : colors.textSecondary
+            }>
             <IconButton
                 accessibilityLabel={"播放或暂停歌曲"}
                 name={isPaused ? "play" : "pause"}
-                sizeType={"normal"}
+                size={rpx(50)}
                 hitSlop={{
                     top: 10,
                     left: 10,
                     right: 10,
                     bottom: 10,
                 }}
-                color={colors.musicBarText}
+                color={iconColor}
                 onPress={async () => {
                     if (isPaused) {
                         await TrackPlayer.play();
@@ -55,8 +68,39 @@ function CircularPlayBtn() {
         </CircularProgressBase>
     );
 }
-function MusicBar() {
+function ScenePlayButton() {
+    const musicState = useMusicState();
+    const isPaused = musicIsPaused(musicState);
+
+    return (
+        <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={isPaused ? "播放" : "暂停"}
+            onPress={async () => {
+                if (isPaused) {
+                    await TrackPlayer.play();
+                } else {
+                    await TrackPlayer.pause();
+                }
+            }}
+            style={style.scenePlay}>
+            <Icon
+                name={isPaused ? "play" : "pause"}
+                size={htmlPx(15)}
+                color={SCENE_COLORS.text}
+            />
+        </Pressable>
+    );
+}
+
+function MusicBar(props: { scene?: boolean }) {
+    const { scene } = props;
     const musicItem = useCurrentMusic();
+    const playList = usePlayList();
+    const progress = useProgress(1000);
+    const percent = progress?.duration
+        ? Math.min(100, (100 * progress.position) / progress.duration)
+        : 0;
 
     const [showKeyboard, setKeyboardStatus] = useState(false);
 
@@ -83,31 +127,84 @@ function MusicBar() {
                 <View
                     style={[
                         style.wrapper,
+                        scene ? style.sceneWrapper : null,
                         {
-                            backgroundColor: colors.musicBar,
-                            paddingRight: safeAreaInsets.right + rpx(24),
+                            backgroundColor: scene
+                                ? SCENE_COLORS.surface
+                                : colors.musicBar,
+                            paddingRight:
+                                safeAreaInsets.right +
+                                (scene ? htmlPx(9) : rpx(24)),
+                            marginBottom: scene
+                                ? Math.max(
+                                    safeAreaInsets.bottom,
+                                    rpx(20),
+                                ) + rpx(10)
+                                : undefined,
                         },
                     ]}
                     accessible
-                    accessibilityLabel={`歌曲: ${musicItem.title} 歌手: ${musicItem.artist}`}
-                    // onPress={() => {
-                    //     navigate(ROUTE_PATH.MUSIC_DETAIL);
-                    // }}
-                >
-                    <MusicInfo musicItem={musicItem} />
+                    accessibilityLabel={`歌曲: ${musicItem.title} 歌手: ${musicItem.artist}`}>
+                    {scene ? (
+                        <View style={style.sceneProgressTrack}>
+                            <View
+                                style={[
+                                    style.sceneProgressFill,
+                                    { width: `${percent}%` },
+                                ]}
+                            />
+                        </View>
+                    ) : null}
+                    <MusicInfo musicItem={musicItem} scene={scene} />
                     <View style={style.actionGroup}>
-                        <CircularPlayBtn />
-                        <Icon
-                            accessible
-                            accessibilityLabel="播放列表"
-                            name="playlist"
-                            size={rpx(56)}
-                            onPress={() => {
-                                showPanel("PlayList");
-                            }}
-                            color={colors.musicBarText}
-                            style={[style.actionIcon]}
-                        />
+                        {scene ? <ScenePlayButton /> : <CircularPlayBtn />}
+                        <View
+                            style={[
+                                style.queueButton,
+                                scene ? style.queueButtonScene : null,
+                            ]}>
+                            <Icon
+                                accessible
+                                accessibilityLabel={`播放列表，队列 ${playList.length} 首`}
+                                name="playlist"
+                                size={scene ? htmlPx(21) : rpx(44)}
+                                onPress={() => {
+                                    showPanel("PlayList");
+                                }}
+                                color={
+                                    scene
+                                        ? SCENE_COLORS.text2
+                                        : colors.musicBarText
+                                }
+                                style={[
+                                    style.actionIcon,
+                                    scene ? style.sceneActionIcon : null,
+                                ]}
+                            />
+                            {playList.length > 0 ? (
+                                <View
+                                    style={[
+                                        style.queueBadge,
+                                        scene
+                                            ? style.queueBadgeScene
+                                            : null,
+                                    ]}>
+                                    <ThemeText
+                                        fontSize="tag"
+                                        fontWeight="bold"
+                                        color={SCENE_COLORS.limeInk}
+                                        style={
+                                            scene
+                                                ? style.queueBadgeTextScene
+                                                : undefined
+                                        }>
+                                        {playList.length > 99
+                                            ? "99+"
+                                            : playList.length}
+                                    </ThemeText>
+                                </View>
+                            ) : null}
+                        </View>
                     </View>
                 </View>
             )}
@@ -125,13 +222,87 @@ const style = StyleSheet.create({
         alignItems: "center",
         paddingRight: rpx(24),
     },
+    sceneWrapper: {
+        position: "relative",
+        height: htmlPx(66),
+        marginHorizontal: htmlPx(12),
+        marginTop: htmlPx(6),
+        marginBottom: rpx(8),
+        borderRadius: htmlPx(20),
+        borderWidth: 1,
+        borderColor: SCENE_COLORS.line,
+    },
     actionGroup: {
-        width: rpx(200),
+        width: rpx(190),
         justifyContent: "flex-end",
         flexDirection: "row",
         alignItems: "center",
     },
     actionIcon: {
-        marginLeft: rpx(36),
+        marginLeft: rpx(30),
+    },
+    sceneActionIcon: {
+        marginLeft: htmlPx(6),
+    },
+    scenePlay: {
+        width: htmlPx(38),
+        height: htmlPx(38),
+        borderRadius: htmlPx(19),
+        backgroundColor: SCENE_COLORS.raised,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: SCENE_COLORS.lineStrong,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    sceneProgressTrack: {
+        position: "absolute",
+        left: htmlPx(12),
+        right: htmlPx(12),
+        top: 0,
+        height: htmlPx(2),
+        borderRadius: htmlPx(2),
+        backgroundColor: "rgba(255,255,255,0.06)",
+        overflow: "hidden",
+    },
+    sceneProgressFill: {
+        height: "100%",
+        borderRadius: htmlPx(2),
+        backgroundColor: SCENE_COLORS.lime,
+    },
+    queueButton: {
+        position: "relative",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    queueButtonScene: {
+        width: htmlPx(34),
+        height: htmlPx(38),
+    },
+    queueBadge: {
+        position: "absolute",
+        top: rpx(-8),
+        right: rpx(-14),
+        minWidth: rpx(30),
+        height: rpx(30),
+        borderRadius: rpx(15),
+        paddingHorizontal: rpx(5),
+        backgroundColor: SCENE_COLORS.lime,
+        borderWidth: 1,
+        borderColor: SCENE_COLORS.surface,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    queueBadgeScene: {
+        top: htmlPx(0),
+        right: htmlPx(-3),
+        minWidth: htmlPx(15),
+        height: htmlPx(15),
+        borderRadius: htmlPx(8),
+        paddingHorizontal: htmlPx(3),
+        borderWidth: 1,
+    },
+    queueBadgeTextScene: {
+        fontSize: htmlPx(7.5),
+        fontWeight: "800",
     },
 });

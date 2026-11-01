@@ -109,7 +109,7 @@ function useCacheSize() {
 }
 
 export default function BasicSetting() {
-
+    const colors = useColors();
     const autoPlayWhenAppStart = useAppConfig("basic.autoPlayWhenAppStart");
     const useCelluarNetworkPlay = useAppConfig("basic.useCelluarNetworkPlay");
     const useCelluarNetworkDownload = useAppConfig("basic.useCelluarNetworkDownload");
@@ -594,8 +594,18 @@ export default function BasicSetting() {
                             });
                         }}
                         activeOpacity={0.7}
-                        style={styles.headerItemStyle}>
-                        <ThemeText fontWeight="bold">{item}</ThemeText>
+                        style={[
+                            styles.headerItemStyle,
+                            {
+                                backgroundColor: colors.placeholder,
+                                borderColor: colors.divider,
+                            },
+                        ]}>
+                        <ThemeText
+                            fontSize="description"
+                            fontWeight="medium">
+                            {item}
+                        </ThemeText>
                     </TouchableOpacity>
                 )}
             />
@@ -654,13 +664,16 @@ const styles = StyleSheet.create({
         height: rpx(80),
     },
     headerContentContainer: {
-        height: rpx(80),
+        height: rpx(88),
         alignItems: "center",
         paddingHorizontal: rpx(24),
     },
     headerItemStyle: {
-        paddingHorizontal: rpx(36),
-        height: rpx(80),
+        paddingHorizontal: rpx(24),
+        height: rpx(60),
+        marginRight: rpx(10),
+        borderRadius: rpx(30),
+        borderWidth: 1,
         justifyContent: "center",
         alignItems: "center",
     },
@@ -723,7 +736,7 @@ function LyricSetting() {
                             fontSize: Config.getConfig("lyric.fontSize"),
                         };
                         LyricUtil.showStatusBarLyric(
-                            "MusicFree",
+                            "ALmusic",
                             statusBarLyricConfig ?? {}
                         );
                         Config.setConfig("lyric.showStatusBarLyric", true);

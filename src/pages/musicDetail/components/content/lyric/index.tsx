@@ -12,6 +12,7 @@ import { musicIsPaused } from "@/utils/trackUtils";
 import delay from "@/utils/delay";
 import DraggingTime from "./draggingTime";
 import LyricItemComponent from "./lyricItem";
+import LyricTrackHeader from "./lyricTrackHeader";
 import PersistStatus from "@/utils/persistStatus";
 import LyricOperations from "./lyricOperations";
 import { IParsedLrcItem } from "@/utils/lrcParser";
@@ -223,7 +224,8 @@ export default function Lyric(props: IProps) {
         .runOnJS(true);
 
     return (
-        <>
+        <View style={globalStyle.fwflex1}>
+            <LyricTrackHeader />
             <GestureDetector gesture={tapGesture}>
                 <View style={globalStyle.fwflex1}>
                     {loading ? (
@@ -367,7 +369,7 @@ export default function Lyric(props: IProps) {
             <LyricOperations
                 scrollToCurrentLrcItem={delayedScrollToCurrentLrcItem}
             />
-        </>
+        </View>
     );
 }
 

@@ -1,6 +1,7 @@
 import React, { ReactNode, useEffect, useState } from "react";
 import {
     LayoutRectangle,
+    Pressable,
     StatusBar as OriginalStatusBar,
     StyleProp,
     StyleSheet,
@@ -12,9 +13,9 @@ import rpx from "@/utils/rpx";
 import useColors from "@/hooks/useColors";
 import StatusBar from "./statusBar";
 import color from "color";
-import IconButton from "./iconButton";
 import globalStyle from "@/constants/globalStyle";
 import ThemeText from "./themeText";
+import Icon, { IIconName } from "@/components/base/icon.tsx";
 import { useNavigation } from "@react-navigation/native";
 import Animated, {
     Easing,
@@ -24,7 +25,6 @@ import Animated, {
 } from "react-native-reanimated";
 import Portal from "./portal";
 import ListItem from "./listItem";
-import { IIconName } from "@/components/base/icon.tsx";
 
 interface IAppBarProps {
     titleTextOpacity?: number;
@@ -56,6 +56,30 @@ const timingConfig = {
     easing: ANIMATION_EASING,
 };
 
+function AppBarIcon(props: {
+    name: IIconName;
+    color: string;
+    onPress?: () => void;
+    onLayout?: (evt: any) => void;
+    style?: StyleProp<ViewStyle>;
+}) {
+    const { name, color, onPress, onLayout, style } = props;
+    return (
+        <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={name}
+            onPress={onPress}
+            onLayout={onLayout}
+            style={({ pressed }) => [
+                styles.circleButton,
+                pressed ? styles.circleButtonPressed : null,
+                style,
+            ]}>
+            <Icon name={name} size={rpx(36)} color={color} />
+        </Pressable>
+    );
+}
+
 export default function AppBar(props: IAppBarProps) {
     const {
         titleTextOpacity = 1,
@@ -75,7 +99,7 @@ export default function AppBar(props: IAppBarProps) {
     const navigation = useNavigation();
 
     const bgColor = color(colors.appBar ?? colors.primary).toString();
-    const contentColor = _color ?? colors.appBarText;
+    const contentColor = _color ?? colors.appBarText ?? colors.text;
 
     const [showMenu, setShowMenu] = useState(false);
     const [menuIconLayout, setMenuIconLayout] =
@@ -103,13 +127,14 @@ export default function AppBar(props: IAppBarProps) {
                 style={[
                     styles.container,
                     containerStyle,
-                    { backgroundColor: bgColor },
+                    {
+                        backgroundColor: bgColor,
+                        borderBottomColor: colors.divider,
+                    },
                 ]}>
-                <IconButton
+                <AppBarIcon
                     name="arrow-left"
-                    sizeType="normal"
                     color={contentColor}
-                    style={globalStyle.notShrink}
                     onPress={
                         onBackPress ||
                         (() => {
@@ -120,8 +145,8 @@ export default function AppBar(props: IAppBarProps) {
                 <View style={[globalStyle.grow, styles.content, contentStyle]}>
                     {typeof children === "string" ? (
                         <ThemeText
-                            fontSize="title"
-                            fontWeight="bold"
+                            fontSize="appbar"
+                            fontWeight="semibold"
                             numberOfLines={1}
                             color={
                                 titleTextOpacity !== 1
@@ -137,25 +162,23 @@ export default function AppBar(props: IAppBarProps) {
                     )}
                 </View>
                 {actions.map((action, index) => (
-                    <IconButton
+                    <AppBarIcon
                         key={index}
                         name={action.icon}
-                        sizeType="normal"
                         color={contentColor}
-                        style={[globalStyle.notShrink, styles.rightButton]}
                         onPress={action.onPress}
+                        style={styles.rightButton}
                     />
                 ))}
                 {actionComponent ?? null}
                 {menu?.length ? (
-                    <IconButton
+                    <AppBarIcon
                         name="ellipsis-vertical"
-                        sizeType="normal"
+                        color={contentColor}
                         onLayout={evt => {
                             setMenuIconLayout(evt.nativeEvent.layout);
                         }}
-                        color={contentColor}
-                        style={[globalStyle.notShrink, styles.rightButton]}
+                        style={styles.rightButton}
                         onPress={() => {
                             setShowMenu(true);
                         }}
@@ -176,7 +199,7 @@ export default function AppBar(props: IAppBarProps) {
                         pointerEvents={showMenu ? "auto" : "none"}
                         style={[
                             {
-                                borderBottomColor: colors.background,
+                                borderBottomColor: colors.backdrop,
                                 left:
                                     (menuIconLayout?.x ?? 0) +
                                     (menuIconLayout?.width ?? 0) / 2 -
@@ -196,7 +219,8 @@ export default function AppBar(props: IAppBarProps) {
                         pointerEvents={showMenu ? "auto" : "none"}
                         style={[
                             {
-                                backgroundColor: colors.background,
+                                backgroundColor: colors.backdrop,
+                                borderColor: colors.divider,
                                 right: rpx(24),
                                 top:
                                     (menuIconLayout?.y ?? 0) +
@@ -239,19 +263,31 @@ const styles = StyleSheet.create({
     container: {
         width: "100%",
         zIndex: 10000,
-        height: rpx(88),
+        height: rpx(104),
         flexDirection: "row",
         alignItems: "center",
-        paddingHorizontal: rpx(24),
+        paddingHorizontal: rpx(20),
+        borderBottomWidth: StyleSheet.hairlineWidth,
     },
     content: {
         flexDirection: "row",
         flexBasis: 0,
         alignItems: "center",
-        paddingHorizontal: rpx(24),
+        paddingHorizontal: rpx(14),
+    },
+    circleButton: {
+        width: rpx(64),
+        height: rpx(64),
+        borderRadius: rpx(32),
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+    },
+    circleButtonPressed: {
+        opacity: 0.55,
     },
     rightButton: {
-        marginLeft: rpx(28),
+        marginLeft: rpx(10),
     },
     blocker: {
         position: "absolute",
@@ -270,18 +306,20 @@ const styles = StyleSheet.create({
         opacity: 0,
     },
     menu: {
-        width: rpx(340),
-        maxHeight: rpx(600),
-        borderRadius: rpx(8),
+        width: rpx(360),
+        maxHeight: rpx(620),
+        borderRadius: rpx(22),
+        borderWidth: 1,
+        paddingVertical: rpx(8),
         zIndex: 10011,
         position: "absolute",
         opacity: 0,
         shadowOffset: {
             width: 0,
-            height: 2,
+            height: 12,
         },
-        shadowOpacity: 0.23,
-        shadowRadius: 2.62,
-        elevation: 4,
+        shadowOpacity: 0.35,
+        shadowRadius: 28,
+        elevation: 12,
     },
 });

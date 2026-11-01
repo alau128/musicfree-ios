@@ -1,37 +1,32 @@
 import { showDialog } from "@/components/dialogs/useDialog";
 import PersistStatus from "@/utils/persistStatus";
-import checkUpdate from "@/utils/checkUpdate";
 import Toast from "@/utils/toast";
+import { checkForUpdate, prepareUpdate } from "@/core/update/updateService";
 import { compare } from "compare-versions";
 import { useEffect } from "react";
-import i18n from "@/core/i18n";
 
 export const checkUpdateAndShowResult = (
     showToast = false,
     checkSkip = false,
 ) => {
-    checkUpdate().then(updateInfo => {
-        if (updateInfo?.needUpdate) {
-            const { data } = updateInfo;
+    checkForUpdate().then(result => {
+        if (result.status === "update") {
             const skipVersion = PersistStatus.get("app.skipVersion");
-            console.log(skipVersion, data);
             if (
                 checkSkip &&
                 skipVersion &&
-                compare(skipVersion, data.version, ">=")
+                compare(skipVersion, result.manifest.version, ">=")
             ) {
                 return;
             }
-            showDialog("DownloadDialog", {
-                version: data.version,
-                content: data.changeLog,
-                fromUrl: data.download[0],
-                backUrl: data.download[1],
-            });
-        } else {
+            prepareUpdate(result.manifest);
+            showDialog("UpdateDialog", { manifest: result.manifest });
+        } else if (result.status === "error") {
             if (showToast) {
-                Toast.success(i18n.t("checkUpdate.error.latestVersion"));
+                Toast.warn(result.message);
             }
+        } else if (showToast) {
+            Toast.success("已是最新版本");
         }
     });
 };
