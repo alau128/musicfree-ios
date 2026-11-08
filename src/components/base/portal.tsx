@@ -1,6 +1,7 @@
 import React, { ReactNode, useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { atom, useAtomValue, useSetAtom } from "jotai";
+import { ELEVATION, Z_INDEX } from "@/constants/layers";
 
 interface IPortalNode {
     key: string | null;
@@ -54,7 +55,8 @@ export default function Portal(props: IPortalProps) {
 
 const styles = StyleSheet.create({
     portalContainer: {
-        zIndex: 20000,
+        zIndex: Z_INDEX.portal,
+        elevation: ELEVATION.portal,
     },
 });
 const composedStyle = [StyleSheet.absoluteFill, styles.portalContainer];

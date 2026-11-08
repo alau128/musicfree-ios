@@ -4,6 +4,8 @@ import { DarkTheme as _DarkTheme, DefaultTheme as _DefaultTheme } from "@react-n
 import { GlobalState } from "@/utils/stateMapper";
 import { CustomizedColors } from "@/hooks/useColors";
 import Color from "color";
+import { getThemePreset, IThemePreset } from "@/core/themePresets";
+import { applyScenePalette, resetScenePalette } from "@/pages/home/components/sceneHome/palette";
 
 export const lightTheme = {
     id: "p-light",
@@ -80,14 +82,34 @@ interface IBackgroundInfo {
 const themeStore = new GlobalState(darkTheme);
 const backgroundStore = new GlobalState<IBackgroundInfo | null>(null);
 
+function buildPresetTheme(preset: IThemePreset) {
+    const base = preset.mode === "light" ? lightTheme : darkTheme;
+    return {
+        ...base,
+        id: preset.id,
+        dark: preset.mode === "dark",
+        colors: {
+            ...base.colors,
+            ...preset.colors,
+        },
+    };
+}
+
 function setup() {
     const currentTheme = Config.getConfig("theme.selectedTheme") ?? "p-dark";
+    const preset = getThemePreset(currentTheme);
 
-    if (currentTheme === "p-dark") {
+    if (preset) {
+        applyScenePalette(preset.scene);
+        themeStore.setValue(buildPresetTheme(preset));
+    } else if (currentTheme === "p-dark") {
+        resetScenePalette();
         themeStore.setValue(darkTheme);
     } else if (currentTheme === "p-light") {
+        resetScenePalette();
         themeStore.setValue(lightTheme);
     } else {
+        resetScenePalette();
         themeStore.setValue({
             id: currentTheme,
             dark: true,
@@ -116,11 +138,18 @@ function setTheme(
         background?: IBackgroundInfo;
     },
 ) {
-    if (themeName === "p-light") {
+    const preset = getThemePreset(themeName);
+    if (preset) {
+        applyScenePalette(preset.scene);
+        themeStore.setValue(buildPresetTheme(preset));
+    } else if (themeName === "p-light") {
+        resetScenePalette();
         themeStore.setValue(lightTheme);
     } else if (themeName === "p-dark") {
+        resetScenePalette();
         themeStore.setValue(darkTheme);
     } else {
+        resetScenePalette();
         themeStore.setValue({
             id: themeName,
             dark: true,
@@ -221,6 +250,7 @@ const Theme = {
     setBackground,
     setColors,
     useTheme: themeStore.useValue,
+    useThemeRevision: themeStore.useValue,
     getTheme: themeStore.getValue,
     useBackground: backgroundStore.useValue,
     configableColorKey,

@@ -1,12 +1,15 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import rpx from "@/utils/rpx";
 import i18n from "@/core/i18n";
+import ThemeText from "@/components/base/themeText";
 
 export default function DefaultResults() {
     return (
         <View style={style.wrapper}>
-            <Text>{i18n.t("searchPage.comingSoon")}</Text>
+            <ThemeText fontColor="textSecondary">
+                {i18n.t("searchPage.comingSoon")}
+            </ThemeText>
         </View>
     );
 }

@@ -2,6 +2,7 @@ import {
     initLocalLlama,
     localCompletion,
     AI_JSON_SCHEMA,
+    getLastInitError,
     subscribeLlamaInitProgress,
 } from "./llamaService";
 import { IAiReply, mockAiReply } from "./mock";
@@ -12,10 +13,14 @@ import { extractStreamingText, parseFirstJsonObject } from "@/utils/aiJsonParse"
 import { errorLog } from "@/utils/log";
 import Network from "@/utils/network";
 
-// 链路优先级: 云端(可选, OpenAI 兼容协议) > 本地 llama.rn > 电脑 HTTP > mock
-const AI_SERVER_URL = "http://192.168.137.1:8080/v1/chat/completions";
+// 链路优先级: 云端(可选, OpenAI 兼容协议) > 本地 llama.rn > 电脑 HTTP(仅调试) > mock
+// 电脑 HTTP 只在开发包里启用, Release 不允许阻塞在不可达的局域网地址上
+const DEV_AI_SERVER_URL = __DEV__
+    ? "http://192.168.137.1:8080/v1/chat/completions"
+    : null;
 const AI_MODEL = "qwen2.5-3b-instruct";
 const CLOUD_TIMEOUT = 45_000;
+const DEV_HTTP_TIMEOUT = 8_000;
 
 export type AiSource = "cloud" | "local" | "http" | "mock";
 
@@ -73,6 +78,8 @@ export interface IAiReplyOptions {
     onStatus?: (status?: string) => void;
     /** 多轮上下文 (最近 6 轮) */
     history?: IChatTurn[];
+    /** 页面离开时中止本地生成 */
+    signal?: AbortSignal;
 }
 
 function buildMessages(
@@ -80,6 +87,10 @@ function buildMessages(
     history?: IChatTurn[],
 ): Array<{ role: string; content: string }> {
     const turns = (history ?? []).slice(-6);
+    // 失败的上一轮只有 user 没有 assistant, 直接追加 input 会让模型看到重复问题
+    while (turns.length && turns[turns.length - 1].role === "user") {
+        turns.pop();
+    }
     return [
         { role: "system", content: SYSTEM_PROMPT },
         ...turns,
@@ -129,7 +140,12 @@ async function replyFromLocal(
         unsubscribe();
     }
     if (!ready) {
-        throw new Error("local llama not available");
+        const reason = getLastInitError();
+        throw new Error(
+            reason
+                ? `本地模型启动失败：${reason}`
+                : "本地模型启动失败，请到设置里重新安装模型",
+        );
     }
     opts.onStatus?.("思考中…");
 
@@ -139,6 +155,7 @@ async function replyFromLocal(
         buildMessages(input, opts.history),
         {
             maxTokens: 512,
+            signal: opts.signal,
             onToken: token => {
                 raw += token;
                 const streamed = extractStreamingText(raw);
@@ -171,6 +188,14 @@ function cloudEndpoint(baseUrl: string) {
     return trimmed.endsWith("/chat/completions")
         ? trimmed
         : `${trimmed}/chat/completions`;
+}
+
+/** 错误信息 / 日志中抹掉密钥, 避免 API Key 随响应体一起外泄 */
+function redactSecret(text: string, secret?: string) {
+    if (!secret) {
+        return text;
+    }
+    return text.split(secret).join("***");
 }
 
 /** OpenAI 兼容请求; 部分实现不支持 response_format/私有参数时自动降级重试 */
@@ -214,7 +239,12 @@ async function postCloud(
     }
     if (!resp.ok) {
         const body = await resp.text().catch(() => "");
-        throw new Error(`HTTP ${resp.status} ${body.slice(0, 160)}`);
+        throw new Error(
+            `HTTP ${resp.status} ${redactSecret(body, config.apiKey).slice(
+                0,
+                160,
+            )}`,
+        );
     }
     return resp.json();
 }
@@ -248,28 +278,42 @@ async function replyFromCloud(
                 opts,
             );
         }
-        errorLog("云端返回无法解析", content.slice(0, 300));
-        throw new Error("invalid cloud reply");
+        errorLog(
+            "云端返回无法解析",
+            redactSecret(content, config.apiKey).slice(0, 300),
+        );
+        throw new Error("云端返回内容无法解析");
     } finally {
         clearTimeout(timer);
     }
 }
 
-/** 电脑端 llama-server (开发调试用) */
+/** 电脑端 llama-server (仅开发调试; Release 不启用) */
 async function replyFromHttp(
     input: string,
     opts: IAiReplyOptions,
 ): Promise<IAiReplyResult> {
-    const resp = await fetch(AI_SERVER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            model: AI_MODEL,
-            messages: buildMessages(input, opts.history),
-            max_tokens: 512,
-            temperature: 0.7,
-        }),
-    });
+    if (!DEV_AI_SERVER_URL) {
+        throw new Error("开发电脑 AI 仅在调试包启用");
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), DEV_HTTP_TIMEOUT);
+    let resp: Response;
+    try {
+        resp = await fetch(DEV_AI_SERVER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                model: AI_MODEL,
+                messages: buildMessages(input, opts.history),
+                max_tokens: 512,
+                temperature: 0.7,
+            }),
+            signal: controller.signal,
+        });
+    } finally {
+        clearTimeout(timer);
+    }
     if (!resp.ok) {
         throw new Error(`HTTP ${resp.status}`);
     }
@@ -292,7 +336,7 @@ async function replyFromHttp(
 }
 
 /**
- * AI 回复入口: 云端(启用时) → 本地 → HTTP → mock
+ * AI 回复入口: 云端(启用时) → 本地 → 电脑 HTTP(仅调试包) → mock
  * onToken/onStatus 仅在本地链路生效 (逐字上屏 + 加载进度)
  */
 export async function aiReply(
@@ -311,22 +355,34 @@ export async function aiReply(
             return await replyFromCloud(cloud, input, opts);
         } catch (e: any) {
             // 云端失败, 回落本地
-            errorLog("云端 AI 失败", e?.message ?? String(e));
+            errorLog(
+                "云端 AI 失败",
+                redactSecret(e?.message ?? String(e), cloud.apiKey),
+            );
             opts.onStatus?.("云端失败，改用本地…");
         }
     }
+    let localError: any = null;
     try {
         return await replyFromLocal(input, opts);
-    } catch {
-        // 本地不可用, 尝试电脑端
+    } catch (e: any) {
+        localError = e;
     }
-    try {
-        opts.onStatus?.("尝试连接电脑 AI…");
-        return await replyFromHttp(input, opts);
-    } catch {
-        // 电脑端不可达, 回退本地假数据 (聊天永不中断)
+    if (DEV_AI_SERVER_URL) {
+        try {
+            opts.onStatus?.("尝试连接电脑 AI…");
+            return await replyFromHttp(input, opts);
+        } catch {
+            // 电脑端不可达, 继续走本地降级
+        }
     }
     opts.onStatus?.(undefined);
+    if (localError) {
+        // 本地模型失败时给出可理解的原因 (UI 的错误气泡带重试按钮)
+        throw localError instanceof Error
+            ? localError
+            : new Error(String(localError));
+    }
     return { reply: await mockAiReply(input), source: "mock" };
 }
 

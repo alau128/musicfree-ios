@@ -1,6 +1,6 @@
 import { RequestStateCode } from "@/constants/commonConst";
 import PluginManager from "@/core/pluginManager";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export default function useTopListDetail(
     topListItem: IMusic.IMusicSheetItemBase | null,
@@ -12,40 +12,64 @@ export default function useTopListDetail(
         );
 
     const pageRef = useRef(1);
+    const requestStateRef = useRef<RequestStateCode>(RequestStateCode.IDLE);
+    const requestIdRef = useRef(0);
+    const mountedRef = useRef(true);
 
     const [requestState, setRequestState] = useState(RequestStateCode.IDLE);
 
-    async function loadMore() {
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+            requestIdRef.current += 1;
+        };
+    }, []);
+
+    const updateState = useCallback((state: RequestStateCode) => {
+        requestStateRef.current = state;
+        if (mountedRef.current) {
+            setRequestState(state);
+        }
+    }, []);
+
+    const loadMore = useCallback(async () => {
         if (!topListItem) {
             return;
         }
+        const currentState = requestStateRef.current;
+        if (
+            currentState === RequestStateCode.PENDING_FIRST_PAGE ||
+            currentState === RequestStateCode.PENDING_REST_PAGE ||
+            currentState === RequestStateCode.FINISHED
+        ) {
+            return;
+        }
+        const page = pageRef.current;
+        const requestId = ++requestIdRef.current;
+        updateState(
+            page === 1
+                ? RequestStateCode.PENDING_FIRST_PAGE
+                : RequestStateCode.PENDING_REST_PAGE,
+        );
+
         try {
-            if (
-                requestState === RequestStateCode.PENDING_FIRST_PAGE ||
-                requestState === RequestStateCode.PENDING_REST_PAGE ||
-                requestState === RequestStateCode.FINISHED
-            ) {
-                return;
-            }
-            if (pageRef.current === 1) {
-                setRequestState(RequestStateCode.PENDING_FIRST_PAGE);
-            } else {
-                setRequestState(RequestStateCode.PENDING_REST_PAGE);
-            }
             const result = await PluginManager.getByHash(
                 pluginHash,
-            )?.methods?.getTopListDetail(topListItem, pageRef.current);
+            )?.methods?.getTopListDetail(topListItem, page);
             if (!result) {
                 throw new Error();
             }
-            const currentPage = pageRef.current;
+            if (requestId !== requestIdRef.current || !mountedRef.current) {
+                return;
+            }
             setMergedTopListItem(
                 prev =>
                     ({
                         ...prev,
                         ...result.topListItem,
                         musicList:
-                            currentPage === 1
+                            page === 1
                                 ? result.musicList ?? []
                                 : [
                                     ...(prev?.musicList ?? []),
@@ -54,22 +78,28 @@ export default function useTopListDetail(
                     } as IMusic.IMusicSheetItem),
             );
 
-            if (result.isEnd === false) {
-                setRequestState(RequestStateCode.PARTLY_DONE);
-            } else {
-                setRequestState(RequestStateCode.FINISHED);
-            }
-            pageRef.current++;
+            updateState(
+                result.isEnd === false
+                    ? RequestStateCode.PARTLY_DONE
+                    : RequestStateCode.FINISHED,
+            );
+            pageRef.current = page + 1;
         } catch {
-            setRequestState(RequestStateCode.ERROR);
+            if (requestId === requestIdRef.current) {
+                updateState(RequestStateCode.ERROR);
+            }
         }
-    }
+    }, [pluginHash, topListItem, updateState]);
 
     useEffect(() => {
         if (topListItem === null) {
             return;
         }
+        pageRef.current = 1;
+        requestIdRef.current += 1;
+        updateState(RequestStateCode.IDLE);
         loadMore();
-    }, []);
+    }, [loadMore, topListItem, updateState]);
+
     return [mergedTopListItem, requestState, loadMore] as const;
 }

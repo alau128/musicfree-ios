@@ -2,8 +2,6 @@ import React, { useMemo } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useAtomValue } from "jotai";
-import LinearGradient from "react-native-linear-gradient";
-
 import FastImage from "@/components/base/fastImage";
 import Icon, { IIconName } from "@/components/base/icon";
 import ThemeText from "@/components/base/themeText";
@@ -15,6 +13,7 @@ import {
 } from "@/core/model/modelManager";
 import MusicSheet, { useSheetsBase, useStarredSheets } from "@/core/musicSheet";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
+import Theme from "@/core/theme";
 import {
     aiDailyStatusAtom,
     getLatestRecord,
@@ -23,7 +22,12 @@ import {
 import { confirmRegenerateToday } from "@/pages/aiDaily/regenerate";
 import htmlPx from "@/utils/htmlPx";
 import HomePluginSections from "./pluginSections";
-import { SCENE_COLORS } from "./palette";
+import {
+    SCENE_COLORS,
+    SCENE_PRESS_OPACITY,
+    SCENE_RADIUS,
+    SCENE_TYPE,
+} from "./palette";
 import DailyScene from "./scenes";
 
 const WEEK_NAMES = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -59,31 +63,20 @@ interface IRailCardProps {
     badge?: string;
     uri?: string;
     icon?: IIconName;
-    accent?: string;
     artBg?: string;
-    artGradient?: string[];
     onPress: () => void;
 }
 
 function RailCard(props: IRailCardProps) {
-    const {
-        title,
-        subtitle,
-        badge,
-        uri,
-        icon,
-        accent = SCENE_COLORS.text2,
-        artBg = SCENE_COLORS.raised,
-        artGradient,
-        onPress,
-    } = props;
+    const { title, subtitle, badge, uri, icon, artBg = SCENE_COLORS.raised, onPress } =
+        props;
 
     return (
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${title}，${subtitle}`}
             onPress={onPress}
-            style={styles.railCard}>
+            style={({ pressed }) => [styles.railCard, pressed && styles.pressed]}>
             <View style={[styles.railArt, { backgroundColor: artBg }]}>
                 {uri ? (
                     <FastImage
@@ -92,21 +85,11 @@ function RailCard(props: IRailCardProps) {
                         placeholderSource={ImgAsset.albumDefault}
                     />
                 ) : (
-                    <>
-                        {artGradient ? (
-                            <LinearGradient
-                                colors={artGradient}
-                                start={{ x: 0.2, y: 0.1 }}
-                                end={{ x: 0.9, y: 1 }}
-                                style={StyleSheet.absoluteFillObject}
-                            />
-                        ) : null}
-                        <Icon
-                            name={icon ?? "musical-note"}
-                            size={htmlPx(24)}
-                            color={accent}
-                        />
-                    </>
+                    <Icon
+                        name={icon ?? "musical-note"}
+                        size={htmlPx(24)}
+                        color={SCENE_COLORS.onRail}
+                    />
                 )}
                 {badge ? (
                     <View style={styles.railBadge}>
@@ -139,6 +122,7 @@ function RailCard(props: IRailCardProps) {
 }
 
 export default function SceneHome() {
+    Theme.useThemeRevision();
     const navigation = useNavigation<any>();
     const navigate = useNavigate();
     const allSheets = useSheetsBase();
@@ -257,7 +241,10 @@ export default function SceneHome() {
                         accessibilityRole="button"
                         accessibilityLabel="打开侧边栏"
                         onPress={openDrawer}
-                        style={styles.avatar}>
+                        style={({ pressed }) => [
+                            styles.avatar,
+                            pressed && styles.pressed,
+                        ]}>
                         <ThemeText
                             fontWeight="bold"
                             color={SCENE_COLORS.lime}
@@ -286,7 +273,10 @@ export default function SceneHome() {
                             accessibilityRole="button"
                             accessibilityLabel="搜索"
                             onPress={() => navigate(ROUTE_PATH.SEARCH_PAGE)}
-                            style={styles.searchButton}>
+                            style={({ pressed }) => [
+                                styles.searchButton,
+                                pressed && styles.pressed,
+                            ]}>
                             <Icon
                                 name="magnifying-glass"
                                 size={htmlPx(17)}
@@ -303,7 +293,12 @@ export default function SceneHome() {
                         style={styles.sectionTitle}>
                         我的歌单
                     </ThemeText>
-                    <Pressable onPress={openDrawer} style={styles.sectionLink}>
+                    <Pressable
+                        onPress={openDrawer}
+                        style={({ pressed }) => [
+                            styles.sectionLink,
+                            pressed && styles.pressed,
+                        ]}>
                         <ThemeText
                             color={SCENE_COLORS.text3}
                             style={styles.sectionLinkText}>
@@ -324,9 +319,7 @@ export default function SceneHome() {
                         }
                         badge={`${starredSheets.length} 个`}
                         icon="heart"
-                        accent="#ffffff"
-                        artBg="#872235"
-                        artGradient={["#ffa0a8", "#872235", "#280b12"]}
+                        artBg={SCENE_COLORS.rail.starred}
                         onPress={openDrawer}
                     />
                     <RailCard
@@ -338,9 +331,7 @@ export default function SceneHome() {
                         }
                         badge={`${createdSheets.length} 个`}
                         icon="plus"
-                        accent={SCENE_COLORS.limeInk}
-                        artBg="#a3c63f"
-                        artGradient={["#e9ffb0", "#a3c63f", "#3d4c11"]}
+                        artBg={SCENE_COLORS.rail.created}
                         onPress={openDrawer}
                     />
                     <RailCard
@@ -348,9 +339,7 @@ export default function SceneHome() {
                         subtitle={history.length ? "继续上次" : "暂无记录"}
                         badge={history.length ? `${history.length} 首` : "空"}
                         icon="clock-outline"
-                        accent="#ffffff"
-                        artBg="#2f628d"
-                        artGradient={["#8fddff", "#2f628d", "#0c1b27"]}
+                        artBg={SCENE_COLORS.rail.history}
                         onPress={() => navigate(ROUTE_PATH.HISTORY)}
                     />
                     <RailCard
@@ -358,14 +347,7 @@ export default function SceneHome() {
                         subtitle={dailySubtitle}
                         badge={dailyBadge}
                         icon="musical-note"
-                        accent={SCENE_COLORS.limeInk}
-                        artBg="#4c3a8a"
-                        artGradient={[
-                            "#d7ff5f",
-                            "#6f8f2d",
-                            "#4c3a8a",
-                            "#120f1c",
-                        ]}
+                        artBg={SCENE_COLORS.rail.daily}
                         onPress={onDailyPress}
                     />
                 </ScrollView>
@@ -389,7 +371,10 @@ export default function SceneHome() {
                         accessibilityRole="button"
                         accessibilityLabel="换一换今日推荐"
                         onPress={refreshRecommendations}
-                        style={styles.refreshButton}>
+                        style={({ pressed }) => [
+                            styles.refreshButton,
+                            pressed && styles.pressed,
+                        ]}>
                         <ThemeText fontSize="tag" color={SCENE_COLORS.text3}>
                             换一换
                         </ThemeText>
@@ -445,9 +430,9 @@ const styles = StyleSheet.create({
         paddingBottom: htmlPx(2),
     },
     avatar: {
-        width: htmlPx(42),
-        height: htmlPx(42),
-        borderRadius: htmlPx(21),
+        width: htmlPx(44),
+        height: htmlPx(44),
+        borderRadius: htmlPx(22),
         backgroundColor: SCENE_COLORS.raised2,
         borderWidth: 1,
         borderColor: SCENE_COLORS.lineStrong,
@@ -475,12 +460,12 @@ const styles = StyleSheet.create({
         marginRight: htmlPx(8),
     },
     overline: {
-        fontSize: htmlPx(9.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         letterSpacing: 0.2,
         marginBottom: htmlPx(1),
     },
     headerTitle: {
-        fontSize: htmlPx(23),
+        fontSize: htmlPx(SCENE_TYPE.display),
         lineHeight: htmlPx(26),
         letterSpacing: -0.7,
     },
@@ -490,9 +475,9 @@ const styles = StyleSheet.create({
         gap: htmlPx(7),
     },
     searchButton: {
-        width: htmlPx(36),
-        height: htmlPx(36),
-        borderRadius: htmlPx(18),
+        width: htmlPx(44),
+        height: htmlPx(44),
+        borderRadius: htmlPx(22),
         backgroundColor: SCENE_COLORS.surface,
         borderWidth: 1,
         borderColor: SCENE_COLORS.line,
@@ -512,27 +497,30 @@ const styles = StyleSheet.create({
         alignItems: "baseline",
     },
     sectionTitle: {
-        fontSize: htmlPx(14),
+        fontSize: htmlPx(SCENE_TYPE.title),
         letterSpacing: -0.2,
     },
     sectionSub: {
         marginLeft: htmlPx(7),
-        fontSize: htmlPx(9.5),
+        fontSize: htmlPx(SCENE_TYPE.small),
     },
     refreshButton: {
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "center",
         gap: htmlPx(3),
-        paddingVertical: htmlPx(4),
-        paddingLeft: htmlPx(8),
+        minHeight: htmlPx(44),
+        paddingHorizontal: htmlPx(8),
     },
     sectionLink: {
         flexDirection: "row",
         alignItems: "center",
-        paddingVertical: htmlPx(4),
+        justifyContent: "center",
+        minHeight: htmlPx(44),
+        paddingHorizontal: htmlPx(4),
     },
     sectionLinkText: {
-        fontSize: htmlPx(10),
+        fontSize: htmlPx(SCENE_TYPE.small),
     },
     railContent: {
         paddingHorizontal: htmlPx(20),
@@ -545,7 +533,7 @@ const styles = StyleSheet.create({
     railArt: {
         width: htmlPx(84),
         height: htmlPx(84),
-        borderRadius: htmlPx(15),
+        borderRadius: SCENE_RADIUS.md,
         overflow: "hidden",
         alignItems: "center",
         justifyContent: "center",
@@ -563,22 +551,25 @@ const styles = StyleSheet.create({
         maxWidth: htmlPx(78),
         paddingHorizontal: htmlPx(5),
         paddingVertical: htmlPx(2),
-        borderRadius: htmlPx(6),
-        backgroundColor: "rgba(7,7,8,0.55)",
+        borderRadius: SCENE_RADIUS.full,
+        backgroundColor: SCENE_COLORS.scrim,
         borderWidth: 1,
         borderColor: "rgba(255,255,255,0.1)",
     },
     railBadgeText: {
-        fontSize: htmlPx(7.5),
-        lineHeight: htmlPx(10),
+        fontSize: htmlPx(SCENE_TYPE.caption),
+        lineHeight: htmlPx(14),
     },
     railTitle: {
         marginTop: htmlPx(6),
         marginBottom: htmlPx(1),
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.body),
     },
     railSubtitle: {
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
     feed: {
         paddingHorizontal: htmlPx(20),
@@ -586,5 +577,6 @@ const styles = StyleSheet.create({
     footerNote: {
         textAlign: "center",
         marginTop: htmlPx(8),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
 });

@@ -7,7 +7,12 @@ import { ImgAsset } from "@/constants/assetsConst";
 import pluginManager, { usePlugins } from "@/core/pluginManager";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
 import htmlPx from "@/utils/htmlPx";
-import { SCENE_COLORS } from "./palette";
+import {
+    SCENE_COLORS,
+    SCENE_PRESS_OPACITY,
+    SCENE_RADIUS,
+    SCENE_TYPE,
+} from "./palette";
 
 interface IHomePluginItem {
     pluginHash: string;
@@ -126,7 +131,10 @@ function SectionHead(props: { title: string; onAll: () => void }) {
                 accessibilityRole="button"
                 accessibilityLabel={`查看全部${title}`}
                 onPress={onAll}
-                style={styles.sectionLink}>
+                style={({ pressed }) => [
+                    styles.sectionLink,
+                    pressed && styles.pressed,
+                ]}>
                 <ThemeText
                     color={SCENE_COLORS.text3}
                     style={styles.sectionLinkText}>
@@ -186,7 +194,10 @@ export default function HomePluginSections() {
                                             topList: item,
                                         })
                                     }
-                                    style={styles.chartCard}>
+                                    style={({ pressed }) => [
+                                        styles.chartCard,
+                                        pressed && styles.pressed,
+                                    ]}>
                                     <View style={styles.chartArtWrap}>
                                         <FastImage
                                             style={styles.chartArt}
@@ -208,10 +219,10 @@ export default function HomePluginSections() {
                                                     <Icon
                                                         name="play"
                                                         size={htmlPx(8)}
-                                                        color="rgba(255,255,255,0.85)"
+                                                        color={SCENE_COLORS.onRail}
                                                     />
                                                     <ThemeText
-                                                        color="rgba(255,255,255,0.85)"
+                                                        color={SCENE_COLORS.onRail}
                                                         style={styles.playsText}>
                                                         {formatPlayCount(
                                                             (item as any).playCount,
@@ -273,7 +284,10 @@ export default function HomePluginSections() {
                                         },
                                     )
                                 }
-                                style={styles.playlistCard}>
+                                style={({ pressed }) => [
+                                    styles.playlistCard,
+                                    pressed && styles.pressed,
+                                ]}>
                                 <View style={styles.playlistArtWrap}>
                                     <FastImage
                                         style={styles.playlistArt}
@@ -287,7 +301,7 @@ export default function HomePluginSections() {
                                     ) ? (
                                             <View style={styles.playsBadge}>
                                                 <ThemeText
-                                                    color="rgba(255,255,255,0.85)"
+                                                    color={SCENE_COLORS.onRail}
                                                     style={styles.playsText}>
                                                     {formatPlayCount(
                                                         (item as any).playCount,
@@ -331,17 +345,19 @@ const styles = StyleSheet.create({
         marginBottom: htmlPx(9),
     },
     sectionTitle: {
-        fontSize: htmlPx(14),
+        fontSize: htmlPx(SCENE_TYPE.title),
         letterSpacing: -0.2,
     },
     sectionLink: {
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "center",
         gap: htmlPx(3),
-        paddingVertical: htmlPx(4),
+        minHeight: htmlPx(44),
+        paddingHorizontal: htmlPx(4),
     },
     sectionLinkText: {
-        fontSize: htmlPx(10),
+        fontSize: htmlPx(SCENE_TYPE.small),
     },
     linkArrow: {
         transform: [{ rotate: "180deg" }],
@@ -356,7 +372,7 @@ const styles = StyleSheet.create({
     chartArtWrap: {
         width: htmlPx(100),
         height: htmlPx(100),
-        borderRadius: htmlPx(16),
+        borderRadius: SCENE_RADIUS.md,
         overflow: "hidden",
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: SCENE_COLORS.line,
@@ -372,9 +388,6 @@ const styles = StyleSheet.create({
         fontSize: htmlPx(15),
         fontWeight: "800",
         letterSpacing: -htmlPx(0.9),
-        textShadowColor: "rgba(0,0,0,0.4)",
-        textShadowOffset: { width: 0, height: 2 },
-        textShadowRadius: 12,
     },
     playsBadge: {
         position: "absolute",
@@ -385,14 +398,14 @@ const styles = StyleSheet.create({
         gap: htmlPx(3),
         paddingHorizontal: htmlPx(4),
         paddingVertical: htmlPx(2),
-        borderRadius: htmlPx(5),
-        backgroundColor: "rgba(7,7,8,0.5)",
+        borderRadius: SCENE_RADIUS.full,
+        backgroundColor: SCENE_COLORS.scrim,
         borderWidth: StyleSheet.hairlineWidth,
-        borderColor: "rgba(255,255,255,0.08)",
+        borderColor: SCENE_COLORS.line,
     },
     playsText: {
-        fontSize: htmlPx(7.5),
-        lineHeight: htmlPx(10),
+        fontSize: htmlPx(SCENE_TYPE.caption),
+        lineHeight: htmlPx(14),
     },
     playlistCard: {
         width: htmlPx(118),
@@ -401,7 +414,7 @@ const styles = StyleSheet.create({
     playlistArtWrap: {
         width: htmlPx(118),
         height: htmlPx(118),
-        borderRadius: htmlPx(17),
+        borderRadius: SCENE_RADIUS.md,
         overflow: "hidden",
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: SCENE_COLORS.line,
@@ -413,13 +426,16 @@ const styles = StyleSheet.create({
     cardTitle: {
         marginTop: htmlPx(6),
         marginBottom: htmlPx(1),
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.body),
     },
     cardSub: {
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     cardTop1: {
         marginTop: htmlPx(5),
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
 });

@@ -1,9 +1,11 @@
 import IconButton from "@/components/base/iconButton";
+import { useCurrentMusic } from "@/core/trackPlayer";
 import useColors from "@/hooks/useColors";
 import rpx from "@/utils/rpx";
 import Color from "color";
 import React, { useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
+import { useChatTheme } from "../chatTheme";
 
 interface IInputBarProps {
   onSend: (text: string) => void;
@@ -14,6 +16,8 @@ interface IInputBarProps {
 export default function InputBar(props: IInputBarProps) {
     const { onSend, disabled } = props;
     const colors = useColors();
+    const { variant, scene } = useChatTheme();
+    const music = useCurrentMusic();
     const [text, setText] = useState("");
 
     function send() {
@@ -25,26 +29,103 @@ export default function InputBar(props: IInputBarProps) {
         onSend(value);
     }
 
+    const placeholder =
+        variant === "orbit"
+            ? "INPUT SIGNAL / 想听什么…"
+            : variant === "cinema"
+                ? "告诉礼宾你想看哪一场…"
+                : variant === "paper"
+                    ? "写一张点唱单…"
+                    : "想听什么歌？说说你现在的心情…";
+
+    const wrapperBg = variant === "mono" ? colors.pageBackground ?? colors.background : scene.bg;
+    const inputBoxStyle =
+        variant === "cupertino"
+            ? {
+                backgroundColor: scene.surface,
+                borderWidth: 1,
+                borderColor: scene.line,
+                borderRadius: rpx(44),
+                paddingHorizontal: rpx(24),
+                minHeight: rpx(84),
+            }
+            : variant === "orbit"
+                ? {
+                    backgroundColor: "transparent",
+                    borderWidth: 1,
+                    borderColor: scene.line,
+                    borderRadius: rpx(2),
+                    paddingHorizontal: rpx(18),
+                    minHeight: rpx(78),
+                }
+                : variant === "cinema"
+                    ? {
+                        backgroundColor: scene.raised,
+                        borderWidth: 1,
+                        borderColor: scene.lineStrong,
+                        borderRadius: rpx(6),
+                        paddingHorizontal: rpx(20),
+                        minHeight: rpx(80),
+                    }
+                    : variant === "paper"
+                        ? {
+                            backgroundColor: scene.surface,
+                            borderWidth: 1,
+                            borderColor: scene.line,
+                            borderStyle: "dashed" as const,
+                            borderRadius: rpx(2),
+                            paddingHorizontal: rpx(20),
+                            minHeight: rpx(80),
+                        }
+                        : {
+                            backgroundColor: colors.placeholder,
+                            borderRadius: rpx(36),
+                            paddingHorizontal: rpx(20),
+                            minHeight: rpx(72),
+                        };
+
+    const inputColor = variant === "mono" ? colors.text : scene.text;
+    const placeholderColor =
+        variant === "mono"
+            ? Color(colors.text).alpha(0.5).toString()
+            : scene.text3;
+    const sendColor = variant === "mono" ? colors.textHighlight ?? colors.primary : scene.lime;
+
     return (
         <View
             style={[
                 styles.wrapper,
-                { backgroundColor: colors.pageBackground ?? colors.background },
+                {
+                    backgroundColor: wrapperBg,
+                    paddingBottom:
+                        variant === "paper" && music ? rpx(150) : rpx(20),
+                },
             ]}>
-            <View style={[styles.inputBox, { backgroundColor: colors.placeholder }]}>
+            <View style={[styles.inputBox, inputBoxStyle]}>
                 <TextInput
-                    style={[styles.input, { color: colors.text }]}
+                    style={[
+                        styles.input,
+                        {
+                            color: inputColor,
+                            fontFamily:
+                                variant === "orbit" || variant === "cinema"
+                                    ? "monospace"
+                                    : variant === "paper"
+                                        ? "NotoSerifSC"
+                                        : undefined,
+                        },
+                    ]}
                     value={text}
                     onChangeText={setText}
-                    placeholder="想听什么歌？说说你现在的心情…"
-                    placeholderTextColor={Color(colors.text).alpha(0.5).toString()}
+                    placeholder={placeholder}
+                    placeholderTextColor={placeholderColor}
                     onSubmitEditing={send}
                     returnKeyType="send"
                 />
                 <IconButton
                     name="arrow-up-tray"
                     sizeType="normal"
-                    color={colors.textHighlight ?? colors.primary}
+                    color={sendColor}
                     onPress={send}
                 />
             </View>
@@ -61,9 +142,6 @@ const styles = StyleSheet.create({
     inputBox: {
         flexDirection: "row",
         alignItems: "center",
-        borderRadius: rpx(36),
-        paddingHorizontal: rpx(20),
-        minHeight: rpx(72),
     },
     input: {
         flex: 1,

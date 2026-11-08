@@ -11,13 +11,18 @@ import MusicSheet, {
     useSheetsBase,
 } from "@/core/musicSheet";
 import { useParams } from "@/core/router";
+import Theme from "@/core/theme";
 import TrackPlayer, {
     useCurrentMusic,
     useMusicState,
     usePlayList,
 } from "@/core/trackPlayer";
 import { modelStatusAtom, openModelSetup } from "@/core/model/modelManager";
-import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
+import {
+    SCENE_COLORS,
+    SCENE_PRESS_OPACITY,
+    SCENE_TYPE,
+} from "@/pages/home/components/sceneHome/palette";
 import htmlPx from "@/utils/htmlPx";
 import { isSameMediaItem } from "@/utils/mediaUtils";
 import { musicIsPaused } from "@/utils/trackUtils";
@@ -33,7 +38,6 @@ import {
     StyleSheet,
     View,
 } from "react-native";
-import LinearGradient from "react-native-linear-gradient";
 import {
     aiDailyStatusAtom,
     getLatestRecord,
@@ -54,6 +58,10 @@ import {
     startInfiniteSession,
     stopInfiniteSession,
 } from "./infiniteService";
+import CupertinoAiDaily from "@/pages/themes/cupertino/aiDaily";
+import OrbitAiDaily from "@/pages/themes/orbit/aiDaily";
+import PalaceAiDaily from "@/pages/themes/palace/aiDaily";
+import PaperAiDaily from "@/pages/themes/paper/aiDaily";
 import { confirmRegenerateToday } from "./regenerate";
 import Deck from "./components/deck";
 import SongRow from "./components/songRow";
@@ -76,6 +84,23 @@ function whyTextOf(item: IMusic.IMusicItem) {
 
 /** AI 日推详情页 */
 export default function AiDaily() {
+    const theme = Theme.useTheme();
+    if (theme.id === "cupertino-records") {
+        return <CupertinoAiDaily />;
+    }
+    if (theme.id === "after-hours-orbit") {
+        return <OrbitAiDaily />;
+    }
+    if (theme.id === "picture-palace") {
+        return <PalaceAiDaily />;
+    }
+    if (theme.id === "paper-record-store") {
+        return <PaperAiDaily />;
+    }
+    return <MonoAiDaily />;
+}
+
+function MonoAiDaily() {
     const params = useParams<"ai-daily">();
     const status = useAtomValue(aiDailyStatusAtom);
     const modelStatus = useAtomValue(modelStatusAtom);
@@ -124,7 +149,10 @@ export default function AiDaily() {
                     accessibilityRole="button"
                     accessibilityLabel="返回"
                     onPress={() => navigation.goBack()}
-                    style={styles.glassBtn}>
+                    style={({ pressed }) => [
+                        styles.glassBtn,
+                        pressed ? styles.pressed : null,
+                    ]}>
                     <Icon
                         name="arrow-left"
                         size={htmlPx(18)}
@@ -155,7 +183,10 @@ export default function AiDaily() {
                             : "需先安装离线模型"}
                     </ThemeText>
                     <Pressable
-                        style={styles.retryButton}
+                        style={({ pressed }) => [
+                            styles.retryButton,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={openModelSetup}>
                         <ThemeText
                             color={SCENE_COLORS.limeInk}
@@ -181,9 +212,10 @@ export default function AiDaily() {
                                     accessibilityRole="tab"
                                     accessibilityState={{ selected: active }}
                                     onPress={() => setTab(key)}
-                                    style={[
+                                    style={({ pressed }) => [
                                         styles.tab,
                                         active ? styles.tabActive : null,
+                                        pressed ? styles.pressed : null,
                                     ]}>
                                     {key === "infinite" ? (
                                         <Icon
@@ -291,16 +323,6 @@ function AiDailyContent(props: {
             ListHeaderComponent={
                 <View>
                     <View style={styles.hero}>
-                        <LinearGradient
-                            pointerEvents="none"
-                            colors={[
-                                "rgba(183,166,255,0.16)",
-                                "rgba(183,166,255,0)",
-                            ]}
-                            start={{ x: 0.95, y: 0 }}
-                            end={{ x: 0.35, y: 0.75 }}
-                            style={StyleSheet.absoluteFillObject}
-                        />
                         <View style={styles.heroRow}>
                             <View style={[styles.tag, styles.tagLime]}>
                                 <ThemeText
@@ -342,7 +364,10 @@ function AiDailyContent(props: {
                                 accessibilityRole="button"
                                 accessibilityLabel="播放全部"
                                 onPress={playAll}
-                                style={styles.playPill}>
+                                style={({ pressed }) => [
+                                    styles.playPill,
+                                    pressed ? styles.pressed : null,
+                                ]}>
                                 <Icon
                                     name="play"
                                     size={htmlPx(13)}
@@ -359,7 +384,10 @@ function AiDailyContent(props: {
                                 accessibilityRole="button"
                                 accessibilityLabel="重新生成今日日推"
                                 onPress={confirmRegenerateToday}
-                                style={styles.textAction}>
+                                style={({ pressed }) => [
+                                    styles.textAction,
+                                    pressed ? styles.pressed : null,
+                                ]}>
                                 <ThemeText
                                     color={SCENE_COLORS.lime}
                                     style={styles.textActionText}>
@@ -371,16 +399,6 @@ function AiDailyContent(props: {
 
                     {musicList.length ? (
                         <View style={styles.deckEntry}>
-                            <LinearGradient
-                                pointerEvents="none"
-                                colors={[
-                                    "rgba(215,255,95,0.12)",
-                                    "rgba(215,255,95,0)",
-                                ]}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 0.7, y: 0.9 }}
-                                style={StyleSheet.absoluteFillObject}
-                            />
                             <View style={styles.stackMini}>
                                 {stackCovers
                                     .slice()
@@ -430,7 +448,11 @@ function AiDailyContent(props: {
                                 accessibilityRole="button"
                                 accessibilityLabel="开始卡片试听"
                                 onPress={() => onStartDeck(musicList)}
-                                style={[styles.playPill, styles.deckStartPill]}>
+                                style={({ pressed }) => [
+                                    styles.playPill,
+                                    styles.deckStartPill,
+                                    pressed ? styles.pressed : null,
+                                ]}>
                                 <ThemeText
                                     color={SCENE_COLORS.limeInk}
                                     style={styles.playPillText}>
@@ -458,7 +480,10 @@ function AiDailyContent(props: {
                             accessibilityRole="button"
                             accessibilityLabel="播放全部"
                             onPress={playAll}
-                            style={styles.sectionPlayAll}>
+                            style={({ pressed }) => [
+                                styles.sectionPlayAll,
+                                pressed ? styles.pressed : null,
+                            ]}>
                             <Icon
                                 name="play"
                                 size={htmlPx(11)}
@@ -525,26 +550,6 @@ function InfinitePane() {
             style={globalStyle.flex1}
             contentContainerStyle={styles.infiniteContent}>
             <View style={styles.infHero}>
-                <LinearGradient
-                    pointerEvents="none"
-                    colors={[
-                        "rgba(183,166,255,0.18)",
-                        "rgba(183,166,255,0)",
-                    ]}
-                    start={{ x: 0.92, y: 0 }}
-                    end={{ x: 0.3, y: 0.8 }}
-                    style={StyleSheet.absoluteFillObject}
-                />
-                <LinearGradient
-                    pointerEvents="none"
-                    colors={[
-                        "rgba(215,255,95,0.07)",
-                        "rgba(215,255,95,0)",
-                    ]}
-                    start={{ x: 0, y: 1 }}
-                    end={{ x: 0.5, y: 0.35 }}
-                    style={StyleSheet.absoluteFillObject}
-                />
                 <View style={styles.infHead}>
                     <View style={[styles.tag, styles.tagAi]}>
                         <Icon
@@ -620,7 +625,10 @@ function InfinitePane() {
                                         paused ? "继续播放" : "暂停"
                                     }
                                     onPress={togglePlay}
-                                    style={styles.playMain}>
+                                    style={({ pressed }) => [
+                                        styles.playMain,
+                                        pressed ? styles.pressed : null,
+                                    ]}>
                                     <Icon
                                         name={paused ? "play" : "pause"}
                                         size={htmlPx(20)}
@@ -646,7 +654,10 @@ function InfinitePane() {
                                     onPress={() => {
                                         startInfiniteSession().catch(() => {});
                                     }}
-                                    style={styles.iconBtn}>
+                                    style={({ pressed }) => [
+                                        styles.iconBtn,
+                                        pressed ? styles.pressed : null,
+                                    ]}>
                                     <Icon
                                         name="arrow-path"
                                         size={htmlPx(15)}
@@ -659,7 +670,10 @@ function InfinitePane() {
                                     onPress={() => {
                                         saveInfiniteAsSheet().catch(() => {});
                                     }}
-                                    style={styles.iconBtn}>
+                                    style={({ pressed }) => [
+                                        styles.iconBtn,
+                                        pressed ? styles.pressed : null,
+                                    ]}>
                                     <Icon
                                         name="plus"
                                         size={htmlPx(15)}
@@ -704,7 +718,10 @@ function InfinitePane() {
                             onPress={() => {
                                 startInfiniteSession().catch(() => {});
                             }}
-                            style={styles.infiniteStart}>
+                            style={({ pressed }) => [
+                                styles.infiniteStart,
+                                pressed ? styles.pressed : null,
+                            ]}>
                             {busy ? (
                                 <ActivityIndicator
                                     size="small"
@@ -741,7 +758,10 @@ function InfinitePane() {
                             onPress={() => {
                                 saveInfiniteAsSheet().catch(() => {});
                             }}
-                            style={styles.textAction}>
+                            style={({ pressed }) => [
+                                styles.textAction,
+                                pressed ? styles.pressed : null,
+                            ]}>
                             <ThemeText
                                 color={SCENE_COLORS.text2}
                                 style={styles.textActionText}>
@@ -753,7 +773,10 @@ function InfinitePane() {
                             accessibilityRole="button"
                             accessibilityLabel="结束无限听"
                             onPress={stopInfiniteSession}
-                            style={styles.textAction}>
+                            style={({ pressed }) => [
+                                styles.textAction,
+                                pressed ? styles.pressed : null,
+                            ]}>
                             <ThemeText
                                 color={SCENE_COLORS.text2}
                                 style={styles.textActionText}>
@@ -774,9 +797,10 @@ function InfinitePane() {
                                 setMood(item);
                                 setInfiniteMood(item);
                             }}
-                            style={[
+                            style={({ pressed }) => [
                                 styles.moodChip,
                                 selected ? styles.moodChipActive : null,
+                                pressed ? styles.pressed : null,
                             ]}>
                             <ThemeText
                                 color={
@@ -935,7 +959,10 @@ function CenterState(props: { text?: string; withRetry: boolean }) {
             ) : null}
             {withRetry ? (
                 <Pressable
-                    style={styles.retryButton}
+                    style={({ pressed }) => [
+                        styles.retryButton,
+                        pressed ? styles.pressed : null,
+                    ]}
                     onPress={() => {
                         retry().catch(() => {});
                     }}>
@@ -985,24 +1012,24 @@ const styles = StyleSheet.create({
         paddingBottom: htmlPx(10),
     },
     glassBtn: {
-        width: htmlPx(38),
-        height: htmlPx(38),
-        borderRadius: htmlPx(19),
+        width: htmlPx(44),
+        height: htmlPx(44),
+        borderRadius: htmlPx(22),
         borderWidth: 1,
-        borderColor: "rgba(255,255,255,0.12)",
-        backgroundColor: "rgba(16,16,19,0.45)",
+        borderColor: SCENE_COLORS.lineStrong,
+        backgroundColor: SCENE_COLORS.surface,
         alignItems: "center",
         justifyContent: "center",
     },
     glassBtnSpacer: {
-        width: htmlPx(38),
-        height: htmlPx(38),
+        width: htmlPx(44),
+        height: htmlPx(44),
     },
     topTitle: {
         alignItems: "center",
     },
     topEyebrow: {
-        fontSize: htmlPx(7.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         letterSpacing: htmlPx(1.5),
     },
     topName: {
@@ -1022,7 +1049,7 @@ const styles = StyleSheet.create({
     },
     tab: {
         flex: 1,
-        height: htmlPx(30),
+        height: htmlPx(44),
         borderRadius: htmlPx(48),
         borderWidth: 1,
         borderColor: "transparent",
@@ -1032,11 +1059,11 @@ const styles = StyleSheet.create({
         gap: htmlPx(5),
     },
     tabActive: {
-        backgroundColor: "rgba(215,255,95,0.10)",
-        borderColor: "rgba(215,255,95,0.22)",
+        backgroundColor: SCENE_COLORS.limeTag,
+        borderColor: SCENE_COLORS.limeLine,
     },
     tabText: {
-        fontSize: htmlPx(10),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     listContent: {
@@ -1066,23 +1093,22 @@ const styles = StyleSheet.create({
         borderRadius: htmlPx(7),
         borderWidth: 1,
         borderColor: SCENE_COLORS.line,
-        backgroundColor: "rgba(255,255,255,0.04)",
     },
     tagAi: {
-        borderColor: "rgba(183,166,255,0.28)",
-        backgroundColor: "rgba(183,166,255,0.09)",
+        borderColor: SCENE_COLORS.aiLine,
+        backgroundColor: SCENE_COLORS.aiSubtle,
     },
     tagLime: {
-        borderColor: "rgba(215,255,95,0.26)",
-        backgroundColor: "rgba(215,255,95,0.08)",
+        borderColor: SCENE_COLORS.limeLine,
+        backgroundColor: SCENE_COLORS.limeTag,
     },
     tagText: {
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
         letterSpacing: htmlPx(0.17),
     },
     heroDate: {
-        fontSize: htmlPx(9),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         flexShrink: 1,
     },
     heroTitle: {
@@ -1093,7 +1119,7 @@ const styles = StyleSheet.create({
     },
     heroDesc: {
         marginTop: htmlPx(4),
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         lineHeight: htmlPx(17.5),
     },
     heroActions: {
@@ -1106,24 +1132,25 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: htmlPx(6),
-        height: htmlPx(32),
+        height: htmlPx(44),
         paddingHorizontal: htmlPx(13),
-        borderRadius: htmlPx(32),
+        borderRadius: htmlPx(44),
         backgroundColor: SCENE_COLORS.lime,
     },
     playPillText: {
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "700",
     },
     flexSpacer: {
         flex: 1,
     },
     textAction: {
+        minHeight: htmlPx(44),
         paddingHorizontal: htmlPx(9),
-        paddingVertical: htmlPx(8),
+        justifyContent: "center",
     },
     textActionText: {
-        fontSize: htmlPx(10),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     deckEntry: {
@@ -1134,7 +1161,7 @@ const styles = StyleSheet.create({
         borderRadius: htmlPx(22),
         padding: htmlPx(14),
         borderWidth: 1,
-        borderColor: "rgba(215,255,95,0.20)",
+        borderColor: SCENE_COLORS.limeLine,
         backgroundColor: SCENE_COLORS.surface,
         overflow: "hidden",
     },
@@ -1149,7 +1176,7 @@ const styles = StyleSheet.create({
         height: htmlPx(44),
         borderRadius: htmlPx(11),
         borderWidth: 1,
-        borderColor: "rgba(255,255,255,0.14)",
+        borderColor: SCENE_COLORS.lineStrong,
     },
     entryText: {
         flex: 1,
@@ -1161,7 +1188,7 @@ const styles = StyleSheet.create({
         gap: htmlPx(4),
     },
     entryTagText: {
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     entryTitle: {
@@ -1171,11 +1198,11 @@ const styles = StyleSheet.create({
     },
     entryDesc: {
         marginTop: htmlPx(4),
-        fontSize: htmlPx(8.5),
-        lineHeight: htmlPx(13),
+        fontSize: htmlPx(SCENE_TYPE.caption),
+        lineHeight: htmlPx(14),
     },
     deckStartPill: {
-        height: htmlPx(30),
+        height: htmlPx(44),
         flexShrink: 0,
     },
     sectionHead: {
@@ -1195,16 +1222,17 @@ const styles = StyleSheet.create({
     },
     sectionSub: {
         marginLeft: htmlPx(7),
-        fontSize: htmlPx(9.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     sectionPlayAll: {
         flexDirection: "row",
         alignItems: "center",
         gap: htmlPx(3),
-        paddingVertical: htmlPx(4),
+        minHeight: htmlPx(44),
+        paddingHorizontal: htmlPx(4),
     },
     sectionPlayAllText: {
-        fontSize: htmlPx(10),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     why: {
         paddingHorizontal: htmlPx(5),
@@ -1215,10 +1243,10 @@ const styles = StyleSheet.create({
         flexShrink: 0,
     },
     whyAi: {
-        borderColor: "rgba(183,166,255,0.25)",
+        borderColor: SCENE_COLORS.aiLine,
     },
     whyText: {
-        fontSize: htmlPx(8),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     empty: {
         alignItems: "center",
@@ -1241,7 +1269,7 @@ const styles = StyleSheet.create({
     },
     deckContainer: {
         flex: 1,
-        backgroundColor: "#070708",
+        backgroundColor: SCENE_COLORS.bg,
     },
     infiniteContent: {
         padding: htmlPx(20),
@@ -1250,7 +1278,7 @@ const styles = StyleSheet.create({
     infHero: {
         borderRadius: htmlPx(24),
         borderWidth: 1,
-        borderColor: "rgba(183,166,255,0.22)",
+        borderColor: SCENE_COLORS.aiLine,
         backgroundColor: SCENE_COLORS.surface,
         padding: htmlPx(14),
         overflow: "hidden",
@@ -1272,7 +1300,7 @@ const styles = StyleSheet.create({
         backgroundColor: SCENE_COLORS.ai,
     },
     liveText: {
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     heroTrack: {
@@ -1297,7 +1325,7 @@ const styles = StyleSheet.create({
     },
     heroTrackArtist: {
         marginTop: htmlPx(4),
-        fontSize: htmlPx(9.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     heroWhy: {
         alignSelf: "flex-start",
@@ -1323,20 +1351,19 @@ const styles = StyleSheet.create({
         minWidth: 0,
     },
     heroPlayTitle: {
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     heroPlaySub: {
         marginTop: htmlPx(3),
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     iconBtn: {
-        width: htmlPx(34),
-        height: htmlPx(34),
-        borderRadius: htmlPx(10),
+        width: htmlPx(44),
+        height: htmlPx(44),
+        borderRadius: htmlPx(12),
         borderWidth: 1,
         borderColor: SCENE_COLORS.line,
-        backgroundColor: "rgba(255,255,255,0.03)",
         alignItems: "center",
         justifyContent: "center",
         flexShrink: 0,
@@ -1349,7 +1376,7 @@ const styles = StyleSheet.create({
     },
     infiniteDesc: {
         marginTop: htmlPx(6),
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         lineHeight: htmlPx(17.5),
     },
     infiniteStart: {
@@ -1366,12 +1393,12 @@ const styles = StyleSheet.create({
         marginTop: htmlPx(12),
     },
     infiniteStartText: {
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "700",
     },
     infiniteStatus: {
         marginTop: htmlPx(10),
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     infiniteEndRow: {
         flexDirection: "row",
@@ -1386,21 +1413,20 @@ const styles = StyleSheet.create({
         marginTop: htmlPx(10),
     },
     moodChip: {
-        height: htmlPx(24),
-        paddingHorizontal: htmlPx(10),
-        borderRadius: htmlPx(24),
+        height: htmlPx(44),
+        paddingHorizontal: htmlPx(12),
+        borderRadius: htmlPx(44),
         borderWidth: 1,
         borderColor: SCENE_COLORS.line,
-        backgroundColor: "rgba(255,255,255,0.03)",
         alignItems: "center",
         justifyContent: "center",
     },
     moodChipActive: {
-        borderColor: "rgba(215,255,95,0.3)",
-        backgroundColor: "rgba(215,255,95,0.08)",
+        borderColor: SCENE_COLORS.limeLine,
+        backgroundColor: SCENE_COLORS.limeTag,
     },
     moodChipText: {
-        fontSize: htmlPx(9),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     infSection: {
@@ -1415,7 +1441,7 @@ const styles = StyleSheet.create({
         letterSpacing: -htmlPx(0.28),
     },
     infSectionSub: {
-        fontSize: htmlPx(9.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     infRow: {
         flexDirection: "row",
@@ -1439,24 +1465,24 @@ const styles = StyleSheet.create({
         minWidth: 0,
     },
     infRowTitle: {
-        fontSize: htmlPx(10),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     infRowArtist: {
         marginTop: htmlPx(2),
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     infLoadingRow: {
-        borderColor: "rgba(183,166,255,0.28)",
+        borderColor: SCENE_COLORS.aiLine,
         borderStyle: "dashed",
     },
     infLoadingText: {
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     infiniteEmpty: {
         textAlign: "center",
         marginVertical: htmlPx(24),
-        fontSize: htmlPx(10),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     infiniteTips: {
         marginTop: htmlPx(22),
@@ -1464,6 +1490,9 @@ const styles = StyleSheet.create({
     },
     infiniteTipLine: {
         lineHeight: htmlPx(19),
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
 });

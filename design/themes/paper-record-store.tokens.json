@@ -1,0 +1,45 @@
+{
+  "id": "paper-record-store",
+  "name": "纸本唱片店",
+  "status": "confirmed-base",
+  "savedAt": "2026-11-04",
+  "files": {
+    "html": "themes/paper-record-store.html",
+    "preview": "themes/paper-record-store-preview.png"
+  },
+  "palette": {
+    "paper": "#EDE4D1",
+    "surface": "#F8F2E4",
+    "raised": "#FCF7EB",
+    "ink": "#191309",
+    "text2": "#574B3B",
+    "text3": "#746753",
+    "shopOrange": "#C24A2B",
+    "cream": "#FFF6E7",
+    "playerBg": "#14100B",
+    "playerSurface": "#211A12",
+    "vinyl": "#0E0B08",
+    "wood": ["#5A3A22", "#3C2616", "#24160D"],
+    "metal": ["#E4D7BE", "#8A7C67", "#4A4136"]
+  },
+  "type": {
+    "display": "Georgia / Noto Serif SC / Songti SC / SimSun",
+    "body": "system sans"
+  },
+  "signatures": [
+    "orange storefront band + AL pick stamp + clerk signature",
+    "playlist sleeves with catalogue numbers and shelf rules",
+    "A/B-side daily tracklist with side-flip",
+    "turntable deck: vinyl on platter, tonearm, 33/45, pitch, hardware console",
+    "crate search: drag, filter, pull-out paper drawer with A/B tracks",
+    "drawer as front-desk ledger; settings as service-desk form with paper switches"
+  ],
+  "rnMapping": {
+    "existingDeps": ["react-native-svg", "react-native-reanimated", "react-native-linear-gradient", "react-native-fast-image"],
+    "notes": [
+      "Use SVG for tonearm, records, rings and hardware glyphs.",
+      "Vinyl spin and drawer/sheet transitions via Reanimated.",
+      "Android blur must use blurMethod or pre-blurred images; avoid relying on arbitrary backdrop blur."
+    ]
+  }
+}

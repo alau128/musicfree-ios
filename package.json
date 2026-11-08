@@ -1,6 +1,6 @@
 {
   "name": "MusicFree",
-  "version": "0.7.8",
+  "version": "0.8.7",
   "private": true,
   "license": "AGPL",
   "author": {
@@ -56,6 +56,7 @@
     "object-path": "^0.11.8",
     "p-queue": "^8.0.1",
     "path-browserify": "^1.0.1",
+    "playwright-core": "^1.64.1",
     "qs": "^6.13.0",
     "react": "18.3.1",
     "react-native": "0.76.5",
@@ -127,8 +128,7 @@
   },
   "lint-staged": {
     "src/**/*.{ts,tsx}": [
-      "npm run lint",
-      "git add ."
+      "npm run lint"
     ]
   },
   "repository": {

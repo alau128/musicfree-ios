@@ -112,8 +112,7 @@ export default function UpdateDialog(props: IUpdateDialogProps) {
                     style={[
                         styles.progressTrack,
                         {
-                            backgroundColor:
-                                colors.divider ?? "rgba(128,128,128,0.25)",
+                            backgroundColor: colors.divider,
                         },
                     ]}>
                     <View

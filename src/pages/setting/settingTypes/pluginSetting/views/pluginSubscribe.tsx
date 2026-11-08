@@ -12,6 +12,9 @@ import globalStyle from "@/constants/globalStyle";
 import { showDialog } from "@/components/dialogs/useDialog";
 import AppBar from "@/components/base/appBar";
 import Fab from "@/components/base/fab";
+import Theme from "@/core/theme";
+import { variantOf } from "@/components/panels/base/panelChrome";
+import SettingsSubHeader from "@/pages/themes/shared/SettingsSubHeader";
 import { useI18N } from "@/core/i18n";
 
 interface ISubscribeItem {
@@ -24,6 +27,8 @@ const ITEM_HEIGHT = rpx(108);
 export default function PluginSubscribe() {
     const urls = useAppConfig("plugin.subscribeUrl") ?? "";
     const [subscribes, setSubscribes] = useState<Array<ISubscribeItem>>([]);
+    const theme = Theme.useTheme();
+    const themeVariant = variantOf(theme.id);
 
     const { t } = useI18N();
 
@@ -81,7 +86,13 @@ export default function PluginSubscribe() {
 
     return (
         <>
-            <AppBar>{t("pluginSetting.menu.subscriptionSetting")}</AppBar>
+            {themeVariant === "mono" ? (
+                <AppBar>{t("pluginSetting.menu.subscriptionSetting")}</AppBar>
+            ) : (
+                <SettingsSubHeader
+                    title={t("pluginSetting.menu.subscriptionSetting")}
+                />
+            )}
             <HorizontalSafeAreaView style={globalStyle.flex1}>
                 <FlatList
                     style={style.listWrapper}

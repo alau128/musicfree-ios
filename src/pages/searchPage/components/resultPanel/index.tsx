@@ -14,10 +14,10 @@ import { useI18N } from "@/core/i18n";
 const routes = results;
 
 const getRouterScene = (
-    routes: Array<{ key: ICommon.SupportMediaType; title: string }>,
+    tabRoutes: Array<{ key: ICommon.SupportMediaType; title: string }>,
 ) => {
     const scene: Record<string, () => JSX.Element> = {};
-    routes.forEach(r => {
+    tabRoutes.forEach(r => {
         scene[r.key] = () => <ResultSubPanel tab={r.key} />;
     });
     return SceneMap(scene);
@@ -46,7 +46,7 @@ function ResultPanel() {
                         shadowColor: "transparent",
                         borderColor: "transparent",
                     }}
-                    inactiveColor={colors.text}
+                    inactiveColor={colors.textSecondary}
                     activeColor={colors.primary}
                     tabStyle={{
                         width: "auto",

@@ -1,21 +1,23 @@
 import { RequestStateCode } from "@/constants/commonConst";
 import PluginManager from "@/core/pluginManager";
 import { produce } from "immer";
-import { useAtom } from "jotai";
+import { getDefaultStore, useSetAtom } from "jotai";
 import { useCallback } from "react";
 import { pluginsTopListAtom } from "../store/atoms";
 
 export default function useGetTopList() {
-    const [pluginsTopList, setPluginsTopList] = useAtom(pluginsTopListAtom);
+    const setPluginsTopList = useSetAtom(pluginsTopListAtom);
 
     const getTopList = useCallback(
         async (pluginHash: string) => {
             try {
+                // 直接读 store, 避免 render 快照过期导致的重复请求
+                const current =
+                    getDefaultStore().get(pluginsTopListAtom)[pluginHash];
                 // 有数据/加载中直接返回
                 if (
-                    pluginsTopList[pluginHash]?.data?.length ||
-                    pluginsTopList[pluginHash]?.state ===
-                        RequestStateCode.PENDING_REST_PAGE
+                    current?.data?.length ||
+                    current?.state === RequestStateCode.PENDING_REST_PAGE
                 ) {
                     return;
                 }
@@ -45,12 +47,14 @@ export default function useGetTopList() {
             } catch {
                 setPluginsTopList(
                     produce(draft => {
-                        draft[pluginHash].state = RequestStateCode.ERROR;
+                        if (draft[pluginHash]) {
+                            draft[pluginHash].state = RequestStateCode.ERROR;
+                        }
                     }),
                 );
             }
         },
-        [pluginsTopList],
+        [setPluginsTopList],
     );
 
     return getTopList;

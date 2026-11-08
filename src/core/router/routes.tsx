@@ -19,6 +19,8 @@ import SetCustomTheme from "@/pages/setCustomTheme";
 import Permissions from "@/pages/permissions";
 import AiChat from "@/pages/aiChat";
 import AiDaily from "@/pages/aiDaily";
+import Library from "@/pages/library";
+import Infinite from "@/pages/themes/cupertino/infinite";
 import { ROUTE_PATH } from "@/core/router/index.ts";
 
 type ValueOf<T> = T[keyof T];
@@ -26,7 +28,8 @@ export type RoutePaths = ValueOf<typeof ROUTE_PATH>;
 
 type IRoutes = {
   path: RoutePaths;
-  component: (...args: any[]) => JSX.Element;
+  component: (...args: any[]) => JSX.Element | null;
+  options?: Record<string, any>;
 };
 
 
@@ -38,6 +41,10 @@ export const routes: Array<IRoutes> = [
     {
         path: ROUTE_PATH.MUSIC_DETAIL,
         component: MusicDetail,
+        options: {
+            animation: "slide_from_bottom",
+            animationDuration: 300,
+        },
     },
     {
         path: ROUTE_PATH.TOP_LIST,
@@ -114,5 +121,13 @@ export const routes: Array<IRoutes> = [
     {
         path: ROUTE_PATH.AI_DAILY,
         component: AiDaily,
+    },
+    {
+        path: ROUTE_PATH.LIBRARY,
+        component: Library,
+    },
+    {
+        path: ROUTE_PATH.INFINITE,
+        component: Infinite,
     },
 ];

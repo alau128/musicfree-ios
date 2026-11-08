@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ALmusic · 唱片店 × Cupertino · 核心页</title>
+<style>
+    :root {
+        --bg: #050506;
+        --card: #0C0C0E;
+        --line: rgba(255, 255, 255, 0.08);
+        --text: #F5F5F7;
+        --t2: rgba(245, 245, 247, 0.68);
+        --t3: rgba(245, 245, 247, 0.5);
+        --lime: #D7FF5F;
+        --cream: #EFE6D4;
+        --paper-ink: #1A150F;
+        --orange: #E06B3C;
+        --ios-surface: #1C1C1E;
+        --ios-surface2: #2C2C2E;
+        --ios-sep: rgba(84, 84, 88, 0.6);
+        --ios-gray: #8E8E93;
+        --ios-gray2: #636366;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: 60px;
+    }
+
+    .page-head { max-width: 1020px; margin: 0 auto; padding: 44px 40px 6px; }
+    .page-head .kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--lime); }
+    .page-head h1 { margin-top: 8px; font-size: 32px; font-weight: 750; letter-spacing: -0.025em; }
+    .page-head p { margin-top: 8px; max-width: 720px; font-size: 12.5px; line-height: 1.7; color: var(--t2); }
+
+    .pager {
+        position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line);
+        display: flex; gap: 4px; align-items: center; height: 52px; padding: 0 40px; overflow-x: auto; scrollbar-width: none;
+    }
+    .pager::-webkit-scrollbar { display: none; }
+    .pager button {
+        flex: 0 0 auto; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid transparent;
+        background: transparent; color: var(--t3); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .pager button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .pager button.on { background: var(--lime); color: #0C0E05; font-weight: 650; }
+
+    .stage { max-width: 1020px; margin: 0 auto; padding: 28px 40px 20px; display: flex; gap: 52px; align-items: flex-start; }
+    .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .phone-label { font-size: 11px; color: var(--t3); }
+    .phone-label b { color: var(--text); font-weight: 600; }
+
+    /* ---------------- phone ---------------- */
+    .phone {
+        width: 390px; height: 844px; border-radius: 54px; background: #000; color: #fff;
+        position: relative; overflow: hidden; isolation: isolate;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .island { position: absolute; z-index: 80; top: 11px; left: 50%; transform: translateX(-50%); width: 118px; height: 33px; border-radius: 20px; background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+    .island::after { content: ""; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 7px; height: 7px; border-radius: 50%; background: #10131A; box-shadow: inset 0 0 0 1px rgba(80, 110, 150, 0.25); }
+
+    .sb { position: absolute; z-index: 70; top: 0; left: 0; right: 0; height: 47px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 28px 7px; font-size: 14px; font-weight: 650; color: #fff; pointer-events: none; }
+    .sb-icons { display: flex; align-items: center; gap: 6px; }
+    .sb-icons svg { display: block; }
+
+    .screen { position: absolute; inset: 0; display: none; overflow-y: auto; scrollbar-width: none; padding-top: 47px; padding-bottom: 30px; }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: block; }
+    .screen.player-screen, .screen.home-screen { padding-top: 0; }
+
+    .nav { position: relative; z-index: 10; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+    .nav-side { min-width: 72px; display: flex; align-items: center; gap: 4px; font-size: 15px; color: var(--lime); cursor: pointer; }
+    .nav-side.right { justify-content: flex-end; color: var(--ios-gray); }
+    .nav-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 16px; font-weight: 600; white-space: nowrap; }
+
+    .big-head { padding: 4px 16px 0; display: flex; align-items: flex-start; justify-content: space-between; }
+    .big-head h1 { font-size: 34px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; }
+    .big-head .sub { margin-top: 6px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ios-gray); }
+    .big-head .sub i { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); display: inline-block; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--ios-surface); border: 1px solid rgba(255, 255, 255, 0.1); display: grid; place-items: center; font-size: 10px; font-weight: 750; color: var(--lime); letter-spacing: 0.04em; cursor: pointer; }
+
+    .searchbar { height: 38px; margin: 14px 16px 0; border-radius: 10px; background: var(--ios-surface); display: flex; align-items: center; gap: 7px; padding: 0 10px; font-size: 14px; color: var(--ios-gray); cursor: pointer; }
+    .mag { width: 11px; height: 11px; border: 1.6px solid currentColor; border-radius: 50%; position: relative; flex: 0 0 11px; }
+    .mag::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 5px; height: 1.6px; background: currentColor; transform: rotate(45deg); }
+
+    .section-row { display: flex; align-items: baseline; justify-content: space-between; margin: 22px 16px 7px; }
+    .section-row span { font-size: 13px; font-weight: 600; color: var(--ios-gray); }
+    .section-row em { font-style: normal; font-size: 12px; color: var(--ios-gray2); }
+
+    .group { margin: 0 16px; border-radius: 12px; background: var(--ios-surface); overflow: hidden; }
+    .row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; cursor: pointer; }
+    .row + .row::before { content: ""; position: absolute; left: 66px; right: 0; top: 0; height: 1px; background: var(--ios-sep); }
+    .row.plain + .row::before { left: 14px; }
+    .row img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex: 0 0 40px; }
+    .row .tm { flex: 1; min-width: 0; }
+    .row b { display: block; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row span.sub { display: block; margin-top: 2px; font-size: 12px; color: var(--ios-gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row .chev { color: var(--ios-gray2); font-size: 18px; font-weight: 300; }
+    .row .value { font-size: 12px; color: var(--ios-gray2); }
+
+    .staff-card { margin: 0 16px; border-radius: 14px; background: var(--ios-surface); padding: 12px; }
+    .staff-main { display: flex; gap: 12px; align-items: center; cursor: pointer; }
+    .staff-main img { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; flex: 0 0 72px; }
+    .staff-main .tm { flex: 1; min-width: 0; }
+    .staff-tag { display: inline-block; padding: 2px 6px; border-radius: 3px; background: rgba(224, 107, 60, 0.14); color: var(--orange); font-size: 9px; font-weight: 700; letter-spacing: 0.06em; }
+    .staff-main h2 { margin-top: 4px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .staff-main p { margin-top: 2px; font-size: 12px; color: var(--ios-gray); }
+    .price { display: inline-block; margin-top: 5px; padding: 3px 7px; border-radius: 2px; background: var(--cream); color: #B23A1E; font-size: 10px; font-weight: 750; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+    .staff-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .btn-lime { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--lime); color: #0C0E05; font-family: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+    .btn-ghost { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04); color: #D1D1D6; font-family: inherit; font-size: 12px; cursor: pointer; }
+    .btn-text { border: 0; background: none; font-family: inherit; font-size: 12px; color: var(--ios-gray); cursor: pointer; }
+    .play-tri { width: 0; height: 0; border-left: 7px solid currentColor; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; display: inline-block; }
+    .store-note { margin: 18px 16px 0; font-size: 11px; line-height: 1.7; color: var(--ios-gray2); text-align: center; }
+
+    .mini {
+        position: absolute; z-index: 40; left: 12px; right: 12px; bottom: 96px; height: 58px;
+        border-radius: 12px; background: rgba(28, 28, 30, 0.96); border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    .mini img { width: 42px; height: 42px; border-radius: 7px; object-fit: cover; }
+    .mini .tm { flex: 1; min-width: 0; }
+    .mini b { display: block; font-size: 13px; font-weight: 600; }
+    .mini span { display: block; margin-top: 1px; font-size: 11px; color: var(--ios-gray); }
+    .mini .q { font-size: 10px; color: var(--ios-gray2); }
+    .mini .pp { width: 32px; height: 32px; border-radius: 50%; background: var(--lime); color: #0C0E05; display: grid; place-items: center; }
+
+    .tabbar {
+        position: absolute; z-index: 45; left: 0; right: 0; bottom: 0; height: 83px;
+        background: rgba(0, 0, 0, 0.94); border-top: 1px solid rgba(84, 84, 88, 0.45);
+        display: flex; justify-content: space-around; align-items: flex-start; padding-top: 8px;
+    }
+    .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--ios-gray2); border: 0; background: none; font-family: inherit; cursor: pointer; }
+    .tab.on { color: var(--lime); }
+    .tab svg { width: 22px; height: 22px; }
+
+    .notes {
+        flex: 0 0 300px; padding: 8px 0 0; position: sticky; top: 80px;
+    }
+    .notes h2 { font-size: 15px; font-weight: 700; }
+    .notes p { margin-top: 6px; font-size: 12px; line-height: 1.7; color: var(--t2); }
+    .notes .list { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+    .notes .item { display: flex; gap: 8px; font-size: 11.5px; line-height: 1.55; color: var(--t3); }
+    .notes .item i { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); margin-top: 6px; flex: 0 0 5px; }
+    .notes .hint { margin-top: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 11px; line-height: 1.7; color: var(--t3); background: var(--card); }
+
+    /* sheets */
+    .backdrop { position: absolute; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.55); display: none; }
+    .backdrop.show { display: block; }
+    .sheet { position: absolute; z-index: 100; left: 0; right: 0; bottom: -100%; max-height: 78%; overflow-y: auto; background: #1C1C1E; border-radius: 20px 20px 0 0; padding: 8px 16px 24px; transition: bottom 0.24s ease; color: #fff; scrollbar-width: none; }
+    .sheet::-webkit-scrollbar { display: none; }
+    .sheet.show { bottom: 0; }
+    .sheet .handle { width: 36px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.2); margin: 0 auto 12px; }
+    .sheet h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .sheet p.sheet-sub { font-size: 12px; color: var(--ios-gray); line-height: 1.6; }
+    .sheet .group { margin: 12px 0 0; }
+    .sheet .row { padding-left: 12px; padding-right: 12px; }
+    .sheet .row + .row::before { left: 12px; }
+    .sheet .actions { display: flex; gap: 8px; margin-top: 14px; }
+    .sheet .actions .btn-lime, .sheet .actions .btn-ghost { flex: 1; }
+    .tier { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--ios-sep); cursor: pointer; }
+    .tier:last-child { border-bottom: 0; }
+    .tier .q { width: 34px; height: 34px; border-radius: 8px; background: rgba(215, 255, 95, 0.1); color: var(--lime); display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+    .tier .tm { flex: 1; }
+    .tier b { font-size: 13px; font-weight: 600; }
+    .tier span { display: block; margin-top: 1px; font-size: 11px; color: var(--ios-gray); }
+    .tier em { font-style: normal; font-size: 11px; color: var(--lime); }
+    .tier.off em { color: var(--ios-gray2); }
+
+    .sheet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .sheet-grid button { height: 62px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.05); color: #D1D1D6; font-family: inherit; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+    .sheet-grid button span { font-size: 16px; }
+
+    .input { margin-top: 10px; height: 38px; border-radius: 10px; background: #2C2C2E; border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; font-family: inherit; font-size: 13px; padding: 0 12px; width: 100%; }
+
+    .toast { position: absolute; z-index: 120; left: 50%; bottom: 120px; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: rgba(239, 230, 212, 0.96); color: var(--paper-ink); font-size: 12px; font-weight: 600; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
+    .toast.show { opacity: 1; }
+
+    .screen.active { animation: screenIn 0.22s ease; }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    button, .row, .sleeve, .tab { transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease; }
+    button:active, .tab:active { opacity: 0.7; }
+    .row:active { background: rgba(255, 255, 255, 0.05); }
+    .sleeve:active { transform: translateY(-6px) rotate(0) scale(1.02); }
+
+    .mini .pp { border: 0; cursor: pointer; }
+    .mini-progress { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .mini-progress i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--lime); animation: miniProg 60s linear infinite; animation-play-state: paused; }
+    .mini.playing .mini-progress i { animation-play-state: running; }
+    @keyframes miniProg { from { width: 0; } to { width: 100%; } }
+
+    .pbar { display: inline-block; width: 3px; height: 12px; border-radius: 1px; background: #0C0E05; margin: 0 1.5px; }
+    .player-progress i { transition: width 0.4s linear; }
+
+    .typing span { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--ios-gray); margin-right: 3px; animation: blink 1s infinite; }
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+    .genbar { display: none; height: 2px; margin: 8px 16px 0; border-radius: 2px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .genbar.show { display: block; }
+    .genbar i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--lime); transition: width 0.08s linear; }
+
+    .linkbtn { border: 0; background: none; color: var(--ios-gray); font-family: inherit; font-size: 11px; padding: 0; cursor: pointer; }
+
+    #screen-daily, #screen-search, #screen-library { padding-bottom: 100px; }
+
+    @media (max-width: 900px) {
+        .page-head, .stage, .pager { padding-left: 20px; padding-right: 20px; }
+        .stage { flex-direction: column; align-items: center; gap: 28px; }
+        .notes { position: static; flex: none; max-width: 390px; }
+        .phone { border-radius: 44px; }
+    }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+    <div class="kicker">ALmusic · Hybrid Prototype</div>
+    <h1>唱片店 × Cupertino · 核心页</h1>
+    <p>完全按现有功能还原：AI 日推、无限听、试听卡组、播放器全套操作、AI 聊天（本地/云端）、搜索与导入、模型管理、离线授权。可点击切换页面、弹层和关键状态。</p>
+</header>
+
+<nav class="pager" id="pager">
+    <button class="on" data-go="home">首页</button>
+    <button data-go="daily">AI 日推</button>
+    <button data-go="player">播放器</button>
+    <button data-go="chat">AI 聊天</button>
+    <button data-go="search">搜索</button>
+    <button data-go="library">资料库</button>
+</nav>
+
+<div class="stage">
+    <div class="phone-wrap">
+        <div class="phone">
+            <div class="island"></div>
+            <div class="sb">
+                <span>9:41</span>
+                <div class="sb-icons">
+                    <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg>
+                    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.5 6.5 0 0 1 8 0"/><path d="M6.4 9.7a3 3 0 0 1 3.2 0"/></svg>
+                    <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="20" height="10.8" rx="3" stroke="currentColor" stroke-opacity="0.5"/><rect x="2.4" y="2.4" width="14" height="7.2" rx="1.6" fill="currentColor"/><path d="M22.2 4.2v3.6c1-.3 1.6-1 1.6-1.8s-.6-1.5-1.6-1.8z" fill="currentColor" fill-opacity="0.6"/></svg>
+                </div>
+            </div>
+
+            <!-- ================= HOME ================= -->
+            <section class="screen active home-screen" id="screen-home">
+                <div style="height:47px"></div>
+                <div class="scroll" style="position:relative;height:797px;overflow-y:auto;padding-bottom:160px;scrollbar-width:none">
+                    <div class="big-head">
+                        <div>
+                            <h1>AL <span style="color:var(--orange)">Records</span></h1>
+                            <div class="sub"><i></i>营业中 · 本机 AI · 0 流量</div>
+                        </div>
+                        <div class="avatar" data-go="library">AL</div>
+                    </div>
+
+                    <div class="searchbar" data-go="search"><span class="mag"></span>找唱片、歌手、歌单</div>
+
+                    <div class="section-row"><span>店员推荐</span><em>每天 22:41 刻一张</em></div>
+                    <div class="staff-card">
+                        <div class="staff-main" data-go="daily">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="tm">
+                                <span class="staff-tag">店员推荐 · 本机刻录</span>
+                                <h2>深夜漫游</h2>
+                                <p>SZA · Brent Faiyaz · Daniel Caesar</p>
+                                <span class="price">¥0 · 30 张 · 0 流量</span>
+                            </div>
+                        </div>
+                        <div class="staff-actions">
+                            <button class="btn-lime" data-toast="开始播放 · A 面"><i class="play-tri"></i>播放全部</button>
+                            <button class="btn-ghost" data-sheet="deck">试听 30 秒</button>
+                            <button class="btn-text" data-toast="正在重新生成今日唱片…">重新生成</button>
+                        </div>
+                    </div>
+
+                    <div class="section-row"><span>唱片箱</span><em>全部 →</em></div>
+                    <div class="group">
+                        <div class="row" data-toast="打开「我喜欢的」"><img src="assets/covers/cover4.jpg" alt="" /><div class="tm"><b>我喜欢的</b><span class="sub">128 张 · 收藏</span></div><span class="chev">›</span></div>
+                        <div class="row" data-toast="打开「通勤低空」"><img src="assets/covers/cover7.jpg" alt="" /><div class="tm"><b>通勤低空</b><span class="sub">42 张 · 我创建的</span></div><span class="chev">›</span></div>
+                        <div class="row" data-toast="打开「雨天旧钢琴」"><img src="assets/covers/cover6.jpg" alt="" /><div class="tm"><b>雨天旧钢琴</b><span class="sub">26 张 · 导入</span></div><span class="chev">›</span></div>
+                    </div>
+
+                    <div class="section-row"><span>店务</span><em>本机运行</em></div>
+                    <div class="group">
+                        <div class="row plain" data-go="chat"><div class="tm"><b>店员 · AI 聊天</b><span class="sub">本地 / 云端 · 多轮记忆</span></div><span class="chev">›</span></div>
+                        <div class="row plain" data-sheet="model"><div class="tm"><b>本地 AI · Q4_K_M</b><span class="sub">0 流量 · 离线授权已激活</span></div><span class="chev">›</span></div>
+                    </div>
+
+                    <div class="store-note">只卖你喜欢的唱片。没有账号，不上传歌单。</div>
+                </div>
+
+                <div class="tabbar">
+                    <button class="tab on" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>首页</button>
+                    <button class="tab" data-go="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.6-3.6"/></svg>搜索</button>
+                    <button class="tab" data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5v14"/><path d="M9 5v14"/><path d="M13 6v13"/><path d="M17 8v11"/></svg>资料库</button>
+                    <button class="tab" data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/></svg>我的</button>
+                </div>
+            </section>
+
+            <!-- ================= DAILY ================= -->
+            <style>
+                .daily-hero { display: flex; gap: 12px; align-items: center; margin: 10px 16px 0; }
+                .daily-hero img { width: 76px; height: 76px; border-radius: 8px; object-fit: cover; flex: 0 0 76px; }
+                .daily-hero .tm { flex: 1; min-width: 0; }
+                .daily-hero h2 { margin-top: 3px; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+                .daily-hero p { margin-top: 2px; font-size: 12px; color: var(--ios-gray); }
+                .daily-actions { display: flex; align-items: center; gap: 8px; margin: 12px 16px 0; }
+                .daily-actions .btn-lime, .daily-actions .btn-ghost { height: 34px; }
+
+                .daily-tabs { display: flex; margin: 14px 16px 0; padding: 2px; border-radius: 9px; background: var(--ios-surface); }
+                .daily-tabs button { flex: 1; height: 32px; border: 0; border-radius: 7px; background: transparent; color: var(--ios-gray); font-family: inherit; font-size: 12.5px; cursor: pointer; }
+                .daily-tabs button.on { background: #3A3A3C; color: #fff; font-weight: 600; }
+
+                .daily-pane { display: none; }
+                .daily-pane.active { display: block; }
+
+                .note {
+                    margin: 12px 18px 0; padding: 10px 13px 9px 15px; border-radius: 5px;
+                    background: var(--cream); color: var(--paper-ink); border-left: 3px solid var(--orange);
+                    transform: rotate(-0.35deg); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+                }
+                .note .nlabel { font-size: 9px; letter-spacing: 0.08em; color: #8A6C4A; font-weight: 700; }
+                .note p { margin-top: 3px; font-size: 12px; line-height: 1.7; }
+                .note .sign { margin-top: 3px; text-align: right; font-size: 9px; color: #8A6C4A; }
+
+                .daily-list { margin: 0 16px; border-radius: 12px; background: var(--ios-surface); overflow: hidden; }
+                .dsong { position: relative; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 10px; cursor: pointer; }
+                .dsong + .dsong::before { content: ""; position: absolute; left: 40px; right: 0; top: 0; height: 1px; background: var(--ios-sep); }
+                .dsong .n { width: 18px; flex: 0 0 18px; font-size: 13px; color: var(--ios-gray); font-variant-numeric: tabular-nums; }
+                .dsong .tm { flex: 1; min-width: 0; }
+                .dsong b { display: block; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .dsong span { display: block; margin-top: 1px; font-size: 12px; color: var(--ios-gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .dsong .du { font-size: 12px; color: var(--ios-gray2); font-variant-numeric: tabular-nums; }
+                .dsong .like { width: 28px; height: 34px; border: 0; background: none; color: var(--ios-gray2); font-size: 15px; cursor: pointer; }
+                .dsong .like.on { color: var(--lime); }
+                .daily-more { margin: 12px 16px 0; text-align: center; font-size: 13px; color: var(--lime); cursor: pointer; }
+
+                .infinite-card { margin: 12px 16px 0; padding: 14px; border-radius: 14px; background: var(--ios-surface); }
+                .infinite-card h3 { font-size: 17px; font-weight: 700; }
+                .infinite-card p { margin-top: 4px; font-size: 12px; line-height: 1.65; color: var(--ios-gray); }
+                .mood-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+                .mood-chips span { padding: 4px 8px; border-radius: 999px; background: rgba(215, 255, 95, 0.1); color: var(--lime); font-size: 10px; }
+                .inf-list { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--ios-sep); }
+                .inf-row { display: flex; align-items: center; justify-content: space-between; height: 32px; font-size: 12px; }
+                .inf-row span { font-size: 11px; color: var(--ios-gray); }
+                .inf-actions { display: flex; gap: 8px; margin-top: 12px; }
+                .inf-actions .btn-lime, .inf-actions .btn-ghost { flex: 1; height: 34px; }
+
+                /* player */
+                .player-screen { padding-top: 0 !important; background: #000; }
+                .player-bg { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(34px) brightness(0.48) saturate(1.25); }
+                .player-tint { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.88) 78%, #000 100%); }
+                .player-nav { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; height: 44px; margin-top: 47px; padding: 0 16px; }
+                .player-nav .t { font-size: 12px; color: rgba(255, 255, 255, 0.55); letter-spacing: 0.04em; }
+                .player-body { position: relative; z-index: 5; padding: 0 20px 40px; }
+                .player-cover { display: block; width: 190px; height: 190px; border-radius: 10px; object-fit: cover; margin: 24px auto 0; box-shadow: 0 24px 54px rgba(0, 0, 0, 0.5); }
+                .player-title { margin-top: 18px; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+                .player-artist { margin-top: 3px; font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+                .player-badge { display: inline-block; margin-top: 8px; padding: 3px 7px; border-radius: 2px; background: var(--cream); color: #B23A1E; font-size: 9px; font-weight: 750; letter-spacing: 0.02em; }
+                .player-progress { margin-top: 14px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); }
+                .player-progress i { display: block; width: 35%; height: 100%; border-radius: 2px; background: var(--lime); }
+                .player-times { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; color: rgba(255, 255, 255, 0.55); font-variant-numeric: tabular-nums; }
+                .player-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+                .pc { width: 42px; height: 42px; display: grid; place-items: center; border: 0; background: none; color: #D1D1D6; font-size: 16px; cursor: pointer; }
+                .pc .sk { border-left-width: 8px; border-top-width: 5px; border-bottom-width: 5px; }
+                .pmain { width: 52px; height: 52px; border-radius: 50%; background: var(--lime); color: #0C0E05; display: grid; place-items: center; border: 0; cursor: pointer; }
+                .pmain .play-tri { border-left-width: 9px; border-top-width: 6px; border-bottom-width: 6px; }
+                .player-quick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 16px; }
+                .pq { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: rgba(255, 255, 255, 0.55); font-family: inherit; font-size: 10px; cursor: pointer; }
+                .pq.on { color: var(--lime); }
+                .pq .ico { font-size: 16px; line-height: 1; }
+                .player-note { margin-top: 16px; padding: 10px 12px; border-radius: 5px; background: var(--cream); color: var(--paper-ink); border-left: 3px solid var(--orange); font-size: 11px; line-height: 1.65; }
+                .player-note b { display: block; font-size: 9px; letter-spacing: 0.08em; color: #8A6C4A; margin-bottom: 2px; }
+                .player-lyrics { display: none; margin-top: 18px; }
+                .lyric { font-size: 14px; line-height: 2.05; color: rgba(255, 255, 255, 0.32); }
+                .lyric.now { margin: 8px 0; font-size: 22px; line-height: 1.45; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+                .lyric.now::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--lime); margin-right: 7px; vertical-align: middle; }
+                #screen-player.lyrics-mode .player-cover { display: none; }
+                #screen-player.lyrics-mode .player-note { display: none; }
+                #screen-player.lyrics-mode .player-lyrics { display: block; }
+            </style>
+
+            <section class="screen" id="screen-daily">
+                <div class="nav"><span class="nav-side" data-go="home">‹ 店里</span><span class="nav-title">店员推荐</span><span class="nav-side right" data-sheet="more">•••</span></div>
+                <div class="daily-hero">
+                    <img src="assets/covers/cover1.jpg" alt="" />
+                    <div class="tm">
+                        <span class="staff-tag">店员推荐 · No.023</span>
+                        <h2>深夜漫游</h2>
+                        <p>30 张 · 2026.11.03 · 本机刻录</p>
+                        <span class="price">¥0 · 0 流量</span>
+                    </div>
+                </div>
+                <div class="daily-actions">
+                    <button class="btn-lime" data-go="player"><i class="play-tri"></i>播放全部</button>
+                    <button class="btn-ghost" data-sheet="deck">试听卡组</button>
+                    <button class="btn-text" id="dailyRegen">重新生成</button>
+                </div>
+                <div class="genbar" id="dailyGen"><i></i></div>
+
+                <div class="daily-tabs">
+                    <button class="on" data-dtab="a">A 面 · 每日 30 首</button>
+                    <button data-dtab="b">B 面 · 无限听</button>
+                </div>
+
+                <div class="daily-pane active" data-pane="a">
+                    <div class="note"><div class="nlabel">店员的话 · AL</div><p>今晚的风从 SZA 开始，绕过 Brent Faiyaz 的凌晨三点，最后停在 Daniel Caesar 的旧钢琴上。</p><div class="sign">本机刻录 · 11.03 22:41</div></div>
+                    <div class="section-row"><span>曲目 · 30 张</span><em>按顺序听</em></div>
+                    <div class="daily-list">
+                        <div class="dsong" data-go="player"><span class="n">01</span><div class="tm"><b>Snooze</b><span>SZA · 常听</span></div><button class="like" data-like>♡</button><button class="like" data-like>⊘</button><span class="du">2:19</span></div>
+                        <div class="dsong" data-go="player"><span class="n">02</span><div class="tm"><b>Wasting Time</b><span>Brent Faiyaz · 歌单共现</span></div><button class="like" data-like>♡</button><button class="like" data-like>⊘</button><span class="du">4:04</span></div>
+                        <div class="dsong" data-go="player"><span class="n">03</span><div class="tm"><b>Get You</b><span>Daniel Caesar · 常听</span></div><button class="like" data-like>♡</button><button class="like" data-like>⊘</button><span class="du">4:20</span></div>
+                        <div class="dsong" data-go="player"><span class="n">04</span><div class="tm"><b>Pink + White</b><span>Frank Ocean · 收藏</span></div><button class="like" data-like>♡</button><button class="like" data-like>⊘</button><span class="du">3:04</span></div>
+                        <div class="dsong" data-go="player"><span class="n">05</span><div class="tm"><b>God's Plan</b><span>Drake · 探索</span></div><button class="like" data-like>♡</button><button class="like" data-like>⊘</button><span class="du">3:18</span></div>
+                    </div>
+                    <div class="daily-more" data-toast="查看全部 30 张">查看全部 30 张</div>
+                </div>
+
+                <div class="daily-pane" data-pane="b">
+                    <div class="infinite-card">
+                        <h3>B 面 · 无限听</h3>
+                        <p>听到哪里，AI 就从哪里续。不会打断当前播放，也不写进日推。</p>
+                        <div class="mood-chips"><span>更慢</span><span>更有节奏</span><span>换个年代</span><span>只要女声</span></div>
+                        <div class="inf-list">
+                            <div class="inf-row"><b>接下来 · 3 首</b><span>队列</span></div>
+                            <div class="inf-row">Snooze <span>SZA</span></div>
+                            <div class="inf-row">Wasting Time <span>Brent Faiyaz</span></div>
+                            <div class="inf-row">Get You <span>Daniel Caesar</span></div>
+                        </div>
+                        <div class="inf-actions"><button class="btn-lime" data-toast="无限听已开始">开始无限听</button><button class="btn-ghost" data-toast="已保存到歌单">保存歌单</button></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PLAYER ================= -->
+            <section class="screen player-screen" id="screen-player">
+                <img class="player-bg" src="assets/covers/cover1.jpg" alt="" />
+                <div class="player-tint"></div>
+                <div class="player-nav">
+                    <span class="nav-side" data-go="home">⌄ 收起</span>
+                    <span class="t">正在放 · 店员推荐</span>
+                    <span class="nav-side right" data-sheet="more">•••</span>
+                </div>
+                <div class="player-body">
+                    <img class="player-cover" src="assets/covers/cover1.jpg" alt="" />
+                    <div class="player-title">Snooze</div>
+                    <div class="player-artist">SZA · SOS</div>
+                    <span class="player-badge">店员推荐 · 本机刻录 · 0 流量</span>
+
+                    <div class="player-lyrics">
+                        <div class="lyric">I can't lose when I'm with you</div>
+                        <div class="lyric">How did it get so late?</div>
+                        <div class="lyric now">I'll do anything for you</div>
+                        <div class="lyric">I'll do anything for you</div>
+                        <div class="lyric">I'll do anything for you</div>
+                    </div>
+
+                    <div class="player-progress" id="playerBar"><i id="playerFill"></i></div>
+                    <div class="player-times"><span id="playerTime">1:02</span><span id="playerRemain">-2:19</span></div>
+
+                    <div class="player-controls">
+                        <button class="pc" data-toast="列表循环">⟲</button>
+                        <button class="pc" data-toast="上一首"><span class="sk l" style="border-right:8px solid currentColor;border-left:0;border-top:5px solid transparent;border-bottom:5px solid transparent;display:inline-block"></span></button>
+                        <button class="pmain" data-pp><i class="play-tri"></i></button>
+                        <button class="pc" data-toast="下一首"><span class="sk" style="border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;display:inline-block"></span></button>
+                        <button class="pc" data-sheet="queue">≡</button>
+                    </div>
+
+                    <div class="player-quick">
+                        <button class="pq" data-like><span class="ico">♡</span>收藏</button>
+                        <button class="pq" data-lyrics><span class="ico">词</span>歌词</button>
+                        <button class="pq" data-toast="音质：无损"><span class="ico">HQ</span>音质</button>
+                        <button class="pq" data-toast="开始下载"><span class="ico">↓</span>下载</button>
+                        <button class="pq" data-toast="倍速 1.0×"><span class="ico">1×</span>倍速</button>
+                        <button class="pq" data-sheet="more"><span class="ico">•••</span>更多</button>
+                    </div>
+
+                    <div class="player-note"><b>店员的话 · AL</b>今晚的风从 SZA 开始，绕过 Brent Faiyaz 的凌晨三点，最后停在 Daniel Caesar 的旧钢琴上。</div>
+                </div>
+            </section>
+
+            <!-- ================= CHAT / SEARCH / LIBRARY ================= -->
+            <style>
+                .mini.floating { bottom: 14px; }
+    .mini.global-mini { bottom: 14px; }
+    .mini.global-mini.with-tabs { bottom: 96px; }
+
+                .chat-mode { display: flex; margin: 8px 16px 0; padding: 2px; border-radius: 9px; background: var(--ios-surface); }
+                .chat-mode button { flex: 1; height: 30px; border: 0; border-radius: 7px; background: transparent; color: var(--ios-gray); font-family: inherit; font-size: 12px; cursor: pointer; }
+                .chat-mode button.on { background: #3A3A3C; color: #fff; font-weight: 600; }
+
+                .chat-list { padding: 8px 16px 104px; }
+                .msg { max-width: 80%; margin-top: 10px; padding: 9px 12px; border-radius: 16px; font-size: 13px; line-height: 1.55; }
+                .msg.user { margin-left: auto; background: rgba(215, 255, 95, 0.13); border: 1px solid rgba(215, 255, 95, 0.18); border-bottom-right-radius: 4px; }
+                .msg.ai { margin-right: auto; background: var(--ios-surface); border: 1px solid rgba(255, 255, 255, 0.05); border-bottom-left-radius: 4px; }
+
+                .songcard { display: flex; align-items: center; gap: 9px; max-width: 86%; margin-top: 8px; padding: 7px; border-radius: 12px; background: var(--ios-surface); border: 1px solid rgba(255, 255, 255, 0.05); cursor: pointer; }
+                .songcard img { width: 38px; height: 38px; border-radius: 6px; object-fit: cover; }
+                .songcard .tm { flex: 1; min-width: 0; }
+                .songcard b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .songcard span { display: block; margin-top: 1px; font-size: 10.5px; color: var(--ios-gray); }
+                .songcard .chev { color: var(--ios-gray2); font-size: 17px; }
+
+                .retry { margin-top: 7px; font-size: 11px; color: var(--ios-gray2); }
+                .retry b { color: var(--ios-gray); font-weight: 500; }
+
+                .chat-quick { display: flex; gap: 6px; margin-top: 12px; overflow: hidden; }
+                .chat-quick button { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.1); background: var(--ios-surface); color: #D1D1D6; font-family: inherit; font-size: 11px; cursor: pointer; }
+
+                .chat-input { position: absolute; left: 12px; right: 12px; bottom: 16px; height: 46px; border-radius: 23px; background: var(--ios-surface); border: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px; }
+                .chat-input input { flex: 1; background: none; border: 0; outline: none; color: #fff; font-family: inherit; font-size: 13px; }
+                .chat-input input::placeholder { color: var(--ios-gray2); }
+                .chat-input button { width: 34px; height: 34px; border-radius: 50%; background: var(--lime); color: #0C0E05; border: 0; font-size: 16px; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
+
+                .search-field { height: 38px; margin: 10px 16px 0; border-radius: 10px; background: var(--ios-surface); display: flex; align-items: center; gap: 7px; padding: 0 10px; font-size: 14px; }
+                .search-field .x { margin-left: auto; color: var(--ios-gray2); font-size: 14px; }
+
+                .seg { display: flex; gap: 6px; margin: 10px 16px 0; overflow: hidden; }
+                .seg button { flex: 0 0 auto; padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); background: var(--ios-surface); color: var(--ios-gray); font-family: inherit; font-size: 11px; cursor: pointer; }
+                .seg button.on { background: var(--lime); border-color: var(--lime); color: #0C0E05; font-weight: 650; }
+
+                .s-chips { display: flex; gap: 6px; margin: 0 16px; overflow: hidden; }
+                .s-chips span { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.1); background: var(--ios-surface); font-size: 10.5px; color: #D1D1D6; }
+
+                .import { font-size: 12px; color: var(--lime); font-weight: 600; }
+
+                .lib-foot { margin: 18px 16px 0; text-align: center; font-size: 10px; line-height: 1.7; color: var(--ios-gray2); }
+
+                .tier.on { background: rgba(215, 255, 95, 0.06); }
+            </style>
+
+            <section class="screen" id="screen-chat">
+                <div class="nav"><span class="nav-side" data-go="home">‹ 店里</span><span class="nav-title">AI 店员</span><span class="nav-side right" data-toast="聊天设置">设置</span></div>
+                <div class="chat-mode"><button class="on" data-mode>本地 AI</button><button data-mode>云端 AI</button></div>
+
+                <div class="chat-list" id="chatList">
+                    <div class="msg user">今晚想听点慢的，别太吵。</div>
+                    <div class="msg ai">给你一组深夜 R&amp;B，从 SZA 的《Snooze》开始，接 Brent Faiyaz，最后落在 Daniel Caesar 的旧钢琴上。</div>
+                    <div class="songcard" data-go="player"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>Snooze</b><span>SZA · 已接地 · 可播</span></div><span class="chev">›</span></div>
+                    <div class="msg ai">三首都核验过，能放。先听第一首？</div>
+                    <div class="retry"><button class="linkbtn" data-chat-retry>重试</button> · <button class="linkbtn" data-chat-clear>清空</button></div>
+                    <div class="chat-quick">
+                        <button data-chat-quick="更慢一点">更慢一点</button>
+                        <button data-chat-quick="换一批">换一批</button>
+                        <button data-chat-quick="只要女声">只要女声</button>
+                    </div>
+                </div>
+
+                <form class="chat-input" id="chatForm">
+                    <input id="chatInput" placeholder="说点什么，或让店员放一首…" autocomplete="off" />
+                    <button type="submit">↑</button>
+                </form>
+            </section>
+
+            <style>
+                .crate-search { height: 38px; margin: 12px 16px 0; border-radius: 10px; background: var(--ios-surface); display: flex; align-items: center; gap: 7px; padding: 0 8px 0 10px; }
+                .crate-search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font-family: inherit; font-size: 13px; }
+                .crate-search input::placeholder { color: var(--ios-gray2); }
+                .crate-search button { height: 26px; padding: 0 10px; border-radius: 7px; border: 0; background: var(--lime); color: #0C0E05; font-family: inherit; font-size: 11px; font-weight: 650; cursor: pointer; }
+                .seg em { font-style: normal; font-size: 9px; opacity: 0.6; margin-left: 3px; }
+
+                .crate-meta { display: flex; justify-content: space-between; margin: 12px 16px 0; font-size: 11px; color: var(--ios-gray); }
+                .crate { position: relative; margin: 10px 12px 0; height: 292px; border-radius: 16px; background: #15130F; border: 1px solid rgba(255, 255, 255, 0.08); overflow: hidden; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.04), inset 0 -12px 24px rgba(0, 0, 0, 0.5); }
+                .crate::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 20px; background: #241E16; }
+                .crate::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 10px; height: 14px; border-radius: 3px; background: #241E16; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+                .crate.searching .crate-inner { animation: crateShake 0.22s ease 2; }
+                @keyframes crateShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+                .crate-inner { position: absolute; left: 0; right: 0; top: 24px; bottom: 24px; display: flex; align-items: center; gap: 10px; padding: 0 24px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; touch-action: pan-y; user-select: none; }
+                .crate-inner.grabbing { cursor: grabbing; }
+                .crate-inner::-webkit-scrollbar { display: none; }
+
+                .sleeve { position: relative; flex: 0 0 132px; height: 176px; scroll-snap-align: center; transform: rotate(-2deg); transition: transform 0.25s ease; cursor: pointer; }
+                .sleeve:nth-child(even) { transform: rotate(2deg); }
+                .sleeve:hover { transform: translateY(-10px) rotate(0) scale(1.03); }
+                .sleeve-cover { position: relative; z-index: 2; width: 132px; height: 132px; object-fit: cover; border-radius: 2px; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55); display: block; }
+                .vinyl { position: absolute; z-index: 1; left: 8px; top: 4px; width: 124px; height: 124px; border-radius: 50%; background: #080808; border: 1px solid rgba(255, 255, 255, 0.08); transition: transform 0.25s ease; }
+                .vinyl::after { content: ""; position: absolute; inset: 40px; border-radius: 50%; background: #15130F; border: 1px solid rgba(255, 255, 255, 0.1); }
+                .sleeve:hover .vinyl { transform: translateX(16px) rotate(18deg); }
+                .sleeve-kind { position: absolute; z-index: 3; top: 8px; left: 8px; padding: 2px 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.62); font-size: 8px; letter-spacing: 0.04em; color: #fff; }
+                .sleeve-label { margin-top: 8px; }
+                .sleeve-label b { display: block; font-size: 11px; font-weight: 600; color: #E8E4DC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .sleeve-label span { display: block; margin-top: 1px; font-size: 9.5px; color: var(--ios-gray2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+                .crate-empty { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(21, 19, 15, 0.95); text-align: center; }
+                .crate-empty.show { display: flex; }
+                .crate-empty b { font-size: 15px; }
+                .crate-empty span { max-width: 220px; font-size: 11px; line-height: 1.6; color: var(--ios-gray); }
+                .crate-hint, .crate-status { margin: 10px 16px 0; text-align: center; font-size: 10px; color: var(--ios-gray2); }
+            </style>
+
+            <section class="screen" id="screen-search">
+                <div class="nav"><span class="nav-side" data-go="home">‹ 店里</span><span class="nav-title">找唱片</span><span class="nav-side right" data-sheet="more">•••</span></div>
+                <div class="big-head" style="padding-top:0">
+                    <div><h1>翻唱片</h1><div class="sub" style="color:var(--ios-gray)">箱子里 <span id="crateTotal">10</span> 张 · 3 个插件</div></div>
+                    <div class="avatar" id="shuffleBtn">↻</div>
+                </div>
+
+                <div class="crate-search"><span class="mag"></span><input id="searchInput" placeholder="搜歌手、专辑、歌单" autocomplete="off" /><button id="searchGo">找</button></div>
+                <div class="seg" id="searchFilters">
+                    <button class="on" data-sfilter="all">全部 <em id="cAll">10</em></button>
+                    <button data-sfilter="song">歌曲 <em>4</em></button>
+                    <button data-sfilter="sheet">歌单 <em>2</em></button>
+                    <button data-sfilter="artist">歌手 <em>1</em></button>
+                    <button data-sfilter="album">专辑 <em>3</em></button>
+                </div>
+
+                <div class="crate-meta"><span id="crateCount">10 张</span><span>← 拖动翻箱</span></div>
+                <div class="crate" id="crate">
+                    <div class="crate-inner" id="crateInner">
+                        <article class="sleeve" data-type="song" data-title="Snooze" data-artist="SZA" data-source="网易云" data-cover="assets/covers/cover1.jpg" data-extra="2:19">
+                            <div class="vinyl"></div><img class="sleeve-cover" src="assets/covers/cover1.jpg" alt="" /><span class="sleeve-kind">歌曲</span>
+                            <div class="sleeve-label"><b>Snooze</b><span>SZA · 网易云</span></div>
+                        </article>
+                        <article class="sleeve" data-type="song" data-title="Kill Bill" data-artist="SZA" data-source="网易云" data-cover="assets/covers/cover4.jpg" data-extra="2:33">
+                            <div class="vinyl"></div><img class="sleeve-cover" src="assets/covers/cover4.jpg" alt="" /><span class="sleeve-kind">歌曲</span>
+                            <div class="sleeve-label"><b>Kill Bill</b><span>SZA · 网易云</span></div>
+                        </article>
+                        <article class="sleeve" data-type="song" data-title="Snooze (Live)" data-artist="SZA" data-source="网易云" data-cover="assets/covers/cover8.jpg" data-extra="3:12">
+                            <div class="vinyl"></div><img class="sleeve-cover" src="assets/covers/cover8.jpg" alt="" /><span class="sleeve-kind">歌曲</span>
+                            <div class="sleeve-label"><b>Snooze (Live)</b><span>SZA · 现场版</span></div>
+                        </article>
+                        <article class="sleeve" data-type="song" data-title="God's Plan" data-artist="Drake" data-source="网易云" data-cover="assets/covers/cover2.jpg" data-extra="3:18">
+                            <div class="vinyl"></div><img class="sleeve-cover" src="assets/covers/cover2.jpg" alt="" /><span class="sleeve-kind">歌曲</span>
+                            <div class="sleeve-label"><b>God's Plan</b><span>Drake · 网易云</span></div>
+                        </article>
+
+                        <article class="sleeve" data-type="sheet" data-title="深夜 R&amp;B 慢速" data-artist="网易云" data-source="网易云" data-cover="assets/covers/cover7.jpg" data-extra="64 首">
+                            <div class="vinyl"></div><img class="sleeve-cover" src="assets/covers/cover7.jpg" alt="" /><span class="sleeve-kind">歌单</span>
+                            <div class="sleeve-label"><b>深夜 R&amp;B 慢速</b><span>网易云 · 64 首</span></div>
+                        </article>
+                        <article class="sleeve" data-type="sheet" data-title="SZA 全收录" data-artist="网易云" data-source="网易云" data-cover="assets/covers/cover5.jpg" data-extra="120 首">
+                            <div class="vinyl"></div><img class="sleeve-cover" src="assets/covers/cover5.jpg" alt="" /><span class="sleeve-kind">歌单</span>
+                            <div class="sleeve-label"><b>SZA 全收录</b><span>网易云 · 120 首</span></div>
+                        </article>
+
+                        <article class="sleeve" data-type="artist" data-title="SZA" data-artist="网易云" data-source="网易云" data-cover="assets/covers/cover4.jpg" data-extra="128 首">
+                            <div class="vinyl"></div><img class="sleeve-cover" src="assets/covers/cover4.jpg" alt="" /><span class="sleeve-kind">歌手</span>
+                            <div class="sleeve-label"><b>SZA</b><span>128 首 · 网易云</span></div>
+                        </article>
+
+                        <article class="sleeve" data-type="album" data-title="SOS" data-artist="SZA" data-source="网易云" data-cover="assets/covers/cover1.jpg" data-extra="23 首">
+                            <div class="vinyl"></div><img class="sleeve-cover" src="assets/covers/cover1.jpg" alt="" /><span class="sleeve-kind">专辑</span>
+                            <div class="sleeve-label"><b>SOS</b><span>SZA · 23 首</span></div>
+                        </article>
+                        <article class="sleeve" data-type="album" data-title="Blonde" data-artist="Frank Ocean" data-source="网易云" data-cover="assets/covers/cover6.jpg" data-extra="17 首">
+                            <div class="vinyl"></div><img class="sleeve-cover" src="assets/covers/cover6.jpg" alt="" /><span class="sleeve-kind">专辑</span>
+                            <div class="sleeve-label"><b>Blonde</b><span>Frank Ocean · 17 首</span></div>
+                        </article>
+                        <article class="sleeve" data-type="album" data-title="Wasteland" data-artist="Brent Faiyaz" data-source="网易云" data-cover="assets/covers/cover3.jpg" data-extra="14 首">
+                            <div class="vinyl"></div><img class="sleeve-cover" src="assets/covers/cover3.jpg" alt="" /><span class="sleeve-kind">专辑</span>
+                            <div class="sleeve-label"><b>Wasteland</b><span>Brent Faiyaz · 14 首</span></div>
+                        </article>
+                    </div>
+                    <div class="crate-empty" id="crateEmpty"><b>这箱没有</b><span>换个词，或者让店员去别的插件找找。</span><button class="btn-ghost" id="askClerk">让店员找</button></div>
+                </div>
+                <div class="crate-hint">点唱片抽出 · 试听、导入、播放</div>
+                <div class="crate-status" id="searchStatus">按相关度 · 本机缓存</div>
+            </section>
+
+            <section class="screen" id="screen-library">
+                <div class="big-head">
+                    <div><h1>资料库</h1><div class="sub" style="color:var(--ios-gray)">ALmusic 0.7.9 · 本地优先</div></div>
+                    <div class="avatar" data-toast="账号与备份">AL</div>
+                </div>
+
+                <div class="section-row"><span>唱片箱</span><em>全部 →</em></div>
+                <div class="group">
+                    <div class="row" data-toast="打开「我喜欢的」"><img src="assets/covers/cover4.jpg" alt="" /><div class="tm"><b>我喜欢的</b><span class="sub">128 张</span></div><span class="chev">›</span></div>
+                    <div class="row" data-toast="打开「我创建的」"><div class="tm"><b>我创建的</b><span class="sub">12 张歌单</span></div><span class="chev">›</span></div>
+                    <div class="row" data-toast="打开「最近播放」"><div class="tm"><b>最近播放</b><span class="sub">50 首</span></div><span class="chev">›</span></div>
+                    <div class="row" data-go="daily"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>AI 日推</b><span class="sub">今日 · 30 张</span></div><span class="chev">›</span></div>
+                </div>
+
+                <div class="section-row"><span>本地唱片</span><em>0 流量</em></div>
+                <div class="group">
+                    <div class="row" data-toast="打开「本地音乐」"><div class="tm"><b>本地音乐</b><span class="sub">已扫描 286 首</span></div><span class="value">286</span><span class="chev">›</span></div>
+                    <div class="row" data-toast="打开「已下载」"><div class="tm"><b>已下载</b><span class="sub">缓存与离线音频</span></div><span class="chev">›</span></div>
+                </div>
+
+                <div class="section-row"><span>店员</span><em>本机运行</em></div>
+                <div class="group">
+                    <div class="row plain" data-go="chat"><div class="tm"><b>AI 聊天</b><span class="sub">本地 / 云端 · 多轮记忆</span></div><span class="chev">›</span></div>
+                    <div class="row plain" data-sheet="model"><div class="tm"><b>本地模型</b><span class="sub">Q4_K_M · 已安装 · 1.93 GB</span></div><span class="chev">›</span></div>
+                    <div class="row plain" data-sheet="license"><div class="tm"><b>离线授权</b><span class="sub">已激活 · 绑定本机</span></div><span class="chev">›</span></div>
+                </div>
+
+                <div class="section-row"><span>系统</span><em>按需调整</em></div>
+                <div class="group">
+                    <div class="row plain" data-toast="插件管理"><div class="tm"><b>插件</b><span class="sub">网易云 1.2.0 · 已启用</span></div><span class="chev">›</span></div>
+                    <div class="row plain" data-toast="基本设置"><div class="tm"><b>基本设置</b></div><span class="chev">›</span></div>
+                    <div class="row plain" data-toast="主题"><div class="tm"><b>主题</b><span class="sub">跟随系统</span></div><span class="chev">›</span></div>
+                    <div class="row plain" data-toast="定时关闭"><div class="tm"><b>定时关闭</b><span class="sub">未开启</span></div><span class="chev">›</span></div>
+                    <div class="row plain" data-toast="语言"><div class="tm"><b>语言</b><span class="sub">简体中文</span></div><span class="chev">›</span></div>
+                    <div class="row plain" data-toast="备份与恢复"><div class="tm"><b>备份与恢复</b></div><span class="chev">›</span></div>
+                    <div class="row plain" data-toast="权限"><div class="tm"><b>权限</b><span class="sub">通知、存储、安装</span></div><span class="chev">›</span></div>
+                </div>
+
+                <div class="section-row"><span>软件</span><em>0.7.9</em></div>
+                <div class="group">
+                    <div class="row plain" data-toast="已是最新版本"><div class="tm"><b>检查更新</b><span class="sub">ModelScope 国内直连</span></div><span class="chev">›</span></div>
+                    <div class="row plain" data-toast="关于 ALmusic"><div class="tm"><b>关于 ALmusic</b><span class="sub">本地优先 · 无账号 · AGPL-3.0</span></div><span class="chev">›</span></div>
+                    <div class="row plain" data-toast="返回桌面"><div class="tm"><b>返回桌面</b></div><span class="chev">›</span></div>
+                    <div class="row plain" data-toast="退出 App"><div class="tm"><b style="color:#FF7A7A">退出</b></div><span class="chev">›</span></div>
+                </div>
+
+                <div class="lib-foot">ALmusic 0.7.9 · 模型与推荐在本机完成<br />不上传歌单，不读取设备标识</div>
+            </section>
+
+            <div class="mini global-mini with-tabs playing" id="globalMini" data-go="player">
+                <img src="assets/covers/cover1.jpg" alt="" />
+                <div class="tm"><b>Snooze</b><span>正在放 · SZA</span></div>
+                <span class="q">队列 3</span>
+                <button class="pp" data-mini-pp><span class="pbar"></span><span class="pbar"></span></button>
+                <div class="mini-progress"><i></i></div>
+            </div>
+
+        </div>
+        <div class="phone-label"><b>点击试试</b> · 顶部分页切换核心页</div>
+    </div>
+
+    <aside class="notes">
+        <h2>已还原的入口</h2>
+        <p>这一版按你现有 App 的功能做，不是概念稿。</p>
+        <div class="list">
+            <div class="item"><i></i><span>首页：搜索、头像抽屉、AI 日推、试听卡组、重新生成、我的歌单、插件推荐入口、迷你播放条、队列数</span></div>
+            <div class="item"><i></i><span>AI 日推：A 面 30 首 / B 面无限听、理由、喜欢 / 不喜欢、查看全部、重新生成</span></div>
+            <div class="item"><i></i><span>播放器：进度、循环、上下首、队列、收藏、歌词、音质、下载、倍速、更多</span></div>
+            <div class="item"><i></i><span>AI 聊天：本地 / 云端、快捷词、歌卡、重试、清空、多轮</span></div>
+            <div class="item"><i></i><span>搜索：跨插件、歌曲 / 歌单 / 歌手 / 专辑、最近搜索、导入</span></div>
+            <div class="item"><i></i><span>资料库：唱片箱、本地 / 下载、AI 聊天、模型管理、离线授权、设置、检查更新</span></div>
+        </div>
+        <div class="hint">可点：顶部页面切换、店员推荐卡、迷你播放条、播放器弹层、模型 / 授权 / 队列 / 更多、聊天发送。</div>
+    </aside>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet"><div class="handle"></div><div id="sheetContent"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+    (function () {
+        const pagerBtns = document.querySelectorAll('#pager button');
+        const screens = document.querySelectorAll('.screen');
+        const backdrop = document.getElementById('backdrop');
+        const sheet = document.getElementById('sheet');
+        const sheetContent = document.getElementById('sheetContent');
+        const toastEl = document.getElementById('toast');
+        const globalMini = document.getElementById('globalMini');
+        let toastTimer;
+
+        function showScreen(name) {
+            screens.forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
+            pagerBtns.forEach(b => b.classList.toggle('on', b.dataset.go === name));
+            if (globalMini) {
+                const hide = name === 'player' || name === 'chat';
+                globalMini.style.display = hide ? 'none' : 'flex';
+                globalMini.classList.toggle('with-tabs', name === 'home');
+            }
+            if (name === 'player' && globalMini) {
+                const playing = globalMini.classList.contains('playing');
+                const btn = document.querySelector('.pmain');
+                if (btn) {
+                    btn.classList.toggle('playing', playing);
+                    setPlayerPlaying(playing, btn);
+                }
+            }
+            closeSheet();
+        }
+
+        function toast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+        }
+
+        function openSheet(html) {
+            sheetContent.innerHTML = html;
+            sheet.classList.add('show');
+            backdrop.classList.add('show');
+        }
+
+        function closeSheet() {
+            sheet.classList.remove('show');
+            backdrop.classList.remove('show');
+        }
+
+        // player state
+        let playerPos = 31;
+        let playerTimer = null;
+        const playerFill = document.getElementById('playerFill');
+        const playerTime = document.getElementById('playerTime');
+        const playerRemain = document.getElementById('playerRemain');
+        const playerBar = document.getElementById('playerBar');
+        const TOTAL_SECONDS = 201;
+
+        function fmtTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return m + ':' + String(s).padStart(2, '0');
+        }
+
+        function setPlayerPos(p) {
+            playerPos = Math.max(0, Math.min(100, p));
+            if (playerFill) playerFill.style.width = playerPos + '%';
+            const cur = Math.round(TOTAL_SECONDS * playerPos / 100);
+            if (playerTime) playerTime.textContent = fmtTime(cur);
+            if (playerRemain) playerRemain.textContent = '-' + fmtTime(TOTAL_SECONDS - cur);
+        }
+
+        function startPlayer() {
+            if (playerTimer) return;
+            playerTimer = setInterval(() => {
+                if (playerPos >= 100) {
+                    stopPlayer();
+                    return;
+                }
+                setPlayerPos(playerPos + 0.25);
+            }, 500);
+        }
+
+        function stopPlayer() {
+            if (playerTimer) {
+                clearInterval(playerTimer);
+                playerTimer = null;
+            }
+        }
+
+        function setMiniPlaying(on) {
+            if (!globalMini) return;
+            globalMini.classList.toggle('playing', on);
+            const b = globalMini.querySelector('[data-mini-pp]');
+            if (b) b.innerHTML = on ? '<span class="pbar"></span><span class="pbar"></span>' : '<i class="play-tri"></i>';
+        }
+
+        function setPlayerPlaying(on, btn) {
+            if (btn) btn.innerHTML = on ? '<span class="pbar"></span><span class="pbar"></span>' : '<i class="play-tri"></i>';
+            if (on) startPlayer(); else stopPlayer();
+            setMiniPlaying(on);
+        }
+
+        const sheets = {
+            deck: `<h3>试听卡组</h3><p class="sheet-sub">出现即自动试听 30 秒，上滑跳过，右滑入队。</p>
+                <div style="position:relative;height:180px;margin-top:14px">
+                    <img src="assets/covers/cover2.jpg" style="position:absolute;left:50%;top:14px;width:150px;height:150px;border-radius:12px;object-fit:cover;transform:translateX(-50%) rotate(6deg);opacity:.45" />
+                    <img src="assets/covers/cover5.jpg" style="position:absolute;left:50%;top:8px;width:160px;height:160px;border-radius:12px;object-fit:cover;transform:translateX(-50%) rotate(-6deg);opacity:.7" />
+                    <div style="position:absolute;left:50%;top:0;width:172px;height:172px;transform:translateX(-50%);border-radius:12px;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.5)">
+                        <img src="assets/covers/cover1.jpg" style="width:100%;height:100%;object-fit:cover" />
+                    </div>
+                </div>
+                <div class="actions"><button class="btn-ghost" data-close>跳过</button><button class="btn-lime" data-close>试听 30 秒</button></div>`,
+            model: `<h3>本地模型</h3><p class="sheet-sub">16 GB RAM · 存储充足 · 已按设备推荐排序</p>
+                <div class="group">
+                    <div class="tier" data-tier><div class="q">Q4</div><div class="tm"><b>Q4_K_M · 1.93 GB</b><span>已安装 · 推荐档位</span></div><em>使用中</em></div>
+                    <div class="tier" data-tier><div class="q">Q6</div><div class="tm"><b>Q6_K · 2.54 GB</b><span>更高质量 · 需 16 GB 内存</span></div><em data-download="Q6">下载</em></div>
+                    <div class="tier" data-tier><div class="q">Q2</div><div class="tm"><b>Q2_K · 1.27 GB</b><span>轻量 · 存储紧张时</span></div><em data-download="Q2">下载</em></div>
+                </div>
+                <div class="actions"><button class="btn-ghost" data-close>取消</button><button class="btn-lime" data-toast="模型校验通过">重新校验</button></div>`,
+            license: `<h3>离线授权</h3><p class="sheet-sub">本机激活 · 不上传设备信息</p>
+                <div class="group">
+                    <div class="row plain"><div class="tm"><b>机器码</b><span class="sub">B0D4-3A08-74A4-394E</span></div><span class="value">复制</span></div>
+                    <div class="row plain"><div class="tm"><b>状态</b><span class="sub">已激活 · 永久有效</span></div><span class="value" style="color:var(--lime)">正常</span></div>
+                </div>
+                <input class="input" id="licInput" placeholder="输入 12 位授权码，如 DA7A-E1AB-B810" />
+                <div class="actions"><button class="btn-ghost" data-close>关闭</button><button class="btn-lime" data-license-activate>激活</button></div>`,
+            queue: `<h3>播放队列</h3><p class="sheet-sub">当前 A 面 · 队列 3 首</p>
+                <div class="group">
+                    <div class="row plain"><div class="tm"><b>Wasting Time</b><span class="sub">Brent Faiyaz · 4:04</span></div><span class="value">›</span></div>
+                    <div class="row plain"><div class="tm"><b>Get You</b><span class="sub">Daniel Caesar · 4:20</span></div><span class="value">›</span></div>
+                    <div class="row plain"><div class="tm"><b>Pink + White</b><span class="sub">Frank Ocean · 3:04</span></div><span class="value">›</span></div>
+                </div>
+                <div class="actions"><button class="btn-ghost" data-close>关闭</button><button class="btn-lime" data-toast="已清空队列">清空队列</button></div>`,
+            more: `<h3>更多</h3><p class="sheet-sub">歌曲操作与播放设置</p>
+                <div class="sheet-grid">
+                    <button data-toast="评论"><span>☰</span>评论</button>
+                    <button data-toast="下一首播放"><span>⏭</span>下一首</button>
+                    <button data-toast="加入歌单"><span>＋</span>加歌单</button>
+                    <button data-toast="关联歌词"><span>词</span>关联</button>
+                    <button data-toast="定时关闭"><span>◷</span>定时</button>
+                    <button data-toast="清空缓存"><span>⌫</span>清缓存</button>
+                    <button data-toast="歌曲信息"><span>i</span>信息</button>
+                    <button data-toast="分享"><span>↗</span>分享</button>
+                </div>`
+        };
+
+        document.addEventListener('click', e => {
+            const go = e.target.closest('[data-go]');
+            if (go && !e.target.closest('[data-like],[data-sheet],[data-toast],[data-lyrics],[data-filter],[data-mode],[data-chat-quick],[data-dtab],[data-mini-pp],[data-chat-retry],[data-chat-clear],[data-license-activate],[data-download]')) { showScreen(go.dataset.go); return; }
+            const sheetBtn = e.target.closest('[data-sheet]');
+            if (sheetBtn) { openSheet(sheets[sheetBtn.dataset.sheet]); return; }
+            const toastBtn = e.target.closest('[data-toast]');
+            if (toastBtn) { toast(toastBtn.dataset.toast); return; }
+            if (e.target.closest('[data-close]')) { closeSheet(); return; }
+            if (e.target === backdrop) { closeSheet(); return; }
+            const miniBtn = e.target.closest('[data-mini-pp]');
+            if (miniBtn && globalMini) {
+                const on = !globalMini.classList.contains('playing');
+                setMiniPlaying(on);
+                toast(on ? '继续播放' : '已暂停');
+                return;
+            }
+            const dl = e.target.closest('[data-download]');
+            if (dl && !dl.dataset.busy) {
+                dl.dataset.busy = '1';
+                let p = 0;
+                dl.textContent = '0%';
+                const t = setInterval(() => {
+                    p += 8;
+                    if (p >= 100) {
+                        clearInterval(t);
+                        dl.textContent = '已安装';
+                        toast('模型已安装');
+                    } else {
+                        dl.textContent = p + '%';
+                    }
+                }, 140);
+                return;
+            }
+            const act = e.target.closest('[data-license-activate]');
+            if (act) {
+                const inp = document.getElementById('licInput');
+                const v = ((inp && inp.value) || '').replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
+                if (v.length === 12) {
+                    toast('授权已激活');
+                    closeSheet();
+                } else {
+                    toast('授权码格式不正确');
+                }
+                return;
+            }
+            const like = e.target.closest('[data-like]');
+            if (like) {
+                like.classList.toggle('on');
+                toast(like.classList.contains('on') ? '已加入喜欢' : '已取消');
+                return;
+            }
+            const filter = e.target.closest('[data-filter]');
+            if (filter) {
+                filter.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === filter));
+                return;
+            }
+            const mode = e.target.closest('[data-mode]');
+            if (mode) {
+                mode.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === mode));
+                toast('已切换' + mode.textContent);
+                return;
+            }
+            const tier = e.target.closest('[data-tier]');
+            if (tier) {
+                tier.parentElement.querySelectorAll('.tier').forEach(t => t.classList.remove('on'));
+                tier.classList.add('on');
+                toast('已选择该档位');
+            }
+        });
+
+        // daily A/B tabs
+        document.addEventListener('click', e => {
+            const tab = e.target.closest('[data-dtab]');
+            if (!tab) return;
+            const scope = tab.closest('.daily-tabs');
+            if (!scope) return;
+            scope.querySelectorAll('[data-dtab]').forEach(b => b.classList.toggle('on', b === tab));
+            document.querySelectorAll('.daily-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tab.dataset.dtab));
+        });
+
+        // player play/pause + lyrics
+        document.addEventListener('click', e => {
+            const p = e.target.closest('[data-pp]');
+            if (p) {
+                const on = p.classList.toggle('playing');
+                setPlayerPlaying(on, p);
+                return;
+            }
+            const lyr = e.target.closest('[data-lyrics]');
+            if (lyr) {
+                const player = document.getElementById('screen-player');
+                player.classList.toggle('lyrics-mode');
+                return;
+            }
+        });
+
+        if (playerBar) {
+            playerBar.addEventListener('click', e => {
+                const r = playerBar.getBoundingClientRect();
+                setPlayerPos((e.clientX - r.left) / r.width * 100);
+            });
+        }
+        setPlayerPos(31);
+        setMiniPlaying(true);
+
+        // chat send
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatList = document.getElementById('chatList');
+        function sendChat(text) {
+            if (!text || !text.trim()) return;
+            const user = document.createElement('div');
+            user.className = 'msg user';
+            user.textContent = text.trim();
+            chatList.appendChild(user);
+            if (chatInput) chatInput.value = '';
+            const typing = document.createElement('div');
+            typing.className = 'msg ai typing';
+            typing.innerHTML = '<span></span><span></span><span></span>';
+            chatList.appendChild(typing);
+            chatList.scrollTop = chatList.scrollHeight;
+            setTimeout(() => {
+                typing.remove();
+                const ai = document.createElement('div');
+                ai.className = 'msg ai';
+                ai.innerHTML = '按你现在的状态，先试这三首。已经接真实音源核验，能放。';
+                chatList.appendChild(ai);
+                chatList.scrollTop = chatList.scrollHeight;
+            }, 950);
+        }
+        if (chatForm) {
+            chatForm.addEventListener('submit', e => { e.preventDefault(); sendChat(chatInput.value); });
+        }
+        document.addEventListener('click', e => {
+            const q = e.target.closest('[data-chat-quick]');
+            if (q) sendChat(q.dataset.chatQuick);
+            if (e.target.closest('[data-chat-clear]')) {
+                chatList.innerHTML = '<div class="msg ai">会话已清空。想听什么？</div>';
+                toast('已清空会话');
+            }
+            if (e.target.closest('[data-chat-retry]')) {
+                sendChat('换一批');
+            }
+        });
+
+        // daily regenerate
+        const dailyRegen = document.getElementById('dailyRegen');
+        if (dailyRegen) {
+            dailyRegen.addEventListener('click', () => {
+                if (dailyRegen.dataset.busy) return;
+                dailyRegen.dataset.busy = '1';
+                const bar = document.getElementById('dailyGen');
+                const fill = bar ? bar.querySelector('i') : null;
+                if (bar) bar.classList.add('show');
+                dailyRegen.textContent = '生成中…';
+                let p = 0;
+                const t = setInterval(() => {
+                    p += 5;
+                    if (fill) fill.style.width = p + '%';
+                    if (p >= 100) {
+                        clearInterval(t);
+                        if (bar) bar.classList.remove('show');
+                        dailyRegen.textContent = '重新生成';
+                        delete dailyRegen.dataset.busy;
+                        toast('今日唱片已重新生成');
+                    }
+                }, 80);
+            });
+        }
+
+        // search crate
+        const crate = document.getElementById('crate');
+        const crateInner = document.getElementById('crateInner');
+        const searchInput = document.getElementById('searchInput');
+        const searchGo = document.getElementById('searchGo');
+        const searchStatus = document.getElementById('searchStatus');
+        const crateCount = document.getElementById('crateCount');
+        const crateEmpty = document.getElementById('crateEmpty');
+        const crateTotal = document.getElementById('crateTotal');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const askClerk = document.getElementById('askClerk');
+        const sleeves = crateInner ? Array.from(crateInner.querySelectorAll('.sleeve')) : [];
+        let sfilter = 'all';
+
+        function setCrateStatus(text) { if (searchStatus) searchStatus.textContent = text; }
+
+        function refreshCounts() {
+            const counts = { all: sleeves.length, song: 0, sheet: 0, artist: 0, album: 0 };
+            sleeves.forEach(s => { counts[s.dataset.type] = (counts[s.dataset.type] || 0) + 1; });
+            document.querySelectorAll('[data-sfilter]').forEach(b => {
+                const em = b.querySelector('em');
+                if (em) em.textContent = counts[b.dataset.sfilter] || 0;
+            });
+            if (crateTotal) crateTotal.textContent = sleeves.length;
+        }
+
+        function applyCrateFilter() {
+            if (!crateInner) return;
+            const q = (searchInput && searchInput.value || '').trim().toLowerCase();
+            let n = 0;
+            sleeves.forEach(s => {
+                const typeOk = sfilter === 'all' || s.dataset.type === sfilter;
+                const text = (s.dataset.title + ' ' + s.dataset.artist + ' ' + s.dataset.source).toLowerCase();
+                const qOk = !q || text.includes(q);
+                const show = typeOk && qOk;
+                s.style.display = show ? 'block' : 'none';
+                if (show) n++;
+            });
+            if (crateCount) crateCount.textContent = n + ' 张';
+            if (crateEmpty) crateEmpty.classList.toggle('show', n === 0);
+            const label = { all: '全部', song: '歌曲', sheet: '歌单', artist: '歌手', album: '专辑' }[sfilter] || '全部';
+            setCrateStatus(n === 0 ? '这箱没有 · 换个词试试' : (q ? '找到 ' + n + ' 张 · ' + label : '按相关度 · ' + label));
+            if (crateInner) crateInner.scrollTo({ left: 0, behavior: 'smooth' });
+        }
+
+        function runSearch() {
+            if (!crate) return;
+            crate.classList.add('searching');
+            setCrateStatus('店员正在翻箱子…');
+            setTimeout(() => {
+                crate.classList.remove('searching');
+                applyCrateFilter();
+            }, 560);
+        }
+
+        if (searchGo) searchGo.addEventListener('click', runSearch);
+        if (searchInput) {
+            searchInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') { e.preventDefault(); runSearch(); }
+            });
+            let typingTimer;
+            searchInput.addEventListener('input', () => {
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(applyCrateFilter, 130);
+            });
+        }
+        document.querySelectorAll('[data-sfilter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sfilter = btn.dataset.sfilter;
+                document.querySelectorAll('[data-sfilter]').forEach(b => b.classList.toggle('on', b === btn));
+                applyCrateFilter();
+            });
+        });
+        if (shuffleBtn) {
+            shuffleBtn.addEventListener('click', () => {
+                if (!crateInner) return;
+                Array.from(crateInner.children).sort(() => Math.random() - 0.5).forEach(el => crateInner.appendChild(el));
+                toast('换了一箱');
+            });
+        }
+        if (askClerk) {
+            askClerk.addEventListener('click', () => {
+                if (searchInput) searchInput.value = 'sza';
+                sfilter = 'all';
+                document.querySelectorAll('[data-sfilter]').forEach(b => b.classList.toggle('on', b.dataset.sfilter === 'all'));
+                applyCrateFilter();
+                toast('店员找到了 10 张');
+            });
+        }
+
+        let crateDown = false, crateStartX = 0, crateStartScroll = 0, crateMoved = false;
+        if (crateInner) {
+            crateInner.addEventListener('pointerdown', e => {
+                crateDown = true;
+                crateStartX = e.clientX;
+                crateStartScroll = crateInner.scrollLeft;
+                crateMoved = false;
+                crateInner.classList.add('grabbing');
+            });
+            crateInner.addEventListener('pointermove', e => {
+                if (!crateDown) return;
+                const dx = e.clientX - crateStartX;
+                if (Math.abs(dx) > 6) crateMoved = true;
+                crateInner.scrollLeft = crateStartScroll - dx;
+            });
+            window.addEventListener('pointerup', () => {
+                crateDown = false;
+                crateInner.classList.remove('grabbing');
+            });
+            crateInner.addEventListener('click', e => {
+                const s = e.target.closest('.sleeve');
+                if (!s) return;
+                if (crateMoved) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    crateMoved = false;
+                    return;
+                }
+                openRecord(s);
+            });
+        }
+
+        function openRecord(s) {
+            const type = s.dataset.type;
+            const kind = { song: '歌曲', sheet: '歌单', artist: '歌手', album: '专辑' }[type] || '唱片';
+            const title = s.dataset.title;
+            const artist = s.dataset.artist;
+            const source = s.dataset.source;
+            const cover = s.dataset.cover;
+            const extra = s.dataset.extra;
+            const action = type === 'sheet'
+                ? '<button class="btn-lime" data-toast="已导入歌单">导入歌单</button>'
+                : type === 'song'
+                    ? '<button class="btn-lime" data-go="player">播放</button>'
+                    : '<button class="btn-lime" data-toast="查看全部">查看全部</button>';
+            openSheet(`<h3>${title}</h3><p class="sheet-sub">${kind} · ${artist} · ${source} · ${extra}</p>
+                <div style="display:flex;gap:12px;margin-top:12px;align-items:center">
+                    <img src="${cover}" style="width:96px;height:96px;border-radius:6px;object-fit:cover" />
+                    <div style="flex:1;font-size:12px;color:var(--ios-gray);line-height:1.7">${type === 'song' ? '来自店员推荐 · 已接地' : '来自插件搜索 · 可导入'}<br />本机缓存 · 0 流量</div>
+                </div>
+                <div class="actions"><button class="btn-ghost" data-close>取消</button><button class="btn-ghost" data-toast="试听 30 秒">试听 30 秒</button>${action}</div>`);
+        }
+
+        refreshCounts();
+        applyCrateFilter();
+
+        const initial = (location.hash || '').replace('#', '');
+        if (['home', 'daily', 'player', 'chat', 'search', 'library'].includes(initial)) {
+            showScreen(initial);
+        }
+    })();
+</script>
+</body>
+</html>

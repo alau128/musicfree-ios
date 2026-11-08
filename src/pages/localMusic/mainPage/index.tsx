@@ -7,9 +7,20 @@ import { localMusicSheetId } from "@/constants/commonConst";
 import Toast from "@/utils/toast";
 import { showDialog } from "@/components/dialogs/useDialog";
 import AppBar from "@/components/base/appBar";
+import Theme from "@/core/theme";
+import { getSecondaryPage } from "@/pages/themes/secondaryRegistry";
 import { useI18N } from "@/core/i18n";
 
 export default function MainPage() {
+    const theme = Theme.useTheme();
+    const Themed = getSecondaryPage("localMusic", theme.id);
+    if (Themed) {
+        return <Themed />;
+    }
+    return <MonoMainPage />;
+}
+
+function MonoMainPage() {
     const navigate = useNavigate();
     const { t } = useI18N();
 

@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import { Image, StyleSheet, View } from "react-native";
-import LinearGradient from "react-native-linear-gradient";
 import { ImgAsset } from "@/constants/assetsConst";
 import { useCurrentMusic } from "@/core/trackPlayer";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 
 export default function Background() {
     const musicItem = useCurrentMusic();
@@ -25,17 +25,7 @@ export default function Background() {
         <>
             <View style={style.background} />
             <Image style={style.blur} blurRadius={50} source={artworkSource} />
-            <LinearGradient
-                pointerEvents="none"
-                colors={[
-                    "rgba(7,7,8,0.28)",
-                    "rgba(7,7,8,0.55)",
-                    "rgba(7,7,8,0.94)",
-                    "#070708",
-                ]}
-                locations={[0, 0.46, 0.78, 1]}
-                style={style.overlay}
-            />
+            <View pointerEvents="none" style={style.overlay} />
         </>
     );
 }
@@ -49,7 +39,7 @@ const style = StyleSheet.create({
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: "#000",
+        backgroundColor: SCENE_COLORS.bg,
     },
     blur: {
         width: "100%",
@@ -67,5 +57,6 @@ const style = StyleSheet.create({
         left: 0,
         right: 0,
         bottom: 0,
+        backgroundColor: SCENE_COLORS.scrimStrong,
     },
 });

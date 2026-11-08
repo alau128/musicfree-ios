@@ -1,8 +1,8 @@
 import Icon from "@/components/base/icon";
-import ThemeText from "@/components/base/themeText";
 import PluginManager from "@/core/pluginManager";
 import TrackPlayer from "@/core/trackPlayer";
 import useColors from "@/hooks/useColors";
+import { SCENE_PRESS_OPACITY } from "@/pages/home/components/sceneHome/palette";
 import rpx from "@/utils/rpx";
 import Toast from "@/utils/toast";
 import React, { useMemo, useState } from "react";
@@ -11,8 +11,10 @@ import {
     Image,
     Pressable,
     StyleSheet,
+    Text,
     View,
 } from "react-native";
+import { useChatTheme } from "../chatTheme";
 
 interface ISongCardProps {
     songs: IMusic.IMusicItem[];
@@ -28,6 +30,7 @@ function songSignature(song: IMusic.IMusicItem) {
 export default function SongCard(props: ISongCardProps) {
     const { songs } = props;
     const colors = useColors();
+    const { variant, scene } = useChatTheme();
     const [busyId, setBusyId] = useState<string | null>(null);
     const [playingId, setPlayingId] = useState<string | null>(null);
 
@@ -94,70 +97,220 @@ export default function SongCard(props: ISongCardProps) {
         }
     }
 
+    const accent = variant === "mono" ? colors.textHighlight ?? colors.primary : scene.lime;
+    const cardStyle =
+        variant === "cupertino"
+            ? {
+                backgroundColor: scene.surface,
+                borderRadius: rpx(28),
+                padding: rpx(22),
+                shadowColor: scene.text,
+                shadowOpacity: 0.06,
+                shadowRadius: rpx(18),
+                shadowOffset: { width: 0, height: rpx(6) },
+                elevation: 2,
+            }
+            : variant === "orbit"
+                ? {
+                    backgroundColor: "transparent",
+                    borderWidth: 1,
+                    borderColor: scene.line,
+                    borderRadius: rpx(2),
+                    padding: rpx(14),
+                }
+                : variant === "cinema"
+                    ? {
+                        backgroundColor: scene.raised,
+                        borderWidth: 1,
+                        borderColor: scene.lineStrong,
+                        borderRadius: rpx(6),
+                        padding: rpx(18),
+                    }
+                    : variant === "paper"
+                        ? {
+                            backgroundColor: scene.surface,
+                            borderWidth: 1,
+                            borderColor: scene.line,
+                            borderRadius: rpx(2),
+                            padding: rpx(18),
+                        }
+                        : {
+                            backgroundColor: colors.placeholder,
+                            borderRadius: rpx(16),
+                            padding: rpx(20),
+                        };
+
+    const headerLabel =
+        variant === "orbit"
+            ? "ORBIT SELECTS"
+            : variant === "cinema"
+                ? "FEATURE SELECTS"
+                : variant === "paper"
+                    ? "推荐歌单 · AL CLERK"
+                    : "推荐歌单";
+    const headerFont =
+        variant === "orbit" || variant === "cinema"
+            ? "monospace"
+            : variant === "paper"
+                ? "NotoSerifSC"
+                : undefined;
+
+    const coverSize = variant === "orbit" ? rpx(64) : rpx(72);
+
     return (
-        <View style={[styles.card, { backgroundColor: colors.placeholder }]}>
+        <View style={[styles.card, cardStyle]}>
             <View style={styles.header}>
-                <Icon
-                    name="playlist"
-                    size={rpx(32)}
-                    color={colors.textHighlight ?? colors.primary}
-                />
-                <ThemeText
-                    fontSize="subTitle"
-                    fontWeight="bold"
-                    style={styles.headerText}>
-                    推荐歌单
-                </ThemeText>
+                {variant === "paper" ? (
+                    <View
+                        style={[
+                            styles.paperSquare,
+                            { backgroundColor: accent },
+                        ]}
+                    />
+                ) : (
+                    <Icon
+                        name="playlist"
+                        size={rpx(30)}
+                        color={accent}
+                    />
+                )}
+                <Text
+                    style={[
+                        styles.headerText,
+                        {
+                            color:
+                                variant === "orbit" || variant === "cinema"
+                                    ? accent
+                                    : variant === "paper"
+                                        ? scene.text
+                                        : colors.text,
+                            fontFamily: headerFont,
+                            letterSpacing:
+                                variant === "orbit" || variant === "cinema"
+                                    ? 1.8
+                                    : 0,
+                        },
+                    ]}>
+                    {headerLabel}
+                </Text>
+                {variant === "paper" ? (
+                    <Text style={[styles.paperCount, { color: scene.text3 }]}>
+                        {uniqueSongs.length} TRACKS
+                    </Text>
+                ) : null}
             </View>
             {uniqueSongs.map((song, index) => (
                 <Pressable
                     key={`${song.id}-${index}`}
-                    style={styles.songRow}
+                    style={({ pressed }) => [
+                        styles.songRow,
+                        (variant === "orbit" || variant === "cinema" ||
+                            variant === "paper") &&
+                            index > 0 && {
+                            borderTopWidth: 1,
+                            borderTopColor:
+                                variant === "paper"
+                                    ? "rgba(25,19,9,0.12)"
+                                    : scene.line,
+                            borderStyle:
+                                variant === "paper" ? "dashed" : "solid",
+                        },
+                        pressed ? styles.pressed : null,
+                    ]}
                     onPress={() => onPlay(song)}>
+                    {variant === "orbit" ? (
+                        <Text style={[styles.indexMono, { color: scene.text3 }]}>
+                            {String(index + 1).padStart(2, "0")}
+                        </Text>
+                    ) : null}
                     {song.artwork ? (
                         <Image
                             source={{ uri: song.artwork }}
-                            style={styles.cover}
+                            style={[
+                                styles.cover,
+                                variant === "cupertino" && styles.coverCupertino,
+                                variant === "orbit" && styles.coverOrbit,
+                                variant === "cinema" && styles.coverCinema,
+                                variant === "paper" && styles.coverPaper,
+                                { width: coverSize, height: coverSize },
+                            ]}
                         />
                     ) : (
                         <View
                             style={[
                                 styles.cover,
                                 styles.coverPlaceholder,
+                                variant === "cupertino" && styles.coverCupertino,
+                                variant === "orbit" && styles.coverOrbit,
+                                variant === "cinema" && styles.coverCinema,
+                                variant === "paper" && styles.coverPaper,
                                 {
+                                    width: coverSize,
+                                    height: coverSize,
                                     backgroundColor:
-                                        colors.pageBackground ??
-                                        colors.background,
+                                        variant === "mono"
+                                            ? colors.pageBackground ??
+                                              colors.background
+                                            : scene.raised2,
                                 },
                             ]}>
                             <Icon
                                 name="musical-note"
-                                size={rpx(28)}
-                                color={colors.textSecondary}
+                                size={rpx(26)}
+                                color={
+                                    variant === "mono"
+                                        ? colors.textSecondary
+                                        : scene.text3
+                                }
                             />
                         </View>
                     )}
                     <View style={styles.songInfo}>
-                        <ThemeText
-                            fontSize="content"
-                            fontWeight="medium"
-                            numberOfLines={1}>
+                        <Text
+                            numberOfLines={1}
+                            style={[
+                                styles.songTitle,
+                                {
+                                    color:
+                                        variant === "mono"
+                                            ? colors.text
+                                            : scene.text,
+                                    fontFamily:
+                                        variant === "paper"
+                                            ? "NotoSerifSC"
+                                            : variant === "orbit" ||
+                                                variant === "cinema"
+                                                ? "monospace"
+                                                : undefined,
+                                },
+                            ]}>
                             {song.title} - {song.artist}
-                        </ThemeText>
+                        </Text>
                         {!!song.aiComment && (
-                            <ThemeText
-                                fontSize="description"
-                                fontColor="textSecondary"
-                                numberOfLines={1}>
+                            <Text
+                                numberOfLines={1}
+                                style={[
+                                    styles.songComment,
+                                    {
+                                        color:
+                                            variant === "mono"
+                                                ? colors.textSecondary
+                                                : scene.text3,
+                                        fontFamily:
+                                            variant === "paper"
+                                                ? "NotoSerifSC"
+                                                : variant === "orbit" ||
+                                                    variant === "cinema"
+                                                    ? "monospace"
+                                                    : undefined,
+                                    },
+                                ]}>
                                 {song.aiComment}
-                            </ThemeText>
+                            </Text>
                         )}
                     </View>
                     {busyId === song.id ? (
-                        <ActivityIndicator
-                            size="small"
-                            color={colors.textHighlight ?? colors.primary}
-                        />
+                        <ActivityIndicator size="small" color={accent} />
                     ) : (
                         <Icon
                             name={
@@ -165,8 +318,8 @@ export default function SongCard(props: ISongCardProps) {
                                     ? "motion-play"
                                     : "play-circle-outline"
                             }
-                            size={rpx(40)}
-                            color={colors.textHighlight ?? colors.primary}
+                            size={rpx(38)}
+                            color={accent}
                         />
                     )}
                 </Pressable>
@@ -177,8 +330,6 @@ export default function SongCard(props: ISongCardProps) {
 
 const styles = StyleSheet.create({
     card: {
-        borderRadius: rpx(16),
-        padding: rpx(20),
         width: "100%",
     },
     header: {
@@ -187,7 +338,20 @@ const styles = StyleSheet.create({
         marginBottom: rpx(12),
     },
     headerText: {
-        marginLeft: rpx(12),
+        marginLeft: rpx(10),
+        fontSize: rpx(24),
+        fontWeight: "700",
+        includeFontPadding: false,
+        flex: 1,
+    },
+    paperSquare: {
+        width: rpx(14),
+        height: rpx(14),
+    },
+    paperCount: {
+        fontFamily: "monospace",
+        fontSize: rpx(17),
+        letterSpacing: 1.2,
     },
     songRow: {
         flexDirection: "row",
@@ -195,11 +359,32 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         paddingVertical: rpx(12),
     },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
+    },
+    indexMono: {
+        fontFamily: "monospace",
+        fontSize: rpx(18),
+        width: rpx(34),
+        includeFontPadding: false,
+    },
     cover: {
         width: rpx(72),
         height: rpx(72),
         borderRadius: rpx(10),
         marginRight: rpx(16),
+    },
+    coverCupertino: {
+        borderRadius: rpx(14),
+    },
+    coverOrbit: {
+        borderRadius: rpx(2),
+    },
+    coverCinema: {
+        borderRadius: 0,
+    },
+    coverPaper: {
+        borderRadius: rpx(2),
     },
     coverPlaceholder: {
         alignItems: "center",
@@ -208,5 +393,15 @@ const styles = StyleSheet.create({
     songInfo: {
         flex: 1,
         marginRight: rpx(16),
+    },
+    songTitle: {
+        fontSize: rpx(26),
+        fontWeight: "500",
+        includeFontPadding: false,
+    },
+    songComment: {
+        fontSize: rpx(20),
+        marginTop: rpx(4),
+        includeFontPadding: false,
     },
 });

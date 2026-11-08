@@ -3,7 +3,7 @@ import rpx from "@/utils/rpx";
 
 const fontSizeConst = {
     /** 标签 */
-    tag: rpx(20),
+    tag: rpx(22),
     /** 描述文本等字体 */
     description: rpx(24),
     /** 副标题 */

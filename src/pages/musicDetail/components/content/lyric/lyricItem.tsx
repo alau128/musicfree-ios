@@ -59,13 +59,9 @@ const lyricStyles = StyleSheet.create({
         opacity: 1,
         fontWeight: "700",
         color: SCENE_COLORS.lime,
-        textShadowColor: "rgba(215,255,95,0.24)",
-        textShadowOffset: { width: 0, height: 0 },
-        textShadowRadius: 28,
     },
     item: {
-        color: "white",
-        opacity: 0.6,
+        color: SCENE_COLORS.text2,
         paddingHorizontal: rpx(64),
         paddingVertical: rpx(24),
         width: "100%",
@@ -74,6 +70,6 @@ const lyricStyles = StyleSheet.create({
     },
     draggingItem: {
         opacity: 0.9,
-        color: "white",
+        color: SCENE_COLORS.text,
     },
 });

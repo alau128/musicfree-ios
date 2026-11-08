@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALmusic · 启动页 6 版 · 质感篇</title>
+<style>
+    :root {
+        --ink: #070708;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.15);
+        --text: #f5f5f7;
+        --text-2: #a6a6b0;
+        --text-3: #74747e;
+        --lime: #d7ff5f;
+        --lime-ink: #0c0e05;
+        --ai: #b7a6ff;
+        --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+        --serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", "STSong", serif;
+        --mono-font: "Cascadia Mono", ui-monospace, "SF Mono", Consolas, monospace;
+        --cond: "Bahnschrift Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; min-height: 100vh; background: var(--ink); color: var(--text);
+        font-family: var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    body::before {
+        content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        background:
+            radial-gradient(760px 480px at 84% 0%, rgba(183, 166, 255, 0.09), transparent 65%),
+            radial-gradient(900px 640px at 2% 36%, rgba(215, 255, 95, 0.045), transparent 62%),
+            radial-gradient(520px 420px at 92% 72%, rgba(215, 255, 95, 0.03), transparent 70%);
+    }
+    button { font: inherit; cursor: pointer; color: inherit; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .page { position: relative; z-index: 1; max-width: 1790px; margin: 0 auto; padding: 38px 44px 70px; }
+
+    .masthead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px; margin-bottom: 8px; }
+    .eyebrow { margin: 0 0 8px; color: var(--lime); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+    .masthead h1 { margin: 0; font-size: 35px; line-height: 1.12; letter-spacing: -.035em; font-weight: 650; }
+    .masthead h1 em { font-style: normal; color: var(--ai); }
+    .masthead p.lede { margin: 12px 0 0; max-width: 840px; color: var(--text-2); font-size: 13px; line-height: 1.75; }
+    .masthead p.lede strong { color: var(--text); font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.03); color: var(--text-2); border-radius: 999px; padding: 6px 12px; font-size: 11px; }
+    .pill.accent { color: var(--lime); border-color: rgba(215,255,95,.28); background: rgba(215,255,95,.07); }
+    .pill.ai { color: var(--ai); border-color: rgba(183,166,255,.3); background: rgba(183,166,255,.08); }
+    .masthead-actions { display: flex; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; padding: 10px 16px; font-size: 12px; font-weight: 600; border: 1px solid var(--line-strong); background: transparent; color: var(--text); text-decoration: none; }
+    .btn.lime { background: var(--lime); color: var(--lime-ink); border-color: transparent; }
+    .btn:active { transform: translateY(1px); }
+
+    .stage { display: grid; grid-template-columns: repeat(auto-fit, 390px); gap: 46px 36px; justify-content: center; margin-top: 40px; }
+    .phone-block { width: 390px; }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 2px; }
+    .meta-left { display: flex; align-items: baseline; gap: 9px; }
+    .idx { color: var(--lime); font-size: 10px; letter-spacing: .16em; font-weight: 700; }
+    .name { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+    .meta-right { display: flex; align-items: center; gap: 10px; }
+    .dur { font-size: 10px; color: var(--text-3); letter-spacing: .06em; }
+    .replay { border: 1px solid var(--line-strong); background: rgba(255,255,255,.03); width: 26px; height: 26px; border-radius: 50%; font-size: 13px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); padding: 0; }
+    .replay:hover { color: var(--text); border-color: rgba(255,255,255,.28); }
+
+    .phone {
+        position: relative; width: 390px; height: 844px; border-radius: 48px; overflow: hidden;
+        box-shadow: 0 44px 100px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.075), 0 0 0 7px #0b0b0e, 0 0 0 8px rgba(255,255,255,.05);
+        cursor: pointer;
+    }
+    .phone::before {
+        content: ""; position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
+        width: 92px; height: 26px; border-radius: 16px; background: #000; z-index: 30;
+    }
+    .screen { position: absolute; inset: 0; overflow: hidden; }
+    .status { position: absolute; top: 0; left: 0; right: 0; height: 50px; padding: 16px 30px 0; display: flex; align-items: flex-start; justify-content: space-between; font-size: 12px; font-weight: 600; letter-spacing: .02em; z-index: 25; color: #fff; opacity: .82; }
+    .sys { display: flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 600; opacity: .9; }
+    .batt { position: relative; width: 20px; height: 10px; border: 1px solid currentColor; border-radius: 3px; opacity: .85; }
+    .batt::before { content: ""; position: absolute; inset: 1.5px; right: 5px; background: currentColor; border-radius: 1px; }
+    .batt::after { content: ""; position: absolute; right: -3px; top: 2.5px; width: 2px; height: 3px; background: currentColor; border-radius: 0 1px 1px 0; }
+
+    .caption { margin: 15px 2px 0; color: var(--text-2); font-size: 11.5px; line-height: 1.72; min-height: 58px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 0 2px; }
+    .tag { font-size: 9.5px; color: var(--text-3); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; letter-spacing: .02em; }
+    .tag.hot { color: var(--lime); border-color: rgba(215,255,95,.24); }
+    .tag.ai { color: var(--ai); border-color: rgba(183,166,255,.26); }
+
+    .mono { width: 112px; height: 112px; display: block; }
+    .mono path { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    .grain { position: absolute; inset: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E"); }
+
+    /* ============ A · 放映倒计时 ============ */
+    .sa { background: radial-gradient(120% 90% at 50% 44%, #F0E9DA 0%, #E7E0D0 56%, #DCD2BC 100%); color: #171310; }
+    .sa .status { color: #171310; opacity: .55; }
+    .sa-vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 44%, transparent 50%, rgba(40,32,20,.26) 100%); }
+    .sa-grain { opacity: .12; mix-blend-mode: multiply; }
+    .sa-strip { position: absolute; left: 0; right: 0; height: 18px; background: #141210; z-index: 8; }
+    .sa-strip.top { top: 42px; }
+    .sa-strip.bottom { bottom: 16px; }
+    .sa-strip::before { content: ""; position: absolute; inset: 3px 0; background: repeating-linear-gradient(90deg, transparent 0 7px, #E7E0D0 7px 15px, transparent 15px 24px); opacity: .88; }
+    .sa-leader { position: absolute; inset: 0; opacity: 0; z-index: 3; }
+    .sa-circle { position: absolute; left: 50%; top: 44%; width: 248px; height: 248px; margin: -124px 0 0 -124px; border: 1.5px solid rgba(23,19,16,.6); border-radius: 50%; }
+    .sa-cross-h { position: absolute; left: 0; right: 0; top: 44%; height: 1px; background: rgba(23,19,16,.2); }
+    .sa-cross-v { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(23,19,16,.2); }
+    .sa-sweepwrap { position: absolute; left: 50%; top: 44%; width: 1px; height: 124px; margin-top: -124px; transform-origin: bottom center; }
+    .sa-sweepwrap::before { content: ""; position: absolute; inset: 0; background: rgba(23,19,16,.38); }
+    .sa-num { position: absolute; left: 50%; top: 44%; transform: translate(-50%,-50%); font-family: var(--mono-font); font-size: 150px; font-weight: 700; color: #171310; opacity: 0; letter-spacing: -.05em; }
+    .sa-code { position: absolute; left: 0; right: 0; bottom: 44px; text-align: center; font-family: var(--mono-font); font-size: 8px; letter-spacing: .22em; color: rgba(58,42,22,.55); }
+    .sa-title { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); width: 286px; text-align: center; z-index: 4; }
+    .sa-title .mono { width: 88px; height: 88px; margin: 0 auto 24px; filter: drop-shadow(0 14px 30px rgba(60,20,20,.2)); }
+    .sa-kicker { font-size: 8.5px; letter-spacing: .42em; color: #8A6A3A; font-weight: 700; text-indent: .42em; margin-bottom: 16px; }
+    .sa-word { font-family: var(--serif); font-size: 34px; color: #221A12; letter-spacing: -.01em; }
+    .sa-sub { margin-top: 10px; font-size: 10px; letter-spacing: .24em; color: #6B5A44; text-indent: .24em; }
+    .sa-scratch { position: absolute; width: 1px; background: rgba(30,25,18,.16); }
+    .sa-scratch.s1 { left: 18%; top: 12%; height: 44%; }
+    .sa-scratch.s2 { left: 77%; top: 26%; height: 36%; opacity: .7; }
+    .sa-scratch.s3 { left: 52%; top: 62%; height: 18%; opacity: .5; }
+    .sa-flicker { position: absolute; inset: 0; background: #FFF7E6; opacity: 0; z-index: 6; }
+
+    .play .sa-leader { animation: saLeaderOut 2.95s linear both; }
+    .play .sa-sweepwrap { animation: spinA 1s linear infinite; }
+    .play .sa-num.n1 { animation: saNum .82s linear .05s both; }
+    .play .sa-num.n2 { animation: saNum .82s linear .9s both; }
+    .play .sa-num.n3 { animation: saNum .82s linear 1.75s both; }
+    .play .sa-title { animation: saTitleIn .75s cubic-bezier(.2,.8,.2,1) 2.5s both; }
+    .play .sa-scratch.s1 { animation: saJitter 1.8s steps(3) infinite; }
+    .play .sa-scratch.s2 { animation: saJitter 2.4s steps(4) infinite reverse; }
+    .play .sa-flicker { animation: saFlicker 3.2s steps(1) both; }
+    @keyframes saLeaderOut { 0%,85% { opacity: 1; } 94%,100% { opacity: 0; } }
+    @keyframes saNum { 0% { opacity: 0; transform: translate(-50%,-50%) scale(1.05); } 9% { opacity: 1; transform: translate(-50%,-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-50%) scale(.97); } }
+    @keyframes saTitleIn { from { opacity: 0; transform: translate(-50%,-50%) scale(.985); filter: blur(2px); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); filter: blur(0); } }
+    @keyframes saJitter { 0%,100% { opacity: .35; } 50% { opacity: .8; } }
+    @keyframes saFlicker { 0%,7% { opacity: .18; } 8%,100% { opacity: 0; } }
+
+    /* ============ B · 磁带机 ============ */
+    .sb { background: radial-gradient(95% 70% at 50% 30%, #252220 0%, #161413 58%, #0A0908 100%); color: #F1E9DA; }
+    .sb .status { color: #E9E1D3; opacity: .6; }
+    .sb-glow { position: absolute; left: 50%; top: 28%; width: 520px; height: 520px; transform: translate(-50%,-50%); background: radial-gradient(circle, rgba(255,232,190,.1), transparent 62%); }
+    .sb-grain { opacity: .09; mix-blend-mode: overlay; }
+    .sb-top { position: absolute; top: 104px; left: 0; right: 0; text-align: center; font-size: 8.5px; letter-spacing: .34em; color: #8C867B; text-indent: .34em; }
+    .sb-center { position: absolute; left: 50%; top: 45.5%; transform: translate(-50%,-50%); width: 320px; display: flex; flex-direction: column; align-items: center; }
+    .sb-cassette { position: relative; width: 320px; height: 202px; border-radius: 18px; background: linear-gradient(165deg, #F4ECDC 0%, #E3D8C1 62%, #D7CBB0 100%); box-shadow: 0 30px 60px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.7), inset 0 -2px 6px rgba(80,60,30,.25); }
+    .sb-window { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); width: 216px; height: 76px; border-radius: 12px; background: #191713; box-shadow: inset 0 3px 10px rgba(0,0,0,.7); display: flex; align-items: center; justify-content: space-between; padding: 0 13px; }
+    .sb-tape { position: absolute; left: 72px; right: 72px; top: 50%; height: 12px; margin-top: -6px; background: #171512; border-radius: 2px; opacity: .9; }
+    .sb-reel { position: relative; width: 60px; height: 60px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, #EFE6D3 0 18deg, #C9BFA9 18deg 36deg); box-shadow: inset 0 0 0 5px #141210, 0 0 0 1px rgba(255,255,255,.08); z-index: 2; }
+    .sb-reel::after { content: ""; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: #141210; box-shadow: inset 0 0 0 2px #3B342A; }
+    .sb-label { position: absolute; left: 14px; right: 14px; bottom: 12px; border-radius: 8px; background: #FBF4E4; padding: 9px 14px 8px; box-shadow: inset 0 0 0 1px rgba(60,45,20,.12), 0 1px 2px rgba(0,0,0,.08); color: #2A2118; }
+    .sb-label-top { display: flex; align-items: baseline; justify-content: space-between; font-size: 8px; letter-spacing: .18em; font-weight: 700; color: #8A6A3A; }
+    .sb-label-top b { font-size: 11px; letter-spacing: .1em; color: #2A2118; }
+    .sb-label-line { height: 1px; background: rgba(60,45,20,.18); margin: 5px 0 4px; }
+    .sb-label-row { display: flex; justify-content: space-between; font-size: 8.5px; color: #4E4130; line-height: 1.6; }
+    .sb-label-row span:last-child { color: #8A7A62; }
+    .screw { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #BDB6A6, #6E6759 70%, #4A453B); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+    .screw::before, .screw::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 1px; background: rgba(30,26,18,.7); }
+    .screw::before { transform: translate(-50%,-50%) rotate(45deg); }
+    .screw::after { transform: translate(-50%,-50%) rotate(-45deg); }
+    .screw.tl { left: 9px; top: 9px; } .screw.tr { right: 9px; top: 9px; }
+    .screw.bl { left: 9px; bottom: 9px; } .screw.br { right: 9px; bottom: 9px; }
+    .sb-deck { position: relative; width: 320px; height: 104px; margin-top: 12px; border-radius: 14px; background: linear-gradient(180deg, #2C2A26, #191714 68%, #121110); box-shadow: inset 0 1px rgba(255,255,255,.12), 0 18px 36px rgba(0,0,0,.5); display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+    .sb-keys { display: flex; gap: 5px; }
+    .sb-key { width: 27px; height: 22px; border-radius: 3px; background: linear-gradient(180deg, #4D4942, #34312C); box-shadow: inset 0 1px rgba(255,255,255,.16), 0 2px 3px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; font-size: 7px; color: #BDB5A6; }
+    .sb-key.play { color: #E8D9B4; }
+    .sb-meter { position: relative; width: 96px; height: 44px; border-radius: 6px; background: linear-gradient(180deg, #F0E4C8, #DCCEAD); box-shadow: inset 0 2px 6px rgba(0,0,0,.5); overflow: hidden; }
+    .sb-meter::before { content: ""; position: absolute; inset: 5px; background: repeating-linear-gradient(90deg, rgba(60,40,20,.45) 0 1px, transparent 1px 8px); -webkit-mask: linear-gradient(transparent 0 42%, #000 42%); mask: linear-gradient(transparent 0 42%, #000 42%); }
+    .sb-meter::after { content: "VU"; position: absolute; left: 5px; top: 4px; font-size: 6px; letter-spacing: .1em; color: rgba(60,40,20,.6); font-weight: 700; }
+    .sb-needle { position: absolute; left: 50%; bottom: 3px; width: 1.5px; height: 34px; background: #B03B24; transform-origin: bottom center; transform: rotate(-6deg); }
+    .sb-counter { width: 58px; height: 28px; border-radius: 4px; background: #12100C; display: flex; align-items: center; justify-content: center; gap: 2px; color: #E8D9B4; font-family: var(--mono-font); font-size: 12px; letter-spacing: .08em; box-shadow: inset 0 1px 4px #000; }
+    .c-roll { display: inline-block; height: 14px; overflow: hidden; line-height: 14px; width: 9px; }
+    .c-strip { display: flex; flex-direction: column; transform: translateY(-182px); }
+    .c-strip i { font-style: normal; height: 14px; line-height: 14px; text-align: center; width: 9px; }
+    .sb-lamp { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px rgba(215,255,95,.85); }
+    .sb-word { margin-top: 26px; font-size: 26px; font-weight: 650; letter-spacing: -.01em; color: #F4EDDE; }
+    .sb-sub { margin-top: 9px; font-size: 9.5px; letter-spacing: .28em; color: #8F887B; text-indent: .28em; }
+    .sb-foot { position: absolute; left: 50%; bottom: 42px; transform: translateX(-50%); text-align: center; }
+    .sb-track { width: 190px; height: 2px; background: rgba(255,255,255,.09); overflow: hidden; }
+    .sb-fill { display: block; height: 100%; width: 72%; background: linear-gradient(90deg, #D7FF5F, #9FC24A); }
+    .sb-note2 { margin-top: 12px; font-size: 9.5px; letter-spacing: .26em; color: #6F6A60; text-indent: .26em; }
+
+    .play .sb-cassette { animation: sbDrop 1.1s cubic-bezier(.2,.7,.3,1) .1s both; }
+    .play .sb-reel { animation: spinA 3.6s linear infinite; }
+    .play .sb-key.play { animation: sbPress .2s ease .85s both; }
+    .play .sb-lamp { animation: sbLamp .4s ease .95s both; }
+    .play .sb-needle { animation: sbNeedle .7s ease-in-out 1s infinite alternate; }
+    .play .c-strip { animation: sbRoll 2s steps(13) .9s both; }
+    .play .sb-word { animation: fadeUp .7s ease 1.3s both; }
+    .play .sb-sub { animation: fadeIn .7s ease 1.55s both; }
+    .play .sb-foot { animation: fadeIn .7s ease 1.7s both; }
+    @keyframes sbDrop { 0% { opacity: 0; transform: translateY(-300px) rotate(-2.5deg); } 55% { opacity: 1; transform: translateY(6px) rotate(.4deg); } 72% { transform: translateY(-3px) rotate(0); } 100% { opacity: 1; transform: translateY(0) rotate(0); } }
+    @keyframes sbPress { from { transform: translateY(0); } to { transform: translateY(2px); } }
+    @keyframes sbLamp { from { opacity: .15; box-shadow: none; } to { opacity: 1; box-shadow: 0 0 12px rgba(215,255,95,.85); } }
+    @keyframes sbNeedle { from { transform: rotate(-24deg); } to { transform: rotate(9deg); } }
+    @keyframes sbRoll { from { transform: translateY(0); } to { transform: translateY(-182px); } }
+
+    /* ============ C · 暗房显影 ============ */
+    .sc { background: radial-gradient(140% 100% at 18% 0%, #3A0E09 0%, #1A0806 38%, #0A0504 100%); color: #E9CDBB; }
+    .sc .status { color: #E9CDBB; opacity: .5; }
+    .sc-safelight { position: absolute; left: -90px; top: -130px; width: 540px; height: 540px; background: radial-gradient(circle, rgba(255,84,48,.32), rgba(255,60,30,.07) 46%, transparent 70%); filter: blur(6px); }
+    .sc-haze { position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 52%, rgba(255,120,80,.06), transparent 70%); }
+    .sc-grain { opacity: .1; mix-blend-mode: screen; }
+    .sc-top { position: absolute; top: 104px; left: 0; right: 0; text-align: center; font-size: 8.5px; letter-spacing: .36em; color: #C97B62; text-indent: .36em; }
+    .sc-tray { position: absolute; left: 50%; top: 47%; transform: translate(-50%,-50%); width: 312px; height: 378px; border-radius: 28px; background: linear-gradient(160deg, #241311, #120908 55%, #0B0605); box-shadow: inset 0 0 0 1px rgba(255,140,100,.12), inset 0 20px 60px rgba(0,0,0,.7), 0 40px 80px rgba(0,0,0,.6); overflow: hidden; }
+    .sc-tray::before { content: ""; position: absolute; left: 8%; right: 8%; top: 16px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,150,110,.28), transparent); transform: rotate(-1.5deg); }
+    .sc-tray::after { content: ""; position: absolute; left: 10%; right: 22%; bottom: 26px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,150,110,.16), transparent); transform: rotate(1deg); }
+    .sc-print { position: absolute; left: 50%; top: 50%; width: 212px; height: 270px; transform: translate(-50%,-50%) rotate(-2.2deg); background: linear-gradient(170deg, #F2E7D2, #E7DAC2); padding: 16px 16px 12px; box-shadow: 0 18px 40px rgba(0,0,0,.55); display: flex; flex-direction: column; align-items: center; }
+    .sc-print .mono { width: 96px; height: 96px; margin-top: 26px; }
+    .sc-print-word { font-family: var(--serif); font-size: 21px; color: #221A12; margin-top: 22px; }
+    .sc-print-sub { font-size: 7.5px; letter-spacing: .2em; color: #7A6A55; margin-top: 7px; text-indent: .2em; }
+    .sc-print-code { position: absolute; left: 16px; right: 16px; bottom: 10px; display: flex; justify-content: space-between; font-family: var(--mono-font); font-size: 6.5px; letter-spacing: .12em; color: rgba(70,55,38,.6); }
+    .sc-ripple { position: absolute; left: 50%; top: 50%; width: 244px; height: 172px; margin: -86px 0 0 -122px; border: 1px solid rgba(255,120,90,.22); border-radius: 50%; opacity: 0; }
+    .sc-foot { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); width: 200px; text-align: center; }
+    .sc-track { height: 2px; background: rgba(255,120,90,.16); overflow: hidden; }
+    .sc-fill { display: block; height: 100%; width: 62%; background: linear-gradient(90deg, #FF6A45, #B03B24); }
+    .sc-note { margin-top: 12px; font-family: var(--mono-font); font-size: 8px; letter-spacing: .24em; color: rgba(201,123,98,.6); }
+    .play .sc-safelight { animation: scPulse 4s ease-in-out infinite alternate; }
+    .play .sc-print { animation: scDevelop 2.6s cubic-bezier(.3,.6,.2,1) .25s both; }
+    .play .sc-ripple.r1 { animation: scRipple 3.4s ease-out 1.2s infinite; }
+    .play .sc-ripple.r2 { animation: scRipple 3.4s ease-out 2.4s infinite; }
+    .play .sc-ripple.r3 { animation: scRipple 3.4s ease-out 3.1s infinite; }
+    .play .sc-fill { animation: scFill 2.4s cubic-bezier(.2,.6,.2,1) .5s both; }
+    .play .sc-top { animation: fadeIn .8s ease .2s both; }
+    .play .sc-foot { animation: fadeIn .8s ease 2.2s both; }
+    @keyframes scPulse { from { opacity: .8; transform: scale(1); } to { opacity: 1; transform: scale(1.05); } }
+    @keyframes scDevelop { 0% { opacity: .16; filter: blur(7px) brightness(.3) contrast(.7); transform: translate(-50%,-50%) rotate(-2.2deg) scale(1.015); } 60% { opacity: 1; filter: blur(1.2px) brightness(.85) contrast(.95); } 100% { opacity: 1; filter: blur(0) brightness(1) contrast(1); transform: translate(-50%,-50%) rotate(-2.2deg) scale(1); } }
+    @keyframes scRipple { 0% { opacity: .5; transform: scale(.72); } 100% { opacity: 0; transform: scale(1.35); } }
+    @keyframes scFill { from { width: 0; } to { width: 62%; } }
+
+    /* ============ D · 电台调谐 ============ */
+    .sd { background: radial-gradient(120% 90% at 50% 0%, #F2E9D5 0%, #E8DFCB 46%, #DBD0B7 100%); color: #2A241B; }
+    .sd .status { color: #2A241B; opacity: .58; }
+    .sd-vignette { position: absolute; inset: 0; box-shadow: inset 0 0 150px rgba(90,70,40,.18); }
+    .sd-grain { opacity: .07; mix-blend-mode: multiply; }
+    .sd-radio { position: absolute; left: 24px; right: 24px; top: 80px; bottom: 56px; display: flex; flex-direction: column; }
+    .sd-brand { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgba(42,36,27,.35); padding-bottom: 9px; }
+    .sd-brand .b { font-size: 15px; font-weight: 800; letter-spacing: .1em; }
+    .sd-brand .m { font-size: 7.5px; letter-spacing: .22em; opacity: .55; }
+    .sd-window { position: relative; margin-top: 20px; height: 112px; border-radius: 14px; background: linear-gradient(180deg, #26221C, #191612); box-shadow: inset 0 3px 14px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.4); overflow: hidden; }
+    .sd-freq { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .sd-scan { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-family: var(--mono-font); font-size: 46px; letter-spacing: .02em; color: #BFA979; opacity: 0; }
+    .sd-locked { font-family: var(--mono-font); font-size: 54px; letter-spacing: .02em; color: #EFD9A7; text-shadow: 0 0 18px rgba(224,164,76,.25); }
+    .sd-locked i { font-style: normal; font-size: 10px; letter-spacing: .2em; color: #A98F63; margin-left: 8px; }
+    .sd-dot { position: absolute; top: 12px; right: 14px; width: 7px; height: 7px; border-radius: 50%; }
+    .sd-dot.red { background: #B03B24; box-shadow: 0 0 8px rgba(176,59,36,.7); opacity: 0; }
+    .sd-dot.lime { background: #8FAE3C; box-shadow: 0 0 10px rgba(143,174,60,.6); }
+    .sd-winlabel { position: absolute; left: 14px; bottom: 10px; font-size: 6.5px; letter-spacing: .24em; color: rgba(239,217,167,.4); }
+    .sd-dial { position: relative; height: 84px; margin-top: 20px; }
+    .sd-scale { position: absolute; left: 0; right: 0; top: 26px; height: 8px; background: repeating-linear-gradient(90deg, rgba(42,36,27,.55) 0 1px, transparent 1px 7.5px); }
+    .sd-scale::after { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 1px; background: rgba(42,36,27,.5); }
+    .sd-nums { position: absolute; left: 0; right: 0; top: 40px; display: flex; justify-content: space-between; font-family: var(--mono-font); font-size: 8px; color: rgba(42,36,27,.6); }
+    .sd-needle { position: absolute; top: 8px; left: 53%; width: 2px; height: 46px; background: #A93B23; box-shadow: 0 0 8px rgba(169,59,35,.35); }
+    .sd-needle::before { content: ""; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #A93B23; }
+    .sd-knobs { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 2px; padding: 0 6px; }
+    .sd-knobwrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .sd-knob { width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #4E4436, #2C251C 65%, #1B1610); box-shadow: 0 6px 14px rgba(60,45,25,.35), inset 0 1px rgba(255,255,255,.18); position: relative; }
+    .sd-knob::before { content: ""; position: absolute; left: 50%; top: 6px; width: 2px; height: 10px; background: #D8C9A8; transform: translateX(-50%); }
+    .sd-knob::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1px solid rgba(255,255,255,.08); }
+    .sd-knoblabel { font-size: 6.5px; letter-spacing: .22em; color: rgba(42,36,27,.55); }
+    .sd-wave { position: relative; height: 34px; margin-top: 14px; border-top: 1px solid rgba(42,36,27,.25); border-bottom: 1px solid rgba(42,36,27,.25); overflow: hidden; }
+    .sd-noise, .sd-clean { position: absolute; inset: 2px 0; width: 100%; height: calc(100% - 4px); }
+    .sd-noise { opacity: 0; }
+    .sd-clean { opacity: 1; }
+    .sd-plate { margin-top: auto; text-align: center; padding-top: 12px; }
+    .sd-plate .word { font-family: var(--serif); font-size: 25px; color: #2A241B; letter-spacing: -.01em; }
+    .sd-plate .sub { font-size: 7.5px; letter-spacing: .3em; opacity: .5; margin-top: 5px; text-indent: .3em; }
+    .sd-grille { position: relative; margin-top: 14px; height: 118px; border-radius: 14px 14px 4px 4px; background: radial-gradient(circle, rgba(42,36,27,.5) 1.4px, transparent 1.6px) 0 0 / 11px 11px, linear-gradient(180deg, #E2D6BE, #D4C6AB); box-shadow: inset 0 2px 10px rgba(90,70,40,.25); }
+    .sd-grille::after { content: "AL"; position: absolute; right: 14px; bottom: 10px; font-size: 9px; font-weight: 800; letter-spacing: .2em; opacity: .35; }
+    .sd-onair { position: absolute; left: 14px; bottom: 10px; font-size: 6.5px; letter-spacing: .2em; opacity: .5; }
+    .sd-foot { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 7.5px; letter-spacing: .26em; color: rgba(42,36,27,.45); text-indent: .26em; }
+
+    .play .sd-scan.v1 { animation: sdFlash .5s linear .15s both; }
+    .play .sd-scan.v2 { animation: sdFlash .5s linear .6s both; }
+    .play .sd-scan.v3 { animation: sdFlash .55s linear 1.05s both; }
+    .play .sd-locked { animation: sdLock .55s cubic-bezier(.2,.8,.2,1) 1.6s both; }
+    .play .sd-dot.red { animation: sdRed .3s linear 1.5s both; }
+    .play .sd-dot.lime { animation: sdLime .4s ease 1.7s both; }
+    .play .sd-needle { animation: sdNeedle 2s cubic-bezier(.3,.1,.2,1) .2s both; }
+    .play .sd-knob.tune { animation: sdKnob 1.7s cubic-bezier(.3,.1,.2,1) .25s both; }
+    .play .sd-noise { animation: sdNoise 1.7s linear both; }
+    .play .sd-clean path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: sdDraw .7s ease 1.7s both; }
+    .play .sd-plate { animation: fadeUp .7s ease 1.9s both; }
+    .play .sd-grille { animation: fadeIn .7s ease 2s both; }
+    @keyframes sdFlash { 0% { opacity: 0; filter: blur(3px); } 15% { opacity: .65; filter: blur(1px); } 70% { opacity: .5; } 100% { opacity: 0; } }
+    @keyframes sdLock { from { opacity: 0; filter: blur(4px); transform: scale(.985); } to { opacity: 1; filter: blur(0); transform: scale(1); } }
+    @keyframes sdRed { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes sdLime { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sdNeedle { 0% { left: 6%; } 38% { left: 88%; } 52% { left: 24%; } 68% { left: 70%; } 82% { left: 36%; } 100% { left: 53%; } }
+    @keyframes sdKnob { 0% { transform: rotate(-20deg); } 60% { transform: rotate(140deg); } 100% { transform: rotate(0deg); } }
+    @keyframes sdNoise { 0%,90% { opacity: .45; } 100% { opacity: 0; } }
+    @keyframes sdDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+    /* ============ E · 压片机 ============ */
+    .se { background: radial-gradient(120% 80% at 50% 18%, #2B2F33 0%, #15171A 52%, #0A0B0C 100%); color: #E8E2D6; }
+    .se .status { color: #D9D3C7; opacity: .55; }
+    .se-light { position: absolute; left: 50%; top: -40px; width: 430px; height: 540px; transform: translateX(-50%); background: linear-gradient(180deg, rgba(255,236,200,.15), rgba(255,236,200,.025) 58%, transparent); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); filter: blur(2px); }
+    .se-grain { opacity: .1; mix-blend-mode: overlay; }
+    .se-top { position: absolute; top: 104px; left: 0; right: 0; text-align: center; font-family: var(--cond); font-size: 9px; letter-spacing: .34em; color: #8F969C; text-indent: .34em; }
+    .se-unit { position: absolute; left: 50%; top: 178px; width: 330px; height: 430px; transform: translateX(-50%); }
+    .se-base { position: absolute; left: 0; right: 0; bottom: 0; height: 66px; border-radius: 9px; background: linear-gradient(180deg, #4B5258, #2A2E32 58%, #191C1E); box-shadow: inset 0 1px rgba(255,255,255,.2), 0 26px 50px rgba(0,0,0,.6); z-index: 1; }
+    .se-hazard { position: absolute; left: 14px; right: 14px; bottom: 11px; height: 8px; border-radius: 2px; background: repeating-linear-gradient(135deg, #C9A227 0 8px, #1B1D1F 8px 16px); opacity: .55; z-index: 2; }
+    .se-rail { position: absolute; top: 58px; bottom: 56px; width: 15px; border-radius: 6px; background: linear-gradient(90deg, #6E757C, #3A4045 45%, #23272A); box-shadow: inset 0 1px rgba(255,255,255,.18); z-index: 3; }
+    .se-rail.l { left: 24px; } .se-rail.r { right: 24px; }
+    .se-cyl { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 222px; height: 46px; border-radius: 10px; background: linear-gradient(180deg, #787F86, #3E4449 46%, #2A2E32); box-shadow: inset 0 1px rgba(255,255,255,.28), 0 10px 24px rgba(0,0,0,.5); z-index: 4; }
+    .se-cyl::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 18px; transform: translate(-50%,-50%); border-radius: 4px; background: linear-gradient(180deg, #555C62, #30353A); box-shadow: inset 0 1px rgba(255,255,255,.2); }
+    .se-head { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); width: 252px; height: 66px; border-radius: 10px; background: linear-gradient(180deg, #878E95, #4A5056 42%, #2B2F33); box-shadow: inset 0 1px rgba(255,255,255,.3), 0 16px 30px rgba(0,0,0,.55); z-index: 6; }
+    .se-head::before, .se-head::after { content: ""; position: absolute; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #C9CDD1, #4A4F54); }
+    .se-head::before { left: 12px; } .se-head::after { right: 12px; }
+    .se-disc { position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); width: 178px; height: 178px; border-radius: 50%; background: repeating-radial-gradient(circle at 50% 50%, #0C0C0E 0 2px, #151517 2px 4px); box-shadow: 0 14px 30px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.06); z-index: 2; }
+    .se-disc::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 200deg, rgba(255,255,255,.08), transparent 22%, transparent 48%, rgba(255,255,255,.05) 66%, transparent 82%, rgba(255,255,255,.07)); }
+    .se-label { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #F4EBD7, #E4D8BE); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+    .se-label .mono { width: 38px; height: 38px; }
+    .se-spindle { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #0A0A0C; z-index: 3; }
+    .se-gauge { position: absolute; right: -22px; top: -8px; width: 86px; height: 86px; border-radius: 50%; background: radial-gradient(circle at 40% 34%, #F2EBDA, #D9D0BC 72%, #BFB49C); box-shadow: 0 10px 24px rgba(0,0,0,.5), inset 0 0 0 6px #2B2E32, inset 0 0 0 7px rgba(255,255,255,.12); z-index: 8; }
+    .se-gauge::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: repeating-conic-gradient(from 215deg, rgba(42,36,27,.6) 0 1.2deg, transparent 1.2deg 16deg); -webkit-mask: radial-gradient(circle, transparent 0 73%, #000 74%); mask: radial-gradient(circle, transparent 0 73%, #000 74%); }
+    .se-gauge::after { content: "PRESSURE"; position: absolute; left: 0; right: 0; bottom: 15px; text-align: center; font-size: 4.5px; letter-spacing: .16em; color: rgba(42,36,27,.55); }
+    .se-needle { position: absolute; left: 50%; bottom: 50%; width: 1.5px; height: 29px; background: #B03B24; transform-origin: bottom center; transform: translateX(-50%) rotate(38deg); }
+    .se-gaugecap { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #2B2E32; box-shadow: 0 0 0 2px rgba(43,46,50,.2); }
+    .se-steam { position: absolute; left: 50%; bottom: 150px; width: 80px; height: 62px; margin-left: -40px; border-radius: 50%; background: radial-gradient(circle, rgba(224,229,232,.42), transparent 66%); filter: blur(7px); opacity: 0; z-index: 7; }
+    .se-steam.p2 { margin-left: -90px; }
+    .se-steam.p3 { margin-left: 14px; }
+    .se-flash { position: absolute; left: 50%; top: 190px; width: 300px; height: 160px; transform: translate(-50%,-50%); background: radial-gradient(ellipse, rgba(255,248,225,.55), transparent 65%); opacity: 0; z-index: 9; }
+    .se-lamp { position: absolute; left: 20px; bottom: 30px; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px rgba(215,255,95,.8); z-index: 3; }
+    .se-lamp::after { content: "READY"; position: absolute; left: 12px; top: -2px; font-family: var(--cond); font-size: 6px; letter-spacing: .22em; color: rgba(215,255,95,.7); }
+    .se-word { position: absolute; left: 0; right: 0; top: 644px; text-align: center; font-size: 27px; font-weight: 650; letter-spacing: -.01em; color: #F1ECE2; }
+    .se-sub { position: absolute; left: 0; right: 0; top: 682px; text-align: center; font-family: var(--cond); font-size: 9px; letter-spacing: .3em; color: #8F969C; text-indent: .3em; }
+    .se-foot { position: absolute; left: 50%; bottom: 42px; transform: translateX(-50%); width: 190px; text-align: center; }
+    .se-track { height: 2px; background: rgba(255,255,255,.09); overflow: hidden; }
+    .se-fill { display: block; height: 100%; width: 78%; background: linear-gradient(90deg, #C9A227, #D7FF5F); }
+    .se-note { margin-top: 12px; font-family: var(--cond); font-size: 8px; letter-spacing: .26em; color: #6F757B; text-indent: .26em; }
+
+    .play .se-unit { animation: seShake 2.6s cubic-bezier(.3,.7,.3,1) .1s both; }
+    .play .se-head { animation: sePress 2.4s cubic-bezier(.4,0,.2,1) .2s both; }
+    .play .se-disc { animation: seDisc 1.5s cubic-bezier(.2,.8,.3,1.15) .9s both; }
+    .play .se-needle { animation: seNeedle 1.1s cubic-bezier(.2,.8,.2,1) 1.05s both; }
+    .play .se-steam { animation: seSteam 1.6s ease-out both; }
+    .play .se-steam.p1 { animation-delay: 1s; }
+    .play .se-steam.p2 { animation-delay: 1.12s; }
+    .play .se-steam.p3 { animation-delay: 1.24s; }
+    .play .se-flash { animation: seFlash .5s ease .98s both; }
+    .play .se-lamp { animation: seLamp .4s ease 1.45s both; }
+    .play .se-word { animation: fadeUp .7s ease 1.5s both; }
+    .play .se-sub { animation: fadeIn .7s ease 1.7s both; }
+    .play .se-foot { animation: fadeIn .7s ease 1.85s both; }
+    @keyframes seShake { 0%,34% { transform: translateX(-50%); } 36% { transform: translateX(calc(-50% + 1.5px)); } 38% { transform: translateX(calc(-50% - 1.5px)); } 40% { transform: translateX(calc(-50% + 1px)); } 42%,100% { transform: translateX(-50%); } }
+    @keyframes sePress { 0% { transform: translate(-50%, 0); } 30% { transform: translate(-50%, 118px); } 46% { transform: translate(-50%, 118px); } 70% { transform: translate(-50%, 0); } 100% { transform: translate(-50%, 0); } }
+    @keyframes seDisc { 0% { opacity: 0; transform: translateX(-50%) scale(.55); } 70% { opacity: 1; transform: translateX(-50%) scale(1.03); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
+    @keyframes seNeedle { from { transform: translateX(-50%) rotate(-120deg); } 80% { transform: translateX(-50%) rotate(48deg); } to { transform: translateX(-50%) rotate(38deg); } }
+    @keyframes seSteam { 0% { opacity: 0; transform: translate(0, 8px) scale(.6); } 22% { opacity: .5; } 100% { opacity: 0; transform: translate(var(--dx, 0), -64px) scale(1.7); } }
+    @keyframes seFlash { 0% { opacity: 0; } 25% { opacity: .8; } 100% { opacity: 0; } }
+    @keyframes seLamp { from { opacity: .1; box-shadow: none; } to { opacity: 1; box-shadow: 0 0 12px rgba(215,255,95,.8); } }
+
+    /* ============ F · 音乐盒 ============ */
+    .sf { background: radial-gradient(110% 80% at 50% 24%, #25382F 0%, #16251F 48%, #0B1410 100%); color: #E4DCC8; }
+    .sf .status { color: #E4DCC8; opacity: .52; }
+    .sf-spot { position: absolute; left: 50%; top: 10%; width: 500px; height: 500px; transform: translateX(-50%); background: radial-gradient(circle, rgba(255,244,214,.15), transparent 62%); }
+    .sf-grain { opacity: .09; mix-blend-mode: overlay; }
+    .sf-top { position: absolute; top: 104px; left: 0; right: 0; text-align: center; font-size: 8.5px; letter-spacing: .36em; color: #A9B3A6; text-indent: .36em; }
+    .sf-plaque { position: absolute; left: 50%; top: 166px; transform: translateX(-50%); width: 234px; height: 64px; border-radius: 8px; background: linear-gradient(160deg, #D8B978, #B08D4F 44%, #8A6A38); box-shadow: inset 0 1px rgba(255,245,214,.75), inset 0 -2px 5px rgba(70,45,15,.5), 0 14px 28px rgba(0,0,0,.4); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+    .sf-plaque .brand { font-family: var(--serif); font-size: 20px; color: #2C2314; letter-spacing: .01em; }
+    .sf-plaque .sub { font-size: 6.5px; letter-spacing: .26em; color: #4A3A20; margin-top: 4px; text-indent: .26em; }
+    .sf-plaque::before, .sf-plaque::after { content: ""; position: absolute; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #EFDDB4, #7A5E32); box-shadow: inset 0 0 0 1px rgba(50,35,15,.4); }
+    .sf-plaque::before { left: 9px; } .sf-plaque::after { right: 9px; }
+    .sf-shine { position: absolute; top: -20%; left: -60%; width: 70%; height: 140%; background: linear-gradient(100deg, transparent, rgba(255,248,220,.35), transparent); transform: rotate(8deg); }
+    .sf-box { position: absolute; left: 50%; top: 294px; transform: translateX(-50%); width: 316px; height: 226px; border-radius: 14px; background: linear-gradient(180deg, #C9A45F, #A8813F 12%, #7C5C2C 58%, #5E431F); padding: 12px; box-shadow: 0 30px 60px rgba(0,0,0,.55), inset 0 1px rgba(255,240,200,.55); }
+    .sf-inner { position: absolute; inset: 12px; border-radius: 8px; background: linear-gradient(180deg, #1E2B23, #15201A); box-shadow: inset 0 3px 14px rgba(0,0,0,.7); overflow: hidden; }
+    .sf-inner::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, rgba(255,244,214,.06), transparent 55%); pointer-events: none; }
+    .sf-strip { position: absolute; left: 14px; right: 14px; top: 18px; height: 58px; border-radius: 5px; background: #E9DFC9; overflow: hidden; box-shadow: inset 0 2px 6px rgba(0,0,0,.35); }
+    .sf-strip-track { display: flex; width: 200%; }
+    .sf-paper { position: relative; width: 50%; height: 58px; flex: none; }
+    .sf-paper .ptext { position: absolute; left: 12px; top: 8px; font-family: var(--mono-font); font-size: 7px; letter-spacing: .18em; color: #55452C; white-space: nowrap; }
+    .sf-paper::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 6px; height: 18px; background-image: radial-gradient(circle, #1B241E 1.8px, transparent 2px); background-size: 14px 12px; background-position: 0 0; opacity: .85; }
+    .sf-cyl { position: absolute; left: 20px; right: 20px; top: 102px; height: 56px; border-radius: 28px; background-image: radial-gradient(circle, #2A2113 1.6px, transparent 1.8px), linear-gradient(180deg, #E0C285, #B48C4C 44%, #8A6A38); background-size: 10px 9px, 100% 100%; background-position: 0 0, 0 0; box-shadow: inset 0 2px 6px rgba(255,245,210,.45), 0 8px 18px rgba(0,0,0,.5); }
+    .sf-cyl::before, .sf-cyl::after { content: ""; position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, #D8B978 0 30deg, #8A6A38 30deg 60deg); box-shadow: 0 0 0 2px rgba(60,42,18,.5); }
+    .sf-cyl::before { left: -6px; } .sf-cyl::after { right: -6px; }
+    .sf-comb { position: absolute; left: 20px; right: 20px; top: 168px; height: 30px; border-top: 2px solid #C9A45F; background: repeating-linear-gradient(90deg, #D0AC6C 0 2px, transparent 2px 7px); opacity: .85; }
+    .sf-comb::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(180deg, #8A6A38, #66501F); border-radius: 2px; }
+    .sf-crank { position: absolute; right: -28px; top: 92px; width: 60px; height: 60px; transform-origin: center; }
+    .sf-crank::before { content: ""; position: absolute; left: 50%; top: 50%; width: 34px; height: 3px; margin: -1.5px 0 0 0; background: linear-gradient(90deg, #C9A45F, #8A6A38); transform-origin: left center; transform: rotate(-45deg); }
+    .sf-crank::after { content: ""; position: absolute; left: calc(50% + 22px); top: calc(50% - 25px); width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #F0DFB4, #A8813F 70%, #6E5326); box-shadow: 0 2px 5px rgba(0,0,0,.4); }
+    .sf-note { position: absolute; width: 20px; height: 20px; color: #D7FF5F; opacity: 0; z-index: 6; }
+    .sf-note svg { width: 100%; height: 100%; fill: currentColor; }
+    .sf-note.n1 { left: 128px; top: 300px; color: #D7FF5F; }
+    .sf-note.n2 { left: 190px; top: 288px; color: #EFE4CC; width: 17px; height: 17px; }
+    .sf-note.n3 { left: 244px; top: 302px; color: #C9A45F; width: 22px; height: 22px; }
+    .sf-note.n4 { left: 292px; top: 292px; color: #D7FF5F; width: 15px; height: 15px; }
+    .sf-word { position: absolute; left: 0; right: 0; top: 560px; text-align: center; font-family: var(--serif); font-size: 28px; color: #EFE6D2; }
+    .sf-sub { position: absolute; left: 0; right: 0; top: 600px; text-align: center; font-size: 8px; letter-spacing: .3em; color: #A9B3A6; text-indent: .3em; }
+    .sf-foot { position: absolute; left: 50%; bottom: 42px; transform: translateX(-50%); width: 190px; text-align: center; }
+    .sf-track { height: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .sf-fill { display: block; height: 100%; width: 64%; background: linear-gradient(90deg, #C9A45F, #D7FF5F); }
+    .sf-note2 { margin-top: 12px; font-size: 8px; letter-spacing: .28em; color: #7E8A7F; text-indent: .28em; }
+
+    .play .sf-plaque { animation: sfRise .9s cubic-bezier(.2,.8,.2,1) .1s both; }
+    .play .sf-box { animation: sfRise .9s cubic-bezier(.2,.8,.2,1) .25s both; }
+    .play .sf-shine { animation: sfShine 1.4s ease 1.1s both; }
+    .play .sf-strip-track { animation: sfPaper 8s linear infinite; }
+    .play .sf-cyl { animation: sfPins 5s linear infinite; }
+    .play .sf-crank { animation: sfCrank 3.2s linear infinite .6s; }
+    .play .sf-note.n1 { animation: sfFloat 3.4s ease-out 1.2s infinite; }
+    .play .sf-note.n2 { animation: sfFloat 3.8s ease-out 1.7s infinite; }
+    .play .sf-note.n3 { animation: sfFloat 3.2s ease-out 2s infinite; }
+    .play .sf-note.n4 { animation: sfFloat 4s ease-out 2.4s infinite; }
+    .play .sf-word { animation: fadeUp .8s ease 1.4s both; }
+    .play .sf-sub { animation: fadeIn .8s ease 1.65s both; }
+    .play .sf-foot { animation: fadeIn .8s ease 1.8s both; }
+    @keyframes sfRise { from { opacity: 0; transform: translateX(-50%) translateY(18px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    @keyframes sfShine { 0% { left: -60%; opacity: 0; } 25% { opacity: 1; } 100% { left: 110%; opacity: 0; } }
+    @keyframes sfPaper { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @keyframes sfPins { from { background-position: 0 0, 0 0; } to { background-position: 120px 0, 0 0; } }
+    @keyframes sfCrank { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes sfFloat { 0% { opacity: 0; transform: translateY(10px) rotate(-6deg) scale(.9); } 18% { opacity: .8; } 100% { opacity: 0; transform: translateY(-96px) rotate(12deg) scale(1.05); } }
+
+    /* shared */
+    @keyframes spinA { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .play * { animation: none !important; } }
+
+    /* notes */
+    .notes { margin-top: 64px; }
+    .notes h2 { margin: 0 0 16px; font-size: 17px; letter-spacing: -.02em; font-weight: 650; }
+    .note-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .note-card { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 20px; background: rgba(255,255,255,.02); }
+    .note-card h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--text); }
+    .note-card p { margin: 0; font-size: 11.5px; line-height: 1.78; color: var(--text-2); }
+    .note-card code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 10.5px; color: var(--lime); background: rgba(215,255,95,.07); padding: 1px 5px; border-radius: 4px; }
+    .pagefoot { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--text-3); font-size: 10px; letter-spacing: .04em; }
+    .pagefoot a { color: var(--text-3); }
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="g-orange" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FFB182"/>
+            <stop offset=".54" stop-color="#F26D35"/>
+            <stop offset="1" stop-color="#C7471E"/>
+        </linearGradient>
+    </defs>
+    <symbol id="al-mono" viewBox="0 0 120 120">
+        <rect x="0" y="0" width="120" height="120" rx="30" fill="var(--tile, #0C0C10)"/>
+        <path d="M18 94 L40 28 L62 94 M27 70 L53 70" fill="none" stroke="var(--mono-a, #D7FF5F)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M78 28 V94 H104" fill="none" stroke="var(--mono-l, #B7A6FF)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="note" viewBox="0 0 24 24">
+        <ellipse cx="7.5" cy="18.4" rx="5" ry="3.6"/>
+        <rect x="11.2" y="3.2" width="2" height="14.6"/>
+        <path d="M13.2 3.2 C18 3.2 20.4 5.4 20.4 9.6 C19.2 6.6 17 5.6 13.2 5.6 Z"/>
+    </symbol>
+</svg>
+
+<div class="page">
+    <header class="masthead">
+        <div>
+            <p class="eyebrow">ALmusic · Boot Sequence 03</p>
+            <h1>启动页，来点<em>有味道的</em></h1>
+            <p class="lede">这轮不谈安全牌。胶片、磁带、显影盘、调谐刻度、冲压机、发条盒——<strong>六种真实材料，六种开场叙事</strong>。全部 3.4s 内完成，点手机或 ↺ 可单独重播；越往后成本越高，建议先挑一版深做。</p>
+            <div class="chips">
+                <span class="pill accent">实体质感</span>
+                <span class="pill">机械动作</span>
+                <span class="pill ai">叙事开场</span>
+            </div>
+        </div>
+        <div class="masthead-actions">
+            <button class="btn lime" id="replayAll">↺ 重播全部</button>
+            <a class="btn" href="splash-variants-v2.html">看第二轮六版</a>
+        </div>
+    </header>
+
+    <section class="stage">
+
+        <!-- A -->
+        <article class="phone-block">
+            <div class="meta-row">
+                <div class="meta-left"><span class="idx">A</span><span class="name">放映倒计时</span></div>
+                <div class="meta-right"><span class="dur">3.2s</span><button class="replay" data-replay aria-label="重播">↺</button></div>
+            </div>
+            <div class="phone" data-phone>
+                <div class="screen sa play">
+                    <div class="status"><span>9:41</span><span class="sys"><em style="font-style:normal">5G</em><i class="batt"></i></span></div>
+                    <div class="sa-vignette"></div>
+                    <div class="grain sa-grain"></div>
+                    <div class="sa-strip top"></div>
+                    <div class="sa-cross-h"></div>
+                    <div class="sa-cross-v"></div>
+                    <div class="sa-leader">
+                        <div class="sa-circle"></div>
+                        <div class="sa-sweepwrap"></div>
+                        <span class="sa-num n1">3</span>
+                        <span class="sa-num n2">2</span>
+                        <span class="sa-num n3">1</span>
+                        <div class="sa-code">AL-PIX · REEL 01 · 24 FPS</div>
+                    </div>
+                    <div class="sa-title">
+                        <div class="sa-kicker">AL PICTURES</div>
+                        <svg class="mono" style="--tile:#5E111C;--mono-a:#F1E6D2;--mono-l:#C9A45F"><use href="#al-mono"/></svg>
+                        <div class="sa-word">ALmusic</div>
+                        <div class="sa-sub">本地 AI · 今日开映</div>
+                    </div>
+                    <div class="sa-strip bottom"></div>
+                    <div class="sa-scratch s1"></div>
+                    <div class="sa-scratch s2"></div>
+                    <div class="sa-scratch s3"></div>
+                    <div class="sa-flicker"></div>
+                </div>
+            </div>
+            <p class="caption">经典 3–2–1 片头，划痕、片孔、扫针、微微的放映抖动。倒计时本身就是加载，最后切进今天的第一张海报。</p>
+            <div class="tags"><span class="tag hot">胶片 / 倒计时</span><span class="tag">Picture Palace</span><span class="tag">成本中</span></div>
+        </article>
+
+        <!-- B -->
+        <article class="phone-block">
+            <div class="meta-row">
+                <div class="meta-left"><span class="idx">B</span><span class="name">磁带机</span></div>
+                <div class="meta-right"><span class="dur">2.8s</span><button class="replay" data-replay aria-label="重播">↺</button></div>
+            </div>
+            <div class="phone" data-phone>
+                <div class="screen sb play">
+                    <div class="status"><span>9:41</span><span class="sys"><em style="font-style:normal">5G</em><i class="batt"></i></span></div>
+                    <div class="sb-glow"></div>
+                    <div class="grain sb-grain"></div>
+                    <div class="sb-top">ALMUSIC · DAILY MIXTAPE</div>
+                    <div class="sb-center">
+                        <div class="sb-cassette">
+                            <div class="sb-window">
+                                <div class="sb-tape"></div>
+                                <div class="sb-reel left"></div>
+                                <div class="sb-reel right"></div>
+                            </div>
+                            <div class="sb-label">
+                                <div class="sb-label-top"><span>AL · DAILY 01</span><b>A SIDE</b></div>
+                                <div class="sb-label-line"></div>
+                                <div class="sb-label-row"><span>01 本地 AI 日推</span><span>30 首</span></div>
+                                <div class="sb-label-row"><span>02 只属于你的歌</span><span>∞</span></div>
+                                <div class="sb-label-row"><span>03 0 流量 · 全本地</span><span>HI-FI</span></div>
+                            </div>
+                            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+                        </div>
+                        <div class="sb-deck">
+                            <div class="sb-keys"><span class="sb-key">◀◀</span><span class="sb-key play">▶</span><span class="sb-key">▶▶</span><span class="sb-key">■</span></div>
+                            <div class="sb-meter"><div class="sb-needle"></div></div>
+                            <div class="sb-counter"><span>02</span><span class="c-roll"><span class="c-strip"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i></span></span></div>
+                            <div class="sb-lamp"></div>
+                        </div>
+                        <div class="sb-word">ALmusic</div>
+                        <div class="sb-sub">A 面 · 每日磁带 · 本地录制</div>
+                    </div>
+                    <div class="sb-foot">
+                        <div class="sb-track"><span class="sb-fill"></span></div>
+                        <div class="sb-note2">卡带入仓，马上开转</div>
+                    </div>
+                </div>
+            </div>
+            <p class="caption">磁带落仓、压键、卷带、指针开始跳。它把「每日磁带」从页面语言变成了一个真实的启动动作，最好玩的一版。</p>
+            <div class="tags"><span class="tag hot">发条 / 机械</span><span class="tag">通用暗色</span><span class="tag">成本中</span></div>
+        </article>
+
+        <!-- C -->
+        <article class="phone-block">
+            <div class="meta-row">
+                <div class="meta-left"><span class="idx">C</span><span class="name">暗房显影</span></div>
+                <div class="meta-right"><span class="dur">3.0s</span><button class="replay" data-replay aria-label="重播">↺</button></div>
+            </div>
+            <div class="phone" data-phone>
+                <div class="screen sc play">
+                    <div class="status"><span>9:41</span><span class="sys"><em style="font-style:normal">5G</em><i class="batt"></i></span></div>
+                    <div class="sc-safelight"></div>
+                    <div class="sc-haze"></div>
+                    <div class="grain sc-grain"></div>
+                    <div class="sc-top">DARKROOM · 显影 01</div>
+                    <div class="sc-tray">
+                        <div class="sc-print">
+                            <svg class="mono" style="--tile:#181310;--mono-a:#EFE4CC;--mono-l:#B7A98F"><use href="#al-mono"/></svg>
+                            <div class="sc-print-word">ALmusic</div>
+                            <div class="sc-print-sub">本地 AI · 冲印 No.001</div>
+                            <div class="sc-print-code"><span>ISO 400</span><span>AL · 2026</span></div>
+                        </div>
+                        <div class="sc-ripple r1"></div>
+                        <div class="sc-ripple r2"></div>
+                        <div class="sc-ripple r3"></div>
+                    </div>
+                    <div class="sc-foot">
+                        <div class="sc-track"><span class="sc-fill"></span></div>
+                        <div class="sc-note">IMAGE 01 · 正在显影</div>
+                    </div>
+                </div>
+            </div>
+            <p class="caption">红光暗房，相纸在药水里慢慢显影，边缘有药液的波纹。情绪最安静的一版，很适合纸本唱片店或任何「洗出来的封面」。</p>
+            <div class="tags"><span class="tag ai">化学 / 滤镜</span><span class="tag">纸本 / 影院</span><span class="tag">成本低</span></div>
+        </article>
+
+        <!-- D -->
+        <article class="phone-block">
+            <div class="meta-row">
+                <div class="meta-left"><span class="idx">D</span><span class="name">电台调谐</span></div>
+                <div class="meta-right"><span class="dur">3.4s</span><button class="replay" data-replay aria-label="重播">↺</button></div>
+            </div>
+            <div class="phone" data-phone>
+                <div class="screen sd play">
+                    <div class="status"><span>9:41</span><span class="sys"><em style="font-style:normal">5G</em><i class="batt"></i></span></div>
+                    <div class="sd-vignette"></div>
+                    <div class="grain sd-grain"></div>
+                    <div class="sd-radio">
+                        <div class="sd-brand"><span class="b">AL · LOCAL</span><span class="m">MODEL 986 · AM/FM</span></div>
+                        <div class="sd-window">
+                            <span class="sd-dot red"></span>
+                            <span class="sd-dot lime"></span>
+                            <div class="sd-freq">
+                                <span class="sd-scan v1">91.4</span>
+                                <span class="sd-scan v2">95.8</span>
+                                <span class="sd-scan v3">97.3</span>
+                                <span class="sd-locked">98.6<i>FM</i></span>
+                            </div>
+                            <span class="sd-winlabel">DIGITAL TUNING</span>
+                        </div>
+                        <div class="sd-dial">
+                            <div class="sd-scale"></div>
+                            <div class="sd-needle"></div>
+                            <div class="sd-nums"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+                        </div>
+                        <div class="sd-knobs">
+                            <div class="sd-knobwrap"><div class="sd-knob tune"></div><span class="sd-knoblabel">TUNING</span></div>
+                            <div class="sd-knobwrap"><div class="sd-knob"></div><span class="sd-knoblabel">VOLUME</span></div>
+                        </div>
+                        <div class="sd-wave">
+                            <svg class="sd-noise" viewBox="0 0 300 44" preserveAspectRatio="none"><path d="M0 22 L6 9 L12 33 L19 14 L26 30 L33 7 L40 36 L48 18 L55 25 L62 11 L70 31 L77 16 L84 38 L92 12 L100 27 L107 6 L115 34 L122 19 L130 29 L138 10 L146 33 L153 15 L160 36 L168 8 L176 26 L183 13 L191 31 L198 17 L206 35 L214 9 L222 28 L230 14 L238 33 L246 11 L254 30 L262 16 L270 35 L278 12 L286 27 L294 18 L300 24" fill="none" stroke="#2A241B" stroke-width="1" opacity=".45"/></svg>
+                            <svg class="sd-clean" viewBox="0 0 300 44" preserveAspectRatio="none"><path d="M0 22 C 15 22 15 8 30 8 S 45 36 60 36 S 75 12 90 12 S 105 30 120 30 S 135 6 150 6 S 165 38 180 38 S 195 16 210 16 S 225 28 240 28 S 255 8 270 8 S 285 34 300 34" pathLength="1" fill="none" stroke="#8FAE3C" stroke-width="1.6"/></svg>
+                        </div>
+                        <div class="sd-plate">
+                            <div class="word">ALmusic</div>
+                            <div class="sub">LOCAL RECEIVER · 0 TRAFFIC</div>
+                        </div>
+                        <div class="sd-grille">
+                            <span class="sd-onair">ON AIR</span>
+                        </div>
+                    </div>
+                    <div class="sd-foot">AL RADIO · 本地音乐台 · 只在现场</div>
+                </div>
+            </div>
+            <p class="caption">指针扫过刻度、噪声渐渐收干净、锁定 98.6。黄铜指针与奶油色电阻箱，是六版里质感最足的一版，也把「本地电台」讲清楚了。</p>
+            <div class="tags"><span class="tag hot">复古家电</span><span class="tag">刻度指针</span><span class="tag">成本中</span></div>
+        </article>
+
+        <!-- E -->
+        <article class="phone-block">
+            <div class="meta-row">
+                <div class="meta-left"><span class="idx">E</span><span class="name">压片机</span></div>
+                <div class="meta-right"><span class="dur">3.2s</span><button class="replay" data-replay aria-label="重播">↺</button></div>
+            </div>
+            <div class="phone" data-phone>
+                <div class="screen se play">
+                    <div class="status"><span>9:41</span><span class="sys"><em style="font-style:normal">5G</em><i class="batt"></i></span></div>
+                    <div class="se-light"></div>
+                    <div class="grain se-grain"></div>
+                    <div class="se-top">AL PRESSING CO. · 本地压制</div>
+                    <div class="se-unit">
+                        <div class="se-cyl"></div>
+                        <div class="se-rail l"></div><div class="se-rail r"></div>
+                        <div class="se-disc">
+                            <div class="se-label"><svg class="mono" style="--tile:transparent;--mono-a:#2B0D13;--mono-l:#A33A22"><use href="#al-mono"/></svg></div>
+                            <i class="se-spindle"></i>
+                        </div>
+                        <div class="se-head"></div>
+                        <div class="se-base"><div class="se-hazard"></div><div class="se-lamp"></div></div>
+                        <div class="se-gauge"><i class="se-needle"></i><b class="se-gaugecap"></b></div>
+                        <div class="se-steam p1" style="--dx:-26px"></div>
+                        <div class="se-steam p2" style="--dx:22px"></div>
+                        <div class="se-steam p3" style="--dx:-6px"></div>
+                        <div class="se-flash"></div>
+                    </div>
+                    <div class="se-word">ALmusic</div>
+                    <div class="se-sub">PRESSED LOCALLY · 0 流量</div>
+                    <div class="se-foot">
+                        <div class="se-track"><span class="se-fill"></span></div>
+                        <div class="se-note">压力已上满，唱片成形</div>
+                    </div>
+                </div>
+            </div>
+            <p class="caption">液压头压下、蒸汽散开、唱片从模具里成形，压力表打到红区。最硬核的一版，适合把「本地生产、0 流量」当作卖点。</p>
+            <div class="tags"><span class="tag ai">重机械 / 工业</span><span class="tag">暗色通用</span><span class="tag">成本高</span></div>
+        </article>
+
+        <!-- F -->
+        <article class="phone-block">
+            <div class="meta-row">
+                <div class="meta-left"><span class="idx">F</span><span class="name">音乐盒</span></div>
+                <div class="meta-right"><span class="dur">3.2s</span><button class="replay" data-replay aria-label="重播">↺</button></div>
+            </div>
+            <div class="phone" data-phone>
+                <div class="screen sf play">
+                    <div class="status"><span>9:41</span><span class="sys"><em style="font-style:normal">5G</em><i class="batt"></i></span></div>
+                    <div class="sf-spot"></div>
+                    <div class="grain sf-grain"></div>
+                    <div class="sf-top">AL · MUSIC BOX No.01</div>
+                    <div class="sf-plaque">
+                        <div class="brand">ALmusic</div>
+                        <div class="sub">HAND-WOUND · LOCAL ONLY</div>
+                        <div class="sf-shine"></div>
+                    </div>
+                    <div class="sf-box">
+                        <div class="sf-inner">
+                            <div class="sf-strip">
+                                <div class="sf-strip-track">
+                                    <div class="sf-paper"><span class="ptext">ALmusic · A · 本地音乐盒 · 0 流量 ·</span></div>
+                                    <div class="sf-paper"><span class="ptext">ALmusic · A · 本地音乐盒 · 0 流量 ·</span></div>
+                                </div>
+                            </div>
+                            <div class="sf-cyl"></div>
+                            <div class="sf-comb"></div>
+                        </div>
+                        <div class="sf-crank"></div>
+                    </div>
+                    <span class="sf-note n1"><svg viewBox="0 0 24 24"><use href="#note"/></svg></span>
+                    <span class="sf-note n2"><svg viewBox="0 0 24 24"><use href="#note"/></svg></span>
+                    <span class="sf-note n3"><svg viewBox="0 0 24 24"><use href="#note"/></svg></span>
+                    <span class="sf-note n4"><svg viewBox="0 0 24 24"><use href="#note"/></svg></span>
+                    <div class="sf-word">ALmusic</div>
+                    <div class="sf-sub">MUSIC BOX · 上紧发条，音乐自己来</div>
+                    <div class="sf-foot">
+                        <div class="sf-track"><span class="sf-fill"></span></div>
+                        <div class="sf-note2">发条正在松开</div>
+                    </div>
+                </div>
+            </div>
+            <p class="caption">打开盒盖，纸带送过音梳，音符一个个浮起来。最小、最巧、最像一件礼物；适合想要「私有感」而不是科技感的版本。</p>
+            <div class="tags"><span class="tag hot">发条 / 黄铜</span><span class="tag">通用</span><span class="tag">成本高</span></div>
+        </article>
+
+    </section>
+
+    <section class="notes">
+        <h2>落地说明</h2>
+        <div class="note-grid">
+            <div class="note-card">
+                <h3>先挑一个，不建议全做</h3>
+                <p>六版都比上一轮重，E / F 的零件最多。建议只挑一版做深，其他留作主题版或节日版；系统启动帧依旧静态，动画全部在 RN <code>SplashOverlay</code>，不动启动门控。</p>
+            </div>
+            <div class="note-card">
+                <h3>和四主题怎么搭</h3>
+                <p>A 配 Picture Palace；C 配纸本唱片店；D 配「本地电台」或 After Hours；B / E / F 通用。若按主题切换启动页，A / C / D 正好覆盖三套主题的各自气质。</p>
+            </div>
+            <div class="note-card">
+                <h3>我的排序</h3>
+                <p>最抓人：放映倒计时。最有趣：磁带机。最有质感：调谐。三者都控制在 3.4s 内，给门控留了余量；挑一个我直接落 RN。</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="pagefoot">
+        <span>ALmusic · 启动页方案 03 · 2026-11-04</span>
+        <span>对照：<a href="splash-variants.html">第一轮 8 版</a> · <a href="splash-variants-v2.html">第二轮 6 版</a> · <a href="themes/splash.html">四主题启动序列</a></span>
+    </footer>
+</div>
+
+<script>
+    const blocks = document.querySelectorAll('.phone-block');
+    function replay(block) {
+        const screen = block.querySelector('.screen');
+        if (!screen) return;
+        screen.classList.remove('play');
+        void screen.offsetWidth;
+        screen.classList.add('play');
+    }
+    document.getElementById('replayAll').addEventListener('click', () => {
+        blocks.forEach((b, i) => setTimeout(() => replay(b), i * 90));
+    });
+    document.querySelectorAll('[data-replay]').forEach(btn => {
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            replay(btn.closest('.phone-block'));
+        });
+    });
+    document.querySelectorAll('[data-phone]').forEach(phone => {
+        phone.addEventListener('click', () => replay(phone.closest('.phone-block')));
+    });
+</script>
+</body>
+</html>

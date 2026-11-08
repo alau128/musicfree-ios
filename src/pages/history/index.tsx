@@ -7,12 +7,22 @@ import MusicList from "@/components/musicList";
 import { musicHistorySheetId, RequestStateCode } from "@/constants/commonConst";
 import MusicBar from "@/components/musicBar";
 import AppBar from "@/components/base/appBar";
+import Theme from "@/core/theme";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
 import { useI18N } from "@/core/i18n";
+import { getSecondaryPage } from "@/pages/themes/secondaryRegistry";
 
 export default function History() {
-    const musicHistoryList = useMusicHistory();
+    const theme = Theme.useTheme();
+    const Themed = getSecondaryPage("history", theme.id);
+    if (Themed) {
+        return <Themed />;
+    }
+    return <MonoHistory />;
+}
 
+function MonoHistory() {
+    const musicHistoryList = useMusicHistory();
     const navigate = useNavigate();
     const { t } = useI18N();
 
@@ -50,11 +60,13 @@ export default function History() {
                 musicList={musicHistoryList}
                 showIndex
                 state={RequestStateCode.IDLE}
-                musicSheet={{
-                    id: musicHistorySheetId,
-                    title: t("history.title"),
-                    musicList: musicHistoryList,
-                } as IMusic.IMusicSheetItem}
+                musicSheet={
+                    {
+                        id: musicHistorySheetId,
+                        title: t("history.title"),
+                        musicList: musicHistoryList,
+                    } as IMusic.IMusicSheetItem
+                }
             />
             <MusicBar />
         </VerticalSafeAreaView>

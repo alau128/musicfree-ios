@@ -98,7 +98,7 @@ function ResultSubPanel(props: IResultSubPanelProps) {
                         shadowColor: "transparent",
                         borderColor: "transparent",
                     }}
-                    inactiveColor={colors.text}
+                    inactiveColor={colors.textSecondary}
                     activeColor={colors.primary}
                     tabStyle={{
                         width: "auto",

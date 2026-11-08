@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALmusic · 兜底启动页 · 压印</title>
+<style>
+    :root {
+        --ink: #070708;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.15);
+        --text: #f5f5f7;
+        --text-2: #a6a6b0;
+        --text-3: #74747e;
+        --lime: #d7ff5f;
+        --lime-ink: #0c0e05;
+        --ai: #b7a6ff;
+        --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+        --serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", "STSong", serif;
+        --mono-font: "Cascadia Mono", ui-monospace, "SF Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; min-height: 100vh; background: var(--ink); color: var(--text);
+        font-family: var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    body::before {
+        content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        background:
+            radial-gradient(760px 480px at 84% 0%, rgba(183, 166, 255, 0.09), transparent 65%),
+            radial-gradient(900px 640px at 2% 36%, rgba(215, 255, 95, 0.045), transparent 62%);
+    }
+    button { font: inherit; cursor: pointer; color: inherit; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .page { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 38px 44px 70px; }
+
+    .masthead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px; margin-bottom: 8px; }
+    .eyebrow { margin: 0 0 8px; color: var(--lime); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+    .masthead h1 { margin: 0; font-size: 35px; line-height: 1.12; letter-spacing: -.035em; font-weight: 650; }
+    .masthead h1 em { font-style: normal; color: var(--ai); }
+    .masthead p.lede { margin: 12px 0 0; max-width: 780px; color: var(--text-2); font-size: 13px; line-height: 1.75; }
+    .masthead p.lede strong { color: var(--text); font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.03); color: var(--text-2); border-radius: 999px; padding: 6px 12px; font-size: 11px; }
+    .pill.accent { color: var(--lime); border-color: rgba(215,255,95,.28); background: rgba(215,255,95,.07); }
+    .pill.ai { color: var(--ai); border-color: rgba(183,166,255,.3); background: rgba(183,166,255,.08); }
+    .masthead-actions { display: flex; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; padding: 10px 16px; font-size: 12px; font-weight: 600; border: 1px solid var(--line-strong); background: transparent; color: var(--text); text-decoration: none; }
+    .btn.lime { background: var(--lime); color: var(--lime-ink); border-color: transparent; }
+    .btn:active { transform: translateY(1px); }
+
+    .stage { display: flex; flex-wrap: wrap; gap: 48px; justify-content: center; margin-top: 44px; }
+    .phone-block { width: 390px; }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 2px; }
+    .meta-left { display: flex; align-items: baseline; gap: 9px; }
+    .idx { color: var(--lime); font-size: 10px; letter-spacing: .16em; font-weight: 700; }
+    .name { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+    .meta-right { display: flex; align-items: center; gap: 10px; }
+    .dur { font-size: 10px; color: var(--text-3); letter-spacing: .06em; }
+    .replay { border: 1px solid var(--line-strong); background: rgba(255,255,255,.03); width: 26px; height: 26px; border-radius: 50%; font-size: 13px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); padding: 0; }
+    .replay:hover { color: var(--text); border-color: rgba(255,255,255,.28); }
+
+    .phone {
+        position: relative; width: 390px; height: 844px; border-radius: 48px; overflow: hidden;
+        box-shadow: 0 44px 100px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.075), 0 0 0 7px #0b0b0e, 0 0 0 8px rgba(255,255,255,.05);
+        cursor: pointer;
+    }
+    .phone::before {
+        content: ""; position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
+        width: 92px; height: 26px; border-radius: 16px; background: #000; z-index: 30;
+    }
+    .screen { position: absolute; inset: 0; overflow: hidden; }
+    .status { position: absolute; top: 0; left: 0; right: 0; height: 50px; padding: 16px 30px 0; display: flex; align-items: flex-start; justify-content: space-between; font-size: 12px; font-weight: 600; letter-spacing: .02em; z-index: 25; opacity: .55; }
+    .sys { display: flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 600; opacity: .9; }
+    .batt { position: relative; width: 20px; height: 10px; border: 1px solid currentColor; border-radius: 3px; opacity: .85; }
+    .batt::before { content: ""; position: absolute; inset: 1.5px; right: 5px; background: currentColor; border-radius: 1px; }
+    .batt::after { content: ""; position: absolute; right: -3px; top: 2.5px; width: 2px; height: 3px; background: currentColor; border-radius: 0 1px 1px 0; }
+
+    .caption { margin: 15px 2px 0; color: var(--text-2); font-size: 11.5px; line-height: 1.72; min-height: 58px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 0 2px; }
+    .tag { font-size: 9.5px; color: var(--text-3); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; letter-spacing: .02em; }
+    .tag.hot { color: var(--lime); border-color: rgba(215,255,95,.24); }
+    .tag.ai { color: var(--ai); border-color: rgba(183,166,255,.26); }
+
+    /* ================= splash ================= */
+    .sp { color: #221C14; }
+    .sp.paper { background: radial-gradient(120% 90% at 50% 0%, #F3EDE1 0%, #EDE6D8 55%, #E5DDCC 100%); }
+    .sp.ink { background: radial-gradient(120% 90% at 50% 0%, #111114 0%, #08080A 55%, #040405 100%); color: #F2EEE6; }
+    .sp.paper .status { color: #221C14; }
+    .sp.ink .status { color: #F2EEE6; }
+
+    .sp-vignette { position: absolute; inset: 0; pointer-events: none; }
+    .sp.paper .sp-vignette { box-shadow: inset 0 0 140px rgba(100, 78, 44, .14); }
+    .sp.ink .sp-vignette { box-shadow: inset 0 0 160px rgba(0, 0, 0, .6); }
+
+    .sp.paper::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: repeating-linear-gradient(0deg, rgba(90,70,40,.022) 0 1px, transparent 1px 3px);
+        mix-blend-mode: multiply;
+    }
+    .sp.ink::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(70% 50% at 50% 42%, rgba(255,255,255,.028), transparent 70%);
+    }
+    .sp-grain { position: absolute; inset: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E"); }
+    .sp.paper .sp-grain { opacity: .055; mix-blend-mode: multiply; }
+    .sp.ink .sp-grain { opacity: .09; mix-blend-mode: overlay; }
+
+    .sp-corner { position: absolute; width: 12px; height: 12px; opacity: .22; }
+    .sp.paper .sp-corner { border-color: rgba(34,28,20,.8); }
+    .sp.ink .sp-corner { border-color: rgba(242,238,230,.7); }
+    .sp-corner.tl { top: 56px; left: 28px; border-left: 1px solid; border-top: 1px solid; }
+    .sp-corner.tr { top: 56px; right: 28px; border-right: 1px solid; border-top: 1px solid; }
+    .sp-corner.bl { bottom: 28px; left: 28px; border-left: 1px solid; border-bottom: 1px solid; }
+    .sp-corner.br { bottom: 28px; right: 28px; border-right: 1px solid; border-bottom: 1px solid; }
+
+    .sp-sweep { position: absolute; top: -20%; bottom: -20%; left: -70%; width: 70%; opacity: 0; pointer-events: none; z-index: 3; }
+    .sp.paper .sp-sweep { background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.0) 28%, rgba(255,255,255,.38) 50%, transparent 72%); }
+    .sp.ink .sp-sweep { background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.0) 28%, rgba(255,255,255,.1) 50%, transparent 72%); }
+
+    .sp-lockup { position: absolute; left: 50%; top: 45%; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; z-index: 5; width: 100%; }
+    .sp-mark { width: 132px; height: 132px; display: block; }
+    .sp-mark use { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    .paper-mark use.mk-shadow { stroke: #B7A88C; }
+    .paper-mark use.mk-light { stroke: #FFFFFF; }
+    .paper-mark use.mk-face { stroke: #FCF7EB; }
+    .ink-mark use.mk-shadow { stroke: #000; }
+    .ink-mark use.mk-light { stroke: rgba(255,255,255,.36); }
+    .ink-mark use.mk-face { stroke: #4E4E5A; }
+
+    body.silver .paper-mark use.mk-face,
+    body.silver .ink-mark use.mk-face { stroke: url(#g-silver); }
+    body.silver .paper-mark use.mk-light { stroke: rgba(255,255,255,.95); }
+    body.silver .paper-mark use.mk-shadow { stroke: rgba(74,62,44,.5); }
+    body.silver .ink-mark use.mk-light { stroke: rgba(255,255,255,.55); }
+    body.silver .ink-mark use.mk-shadow { stroke: #000; }
+    body.silver .paper-mark { filter: drop-shadow(0 2px 2px rgba(90,70,40,.14)); }
+    body.silver .ink-mark { filter: drop-shadow(0 0 16px rgba(255,255,255,.07)); }
+
+    .sp-word { margin-top: 24px; font-family: var(--serif); font-size: 31px; line-height: 1.1; letter-spacing: -.005em; }
+    .sp.paper .sp-word { color: #221C14; }
+    .sp.ink .sp-word { color: #F2EEE6; }
+    .sp-caption { margin-top: 11px; font-size: 9.5px; letter-spacing: .32em; text-indent: .32em; }
+    .sp.paper .sp-caption { color: #6E6250; }
+    .sp.ink .sp-caption { color: #9A968C; }
+
+    .sp-progress { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); width: 104px; height: 1px; z-index: 5; }
+    .sp.paper .sp-progress { background: rgba(34,28,20,.16); }
+    .sp.ink .sp-progress { background: rgba(242,238,230,.14); }
+    .sp-progress span { position: absolute; left: 0; top: 0; width: 100%; height: 1px; transform-origin: left center; }
+    .sp.paper .sp-progress span { background: rgba(34,28,20,.55); }
+    .sp.ink .sp-progress span { background: rgba(242,238,230,.72); }
+    .sp-progress i { position: absolute; right: -1px; top: -1px; width: 3px; height: 3px; border-radius: 50%; }
+    .sp.paper .sp-progress i { background: #9BB23E; }
+    .sp.ink .sp-progress i { background: #D7FF5F; box-shadow: 0 0 8px rgba(215,255,95,.7); }
+
+    .sp-bottom { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; font-size: 8px; letter-spacing: .3em; text-indent: .3em; z-index: 5; }
+    .sp.paper .sp-bottom { color: rgba(34,28,20,.45); }
+    .sp.ink .sp-bottom { color: rgba(242,238,230,.38); }
+
+    .play .sp-sweep { animation: spSweep 1.65s cubic-bezier(.3,.4,.3,1) .2s both; }
+    .play .sp-mark { animation: spMark .95s cubic-bezier(.2,.8,.2,1) .12s both; }
+    .play .sp-word { animation: spUp .8s cubic-bezier(.2,.8,.2,1) .55s both; }
+    .play .sp-caption { animation: spFade .8s ease .8s both; }
+    .play .sp-progress span { animation: spLine 1.3s cubic-bezier(.2,.6,.2,1) .7s both; }
+    .play .sp-progress i { animation: spFade .4s ease 1.95s both; }
+    .play .sp-bottom { animation: spFade .9s ease 1.5s both; }
+
+    @keyframes spSweep { 0% { opacity: 0; transform: translateX(0) skewX(-12deg); } 15% { opacity: .95; } 62% { opacity: .7; } 100% { opacity: 0; transform: translateX(330%) skewX(-12deg); } }
+    @keyframes spMark { from { opacity: 0; filter: blur(3px); transform: scale(1.02); } to { opacity: 1; filter: blur(0); transform: scale(1); } }
+    @keyframes spUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes spLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @media (prefers-reduced-motion: reduce) { .play * { animation: none !important; } }
+
+    /* static preview */
+    .static-section { margin-top: 64px; }
+    .static-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+    .static-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; font-weight: 650; }
+    .static-head span { color: var(--text-3); font-size: 10.5px; }
+    .static-row { display: flex; flex-wrap: wrap; gap: 24px; }
+    .static-card { width: 268px; }
+    .static-frame { position: relative; width: 268px; height: 300px; border-radius: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 46px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); }
+    .static-frame.paper { background: radial-gradient(120% 90% at 50% 0%, #F3EDE1, #EDE6D8 55%, #E5DDCC); }
+    .static-frame.ink { background: radial-gradient(120% 90% at 50% 0%, #111114, #08080A 55%, #040405); }
+    .static-frame .sp-grain { position: absolute; inset: 0; }
+    .static-frame.paper .sp-grain { opacity: .055; mix-blend-mode: multiply; }
+    .static-frame.ink .sp-grain { opacity: .09; mix-blend-mode: overlay; }
+    .static-frame .sp-mark { width: 92px; height: 92px; }
+    .static-meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; font-size: 11px; color: var(--text-2); }
+    .static-meta b { font-weight: 600; color: var(--text); font-size: 11.5px; }
+    .static-meta span { font-size: 9.5px; color: var(--text-3); }
+
+    /* notes */
+    .notes { margin-top: 54px; }
+    .notes h2 { margin: 0 0 16px; font-size: 17px; letter-spacing: -.02em; font-weight: 650; }
+    .note-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .note-card { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 20px; background: rgba(255,255,255,.02); }
+    .note-card h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--text); }
+    .note-card p { margin: 0; font-size: 11.5px; line-height: 1.78; color: var(--text-2); }
+    .note-card code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 10.5px; color: var(--lime); background: rgba(215,255,95,.07); padding: 1px 5px; border-radius: 4px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin: 2px 0 12px; }
+    .swatch { display: flex; align-items: center; gap: 6px; font-family: var(--mono-font); font-size: 9.5px; color: var(--text-3); }
+    .swatch i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,.14); }
+    .spec-line { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-family: var(--mono-font); font-size: 9px; color: var(--text-3); letter-spacing: .04em; }
+    .spec-line b { color: var(--text-2); font-weight: 600; }
+    .pagefoot { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--text-3); font-size: 10px; letter-spacing: .04em; }
+    .pagefoot a { color: var(--text-3); }
+</style>
+</head>
+<body class="silver">
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+        <g id="al-paths">
+            <path d="M18 94 L40 28 L62 94 M27 70 L53 70"/>
+            <path d="M78 28 V94 H104"/>
+        </g>
+        <linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#FFFFFF"/>
+            <stop offset=".16" stop-color="#DADCE2"/>
+            <stop offset=".34" stop-color="#9FA3AD"/>
+            <stop offset=".48" stop-color="#E7E9EE"/>
+            <stop offset=".66" stop-color="#B6B9C2"/>
+            <stop offset=".84" stop-color="#7C8089"/>
+            <stop offset="1" stop-color="#C9CCD3"/>
+        </linearGradient>
+    </defs>
+</svg>
+
+<div class="page">
+    <header class="masthead">
+        <div>
+            <p class="eyebrow">ALmusic · Boot Sequence 04 · Fallback</p>
+            <h1>兜底版：<em>压印</em></h1>
+            <p class="lede">一版能长期用的启动页。<strong>不靠道具与叙事</strong>，只有压印的 AL、字标、一条细线和留白。纸白 / 真黑两色同一套版式，静态首帧就成立——这也让它最适合做系统级默认。右上角可切换金属银 / 哑光。</p>
+            <div class="chips">
+                <span class="pill accent">质感简约</span>
+                <span class="pill">纯静态可成立</span>
+                <span class="pill ai">零新依赖</span>
+            </div>
+        </div>
+        <div class="masthead-actions">
+            <button class="btn" id="finishBtn">换回哑光</button>
+            <button class="btn lime" id="replayAll">↺ 重播</button>
+            <button class="btn" id="staticBtn">静态帧</button>
+            <a class="btn" href="splash-variants-v3.html">看质感篇六版</a>
+        </div>
+    </header>
+
+    <section class="stage">
+
+        <!-- 01 paper -->
+        <article class="phone-block">
+            <div class="meta-row">
+                <div class="meta-left"><span class="idx">01</span><span class="name">纸白 · Letterpress</span></div>
+                <div class="meta-right"><span class="dur">2.4s</span><button class="replay" data-replay aria-label="重播">↺</button></div>
+            </div>
+            <div class="phone" data-phone>
+                <div class="screen sp paper play">
+                    <div class="status"><span>9:41</span><span class="sys"><em style="font-style:normal">5G</em><i class="batt"></i></span></div>
+                    <div class="sp-vignette"></div>
+                    <div class="sp-grain"></div>
+                    <div class="sp-corner tl"></div><div class="sp-corner tr"></div>
+                    <div class="sp-corner bl"></div><div class="sp-corner br"></div>
+                    <div class="sp-sweep"></div>
+                    <div class="sp-lockup">
+                        <svg class="sp-mark paper-mark" viewBox="0 0 120 120" aria-hidden="true">
+                            <use href="#al-paths" class="mk-shadow" transform="translate(0 2.2)"/>
+                            <use href="#al-paths" class="mk-light" transform="translate(0 -1.2)"/>
+                            <use href="#al-paths" class="mk-face"/>
+                        </svg>
+                        <div class="sp-word">ALmusic</div>
+                        <div class="sp-caption">本地 AI · 只属于你</div>
+                    </div>
+                    <div class="sp-progress"><span></span><i></i></div>
+                    <div class="sp-bottom">ALMUSIC · EST. 2026</div>
+                </div>
+            </div>
+            <p class="caption">暖纸、压印的 AL、四角印刷裁切标。没有一件道具，靠光扫过纸面时那道压痕成立——最安静的一版，也最耐看。</p>
+            <div class="tags"><span class="tag hot">纯静态成立</span><span class="tag">浅色</span><span class="tag">成本最低</span></div>
+        </article>
+
+        <!-- 02 ink -->
+        <article class="phone-block">
+            <div class="meta-row">
+                <div class="meta-left"><span class="idx">02</span><span class="name">真黑 · Blind Ink</span></div>
+                <div class="meta-right"><span class="dur">2.4s</span><button class="replay" data-replay aria-label="重播">↺</button></div>
+            </div>
+            <div class="phone" data-phone>
+                <div class="screen sp ink play">
+                    <div class="status"><span>9:41</span><span class="sys"><em style="font-style:normal">5G</em><i class="batt"></i></span></div>
+                    <div class="sp-vignette"></div>
+                    <div class="sp-grain"></div>
+                    <div class="sp-corner tl"></div><div class="sp-corner tr"></div>
+                    <div class="sp-corner bl"></div><div class="sp-corner br"></div>
+                    <div class="sp-sweep"></div>
+                    <div class="sp-lockup">
+                        <svg class="sp-mark ink-mark" viewBox="0 0 120 120" aria-hidden="true">
+                            <use href="#al-paths" class="mk-shadow" transform="translate(0 2.2)"/>
+                            <use href="#al-paths" class="mk-light" transform="translate(0 -1.2)"/>
+                            <use href="#al-paths" class="mk-face"/>
+                        </svg>
+                        <div class="sp-word">ALmusic</div>
+                        <div class="sp-caption">本地 AI · 只属于你</div>
+                    </div>
+                    <div class="sp-progress"><span></span><i></i></div>
+                    <div class="sp-bottom">ALMUSIC · EST. 2026</div>
+                </div>
+            </div>
+            <p class="caption">同一套版，换成黑纸：字比纸亮，在暗处浮着；唯一的颜色是细线尽头那一点 lime。夜里最安静，也最像品牌该有的样子。</p>
+            <div class="tags"><span class="tag hot">纯静态成立</span><span class="tag">深色 / 默认</span><span class="tag">成本最低</span></div>
+        </article>
+
+    </section>
+
+    <section class="static-section">
+        <div class="static-head"><h2>系统静态帧</h2><span>Android 12 只能放这一张；RN 层再补字标与细线</span></div>
+        <div class="static-row">
+            <div class="static-card">
+                <div class="static-frame paper">
+                    <div class="sp-grain"></div>
+                    <svg class="sp-mark paper-mark" viewBox="0 0 120 120" aria-hidden="true">
+                        <use href="#al-paths" class="mk-shadow" transform="translate(0 2.2)"/>
+                        <use href="#al-paths" class="mk-light" transform="translate(0 -1.2)"/>
+                        <use href="#al-paths" class="mk-face"/>
+                    </svg>
+                </div>
+                <div class="static-meta"><b>纸白</b><span>#EDE6D8 · 仅 monogram</span></div>
+            </div>
+            <div class="static-card">
+                <div class="static-frame ink">
+                    <div class="sp-grain"></div>
+                    <svg class="sp-mark ink-mark" viewBox="0 0 120 120" aria-hidden="true">
+                        <use href="#al-paths" class="mk-shadow" transform="translate(0 2.2)"/>
+                        <use href="#al-paths" class="mk-light" transform="translate(0 -1.2)"/>
+                        <use href="#al-paths" class="mk-face"/>
+                    </svg>
+                </div>
+                <div class="static-meta"><b>真黑</b><span>#08080A · 仅 monogram</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="notes">
+        <h2>落地说明</h2>
+        <div class="note-grid">
+            <div class="note-card">
+                <h3>为什么它适合兜底</h3>
+                <p>没有任何叙事依赖：不挑主题、不挑节日、不挑机型。动效只有三次淡入、一次扫光、一条线；即使被系统动画降级，静态帧也是完整成品。2.4s，远在 3.6s 门控内。</p>
+            </div>
+            <div class="note-card">
+                <h3>一套 token，两种纸</h3>
+                <div class="swatches">
+                    <span class="swatch"><i style="background:#EDE6D8"></i>EDE6D8</span>
+                    <span class="swatch"><i style="background:#221C14"></i>221C14</span>
+                    <span class="swatch"><i style="background:#FCF7EB"></i>FCF7EB</span>
+                    <span class="swatch"><i style="background:#9BB23E"></i>9BB23E</span>
+                </div>
+                <div class="swatches">
+                    <span class="swatch"><i style="background:#08080A"></i>08080A</span>
+                    <span class="swatch"><i style="background:#F2EEE6"></i>F2EEE6</span>
+                    <span class="swatch"><i style="background:#4E4E5A"></i>4E4E5A</span>
+                    <span class="swatch"><i style="background:#D7FF5F"></i>D7FF5F</span>
+                </div>
+                <p>纸白给浅色主题，真黑给默认深色。压痕 = 三层描边（阴影 / 高光 / 面色）；金属银只是把面色换成四段银灰渐变（FFFFFF → 9FA3AD → E7E9EE → 7C8089），版式不动。</p>
+            </div>
+            <div class="note-card">
+                <h3>尺寸与实现</h3>
+                <p>压印可以导出成一张 2x WebP/PNG，或用 <code>react-native-svg</code> 叠三份路径；字标用系统衬线，细线 104px。无新依赖，Android / iOS 共用。</p>
+                <div class="spec-line"><span>monogram <b>132</b></span><span>word <b>31</b></span><span>rule <b>104</b></span><span>total <b>2.4s</b></span></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="pagefoot">
+        <span>ALmusic · 启动页方案 04 · 2026-11-04</span>
+        <span>对照：<a href="splash-variants.html">第一轮 8 版</a> · <a href="splash-variants-v2.html">第二轮 6 版</a> · <a href="splash-variants-v3.html">质感篇 6 版</a></span>
+    </footer>
+</div>
+
+<script>
+    const blocks = document.querySelectorAll('.phone-block');
+    const screens = document.querySelectorAll('.screen');
+    const staticBtn = document.getElementById('staticBtn');
+    let staticMode = false;
+
+    function replayScreen(screen) {
+        screen.classList.remove('play');
+        void screen.offsetWidth;
+        screen.classList.add('play');
+    }
+    function replay(block) {
+        const screen = block.querySelector('.screen');
+        if (screen) replayScreen(screen);
+    }
+    function setStatic(on) {
+        staticMode = on;
+        screens.forEach(s => { if (on) s.classList.remove('play'); else replayScreen(s); });
+        staticBtn.textContent = on ? '看动效' : '静态帧';
+    }
+
+    document.getElementById('replayAll').addEventListener('click', () => {
+        if (staticMode) { setStatic(false); return; }
+        blocks.forEach((b, i) => setTimeout(() => replay(b), i * 120));
+    });
+    staticBtn.addEventListener('click', () => setStatic(!staticMode));
+    document.querySelectorAll('[data-replay]').forEach(btn => {
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            if (staticMode) setStatic(false);
+            replay(btn.closest('.phone-block'));
+        });
+    });
+    document.querySelectorAll('[data-phone]').forEach(phone => {
+        phone.addEventListener('click', () => {
+            if (staticMode) setStatic(false);
+            replay(phone.closest('.phone-block'));
+        });
+    });
+
+    if (location.search.indexOf('static') !== -1) setStatic(true);
+
+    const finishBtn = document.getElementById('finishBtn');
+    finishBtn.addEventListener('click', () => {
+        const silver = document.body.classList.toggle('silver');
+        finishBtn.textContent = silver ? '换回哑光' : '金属银';
+    });
+</script>
+</body>
+</html>

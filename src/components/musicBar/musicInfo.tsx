@@ -19,7 +19,11 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { timingConfig } from "@/constants/commonConst";
-import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
+import {
+    SCENE_COLORS,
+    SCENE_RADIUS,
+    SCENE_TYPE,
+} from "@/pages/home/components/sceneHome/palette";
 
 interface IBarMusicItemProps {
     musicItem: IMusic.IMusicItem | null;
@@ -122,15 +126,15 @@ const styles = StyleSheet.create({
     artworkImgScene: {
         width: htmlPx(48),
         height: htmlPx(48),
-        borderRadius: htmlPx(13),
+        borderRadius: SCENE_RADIUS.sm,
         marginRight: htmlPx(10),
     },
     sceneTitle: {
-        fontSize: htmlPx(11),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     sceneArtist: {
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
 });
 

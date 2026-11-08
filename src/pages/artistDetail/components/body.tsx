@@ -50,7 +50,7 @@ export default function Body() {
                     }}
                     renderIndicator={() => null}
                     pressColor="transparent"
-                    inactiveColor={colors.text}
+                    inactiveColor={colors.textSecondary}
                     activeColor={colors.primary}
                     renderLabel={({ route, focused, color }) => (
                         <Text

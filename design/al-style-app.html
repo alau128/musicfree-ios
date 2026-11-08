@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ALmusic · 功能 × 风格</title>
+<style>
+    :root {
+        --bg: #070708;
+        --card: #0C0C0E;
+        --line: rgba(255, 255, 255, 0.08);
+        --text: #F5F5F7;
+        --t2: rgba(245, 245, 247, 0.68);
+        --t3: rgba(245, 245, 247, 0.5);
+        --lime: #D7FF5F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: 80px;
+    }
+
+    .page-head { max-width: 1120px; margin: 0 auto; padding: 48px 40px 16px; }
+    .page-head .kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--lime); }
+    .page-head h1 { margin-top: 8px; font-size: 34px; font-weight: 750; letter-spacing: -0.025em; }
+    .page-head p { margin-top: 9px; max-width: 700px; font-size: 13px; line-height: 1.7; color: var(--t2); }
+
+    .nav {
+        position: sticky; top: 0; z-index: 30; background: var(--bg);
+        border-bottom: 1px solid var(--line); display: flex; gap: 4px; align-items: center;
+        height: 50px; padding: 0 40px; overflow-x: auto; scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav a { color: var(--t3); font-size: 12.5px; text-decoration: none; white-space: nowrap; padding: 6px 10px; border-radius: 8px; }
+    .nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+
+    .board { max-width: 1120px; margin: 0 auto; padding: 0 40px; }
+
+    .style-sec { display: flex; gap: 48px; align-items: flex-start; padding: 56px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 66px; }
+    .style-meta { flex: 0 0 300px; position: sticky; top: 76px; }
+    .style-meta h2 { font-size: 24px; font-weight: 750; letter-spacing: -0.02em; }
+    .style-meta p { margin-top: 10px; font-size: 12.5px; line-height: 1.75; color: var(--t2); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .chips span { padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 10.5px; color: var(--t2); }
+    .tokens { margin-top: 12px; font-size: 10.5px; line-height: 1.8; color: var(--t3); font-variant-numeric: tabular-nums; }
+
+    .frames { display: flex; gap: 20px; flex-wrap: wrap; }
+    .frame-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .frame-label { font-size: 10.5px; letter-spacing: 0.06em; color: var(--t3); }
+
+    .ph {
+        width: 300px; height: 650px; border-radius: 30px; overflow: hidden; position: relative;
+        background: var(--pbg); color: var(--pfg);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        font-size: 12px;
+    }
+    .sb { position: relative; z-index: 6; height: 28px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 16px 4px; font-size: 10.5px; font-weight: 650; color: var(--pfg); }
+    .sb .d { font-size: 9px; opacity: 0.5; letter-spacing: 2px; }
+    .bd { position: relative; height: 622px; overflow: hidden; }
+
+    .mag { width: 10px; height: 10px; border: 1.5px solid currentColor; border-radius: 50%; position: relative; flex: 0 0 10px; }
+    .mag::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 5px; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+
+    .chip0 { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; font-size: 9px; letter-spacing: 0.02em; }
+    .dotlive { width: 5px; height: 5px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    /* ================= cupertino ================= */
+    .ios {
+        --pbg: #F2F2F7; --pfg: #1C1C1E; --pt2: #6E6E73; --pline: rgba(60, 60, 67, 0.16);
+        --pblue: #0A84FF; --psurface: #FFFFFF;
+    }
+    .ios-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 4px; }
+    .ios-head h3 { font-size: 27px; font-weight: 700; letter-spacing: -0.025em; }
+    .ios-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--pblue); color: #fff; display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+    .ios-search { height: 35px; margin: 6px 16px 8px; border-radius: 10px; background: rgba(118, 118, 128, 0.13); display: flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 11.5px; color: var(--pt2); }
+    .ios-label { margin: 12px 20px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--pt2); text-transform: uppercase; }
+    .ios-group { margin: 0 16px; background: var(--psurface); border-radius: 12px; overflow: hidden; }
+    .ios-row { display: flex; align-items: center; gap: 10px; height: 51px; padding: 0 12px; border-bottom: 1px solid var(--pline); }
+    .ios-row:last-child { border-bottom: 0; }
+    .ios-row img { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; }
+    .ios-row .tm { flex: 1; min-width: 0; }
+    .ios-row b { font-size: 13px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ios-row span { display: block; margin-top: 1px; font-size: 11px; color: var(--pt2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ios-row .chev { color: #C7C7CC; font-size: 15px; }
+    .ios-actions { display: flex; gap: 7px; margin: 8px 16px 2px; }
+    .ios-pill { height: 30px; padding: 0 12px; border-radius: 999px; background: var(--pblue); color: #fff; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; }
+    .ios-pill.ghost { background: rgba(10, 132, 255, 0.1); color: var(--pblue); }
+    .ios-tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background: rgba(249, 249, 249, 0.94); border-top: 1px solid var(--pline); display: flex; justify-content: space-around; align-items: center; font-size: 9px; color: var(--pt2); }
+    .ios-tabbar span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .ios-tabbar .on { color: var(--pblue); }
+    .tabicon { width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 5px; }
+
+    .ios-player { --pbg: #000; --pfg: #fff; }
+    .iosp-bg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(28px) brightness(0.72) saturate(1.15); }
+    .iosp-tint { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.42)); }
+    .iosp-sheet { position: absolute; left: 10px; right: 10px; top: 96px; bottom: 10px; border-radius: 24px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(30px) saturate(1.3); color: #1C1C1E; padding: 9px 18px 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+    .grabber { width: 34px; height: 4px; border-radius: 2px; background: rgba(60, 60, 67, 0.22); margin: 0 auto 8px; }
+    .iosp-cover { width: 142px; height: 142px; border-radius: 10px; object-fit: cover; margin: 2px auto 0; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28); }
+    .iosp-title { margin-top: 12px; text-align: center; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .iosp-art { margin-top: 3px; text-align: center; font-size: 11px; color: #6E6E73; }
+    .iosp-note { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #EFE8D8; border-left: 3px solid #B7A6FF; font-size: 10px; line-height: 1.65; color: #2A2620; }
+    .iosp-note b { display: block; font-size: 9px; color: #6E6E73; font-weight: 600; margin-bottom: 2px; letter-spacing: 0.04em; }
+    .iosp-progress { margin-top: 12px; height: 3px; border-radius: 2px; background: rgba(60, 60, 67, 0.18); }
+    .iosp-progress i { display: block; width: 35%; height: 100%; border-radius: 2px; background: #1C1C1E; }
+    .iosp-times { display: flex; justify-content: space-between; margin-top: 4px; font-size: 9.5px; color: #8E8E93; font-variant-numeric: tabular-nums; }
+    .iosp-controls { display: flex; align-items: center; justify-content: center; gap: 28px; margin-top: 12px; }
+    .iosp-controls .pp { width: 44px; height: 44px; border-radius: 50%; background: #1C1C1E; color: #fff; display: grid; place-items: center; }
+    .sk { width: 0; height: 0; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+    .sk.l { border-left: 0; border-right: 8px solid currentColor; }
+    .iosp-actions { display: flex; justify-content: space-between; margin-top: 14px; font-size: 9px; color: #6E6E73; }
+    .iosp-actions span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+
+    /* ================= material you ================= */
+    .my {
+        --pbg: #F7F9FF; --pfg: #1A1C1E; --pt2: #5C6B7A; --pline: rgba(47, 94, 129, 0.14);
+        --pblue: #2F5E81; --pcontainer: #DDE7F5; --psurface: #FFFFFF;
+    }
+    .my-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 6px; }
+    .my-head h3 { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; }
+    .my-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--pcontainer); color: var(--pblue); display: grid; place-items: center; font-size: 9.5px; font-weight: 700; }
+    .my-hero { margin: 8px 16px 0; background: var(--pcontainer); border-radius: 24px; padding: 12px; display: flex; gap: 10px; align-items: center; }
+    .my-hero img { width: 82px; height: 82px; border-radius: 16px; object-fit: cover; }
+    .my-hero .tm { flex: 1; min-width: 0; }
+    .my-hero .cap { font-size: 9.5px; color: var(--pblue); font-weight: 650; }
+    .my-hero b { display: block; margin-top: 2px; font-size: 17px; font-weight: 750; }
+    .my-hero span { display: block; margin-top: 2px; font-size: 10px; color: var(--pt2); }
+    .my-play { display: inline-flex; align-items: center; gap: 5px; height: 29px; padding: 0 11px; margin-top: 7px; border-radius: 999px; background: var(--pblue); color: #fff; font-size: 10.5px; font-weight: 650; }
+    .my-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 16px 0; }
+    .my-chips span { padding: 5px 10px; border-radius: 8px; background: var(--pcontainer); color: var(--pblue); font-size: 10px; font-weight: 600; }
+    .my-list { margin: 6px 16px 0; }
+    .my-row { display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 6px; border-bottom: 1px solid var(--pline); }
+    .my-row img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
+    .my-row .tm { flex: 1; min-width: 0; }
+    .my-row b { font-size: 12px; font-weight: 550; }
+    .my-row span { display: block; margin-top: 1px; font-size: 10px; color: var(--pt2); }
+    .my-row .dur { font-size: 10px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+    .my-status { margin: 10px 16px 0; padding: 10px 12px; border-radius: 18px; background: var(--psurface); border: 1px solid var(--pline); }
+    .my-status .hd { display: flex; justify-content: space-between; align-items: baseline; }
+    .my-status b { font-size: 11.5px; font-weight: 650; }
+    .my-status span { font-size: 9.5px; color: var(--pblue); }
+    .my-status p { margin-top: 3px; font-size: 10px; color: var(--pt2); line-height: 1.5; }
+    .my-nav { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 52px; border-radius: 26px; background: var(--psurface); display: flex; justify-content: space-around; align-items: center; box-shadow: 0 8px 20px rgba(47, 94, 129, 0.12); }
+    .my-nav span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: var(--pt2); }
+    .my-nav .on { color: var(--pblue); font-weight: 650; }
+    .my-nav .pill { width: 36px; height: 21px; border-radius: 11px; background: var(--pcontainer); }
+
+    .my-tier { margin: 8px 16px 0; padding: 11px 12px; border-radius: 18px; background: var(--psurface); border: 1px solid var(--pline); display: flex; align-items: center; gap: 10px; }
+    .my-tier.on { border-color: var(--pblue); box-shadow: inset 0 0 0 1px var(--pblue); }
+    .my-tier .q { width: 36px; height: 36px; border-radius: 12px; background: var(--pcontainer); color: var(--pblue); display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+    .my-tier .tm { flex: 1; min-width: 0; }
+    .my-tier b { font-size: 11.5px; font-weight: 650; }
+    .my-tier span { display: block; margin-top: 2px; font-size: 9.5px; color: var(--pt2); }
+    .my-tier em { font-style: normal; font-size: 9px; color: var(--pblue); font-weight: 650; }
+
+    @media (max-width: 980px) {
+        .style-sec { flex-direction: column; gap: 24px; }
+        .style-meta { position: static; flex: none; max-width: 640px; }
+        .page-head, .board { padding-left: 24px; padding-right: 24px; }
+        .nav { padding: 0 24px; }
+    }
+
+    .foot-note {
+        margin: 30px 0 0;
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+        font-size: 12px;
+        line-height: 1.75;
+        color: var(--t3);
+    }
+    .foot-note b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+    <div class="kicker">ALmusic · Function × Style</div>
+    <h1>功能 × 风格</h1>
+    <p>同一套 ALmusic 功能：AI 日推、无限听、本地模型、0 流量、离线授权、AI 内页、歌单共现。前两套是大厂语言的正经移植；后四套是完全原创的方向，不是 Apple / Google / Spotify 的翻模。</p>
+</header>
+
+<nav class="nav">
+    <a href="#cupertino">Cupertino × 本地 AI</a>
+    <a href="#material">Material You × 日推</a>
+    <a href="#radio">本地电台</a>
+    <a href="#journal">听歌手账</a>
+    <a href="#record">唱片店</a>
+    <a href="#lab">器材实验室</a>
+</nav>
+
+<main class="board">
+
+    <!-- ================= cupertino x almusic ================= -->
+    <section class="style-sec" id="cupertino">
+        <div class="style-meta">
+            <h2>Cupertino × 本地 AI</h2>
+            <p>用 iOS 原生语言承载 ALmusic 的独有信息：AI 日推、本地模型、0 流量、离线授权。看起来像系统自带 App，内容却只有这台机器有。</p>
+            <div class="chips"><span>分组列表</span><span>大标题</span><span>毛玻璃播放面板</span><span>AI 内页</span></div>
+            <div class="tokens">#F2F2F7 · #0A84FF · 圆角 10–24<br />保留：日推 / 模型 / 授权 / 播放</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph ios">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="ios-head"><h3>今晚</h3><span class="ios-avatar">AL</span></div>
+                        <div class="ios-search"><span class="mag"></span>搜索歌曲、歌手、歌单</div>
+                        <div class="ios-label">AI 日推</div>
+                        <div class="ios-group">
+                            <div class="ios-row"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>深夜漫游 · 30 首</b><span>本机生成 · 0 流量 · 第 023 期</span></div><span class="chev">›</span></div>
+                        </div>
+                        <div class="ios-actions"><span class="ios-pill">播放全部</span><span class="ios-pill ghost">重新生成</span><span class="ios-pill ghost">试听卡组</span></div>
+                        <div class="ios-label">本地 AI</div>
+                        <div class="ios-group">
+                            <div class="ios-row"><div class="tm"><b>模型 Q4_K_M</b><span>1.93 GB · 已安装 · 本机推理</span></div><span class="chev">›</span></div>
+                            <div class="ios-row"><div class="tm"><b>0 流量</b><span>飞行模式可用 · 已验证</span></div><span class="chev">›</span></div>
+                            <div class="ios-row"><div class="tm"><b>离线授权</b><span>已激活 · 绑定本机</span></div><span class="chev">›</span></div>
+                        </div>
+                        <div class="ios-label">我的歌单</div>
+                        <div class="ios-group">
+                            <div class="ios-row"><img src="assets/covers/cover4.jpg" alt="" /><div class="tm"><b>我喜欢的</b><span>128 首</span></div><span class="chev">›</span></div>
+                            <div class="ios-row"><img src="assets/covers/cover7.jpg" alt="" /><div class="tm"><b>通勤低空</b><span>42 首</span></div><span class="chev">›</span></div>
+                        </div>
+                        <div class="ios-tabbar"><span class="on"><i class="tabicon"></i>首页</span><span><i class="tabicon"></i>搜索</span><span><i class="tabicon"></i>资料库</span><span><i class="tabicon"></i>我的</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">Home · 本地 AI 状态</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph ios-player">
+                    <img class="iosp-bg" src="assets/covers/cover1.jpg" alt="" />
+                    <div class="iosp-tint"></div>
+                    <div class="sb"><span style="color:#fff">9:41</span><span class="d" style="color:#fff">●●●</span></div>
+                    <div class="iosp-sheet">
+                        <div class="grabber"></div>
+                        <img class="iosp-cover" src="assets/covers/cover1.jpg" alt="" />
+                        <div class="iosp-title">Snooze</div>
+                        <div class="iosp-art">SZA · SOS</div>
+                        <div class="iosp-note"><b>AI 内页 · 本机生成</b>今晚的风从 SZA 开始，绕过 Brent Faiyaz 的凌晨三点，最后停在 Daniel Caesar 的旧钢琴上。</div>
+                        <div class="iosp-progress"><i></i></div>
+                        <div class="iosp-times"><span>1:02</span><span>-2:19</span></div>
+                        <div class="iosp-controls"><span class="sk l"></span><span class="pp"><span class="sk"></span></span><span class="sk"></span></div>
+                        <div class="iosp-actions"><span>♡ 收藏</span><span>词 歌词</span><span>音质</span><span>更多</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">Player · AI 内页</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= material you x almusic ================= -->
+    <section class="style-sec" id="material">
+        <div class="style-meta">
+            <h2>Material You × AI 日推</h2>
+            <p>封面取色生成整套动态主题；把「本机推理 / 0 流量 / 模型档位」做成信息卡，而不是藏在设置里。第二屏是模型管理与离线授权。</p>
+            <div class="chips"><span>动态取色</span><span>tonal 卡片</span><span>模型管理</span><span>离线授权</span></div>
+            <div class="tokens">#F7F9FF · #2F5E81 · #DDE7F5<br />保留：日推 / 无限听 / 模型 / 授权</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph my">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="my-head"><h3>AI 日推</h3><span class="my-avatar">023</span></div>
+                        <div class="my-hero">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="tm">
+                                <div class="cap">本机推理 · 0 流量</div>
+                                <b>深夜漫游</b>
+                                <span>30 首 · 今日 22:41 生成</span>
+                                <span class="my-play"><i style="width:0;height:0;border-left:6px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent;display:inline-block"></i>播放全部</span>
+                            </div>
+                        </div>
+                        <div class="my-chips"><span>每日 30 首</span><span>无限听</span><span>试听卡组</span><span>重新生成</span></div>
+                        <div class="my-list">
+                            <div class="my-row"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>Snooze</b><span>SZA · 常听</span></div><span class="dur">2:19</span></div>
+                            <div class="my-row"><img src="assets/covers/cover3.jpg" alt="" /><div class="tm"><b>Wasting Time</b><span>Brent Faiyaz · 歌单共现</span></div><span class="dur">4:04</span></div>
+                            <div class="my-row"><img src="assets/covers/cover5.jpg" alt="" /><div class="tm"><b>Get You</b><span>Daniel Caesar · 常听</span></div><span class="dur">4:20</span></div>
+                            <div class="my-row"><img src="assets/covers/cover4.jpg" alt="" /><div class="tm"><b>Kill Bill</b><span>SZA · 常听</span></div><span class="dur">2:33</span></div>
+                            <div class="my-row"><img src="assets/covers/cover6.jpg" alt="" /><div class="tm"><b>Pink + White</b><span>Frank Ocean · 收藏</span></div><span class="dur">3:04</span></div>
+                        </div>
+                        <div class="my-status"><div class="hd"><b>模型 Q4_K_M</b><span>已安装</span></div><p>1.93 GB · 本机推理 10.3 tok/s · 可更换 Q2 / Q6</p></div>
+                        <div class="my-nav"><span class="on"><i class="pill"></i>日推</span><span>搜索</span><span>资料库</span><span>我的</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">Daily · 本机状态</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph my">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="my-head"><h3>本地模型</h3><span class="my-avatar">AL</span></div>
+                        <div class="my-status"><div class="hd"><b>为这台手机推荐</b><span>16 GB RAM</span></div><p>存储充足 · 已根据内存与剩余空间排序</p></div>
+                        <div class="my-tier on"><div class="q">Q4</div><div class="tm"><b>Q4_K_M · 1.93 GB</b><span>已安装 · 推荐档位</span></div><em>使用中</em></div>
+                        <div class="my-tier"><div class="q">Q6</div><div class="tm"><b>Q6_K · 2.54 GB</b><span>更高质量 · 需 16 GB 内存</span></div><em>下载</em></div>
+                        <div class="my-tier"><div class="q">Q2</div><div class="tm"><b>Q2_K · 1.27 GB</b><span>轻量 · 适合存储紧张</span></div><em>下载</em></div>
+                        <div class="my-status"><div class="hd"><b>离线授权</b><span>已激活</span></div><p>机器码 B0D4-3A08-74A4-394E · 永久有效 · 不上传</p></div>
+                        <div class="my-status"><div class="hd"><b>流量</b><span>0 B</span></div><p>模型与推荐全在本机完成；仅音频流走网络</p></div>
+                        <div class="my-status"><div class="hd"><b>存储</b><span>剩余 42 GB</span></div><p>模型与音频缓存合计 3.9 GB · 可随时删除模型</p></div>
+                        <div class="my-nav"><span class="on"><i class="pill"></i>模型</span><span>日推</span><span>资料库</span><span>我的</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">Model · 档位与授权</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= local radio ================= -->
+    <style>
+        .radio {
+            --pbg: #0B0B0C; --pfg: #F4EFE6; --pt2: #A9A29A; --pline: rgba(255, 255, 255, 0.1);
+            --pred: #E4572E; --pamber: #F2B34B; --pgreen: #D7FF5F;
+        }
+        .radio-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 4px; font-size: 10px; color: var(--pt2); }
+        .radio-onair { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; background: rgba(228, 87, 46, 0.16); color: var(--pred); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; }
+        .radio-onair i { width: 5px; height: 5px; border-radius: 50%; background: var(--pred); }
+        .radio-station { margin: 8px 16px 0; font-size: 20px; font-weight: 750; letter-spacing: -0.02em; }
+        .radio-station span { color: var(--pamber); }
+        .radio-show { margin: 4px 16px 0; font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
+        .radio-meta { margin: 4px 16px 0; font-size: 10px; color: var(--pt2); }
+        .radio-dial { position: relative; margin: 12px 16px 0; height: 44px; border-top: 1px solid var(--pline); border-bottom: 1px solid var(--pline); }
+        .radio-ticks { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 17px, rgba(255, 255, 255, 0.16) 17px 18px); }
+        .radio-needle { position: absolute; left: 62%; top: 5px; bottom: 5px; width: 2px; background: var(--pamber); box-shadow: 0 0 10px rgba(242, 179, 75, 0.5); }
+        .radio-freq { position: absolute; left: 62%; top: -2px; transform: translateX(-50%); font-size: 9.5px; font-weight: 700; color: var(--pamber); font-variant-numeric: tabular-nums; }
+        .radio-host { display: flex; align-items: center; gap: 6px; margin: 10px 16px 0; font-size: 10px; color: var(--pt2); }
+        .radio-host b { color: var(--pfg); font-weight: 600; }
+        .radio-badge { padding: 2px 6px; border: 1px solid var(--pline); border-radius: 3px; font-size: 8.5px; color: var(--pt2); letter-spacing: 0.04em; }
+        .radio-now { display: flex; align-items: center; gap: 8px; margin: 10px 16px 0; padding: 8px; border: 1px solid var(--pline); border-radius: 3px; }
+        .radio-now img { width: 38px; height: 38px; object-fit: cover; }
+        .radio-now .tm { flex: 1; min-width: 0; }
+        .radio-now b { font-size: 10.5px; }
+        .radio-now span { display: block; margin-top: 2px; font-size: 9px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .radio-now .pp { width: 28px; height: 28px; border-radius: 50%; background: var(--pamber); display: grid; place-items: center; }
+        .radio-link { display: flex; justify-content: space-between; margin: 8px 16px 0; font-size: 9.5px; color: var(--pt2); }
+        .rt-spec { display: flex; align-items: flex-end; gap: 2px; height: 34px; margin: 12px 18px 0; }
+        .rt-spec i { flex: 1; background: rgba(242, 179, 75, 0.35); border-radius: 1px; }
+        .rt-hist { margin: 10px 18px 0; }
+        .rt-hrow { display: flex; justify-content: space-between; align-items: center; height: 26px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 9.5px; color: var(--pt2); }
+        .rt-rd { display: flex; justify-content: space-between; margin: 10px 18px 0; font-size: 8.5px; letter-spacing: 0.04em; color: var(--pt2); }
+        .radio-list { margin: 8px 16px 0; }
+        .radio-row { display: flex; align-items: center; gap: 8px; height: 37px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 11px; }
+        .radio-row .n { width: 18px; flex: 0 0 18px; font-size: 9.5px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .radio-row b { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .radio-row span { font-size: 9.5px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .radio-actions { display: flex; gap: 8px; margin: 12px 16px 0; }
+        .radio-btn { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border-radius: 3px; background: var(--pamber); color: #1A130A; font-size: 11px; font-weight: 700; }
+        .radio-btn.ghost { background: transparent; border: 1px solid var(--pline); color: var(--pfg); }
+        .radio-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 42px; border-top: 1px solid var(--pline); display: flex; justify-content: space-between; align-items: center; padding: 0 16px; font-size: 9px; color: var(--pt2); letter-spacing: 0.04em; }
+
+        .rt-body { padding: 0 18px; }
+        .rt-freq { margin-top: 16px; text-align: center; font-size: 46px; font-weight: 800; letter-spacing: -0.03em; color: var(--pamber); font-variant-numeric: tabular-nums; }
+        .rt-unit { margin-top: -2px; text-align: center; font-size: 9px; letter-spacing: 0.18em; color: var(--pt2); }
+        .rt-dial { position: relative; margin-top: 10px; height: 34px; border-top: 1px solid var(--pline); border-bottom: 1px solid var(--pline); }
+        .rt-needle { position: absolute; left: 62%; top: 4px; bottom: 4px; width: 2px; background: var(--pamber); }
+        .rt-vu { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+        .rt-vu .m { width: 112px; height: 42px; padding: 6px 7px; border: 1px solid var(--pline); border-radius: 3px; display: flex; flex-direction: column; justify-content: space-between; }
+        .rt-vu .m span { font-size: 8px; color: var(--pt2); letter-spacing: 0.08em; }
+        .rt-vu .bar { height: 4px; background: rgba(255, 255, 255, 0.08); }
+        .rt-vu .bar i { display: block; height: 100%; background: var(--pamber); width: 62%; }
+        .rt-track { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+        .rt-cover { width: 54px; height: 54px; border-radius: 4px; object-fit: cover; }
+        .rt-title { font-size: 15px; font-weight: 700; }
+        .rt-artist { margin-top: 2px; font-size: 10px; color: var(--pt2); }
+        .rt-stats { display: flex; gap: 10px; margin-top: 5px; font-size: 8.5px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .rt-queue { margin-top: 10px; border-top: 1px solid var(--pline); padding-top: 7px; }
+        .rt-qhead { display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 9.5px; color: var(--pt2); letter-spacing: 0.04em; }
+        .rt-qrow { display: flex; justify-content: space-between; align-items: center; height: 29px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 10px; }
+        .rt-qrow span { font-size: 9px; color: var(--pt2); }
+        .rt-controls { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 12px; }
+        .rt-play { width: 44px; height: 44px; border-radius: 50%; background: var(--pamber); color: #1A130A; display: grid; place-items: center; }
+
+        /* ================= listening journal ================= */
+        .jr {
+            --pbg: #F2EBDD; --pfg: #1F1B16; --pt2: #6B6257; --pline: rgba(31, 27, 22, 0.15);
+            --pred: #B94A32; --pmoss: #6F7A5A; --psurface: #FAF5E9;
+        }
+        .jr-head { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 18px 4px; font-size: 10px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .jr-title { margin: 6px 18px 0; font-family: "Songti SC", "SimSun", serif; font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+        .jr-meta { margin: 5px 18px 0; font-size: 10px; color: var(--pt2); }
+        .jr-note { margin: 10px 18px 0; padding-left: 10px; border-left: 2px solid var(--pred); font-size: 10.5px; line-height: 1.75; color: var(--pt2); }
+        .jr-secrow { display: flex; justify-content: space-between; margin: 14px 18px 4px; font-size: 10px; color: var(--pt2); letter-spacing: 0.04em; }
+        .jr-list { margin: 0 18px; }
+        .jr-row { display: flex; align-items: center; gap: 8px; height: 36px; border-bottom: 1px solid var(--pline); font-size: 11px; }
+        .jr-row .n { width: 16px; flex: 0 0 16px; font-size: 9.5px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .jr-row b { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .jr-row span { font-size: 9.5px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .jr-stamps { display: flex; gap: 6px; margin: 12px 18px 0; }
+        .jr-stamp { padding: 3px 7px; border: 1px solid var(--pmoss); border-radius: 3px; font-size: 8.5px; letter-spacing: 0.05em; color: var(--pmoss); }
+        .jr-stamp.red { border-color: var(--pred); color: var(--pred); }
+        .jr-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 42px; border-top: 1px solid var(--pline); display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: 9.5px; color: var(--pt2); }
+
+        .jr-body { padding: 0 18px; }
+        .jr-card { margin-top: 12px; padding: 10px 12px; border-radius: 4px; background: var(--psurface); border: 1px solid var(--pline); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06); }
+        .jr-card.user { margin-left: 26px; transform: rotate(0.5deg); }
+        .jr-card.ai { margin-right: 26px; border-left: 3px solid var(--pred); transform: rotate(-0.5deg); }
+        .jr-card .who { font-size: 8.5px; letter-spacing: 0.06em; color: var(--pt2); }
+        .jr-card p { margin-top: 4px; font-size: 10.5px; line-height: 1.7; }
+        .jr-songs { margin-top: 6px; border-top: 1px solid var(--pline); padding-top: 5px; }
+        .jr-songs div { display: flex; justify-content: space-between; font-size: 10px; line-height: 1.9; }
+        .jr-songs span { color: var(--pt2); }
+        .jr-input { position: absolute; left: 18px; right: 18px; bottom: 14px; height: 36px; border-bottom: 1px solid var(--pline); display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: var(--pt2); }
+    </style>
+
+    <section class="style-sec" id="radio">
+        <div class="style-meta">
+            <h2>本地电台 / Local Radio</h2>
+            <p>把 ALmusic 做成一台从手机里发射的私人电台：本地模型是主播，0 流量是频率，AI 日推是今天的节目单。没有服务器，只有 ON AIR。</p>
+            <div class="chips"><span>ON AIR</span><span>频率刻度</span><span>主播 AL</span><span>节目单 = 日推</span></div>
+            <div class="tokens">#0B0B0C · #F2B34B · #E4572E<br />保留：日推 / 聊天点歌 / 队列 / 本机推理</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph radio">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="radio-top"><span>AL 98.7 FM</span><span class="radio-onair"><i></i>ON AIR</span></div>
+                        <div class="radio-station">AL <span>98.7</span> · 本地电台</div>
+                        <div class="radio-show">深夜漫游</div>
+                        <div class="radio-meta">第 023 期 · 今晚 22:41 播出 · 30 首</div>
+                        <div class="radio-dial"><div class="radio-ticks"></div><div class="radio-needle"></div><div class="radio-freq">98.7</div></div>
+                        <div class="radio-host"><span>主播</span><b>AL</b><span>· 本机推理 10.3 tok/s</span><span class="radio-badge">0 流量</span></div>
+                        <div class="radio-now">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="tm"><b>Snooze</b><span>SZA · 正在播出 · 01:02 / 02:19</span></div>
+                            <div class="pp"><span class="sk" style="border-left:6px solid #1A130A;border-top:4px solid transparent;border-bottom:4px solid transparent"></span></div>
+                        </div>
+                        <div class="radio-list">
+                            <div class="radio-row"><span class="n">01</span><b>Snooze</b><span>2:19</span></div>
+                            <div class="radio-row"><span class="n">02</span><b>Wasting Time</b><span>4:04</span></div>
+                            <div class="radio-row"><span class="n">03</span><b>Get You</b><span>4:20</span></div>
+                            <div class="radio-row"><span class="n">04</span><b>Pink + White</b><span>3:04</span></div>
+                            <div class="radio-row"><span class="n">05</span><b>God's Plan</b><span>3:18</span></div>
+                            <div class="radio-row"><span class="n">06</span><b>Kill Bill</b><span>2:33</span></div>
+                        </div>
+                        <div class="radio-link"><span>查看全部 30 首</span><span>节目单·本机生成</span></div>
+                        <div class="radio-actions"><span class="radio-btn">开始收听</span><span class="radio-btn ghost">听众点歌</span></div>
+                        <div class="radio-foot"><span>LOCAL BROADCAST · NO ACCOUNT</span><span>23:41</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">On Air · 今天的节目</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph radio">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="radio-top"><span>TUNER</span><span class="radio-onair"><i></i>ON AIR</span></div>
+                        <div class="rt-body">
+                            <div class="rt-freq">98.7</div>
+                            <div class="rt-unit">LOCAL · ALMUSIC</div>
+                            <div class="rt-dial"><div class="radio-ticks"></div><div class="rt-needle"></div></div>
+                            <div class="rt-vu">
+                                <div class="m"><span>L</span><div class="bar"><i></i></div></div>
+                                <div class="m"><span>R</span><div class="bar"><i style="width:48%"></i></div></div>
+                            </div>
+                            <div class="rt-track">
+                                <img class="rt-cover" src="assets/covers/cover1.jpg" alt="" />
+                                <div><div class="rt-title">Snooze</div><div class="rt-artist">SZA · SOS</div><div class="rt-stats"><span>02:19</span><span>10.3 tok/s</span><span>0 流量</span></div></div>
+                            </div>
+                            <div class="rt-queue">
+                                <div class="rt-qhead"><span>接下来播出</span><span>队列 3</span></div>
+                                <div class="rt-qrow"><b>Wasting Time</b><span>Brent Faiyaz</span></div>
+                                <div class="rt-qrow"><b>Get You</b><span>Daniel Caesar</span></div>
+                            </div>
+                            <div class="rt-spec"><i style="height:8px"></i><i style="height:18px"></i><i style="height:12px"></i><i style="height:28px"></i><i style="height:20px"></i><i style="height:9px"></i><i style="height:24px"></i><i style="height:16px"></i><i style="height:32px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:8px"></i></div>
+                            <div class="rt-hist">
+                                <div class="rt-hrow"><span>22:48 · Snooze</span><span>已播</span></div>
+                                <div class="rt-hrow"><span>22:44 · Wasting Time</span><span>已播</span></div>
+                                <div class="rt-hrow"><span>22:41 · 节目开始</span><span>本机</span></div>
+                            </div>
+                            <div class="rt-rd"><span>延迟 1.2s</span><span>模型 Q4_K_M</span><span>授权 离线</span></div>
+                            <div class="rt-controls"><span class="sk l"></span><span class="rt-play"><span class="sk" style="border-left:8px solid #1A130A;border-top:5px solid transparent;border-bottom:5px solid transparent"></span></span><span class="sk"></span></div>
+                        </div>
+                        <div class="radio-foot"><span>本机播放 · 飞行模式可用</span><span>23:41</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">Tuner · 播放与队列</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= listening journal ================= -->
+    <section class="style-sec" id="journal">
+        <div class="style-meta">
+            <h2>听歌手账 / Listening Journal</h2>
+            <p>AI 日推是一页日记，聊天是夹在页边的回信。本地 AI、0 流量、模型档位变成盖章，不抢正文。适合把「每天听了什么」留成可翻的纸页。</p>
+            <div class="chips"><span>纸页</span><span>日期 / 天气</span><span>AI 内页</span><span>盖章</span></div>
+            <div class="tokens">#F2EBDD · #1F1B16 · #B94A32<br />保留：日推 / 回信 / 模型 / 历史</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph jr">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="jr-head"><span>11.03 · 周二</span><span>夜 · 22°</span></div>
+                        <div class="jr-title serif" style="font-family:'Songti SC','SimSun',serif">今晚，慢一点</div>
+                        <div class="jr-meta">第 023 页 · 30 首 · 本机生成</div>
+                        <div class="jr-note">今晚的风从 SZA 开始，绕过 Brent Faiyaz 的凌晨三点，最后停在 Daniel Caesar 的旧钢琴上。</div>
+                        <div class="jr-secrow"><span>今日曲目</span><span>30 首</span></div>
+                        <div class="jr-list">
+                            <div class="jr-row"><span class="n">01</span><b>Snooze</b><span>2:19</span></div>
+                            <div class="jr-row"><span class="n">02</span><b>Wasting Time</b><span>4:04</span></div>
+                            <div class="jr-row"><span class="n">03</span><b>Get You</b><span>4:20</span></div>
+                            <div class="jr-row"><span class="n">04</span><b>Pink + White</b><span>3:04</span></div>
+                            <div class="jr-row"><span class="n">05</span><b>God's Plan</b><span>3:18</span></div>
+                            <div class="jr-row"><span class="n">06</span><b>Kill Bill</b><span>2:33</span></div>
+                            <div class="jr-row"><span class="n">07</span><b>Runaway</b><span>9:08</span></div>
+                            <div class="jr-row"><span class="n">08</span><b>Doja</b><span>3:02</span></div>
+                        </div>
+                        <div class="jr-note" style="margin-top:10px">明日预告：如果还是这么晚，就换一张更安静的唱片。</div>
+                        <div class="jr-stamps"><span class="jr-stamp">本地 AI</span><span class="jr-stamp">0 流量</span><span class="jr-stamp red">NO.023</span></div>
+                        <div class="jr-foot"><span>‹ 翻到昨天</span><span>明天 ›</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">Today · 今日页</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph jr">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="jr-head"><span>回信</span><span>11.03 · 23:41</span></div>
+                        <div class="jr-body">
+                            <div class="jr-card user"><div class="who">你</div><p>今晚想听点慢的，别太吵。</p></div>
+                            <div class="jr-card ai"><div class="who">AL 的回信</div><p>那就别急着说话，让 SZA 先把房间的灯关掉。给你挑了三首，按顺序听。</p><div class="jr-songs"><div><b>Snooze</b><span>SZA · 2:19</span></div><div><b>Wasting Time</b><span>Brent Faiyaz · 4:04</span></div><div><b>Get You</b><span>Daniel Caesar · 4:20</span></div></div></div>
+                            <div class="jr-card user"><div class="who">你</div><p>第三首呢？</p></div>
+                            <div class="jr-card ai"><div class="who">AL</div><p>第三首留到最后。等房间彻底安静，再放 Daniel Caesar。</p></div>
+                            <div class="jr-stamps"><span class="jr-stamp">已听 12 首</span><span class="jr-stamp">3 张新唱片</span><span class="jr-stamp red">已接地</span></div>
+                            <div class="jr-input"><span>写一句…</span><span style="color:var(--pfg);font-weight:700">→</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame-label">Reply · 回信</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= record shop ================= -->
+    <style>
+        .rs {
+            --pbg: #12100D; --pfg: #F2E8D5; --pt2: #B7A98E; --pline: rgba(242, 232, 213, 0.12);
+            --porange: #E06B3C; --pcream: #EFE6D4;
+        }
+        .rs-top { display: flex; justify-content: space-between; padding: 10px 16px 0; font-size: 9.5px; letter-spacing: 0.08em; color: var(--pt2); }
+        .rs-open { display: inline-flex; align-items: center; gap: 5px; color: var(--porange); }
+        .rs-open i { width: 5px; height: 5px; border-radius: 50%; background: var(--porange); }
+        .rs-sign { margin: 6px 16px 0; font-size: 24px; font-weight: 800; letter-spacing: 0.03em; }
+        .rs-sign span { color: var(--porange); }
+        .rs-hero { display: flex; gap: 10px; align-items: center; margin: 10px 16px 0; padding: 10px; border-radius: 4px; background: var(--pcream); color: #1A150F; }
+        .rs-hero img { width: 78px; height: 78px; object-fit: cover; border-radius: 2px; }
+        .rs-hero .cap { font-size: 9px; letter-spacing: 0.06em; color: #8A6C4A; }
+        .rs-hero b { display: block; margin-top: 2px; font-size: 16px; font-weight: 750; }
+        .rs-hero span { display: block; margin-top: 2px; font-size: 9.5px; color: #6B5B47; }
+        .rs-price { margin-top: 4px; font-size: 10px; font-weight: 700; color: #B23A1E; }
+        .rs-secrow { display: flex; justify-content: space-between; margin: 14px 16px 7px; font-size: 11px; font-weight: 650; }
+        .rs-secrow span { font-size: 9.5px; color: var(--pt2); font-weight: 400; }
+        .rs-crates { display: flex; gap: 8px; margin: 0 16px; }
+        .rs-crate { flex: 1; min-width: 0; padding: 5px; border-radius: 3px; background: #1C1813; border: 1px solid var(--pline); }
+        .rs-crate img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+        .rs-crate b { display: block; margin-top: 4px; font-size: 9px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rs-now { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 48px; display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: #1C1813; border: 1px solid var(--pline); }
+        .rs-now img { width: 34px; height: 34px; object-fit: cover; }
+        .rs-now .tm { flex: 1; min-width: 0; }
+        .rs-now b { font-size: 10.5px; }
+        .rs-now span { display: block; margin-top: 1px; font-size: 9px; color: var(--pt2); }
+        .rs-now .pp { width: 26px; height: 26px; border-radius: 50%; background: var(--porange); display: grid; place-items: center; }
+
+        .rs-detail { display: flex; gap: 10px; margin: 10px 16px 0; }
+        .rs-detail img { width: 110px; height: 110px; object-fit: cover; border-radius: 2px; }
+        .rs-detail .tm { flex: 1; min-width: 0; }
+        .rs-detail h3 { margin-top: 2px; font-size: 18px; font-weight: 750; }
+        .rs-detail .meta { margin-top: 3px; font-size: 9.5px; line-height: 1.6; color: var(--pt2); }
+        .rs-staff { margin: 10px 16px 0; padding: 9px 11px; border-radius: 3px; background: var(--pcream); color: #1A150F; border-left: 3px solid var(--porange); font-size: 10px; line-height: 1.65; }
+        .rs-tracklist { margin: 6px 16px 0; }
+        .rs-trow { display: flex; align-items: center; gap: 8px; height: 35px; border-bottom: 1px solid var(--pline); font-size: 10.5px; }
+        .rs-trow .n { width: 16px; flex: 0 0 16px; font-size: 9px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .rs-trow b { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rs-trow .price { font-size: 9.5px; color: var(--porange); font-variant-numeric: tabular-nums; }
+        .rs-btns { display: flex; gap: 8px; margin: 12px 16px 0; }
+        .rs-btn { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 2px; background: var(--porange); color: #1A150F; font-size: 10.5px; font-weight: 700; }
+        .rs-btn.ghost { background: transparent; border: 1px solid var(--pline); color: var(--pfg); }
+
+        /* ================= hi-fi lab ================= */
+        .lab {
+            --pbg: #0B0D0F; --pfg: #E8EEF0; --pt2: #8B9AA0; --pline: rgba(255, 255, 255, 0.09);
+            --pcyan: #5FD4C4; --plime: #D7FF5F;
+        }
+        .lab-top { display: flex; justify-content: space-between; padding: 10px 16px 0; font-size: 9.5px; letter-spacing: 0.08em; color: var(--pt2); }
+        .lab-status { display: inline-flex; align-items: center; gap: 5px; color: var(--pcyan); }
+        .lab-status i { width: 5px; height: 5px; border-radius: 50%; background: var(--pcyan); }
+        .lab-title { margin: 8px 16px 0; font-size: 24px; font-weight: 750; letter-spacing: -0.02em; }
+        .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 16px 0; }
+        .lab-cell { padding: 9px 10px; border-radius: 4px; background: #12161A; border: 1px solid var(--pline); }
+        .lab-cell .k { font-size: 8.5px; letter-spacing: 0.08em; color: var(--pt2); }
+        .lab-cell .v { margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--pcyan); font-variant-numeric: tabular-nums; }
+        .lab-cell .s { margin-top: 1px; font-size: 8.5px; color: var(--pt2); }
+        .lab-daily { display: flex; align-items: center; gap: 9px; margin: 12px 16px 0; padding: 9px; border-radius: 4px; border: 1px solid var(--pline); }
+        .lab-daily img { width: 54px; height: 54px; object-fit: cover; border-radius: 2px; }
+        .lab-daily b { font-size: 12px; }
+        .lab-daily span { display: block; margin-top: 2px; font-size: 9px; color: var(--pt2); }
+        .lab-daily .play { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; background: var(--plime); display: grid; place-items: center; }
+        .lab-spec { display: flex; align-items: flex-end; gap: 2px; height: 34px; margin: 12px 16px 0; }
+        .lab-spec i { flex: 1; background: rgba(95, 212, 196, 0.35); border-radius: 1px; }
+        .lab-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; border-top: 1px solid var(--pline); display: flex; justify-content: space-between; align-items: center; padding: 0 16px; font-size: 8.5px; letter-spacing: 0.06em; color: var(--pt2); }
+
+        .lab-cover { display: block; width: 120px; height: 120px; object-fit: cover; border-radius: 2px; margin: 14px auto 0; }
+        .lab-title2 { margin-top: 10px; text-align: center; font-size: 18px; font-weight: 750; }
+        .lab-art { margin-top: 2px; text-align: center; font-size: 10px; color: var(--pt2); }
+        .lab-wave { display: flex; align-items: center; gap: 2px; height: 40px; margin: 12px 18px 0; }
+        .lab-wave i { flex: 1; background: rgba(95, 212, 196, 0.5); border-radius: 1px; }
+        .lab-readouts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px 18px 0; }
+        .lab-rd { padding: 7px; border-radius: 3px; background: #12161A; border: 1px solid var(--pline); }
+        .lab-rd .k { font-size: 7.5px; color: var(--pt2); letter-spacing: 0.06em; }
+        .lab-rd .v { margin-top: 2px; font-size: 11px; font-weight: 650; color: var(--pcyan); font-variant-numeric: tabular-nums; }
+        .lab-ctrl { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 14px; }
+        .lab-play { width: 44px; height: 44px; border-radius: 50%; background: var(--plime); display: grid; place-items: center; }
+        .lab-task { display: flex; justify-content: space-between; align-items: center; height: 26px; border-bottom: 1px solid var(--pline); font-size: 9px; color: var(--pt2); }
+        .lab-sub { margin: 12px 16px 0; font-size: 8.5px; letter-spacing: 0.08em; color: var(--pt2); }
+    </style>
+
+    <section class="style-sec" id="record">
+        <div class="style-meta">
+            <h2>唱片店 / Record Shop</h2>
+            <p>你的曲库就是一家只为你开的唱片店：AI 日推是店员推荐，歌单是唱片箱，播放是「正在放」。0 流量变成店里的手写价签。</p>
+            <div class="chips"><span>店员推荐</span><span>唱片箱</span><span>手写价签</span><span>正在放</span></div>
+            <div class="tokens">#12100D · #EFE6D4 · #E06B3C<br />保留：日推 / 歌单 / 试听 / 队列</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph rs">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="rs-top"><span>AL RECORDS · EST. 2026</span><span class="rs-open"><i></i>营业中</span></div>
+                        <div class="rs-sign">AL <span>Records</span></div>
+                        <div class="rs-hero">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div><div class="cap">店员推荐 · 本机刻录</div><b>深夜漫游</b><span>SZA · Brent Faiyaz · Daniel Caesar</span><div class="rs-price">¥0 · 30 张 · 0 流量</div></div>
+                        </div>
+                        <div class="rs-secrow"><span>唱片箱</span><span>全部 →</span></div>
+                        <div class="rs-crates">
+                            <div class="rs-crate"><img src="assets/covers/cover4.jpg" alt="" /><b>我喜欢的</b></div>
+                            <div class="rs-crate"><img src="assets/covers/cover7.jpg" alt="" /><b>通勤低空</b></div>
+                            <div class="rs-crate"><img src="assets/covers/cover6.jpg" alt="" /><b>雨天钢琴</b></div>
+                        </div>
+                        <div class="rs-secrow"><span>新到货</span><span>全部 →</span></div>
+                        <div class="rs-crates">
+                            <div class="rs-crate"><img src="assets/covers/cover2.jpg" alt="" /><b>Scorpion</b></div>
+                            <div class="rs-crate"><img src="assets/covers/cover3.jpg" alt="" /><b>Wasteland</b></div>
+                            <div class="rs-crate"><img src="assets/covers/cover5.jpg" alt="" /><b>Freudian</b></div>
+                        </div>
+                        <div class="rs-staff" style="margin-top:10px">店长手记：今晚只放慢歌，直到打烊。</div>
+                        <div class="rs-now">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="tm"><b>Snooze</b><span>正在放 · 队列 3</span></div>
+                            <div class="pp"><span class="sk" style="border-left:6px solid #1A150F;border-top:4px solid transparent;border-bottom:4px solid transparent"></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame-label">Store · 店里</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph rs">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="rs-top"><span>‹ 翻唱片</span><span>No.023</span></div>
+                        <div class="rs-detail">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="tm"><h3>深夜漫游</h3><div class="meta">30 张 · 2026.11.03<br />本机刻录 · 店员 AL</div><div class="rs-price" style="font-size:10px">¥0 · 0 流量</div></div>
+                        </div>
+                        <div class="rs-staff">店员的话：今晚的风从 SZA 开始，绕过 Brent Faiyaz 的凌晨三点，最后停在 Daniel Caesar 的旧钢琴上。</div>
+                        <div class="rs-tracklist">
+                            <div class="rs-trow"><span class="n">01</span><b>Snooze</b><span class="price">2:19</span></div>
+                            <div class="rs-trow"><span class="n">02</span><b>Wasting Time</b><span class="price">4:04</span></div>
+                            <div class="rs-trow"><span class="n">03</span><b>Get You</b><span class="price">4:20</span></div>
+                            <div class="rs-trow"><span class="n">04</span><b>Pink + White</b><span class="price">3:04</span></div>
+                            <div class="rs-trow"><span class="n">05</span><b>God's Plan</b><span class="price">3:18</span></div>
+                            <div class="rs-trow"><span class="n">06</span><b>Kill Bill</b><span class="price">2:33</span></div>
+                            <div class="rs-trow"><span class="n">07</span><b>Runaway</b><span class="price">9:08</span></div>
+                            <div class="rs-trow"><span class="n">08</span><b>Doja</b><span class="price">3:02</span></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin:8px 16px 0;font-size:9.5px;color:var(--pt2)"><span>查看全部 30 张</span><span>本机刻录</span></div>
+                        <div class="rs-btns"><span class="rs-btn">试听 30 秒</span><span class="rs-btn ghost">整张播放</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">Crate · 翻唱片</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= hi-fi lab ================= -->
+    <section class="style-sec" id="lab">
+        <div class="style-meta">
+            <h2>器材实验室 / Hi-Fi Lab</h2>
+            <p>把「本地 AI 跑在你的手机上」变成可读的仪表盘：模型档位、tok/s、内存、0 流量、离线授权全部摊开。技术感不是装饰，是信任。</p>
+            <div class="chips"><span>仪表盘</span><span>频谱</span><span>本机读数</span><span>离线授权</span></div>
+            <div class="tokens">#0B0D0F · #5FD4C4 · #D7FF5F<br />保留：模型 / 日推 / 播放 / 授权 / 0 流量</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph lab">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="lab-top"><span>AL LAB · SYSTEM</span><span class="lab-status"><i></i>系统正常</span></div>
+                        <div class="lab-title">本机状态</div>
+                        <div class="lab-grid">
+                            <div class="lab-cell"><div class="k">本地模型</div><div class="v">Q4_K_M</div><div class="s">1.93 GB · 已安装</div></div>
+                            <div class="lab-cell"><div class="k">推理速度</div><div class="v">10.3</div><div class="s">tokens / 秒</div></div>
+                            <div class="lab-cell"><div class="k">内存占用</div><div class="v">3.9 GB</div><div class="s">App 总占用</div></div>
+                            <div class="lab-cell"><div class="k">流量</div><div class="v">0 B</div><div class="s">飞行模式已验证</div></div>
+                        </div>
+                        <div class="lab-daily">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div><b>今日测试盘</b><span>深夜漫游 · 30 首 · 本机生成</span><span>第 023 期 · 最新时延 21 秒</span></div>
+                            <div class="play"><span class="sk" style="border-left:7px solid #0C0E05;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent"></span></div>
+                        </div>
+                        <div class="lab-spec"><i style="height:8px"></i><i style="height:16px"></i><i style="height:26px"></i><i style="height:34px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:28px"></i><i style="height:18px"></i><i style="height:9px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:30px"></i></div>
+                        <div class="lab-sub">最近任务</div>
+                        <div class="lab-task" style="margin:0 16px"><span>模型校验 · Q4_K_M</span><span>通过</span></div>
+                        <div class="lab-task" style="margin:0 16px"><span>授权校验 · 本机</span><span>通过</span></div>
+                        <div class="lab-task" style="margin:0 16px"><span>今日日推 · 30 首</span><span>21s</span></div>
+                        <div class="lab-foot"><span>存储 42GB 可用</span><span>OFFLINE · NO TELEMETRY</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">System · 本机读数</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph lab">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="lab-top"><span>MEASUREMENT · PLAYER</span><span class="lab-status"><i></i>本机解码</span></div>
+                        <img class="lab-cover" src="assets/covers/cover1.jpg" alt="" />
+                        <div class="lab-title2">Snooze</div>
+                        <div class="lab-art">SZA · SOS · 来自 AI 日推</div>
+                        <div class="lab-wave"><i style="height:10px"></i><i style="height:22px"></i><i style="height:16px"></i><i style="height:36px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:30px"></i><i style="height:18px"></i><i style="height:40px"></i><i style="height:24px"></i><i style="height:14px"></i><i style="height:28px"></i><i style="height:8px"></i><i style="height:20px"></i></div>
+                        <div class="lab-readouts">
+                            <div class="lab-rd"><div class="k">格式</div><div class="v">44.1k</div></div>
+                            <div class="lab-rd"><div class="k">码率</div><div class="v">320k</div></div>
+                            <div class="lab-rd"><div class="k">流量</div><div class="v">0 B</div></div>
+                        </div>
+                        <div class="lab-sub" style="margin-left:18px">接下来 · 队列 3</div>
+                        <div class="lab-task" style="margin:0 18px"><span>Wasting Time</span><span>Brent Faiyaz</span></div>
+                        <div class="lab-task" style="margin:0 18px"><span>Get You</span><span>Daniel Caesar</span></div>
+                        <div class="lab-task" style="margin:0 18px"><span>Pink + White</span><span>Frank Ocean</span></div>
+                        <div class="lab-art" style="margin-top:10px">歌词 · I can't lose when I'm with you</div>
+                        <div class="lab-ctrl"><span class="sk l"></span><span class="lab-play"><span class="sk" style="border-left:8px solid #0C0E05;border-top:5px solid transparent;border-bottom:5px solid transparent"></span></span><span class="sk"></span></div>
+                        <div class="lab-foot"><span>LOCAL AI · 10.3 tok/s</span><span>AUTH · OFFLINE</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">Player · 测量</div>
+            </div>
+        </div>
+    </section>
+
+    <p class="foot-note"><b>共同点</b> 这四套原创方向都把 ALmusic 的「本地、私人、0 流量」变成视觉语言，而不是给大厂 App 换色。功能入口全部保留：日推、无限听、聊天点歌、队列、模型管理、离线授权。浅色两套需要 light theme token；其余只改 StyleSheet，不加原生依赖。</p>
+
+</main>
+
+</body>
+</html>

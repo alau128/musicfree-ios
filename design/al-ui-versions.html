@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ALmusic · UI 版本聚合</title>
+<style>
+    :root {
+        --bg: #070708;
+        --card: #0C0C0E;
+        --surface: #101013;
+        --raised: #17171C;
+        --line: rgba(255, 255, 255, 0.08);
+        --text: #F5F5F7;
+        --t2: rgba(245, 245, 247, 0.68);
+        --t3: rgba(245, 245, 247, 0.52);
+        --lime: #D7FF5F;
+        --lime-ink: #0C0E05;
+        --ai: #B7A6FF;
+        --paper: #E7E2D7;
+        --paper-ink: #1A1813;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: 104px;
+    }
+
+    /* ---------------- board ---------------- */
+
+    .page-head {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 48px 40px 16px;
+    }
+
+    .page-head h1 {
+        font-size: 34px;
+        font-weight: 750;
+        letter-spacing: -0.025em;
+    }
+
+    .page-head p {
+        margin-top: 9px;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--t2);
+        max-width: 640px;
+    }
+
+    .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+    .preset {
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--t2);
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .preset:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
+    .preset.on { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); font-weight: 650; }
+
+    .nav {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        height: 50px;
+        padding: 0 40px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .nav::-webkit-scrollbar { display: none; }
+
+    .nav a {
+        color: var(--t3);
+        font-size: 12.5px;
+        text-decoration: none;
+        white-space: nowrap;
+        padding: 6px 10px;
+        border-radius: 8px;
+    }
+
+    .nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+
+    .board {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 40px 30px;
+    }
+
+    .sec {
+        margin-top: 64px;
+        scroll-margin-top: 66px;
+    }
+
+    .sec-head {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .sec-head h2 {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .sec-head p {
+        font-size: 12.5px;
+        color: var(--t3);
+    }
+
+    .sec-head .count {
+        margin-left: auto;
+        font-size: 11.5px;
+        color: var(--t3);
+    }
+
+    .func {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin: -6px 0 16px;
+        font-size: 11.5px;
+        line-height: 1.7;
+        color: var(--t3);
+    }
+
+    .func b {
+        flex: 0 0 auto;
+        color: var(--lime);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .func span { color: var(--t2); }
+
+    .chrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .chrow .r {
+        width: 14px;
+        flex: 0 0 14px;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--lime);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .chrow b {
+        flex: 1;
+        min-width: 0;
+        font-size: 11.5px;
+        font-weight: 550;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .chrow span { font-size: 9.5px; color: var(--t3); }
+
+    .qacts {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 12px;
+        font-size: 9px;
+        color: var(--t3);
+    }
+
+    .qacts span {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .linkrow {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+        font-size: 10px;
+        color: var(--t3);
+    }
+
+    .linkrow b { color: var(--t2); font-weight: 550; }
+
+    .versions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        justify-content: center;
+    }
+
+    .vcard {
+        width: 324px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .vcard.selected {
+        border-color: rgba(215, 255, 95, 0.55);
+        box-shadow: 0 0 0 1px rgba(215, 255, 95, 0.28);
+    }
+
+    .vhead { min-height: 40px; }
+
+    .vhead b {
+        display: block;
+        font-size: 13px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+    }
+
+    .vhead span {
+        display: block;
+        margin-top: 3px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--t3);
+    }
+
+    .pick {
+        height: 34px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--t2);
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .pick:hover { border-color: rgba(255, 255, 255, 0.22); color: var(--text); }
+
+    .vcard.selected .pick {
+        background: var(--lime);
+        border-color: var(--lime);
+        color: var(--lime-ink);
+        font-weight: 650;
+    }
+
+    /* ---------------- phone shell ---------------- */
+
+    .ph {
+        width: 300px;
+        height: 650px;
+        border-radius: 26px;
+        background: #0A0A0B;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        position: relative;
+        font-size: 12px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+    }
+
+    .sb {
+        height: 30px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 0 14px 4px;
+        font-size: 10.5px;
+        font-weight: 650;
+    }
+
+    .sb .dots { color: var(--t3); font-size: 9px; letter-spacing: 2px; }
+
+    .bd {
+        position: relative;
+        height: 620px;
+        padding: 0 14px 64px;
+        overflow: hidden;
+    }
+
+    /* ---------------- shared bits ---------------- */
+
+    .hrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 2px;
+    }
+
+    .mono-badge {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 1px solid rgba(215, 255, 95, 0.35);
+        background: rgba(215, 255, 95, 0.07);
+        color: var(--lime);
+        display: grid;
+        place-items: center;
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: 0.04em;
+    }
+
+    .htitle { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .hmeta { margin-left: auto; font-size: 11px; color: var(--t3); }
+    .hsub { margin-top: 5px; font-size: 11px; color: var(--t3); }
+
+    .kicker {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: var(--lime);
+    }
+
+    .limebtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 31px;
+        padding: 0 13px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--lime);
+        color: var(--lime-ink);
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .ghostbtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 31px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--t2);
+        font-family: inherit;
+        font-size: 11.5px;
+        cursor: pointer;
+    }
+
+    .playicon {
+        width: 0;
+        height: 0;
+        border-left: 7px solid currentColor;
+        border-top: 4.5px solid transparent;
+        border-bottom: 4.5px solid transparent;
+        display: inline-block;
+    }
+
+    .secrow {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin: 15px 0 8px;
+    }
+
+    .secrow b { font-size: 13px; font-weight: 650; }
+    .secrow span { font-size: 10.5px; color: var(--t3); }
+
+    .tag {
+        display: inline-block;
+        padding: 3px 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--line);
+        font-size: 9.5px;
+        color: var(--t2);
+    }
+
+    .serif {
+        font-family: "Songti SC", "SimSun", "Noto Serif SC", serif;
+    }
+
+    .trk {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 39px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .trk .idx {
+        width: 16px;
+        flex: 0 0 16px;
+        font-size: 10.5px;
+        color: var(--t3);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .trk .tm { flex: 1; min-width: 0; }
+
+    .trk .tt {
+        font-size: 12px;
+        font-weight: 550;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .trk .ta { margin-top: 1px; font-size: 10.5px; color: var(--t3); }
+
+    .trk .du {
+        font-size: 10.5px;
+        color: var(--t3);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .mp {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        height: 46px;
+        border-radius: 12px;
+        background: #141418;
+        border: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        z-index: 5;
+    }
+
+    .mp img { width: 32px; height: 32px; border-radius: 7px; object-fit: cover; }
+    .mp .info { flex: 1; min-width: 0; }
+    .mp b { display: block; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mp span { display: block; margin-top: 1px; font-size: 10px; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .mp .pp {
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
+        border-radius: 50%;
+        background: var(--lime);
+        color: var(--lime-ink);
+        display: grid;
+        place-items: center;
+    }
+
+    .cover { object-fit: cover; display: block; }
+
+    .paper {
+        background: var(--paper);
+        color: var(--paper-ink);
+        border: 1px solid rgba(0, 0, 0, 0.16);
+        border-radius: 9px;
+        padding: 10px 12px;
+    }
+
+    /* ---------------- combo bar ---------------- */
+
+    .combo {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        background: #0B0B0E;
+        border-top: 1px solid var(--line);
+        padding: 9px 20px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .combo::-webkit-scrollbar { display: none; }
+
+    .slot { flex: 0 0 auto; font-size: 10.5px; color: var(--t3); }
+    .slot b { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; }
+    .slot.empty b { color: var(--t3); font-weight: 500; }
+
+    .combo .clear {
+        margin-left: auto;
+        flex: 0 0 auto;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--t3);
+        font-family: inherit;
+        font-size: 11.5px;
+        cursor: pointer;
+    }
+
+    .combo .clear:hover { color: var(--text); }
+
+    /* ---------------- home v1: tape shelf ---------------- */
+
+    .v1-tape {
+        margin-top: 8px;
+        background: #1E1E23;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 12px;
+        padding: 9px;
+    }
+
+    .v1-label {
+        position: relative;
+        height: 96px;
+        border-radius: 6px;
+        background: var(--paper);
+        color: var(--paper-ink);
+        border: 1px solid rgba(0, 0, 0, 0.16);
+        padding: 8px 10px;
+        border-left: 4px solid var(--lime);
+    }
+
+    .v1-ltop {
+        display: flex;
+        justify-content: space-between;
+        font-size: 9.5px;
+        color: rgba(26, 24, 19, 0.6);
+        font-weight: 600;
+    }
+
+    .v1-title { margin-top: 5px; font-size: 22px; font-weight: 750; letter-spacing: -0.015em; }
+    .v1-art { margin-top: 3px; font-size: 10.5px; color: rgba(26, 24, 19, 0.7); }
+
+    .v1-lbot {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 7px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 9.5px;
+        color: rgba(26, 24, 19, 0.55);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .stamp {
+        width: 16px;
+        height: 16px;
+        border: 1px solid rgba(26, 24, 19, 0.5);
+        border-radius: 2px;
+        display: grid;
+        place-items: center;
+        font-size: 9.5px;
+        font-weight: 750;
+    }
+
+    .v1-window {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 14px 2px;
+    }
+
+    .reel {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #0C0C0E;
+        border: 3px solid #2C2C33;
+        position: relative;
+    }
+
+    .reel::before,
+    .reel::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 18px;
+        height: 1.5px;
+        background: rgba(255, 255, 255, 0.22);
+        transform: translate(-50%, -50%);
+    }
+
+    .reel::after { transform: translate(-50%, -50%) rotate(60deg); }
+
+    .v1-rec {
+        font-size: 9.5px;
+        color: var(--t3);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .v1-rec i {
+        display: inline-block;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--lime);
+        margin-right: 4px;
+    }
+
+    .hbtns { display: flex; gap: 8px; margin-top: 10px; }
+
+    .minitapes { display: flex; gap: 8px; }
+
+    .minitape {
+        flex: 1;
+        background: #1E1E23;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 7px;
+        padding: 5px 5px 4px;
+    }
+
+    .minitape .lab {
+        height: 34px;
+        border-radius: 3px;
+        background: var(--paper);
+        border-left: 2px solid var(--lime);
+        padding: 4px 5px;
+        overflow: hidden;
+    }
+
+    .minitape b {
+        display: block;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: var(--paper-ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .minitape small { display: block; margin-top: 1px; font-size: 9px; color: rgba(26, 24, 19, 0.55); }
+    .minitape .meta { margin-top: 4px; font-size: 9.5px; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ---------------- home v2: cinematic ---------------- */
+
+    .v2-hero {
+        position: relative;
+        height: 252px;
+        margin-top: 8px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #141418;
+    }
+
+    .v2-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    .v2-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(10, 10, 11, 0) 34%, rgba(10, 10, 11, 0.9) 100%);
+    }
+
+    .v2-c { position: absolute; left: 12px; right: 12px; bottom: 11px; }
+    .v2-c h3 { margin-top: 4px; font-size: 23px; font-weight: 750; letter-spacing: -0.02em; }
+    .v2-c p { margin-top: 3px; font-size: 10.5px; color: rgba(255, 255, 255, 0.72); }
+    .v2-c .row { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+
+    .shelf { display: flex; gap: 8px; }
+    .shelf .it { flex: 1; min-width: 0; }
+    .shelf img { width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: cover; }
+    .shelf b { display: block; margin-top: 5px; font-size: 10px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shelf span { display: block; margin-top: 1px; font-size: 9.5px; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ---------------- home v3: editorial ---------------- */
+
+    .mast {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-top: 2px;
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        color: var(--t3);
+    }
+
+    .mast b { color: var(--text); letter-spacing: 0.14em; }
+    .rule { height: 1px; background: rgba(255, 255, 255, 0.14); margin: 7px 0 12px; }
+
+    .ed-title {
+        font-size: 30px;
+        line-height: 1.1;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .ed-meta { margin-top: 5px; font-size: 10.5px; color: var(--t3); }
+    .ed-note {
+        margin-top: 13px;
+        padding-left: 9px;
+        border-left: 2px solid var(--lime);
+        font-size: 10.5px;
+        line-height: 1.7;
+        color: var(--t2);
+    }
+
+    .edlist { margin-top: 8px; }
+
+    .edtr {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .edtr .n { width: 16px; flex: 0 0 16px; font-size: 10px; color: var(--t3); font-variant-numeric: tabular-nums; }
+    .edtr .tm { flex: 1; min-width: 0; }
+    .edtr b { font-size: 12px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .edtr small { display: block; margin-top: 1px; font-size: 10px; color: var(--t3); }
+    .edtr em { font-style: normal; font-size: 10px; color: var(--t3); font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 760px) {
+        .page-head, .board { padding-left: 20px; padding-right: 20px; }
+        .nav { padding: 0 20px; }
+        .page-head h1 { font-size: 28px; }
+    }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+    <h1>页面版本聚合</h1>
+    <p>同一套功能，6 个核心页面 × 3 种视觉语言。每个版本都保留原有的入口与操作，只换排版、材质和字体。点选卡片底部按钮，拼出你的组合；缩略稿按 300px 宽绘制，落地时按 390pt 等比放大。</p>
+    <div class="presets">
+        <button class="preset" data-preset="editorial">编辑叙事</button>
+        <button class="preset" data-preset="night">沉浸夜听</button>
+        <button class="preset" data-preset="tape">磁带混合</button>
+    </div>
+</header>
+
+<nav class="nav">
+    <a href="#home">首页</a>
+    <a href="#daily">AI 日推</a>
+    <a href="#player">播放器</a>
+    <a href="#chat">AI 聊天</a>
+    <a href="#search">搜索</a>
+    <a href="#sheet">歌单详情</a>
+</nav>
+
+<main class="board">
+
+    <!-- ================= HOME ================= -->
+    <section class="sec" id="home">
+        <div class="sec-head">
+            <h2>首页</h2>
+            <p>打开 App 的第一屏：先给用户什么</p>
+            <span class="count">V1 磁带柜 / V2 封面影院 / V3 每日刊</span>
+        </div>
+        <p class="func"><b>保留功能</b><span>搜索 · 抽屉 · AI 日推（播放 / 重新生成 / 查看歌单 / 试听卡组）· 我的歌单 · 此刻推荐 · 迷你播放条</span></p>
+        <div class="versions">
+
+            <article class="vcard" data-page="home" data-ver="1" data-name="磁带柜">
+                <div class="vhead"><b>V1 · 磁带柜</b><span>AI 日推 = 每天刻一盘可收藏的实体</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="hrow"><div class="mono-badge">AL</div><span class="htitle">磁带柜</span><span class="hmeta">搜索 · 23 盘</span></div>
+                        <div class="hsub">每晚 22:41 自动刻录 · 已收藏 23 盘</div>
+                        <div style="margin-top:12px" class="kicker">今天 · 11 月 3 日</div>
+                        <div class="v1-tape">
+                            <div class="v1-label">
+                                <div class="v1-ltop"><span>ALmusic Daily</span><span>No.023</span></div>
+                                <div class="v1-title">深夜漫游</div>
+                                <div class="v1-art">SZA · Brent Faiyaz · Daniel Caesar</div>
+                                <div class="v1-lbot"><span class="stamp">A</span><span>30 首</span><span style="flex:1"></span><span>11.03</span></div>
+                            </div>
+                            <div class="v1-window">
+                                <div class="reel"></div>
+                                <span class="v1-rec"><i></i>REC 22:41</span>
+                                <div class="reel"></div>
+                            </div>
+                        </div>
+                        <div class="hbtns">
+                            <button class="limebtn"><i class="playicon"></i>播放 A 面</button>
+                            <button class="ghostbtn">B 面 · 无限听</button>
+                        </div>
+                        <div class="linkrow"><b>重新生成</b><span>查看歌单 →</span></div>
+                        <div class="secrow"><b>我的歌单</b><span>全部 →</span></div>
+                        <div class="minitapes">
+                            <div class="minitape">
+                                <div class="lab"><b>我喜欢的</b><small>128 首</small></div>
+                                <div class="meta">收藏 · 最近播放</div>
+                            </div>
+                            <div class="minitape">
+                                <div class="lab"><b>通勤低空</b><small>42 首</small></div>
+                                <div class="meta">我创建的</div>
+                            </div>
+                            <div class="minitape">
+                                <div class="lab"><b>晚间 R&amp;B</b><small>64 首</small></div>
+                                <div class="meta">收藏 · 网易云</div>
+                            </div>
+                        </div>
+                        <div class="secrow"><b>此刻推荐</b><span>换一换 →</span></div>
+                        <div class="chrow"><span class="r">1</span><b>深夜 R&amp;B 精选</b><span>网易云 · 12.8 万</span></div>
+                        <div class="chrow"><span class="r">2</span><b>通勤低空</b><span>网易云 · 8.4 万</span></div>
+                        <div class="mp">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="info"><b>Snooze</b><span>A 面 · 第 3 首 · 02:19</span></div>
+                            <span style="font-size:9px;color:var(--t3)">队列 3</span>
+                            <div class="pp"><i class="playicon"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="home" data-ver="2" data-name="封面影院">
+                <div class="vhead"><b>V2 · 封面影院</b><span>封面即界面，环境光从唱片里长出来</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="hrow"><div class="mono-badge">AL</div><span class="htitle">晚上好</span><span class="hmeta">搜索</span></div>
+                        <div class="v2-hero">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="v2-scrim"></div>
+                            <div class="v2-c">
+                                <span class="kicker">AI Daily · No.023</span>
+                                <h3>深夜漫游</h3>
+                                <p>SZA · Brent Faiyaz · Daniel Caesar</p>
+                                <div class="row">
+                                    <button class="limebtn"><i class="playicon"></i>开始播放</button>
+                                    <span style="font-size:10px;color:rgba(255,255,255,.55)">30 首 · 1 小时 52 分</span>
+                                </div>
+                                <div style="display:flex;gap:12px;margin-top:7px;font-size:9.5px;color:rgba(255,255,255,.58)"><span>重新生成</span><span>查看歌单 →</span></div>
+                            </div>
+                        </div>
+                        <div class="secrow"><b>我的歌单</b><span>全部 →</span></div>
+                        <div class="shelf">
+                            <div class="it"><img src="assets/covers/cover1.jpg" alt="" /><b>我喜欢的</b><span>128 首</span></div>
+                            <div class="it"><img src="assets/covers/cover4.jpg" alt="" /><b>通勤低空</b><span>42 首</span></div>
+                            <div class="it"><img src="assets/covers/cover7.jpg" alt="" /><b>晚间 R&amp;B</b><span>64 首</span></div>
+                        </div>
+                        <div class="secrow"><b>此刻推荐</b><span>换一换 →</span></div>
+                        <div class="chrow"><span class="r">1</span><b>深夜 R&amp;B 精选</b><span>网易云 · 12.8 万</span></div>
+                        <div class="chrow"><span class="r">2</span><b>通勤低空</b><span>网易云 · 8.4 万</span></div>
+                        <div class="mp">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="info"><b>Snooze</b><span>SZA · 来自 AI 日推</span></div>
+                            <span style="font-size:9px;color:var(--t3)">队列 3</span>
+                            <div class="pp"><i class="playicon"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="home" data-ver="3" data-name="每日刊">
+                <div class="vhead"><b>V3 · 每日刊</b><span>日推是一份每天出版的私人刊物</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="mast"><span><b>ALMUSIC DAILY</b></span><span>NO.023 · 11.03</span></div>
+                        <div class="rule"></div>
+                        <div class="ed-title serif">深夜漫游</div>
+                        <div class="ed-meta">30 首 · 本期编辑 AL · 本机生成</div>
+                        <div class="linkrow"><b>播放全部</b><span>重新生成 · 查看歌单 →</span></div>
+                        <div class="ed-note">今晚的风从 SZA 开始，绕过 Brent Faiyaz 的凌晨三点，最后停在 Daniel Caesar 的旧钢琴上。</div>
+                        <div class="secrow"><b>我的歌单</b><span>全部 →</span></div>
+                        <div style="font-size:10.5px;line-height:2;color:var(--t2)">
+                            <div style="display:flex;justify-content:space-between"><span>我喜欢的</span><span style="color:var(--t3)">128 首</span></div>
+                            <div style="display:flex;justify-content:space-between"><span>通勤低空</span><span style="color:var(--t3)">42 首</span></div>
+                            <div style="display:flex;justify-content:space-between"><span>晚间 R&amp;B</span><span style="color:var(--t3)">64 首</span></div>
+                        </div>
+                        <div class="secrow"><b>本期目录</b><span>30 首</span></div>
+                        <div class="edlist">
+                            <div class="edtr"><span class="n">01</span><div class="tm"><b>Snooze</b><small>SZA</small></div><em>2:19</em></div>
+                            <div class="edtr"><span class="n">02</span><div class="tm"><b>Wasting Time</b><small>Brent Faiyaz</small></div><em>4:04</em></div>
+                            <div class="edtr"><span class="n">03</span><div class="tm"><b>Get You</b><small>Daniel Caesar</small></div><em>4:20</em></div>
+                        </div>
+                        <div class="secrow"><b>此刻推荐</b><span>换一换 →</span></div>
+                        <div class="chrow"><span class="r">1</span><b>深夜 R&amp;B 精选</b><span>网易云 · 12.8 万</span></div>
+                        <div class="chrow"><span class="r">2</span><b>通勤低空</b><span>网易云 · 8.4 万</span></div>
+                        <div class="mp">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="info"><b>Snooze</b><span>每日刊 · 01 / 30</span></div>
+                            <span style="font-size:9px;color:var(--t3)">队列 3</span>
+                            <div class="pp"><i class="playicon"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- ================= DAILY ================= -->
+    <style>
+        .dtop { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
+        .dtop b { font-size: 13px; font-weight: 650; }
+        .dtop span { font-size: 10.5px; color: var(--t3); }
+
+        .d1-deck {
+            margin-top: 10px;
+            background: #141418;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 9px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        .d1-case {
+            background: #1E1E23;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 9px;
+            padding: 7px;
+        }
+
+        .d1-lab {
+            position: relative;
+            height: 64px;
+            border-radius: 4px;
+            background: var(--paper);
+            color: var(--paper-ink);
+            border-left: 3px solid var(--lime);
+            padding: 6px 8px;
+        }
+
+        .d1-lab .top { display: flex; justify-content: space-between; font-size: 9px; color: rgba(26, 24, 19, 0.6); font-weight: 600; }
+        .d1-lab .ttl { margin-top: 3px; font-size: 18px; font-weight: 750; }
+        .d1-lab .art { margin-top: 2px; font-size: 9.5px; color: rgba(26, 24, 19, 0.7); }
+        .d1-lab .bot { position: absolute; left: 8px; right: 8px; bottom: 5px; display: flex; align-items: center; gap: 5px; font-size: 9px; color: rgba(26, 24, 19, 0.55); font-variant-numeric: tabular-nums; }
+
+        .d1-win { display: flex; align-items: center; justify-content: space-between; padding: 5px 12px 1px; }
+        .d1-win .reel { width: 28px; height: 28px; border-width: 2.5px; }
+        .d1-win .reel::before, .d1-win .reel::after { width: 14px; }
+        .d1-win span { font-size: 9px; color: var(--t3); font-variant-numeric: tabular-nums; }
+
+        .d1-lcd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 9px 2px 0;
+            font-size: 10px;
+            color: rgba(215, 255, 95, 0.8);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .d1-lcd .vu { display: flex; align-items: flex-end; gap: 2px; height: 8px; }
+        .d1-lcd .vu i { width: 2.5px; height: 4px; background: rgba(215, 255, 95, 0.35); border-radius: 1px; }
+        .d1-lcd .vu i:nth-child(2) { height: 7px; }
+        .d1-lcd .vu i:nth-child(3) { height: 5px; }
+        .d1-lcd .vu i:nth-child(4) { height: 8px; }
+        .d1-lcd .vu i:nth-child(5) { height: 3px; }
+
+        .d1-liner {
+            margin-top: 10px;
+            padding: 9px 11px 8px;
+            border-radius: 8px;
+            background: var(--paper);
+            color: var(--paper-ink);
+            border-left: 3px solid var(--ai);
+            font-size: 10.5px;
+            line-height: 1.7;
+            transform: rotate(-0.4deg);
+        }
+
+        .d1-liner .sign { margin-top: 4px; text-align: right; font-size: 9px; color: rgba(26, 24, 19, 0.5); }
+
+        .dtabs { display: flex; gap: 14px; margin-top: 12px; border-bottom: 1px solid var(--line); }
+        .dtab { padding-bottom: 6px; font-size: 11.5px; color: var(--t3); position: relative; }
+        .dtab.on { color: var(--text); }
+        .dtab.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1.5px; background: var(--lime); }
+
+        .d2-cover { width: 70px; height: 70px; border-radius: 8px; object-fit: cover; flex: 0 0 70px; }
+        .d2-note { margin-top: 10px; padding: 9px 11px; border-left: 2px solid var(--lime); font-size: 10.5px; line-height: 1.7; color: var(--t2); }
+        .d2-row { display: flex; gap: 10px; align-items: flex-start; }
+
+        .d3-stack { position: relative; height: 232px; margin-top: 10px; }
+        .d3-card { position: absolute; left: 50%; top: 8px; width: 186px; height: 186px; border-radius: 12px; overflow: hidden; transform: translateX(-50%); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); }
+        .d3-card img { width: 100%; height: 100%; object-fit: cover; }
+        .d3-card .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(10, 10, 11, 0.88)); }
+        .d3-card .c { position: absolute; left: 10px; right: 10px; bottom: 9px; }
+        .d3-card b { font-size: 15px; font-weight: 700; }
+        .d3-card span { display: block; margin-top: 2px; font-size: 9.5px; color: rgba(255, 255, 255, 0.7); }
+        .d3-back1 { width: 168px; height: 168px; top: 18px; transform: translateX(-50%) rotate(-7deg); z-index: 1; opacity: 0.55; }
+        .d3-back2 { width: 158px; height: 158px; top: 28px; transform: translateX(-50%) rotate(7deg); z-index: 0; opacity: 0.35; }
+        .d3-front { z-index: 2; }
+        .d3-why { display: inline-block; margin-top: 5px; padding: 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 9px; color: rgba(255, 255, 255, 0.82); }
+        .d3-dots { display: flex; justify-content: center; gap: 5px; margin-top: 8px; }
+        .d3-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
+        .d3-dots i.on { background: var(--lime); }
+        .d3-hints { display: flex; justify-content: space-between; margin-top: 12px; font-size: 10px; color: var(--t3); }
+        .d3-play { margin-top: 10px; width: 100%; }
+
+        /* ---------------- player ---------------- */
+        .bd.full { padding: 0; height: 620px; }
+
+        .p1-bg {
+            position: absolute;
+            inset: -30px;
+            width: calc(100% + 60px);
+            height: calc(100% + 60px);
+            object-fit: cover;
+            filter: blur(30px) saturate(1.2) brightness(0.45);
+        }
+
+        .p1-tint {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(10, 10, 11, 0.25), rgba(10, 10, 11, 0.88) 78%, #0A0A0B 100%);
+        }
+
+        .p1-body { position: relative; z-index: 2; padding: 0 18px; }
+
+        .ptop { display: flex; align-items: center; justify-content: space-between; padding: 6px 18px 0; position: relative; z-index: 2; }
+        .ptop span { font-size: 9.5px; letter-spacing: 0.12em; color: var(--t3); }
+        .pdot { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: 10px; color: var(--t2); }
+
+        .p1-cover { width: 188px; height: 188px; margin: 26px auto 0; border-radius: 14px; object-fit: cover; box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1); }
+        .p1-ttl { margin-top: 20px; font-size: 21px; font-weight: 750; letter-spacing: -0.02em; }
+        .p1-art { margin-top: 4px; font-size: 11px; color: var(--t2); }
+
+        .progress { margin-top: 16px; }
+        .track { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); position: relative; }
+        .track i { display: block; width: 31%; height: 100%; border-radius: 3px; background: var(--lime); }
+        .track em { position: absolute; left: 31%; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); transform: translate(-50%, -50%); }
+        .times { display: flex; justify-content: space-between; margin-top: 6px; font-size: 9.5px; color: var(--t3); font-variant-numeric: tabular-nums; }
+
+        .pcontrols { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+        .pctrl { width: 38px; height: 38px; display: grid; place-items: center; color: var(--t2); }
+        .pctrl .t { width: 0; height: 0; border-right: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+        .pctrl .n { width: 0; height: 0; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+        .pmain { width: 48px; height: 48px; border-radius: 50%; background: var(--lime); color: var(--lime-ink); display: grid; place-items: center; }
+
+        .pacts { display: flex; justify-content: space-between; margin-top: 18px; font-size: 9.5px; color: var(--t3); }
+        .pacts span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+
+        .p2-deck {
+            margin: 14px 16px 0;
+            border-radius: 16px;
+            background: #141418;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            padding: 11px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+        }
+
+        .p2-case { background: #1E1E23; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 9px; padding: 7px; }
+        .p2-lab { position: relative; height: 58px; border-radius: 4px; background: var(--paper); color: var(--paper-ink); border-left: 3px solid var(--lime); padding: 6px 8px; }
+        .p2-lab .top { display: flex; justify-content: space-between; font-size: 8.5px; color: rgba(26, 24, 19, 0.6); font-weight: 600; }
+        .p2-lab .ttl { margin-top: 3px; font-size: 17px; font-weight: 750; }
+        .p2-lab .art { margin-top: 1px; font-size: 9px; color: rgba(26, 24, 19, 0.7); }
+        .p2-lab .bot { position: absolute; left: 8px; right: 8px; bottom: 4px; display: flex; gap: 5px; align-items: center; font-size: 8.5px; color: rgba(26, 24, 19, 0.55); }
+        .p2-win { display: flex; align-items: center; justify-content: space-between; padding: 4px 12px 0; }
+        .p2-win .reel { width: 26px; height: 26px; border-width: 2.5px; }
+        .p2-win .reel::before, .p2-win .reel::after { width: 13px; }
+        .p2-win span { font-size: 8.5px; color: var(--t3); }
+
+        .p2-lcd { display: flex; justify-content: space-between; margin: 9px 2px 0; font-size: 9.5px; color: rgba(215, 255, 95, 0.8); font-variant-numeric: tabular-nums; }
+        .p2-lcd .vu { display: flex; align-items: flex-end; gap: 2px; height: 8px; }
+        .p2-lcd .vu i { width: 2.5px; height: 4px; background: rgba(215, 255, 95, 0.4); border-radius: 1px; }
+        .p2-lcd .vu i:nth-child(2) { height: 7px; }
+        .p2-lcd .vu i:nth-child(3) { height: 5px; }
+        .p2-lcd .vu i:nth-child(4) { height: 8px; }
+
+        .p2-btns { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; }
+        .p2-btn { width: 34px; height: 34px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.08); background: #1D1D22; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 8px; color: var(--t3); }
+        .p2-btn.main { width: 46px; height: 46px; border-radius: 50%; background: var(--lime); border: 0; color: var(--lime-ink); }
+        .p2-btn .t { width: 0; height: 0; border-right: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+        .p2-btn .n { width: 0; height: 0; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+
+        .p2-liner { margin: 14px 16px 0; background: var(--paper); color: var(--paper-ink); border-radius: 8px; padding: 10px 12px; font-size: 10.5px; line-height: 1.7; border-left: 3px solid var(--ai); transform: rotate(-0.4deg); }
+        .p2-liner .sign { margin-top: 4px; text-align: right; font-size: 9px; color: rgba(26, 24, 19, 0.5); }
+
+        .p3-top { position: relative; z-index: 2; display: flex; align-items: center; gap: 9px; padding: 6px 18px 0; }
+        .p3-top img { width: 38px; height: 38px; border-radius: 7px; object-fit: cover; }
+        .p3-top .tm { flex: 1; min-width: 0; }
+        .p3-top b { display: block; font-size: 12px; font-weight: 650; }
+        .p3-top span { display: block; margin-top: 1px; font-size: 10px; color: var(--t3); }
+        .p3-lyrics { position: relative; z-index: 2; margin-top: 46px; padding: 0 22px; }
+        .lyric { font-size: 12.5px; line-height: 2.1; color: rgba(245, 245, 247, 0.32); }
+        .lyric.now { margin: 10px 0; font-size: 21px; line-height: 1.5; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+        .lyric.now::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--lime); margin-right: 7px; vertical-align: middle; }
+        .p3-foot { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 2; }
+        .p3-tag { text-align: center; margin-top: 12px; font-size: 9.5px; color: var(--t3); }
+    </style>
+
+    <section class="sec" id="daily">
+        <div class="sec-head">
+            <h2>AI 日推</h2>
+            <p>每天 30 首 + 无限听，用不同方式交付</p>
+            <span class="count">V1 磁带 A/B / V2 杂志目录 / V3 试听卡组</span>
+        </div>
+        <p class="func"><b>保留功能</b><span>每日 30 首 · 重新生成 · 试听卡组 · 无限听 · 理由 / 喜欢 / 不喜欢 · 查看全部</span></p>
+        <div class="versions">
+
+            <article class="vcard" data-page="daily" data-ver="1" data-name="磁带 A/B">
+                <div class="vhead"><b>V1 · 磁带 A/B</b><span>A 面每日 30 首，B 面无限听，内页像手写说明</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="dtop"><b>Tape deck</b><span style="color:var(--t2)">重新生成</span></div>
+                        <div class="d1-deck">
+                            <div class="d1-case">
+                                <div class="d1-lab">
+                                    <div class="top"><span>ALmusic Daily</span><span>No.023</span></div>
+                                    <div class="ttl">深夜漫游</div>
+                                    <div class="art">SZA · Brent Faiyaz · Daniel Caesar</div>
+                                    <div class="bot"><span class="stamp">A</span><span>30 首</span><span style="flex:1"></span><span>11.03</span></div>
+                                </div>
+                                <div class="d1-win"><div class="reel"></div><span>REC 22:41</span><div class="reel"></div></div>
+                            </div>
+                            <div class="d1-lcd"><span>SIDE A · 每日 30 首</span><span class="vu"><i></i><i></i><i></i><i></i><i></i></span><span>01:02</span></div>
+                        </div>
+                        <div class="d1-liner">今晚的风从 SZA 开始，绕过 Brent Faiyaz 的凌晨三点，最后停在 Daniel Caesar 的旧钢琴上。<div class="sign">— AL · 22:41</div></div>
+                        <div class="linkrow"><b>试听卡组 · 开始挑歌</b><span>查看全部 30 首 →</span></div>
+                        <div class="dtabs"><span class="dtab on">A 面 · 每日 30 首</span><span class="dtab">B 面 · 无限听</span></div>
+                        <div class="trk"><span class="idx">01</span><div class="tm"><div class="tt">Snooze</div><div class="ta">SZA · 常听</div></div><span style="font-size:9px;color:var(--t3)">♡</span><span style="font-size:9px;color:var(--t3)">⊘</span><span class="du">2:19</span></div>
+                        <div class="trk"><span class="idx">02</span><div class="tm"><div class="tt">Wasting Time</div><div class="ta">Brent Faiyaz · 歌单共现</div></div><span style="font-size:9px;color:var(--t3)">♡</span><span style="font-size:9px;color:var(--t3)">⊘</span><span class="du">4:04</span></div>
+                        <div class="trk"><span class="idx">03</span><div class="tm"><div class="tt">Get You</div><div class="ta">Daniel Caesar · 常听</div></div><span style="font-size:9px;color:var(--t3)">♡</span><span style="font-size:9px;color:var(--t3)">⊘</span><span class="du">4:20</span></div>
+                        <div class="mp">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="info"><b>Snooze</b><span>A 面 · 第 3 首</span></div>
+                            <div class="pp"><i class="playicon"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="daily" data-ver="2" data-name="杂志目录">
+                <div class="vhead"><b>V2 · 杂志目录</b><span>把每日歌单编成一份有目录、有编辑的话的刊物</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="mast"><span><b>AI DAILY</b></span><span>第 023 期 · 重新生成</span></div>
+                        <div class="rule"></div>
+                        <div class="ed-title serif">深夜漫游</div>
+                        <div class="ed-meta">30 首 · 11.03 · 1 小时 52 分 · 本机生成</div>
+                        <div class="dtabs"><span class="dtab on">每日 30 首</span><span class="dtab">无限听</span></div>
+                        <div class="d2-row" style="margin-top:10px">
+                            <div class="d2-note" style="margin-top:0;flex:1">今晚的风从 SZA 开始，绕过 Brent Faiyaz 的凌晨三点，最后停在 Daniel Caesar 的旧钢琴上。</div>
+                            <img class="d2-cover" src="assets/covers/cover1.jpg" alt="" />
+                        </div>
+                        <div class="linkrow"><b>试听卡组 · 开始挑歌</b><span>查看全部 30 首 →</span></div>
+                        <div class="secrow"><b>本期曲目</b><span>30 首</span></div>
+                        <div class="edlist">
+                            <div class="edtr"><span class="n">01</span><div class="tm"><b>Snooze</b><small>SZA · 常听</small></div><span style="font-size:9px;color:var(--t3)">♡</span><span style="font-size:9px;color:var(--t3)">⊘</span><em>2:19</em></div>
+                            <div class="edtr"><span class="n">02</span><div class="tm"><b>Wasting Time</b><small>Brent Faiyaz · 歌单共现</small></div><span style="font-size:9px;color:var(--t3)">♡</span><span style="font-size:9px;color:var(--t3)">⊘</span><em>4:04</em></div>
+                            <div class="edtr"><span class="n">03</span><div class="tm"><b>Get You</b><small>Daniel Caesar · 常听</small></div><span style="font-size:9px;color:var(--t3)">♡</span><span style="font-size:9px;color:var(--t3)">⊘</span><em>4:20</em></div>
+                            <div class="edtr"><span class="n">04</span><div class="tm"><b>Pink + White</b><small>Frank Ocean · 收藏</small></div><span style="font-size:9px;color:var(--t3)">♡</span><span style="font-size:9px;color:var(--t3)">⊘</span><em>3:04</em></div>
+                            <div class="edtr"><span class="n">05</span><div class="tm"><b>God's Plan</b><small>Drake · 探索</small></div><span style="font-size:9px;color:var(--t3)">♡</span><span style="font-size:9px;color:var(--t3)">⊘</span><em>3:18</em></div>
+                        </div>
+                        <div class="mp">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="info"><b>Snooze</b><span>本期 01 / 30</span></div>
+                            <div class="pp"><i class="playicon"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="daily" data-ver="3" data-name="试听卡组">
+                <div class="vhead"><b>V3 · 试听卡组</b><span>一张一张滑，出现即自动试听 30 秒</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="dtop"><b>试听卡组</b><span>3 / 30</span></div>
+                        <div class="dtabs" style="margin-top:6px"><span class="dtab">每日 30 首</span><span class="dtab on">试听卡组</span><span class="dtab">无限听</span></div>
+                        <div class="d3-stack">
+                            <div class="d3-card d3-back2"><img src="assets/covers/cover5.jpg" alt="" /></div>
+                            <div class="d3-card d3-back1"><img src="assets/covers/cover2.jpg" alt="" /></div>
+                            <div class="d3-card d3-front">
+                                <img src="assets/covers/cover1.jpg" alt="" />
+                                <div class="scrim"></div>
+                                <div class="c"><b>Snooze</b><span>SZA · SOS</span><span class="d3-why">因为你常听凌晨 R&amp;B</span></div>
+                            </div>
+                        </div>
+                        <div class="d3-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+                        <div style="display:flex;justify-content:center;gap:14px;margin-top:8px;font-size:9.5px;color:var(--t3)"><span>♡ 收藏</span><span>⊘ 不喜欢</span></div>
+                        <div class="d3-hints"><span>← 上滑跳过</span><span>右滑入队 →</span></div>
+                        <button class="limebtn d3-play"><i class="playicon"></i>试听 30 秒</button>
+                        <div class="linkrow"><b>重新生成</b><span>查看全部 30 首 →</span></div>
+                        <div class="mp">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="info"><b>卡组试听中</b><span>第 3 张 · 还剩 24 秒</span></div>
+                            <div class="pp"><i class="playicon"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- ================= PLAYER ================= -->
+    <section class="sec" id="player">
+        <div class="sec-head">
+            <h2>播放器</h2>
+            <p>听歌时唯一需要存在的界面</p>
+            <span class="count">V1 沉浸封面 / V2 磁带机 / V3 歌词影院</span>
+        </div>
+        <p class="func"><b>保留功能</b><span>进度 / 循环 / 上下首 / 队列 / 收藏 / 音质 / 下载 / 倍速 / 歌词 / 更多 / 分享</span></p>
+        <div class="versions">
+
+            <article class="vcard" data-page="player" data-ver="1" data-name="沉浸封面">
+                <div class="vhead"><b>V1 · 沉浸封面</b><span>封面环境光 + 大封面，最成熟音乐 App 的做法</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd full">
+                        <img class="p1-bg" src="assets/covers/cover1.jpg" alt="" />
+                        <div class="p1-tint"></div>
+                        <div class="ptop"><span class="pdot">⌄</span><span>Now playing</span><span class="pdot">•••</span></div>
+                        <div class="p1-body">
+                            <img class="p1-cover" src="assets/covers/cover1.jpg" alt="" />
+                            <div class="p1-ttl">Snooze</div>
+                            <div class="p1-art">SZA · SOS · 来自 AI 日推</div>
+                            <div class="progress">
+                                <div class="track"><i></i><em></em></div>
+                                <div class="times"><span>1:02</span><span>-2:19</span></div>
+                            </div>
+                            <div class="pcontrols">
+                                <span class="pctrl"><span class="t"></span></span>
+                                <div style="display:flex"><span class="pctrl" style="margin-right:10px"><span class="t"></span></span><span class="pmain"><i class="playicon"></i></span><span class="pctrl" style="margin-left:10px"><span class="n"></span></span></div>
+                                <span class="pctrl"><span class="n"></span></span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:9.5px;color:var(--t3)"><span>列表循环</span><span>队列 3</span></div>
+                            <div class="pacts"><span>♡ 收藏</span><span>词 歌词</span><span>音质</span><span>下载</span><span>倍速</span><span>更多</span></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="player" data-ver="2" data-name="磁带机">
+                <div class="vhead"><b>V2 · 磁带机</b><span>把播放做成一台机器：卷轴、VU、实体按键</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="ptop" style="padding:6px 0 0"><span class="pdot">⌄</span><span>Tape deck · 023</span><span class="pdot">•••</span></div>
+                        <div class="p2-deck" style="margin-left:0;margin-right:0">
+                            <div class="p2-case">
+                                <div class="p2-lab">
+                                    <div class="top"><span>ALmusic Daily</span><span>No.023</span></div>
+                                    <div class="ttl">深夜漫游</div>
+                                    <div class="art">SZA · Brent Faiyaz · Daniel Caesar</div>
+                                    <div class="bot"><span class="stamp">A</span><span>30 首</span><span style="flex:1"></span><span>11.03</span></div>
+                                </div>
+                                <div class="p2-win"><div class="reel"></div><span>REC 22:41</span><div class="reel"></div></div>
+                            </div>
+                            <div class="p2-lcd"><span>SIDE A · 每日 30 首</span><span class="vu"><i></i><i></i><i></i><i></i></span><span>01:02</span></div>
+                            <div class="p2-btns">
+                                <div class="p2-btn">REW</div>
+                                <div class="p2-btn main"><i class="playicon"></i></div>
+                                <div class="p2-btn">FF</div>
+                            </div>
+                        </div>
+                        <div class="p2-liner">今晚的风从 SZA 开始，绕过 Brent Faiyaz 的凌晨三点，最后停在 Daniel Caesar 的旧钢琴上。<div class="sign">— AL · 22:41</div></div>
+                        <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:9.5px;color:var(--t3)"><span>列表循环</span><span>队列 3</span></div>
+                        <div class="qacts"><span>♡<br>收藏</span><span>词<br>歌词</span><span>音质</span><span>下载</span><span>倍速</span><span>更多</span></div>
+                        <div class="secrow" style="margin-top:12px"><b>接下来</b><span>队列 3</span></div>
+                        <div class="trk"><span class="idx">02</span><div class="tm"><div class="tt">Wasting Time</div><div class="ta">Brent Faiyaz</div></div><span class="du">4:04</span></div>
+                        <div class="trk"><span class="idx">03</span><div class="tm"><div class="tt">Get You</div><div class="ta">Daniel Caesar</div></div><span class="du">4:20</span></div>
+                        <div class="trk"><span class="idx">04</span><div class="tm"><div class="tt">Pink + White</div><div class="ta">Frank Ocean</div></div><span class="du">3:04</span></div>
+                        <div class="linkrow"><b>B 面 · 无限听</b><span>翻面 →</span></div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="player" data-ver="3" data-name="歌词影院">
+                <div class="vhead"><b>V3 · 歌词影院</b><span>歌词成为主角，封面退到角落</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd full">
+                        <img class="p1-bg" src="assets/covers/cover1.jpg" alt="" />
+                        <div class="p1-tint" style="background:linear-gradient(180deg, rgba(10,10,11,.45), rgba(10,10,11,.9) 72%, #0A0A0B 100%)"></div>
+                        <div class="p3-top">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="tm"><b>Snooze</b><span>SZA · SOS</span></div>
+                            <span class="pdot">•••</span>
+                        </div>
+                        <div class="p3-lyrics">
+                            <div class="lyric">I can't lose when I'm with you</div>
+                            <div class="lyric">How did it get so late?</div>
+                            <div class="lyric now">I'll do anything for you</div>
+                            <div class="lyric">I'll do anything for you</div>
+                            <div class="lyric">I'll do anything for you</div>
+                        </div>
+                        <div class="p3-foot">
+                            <div class="progress" style="margin-top:0">
+                                <div class="track"><i></i><em></em></div>
+                                <div class="times"><span>1:02</span><span>-2:19</span></div>
+                            </div>
+                            <div class="pcontrols" style="margin-top:10px">
+                                <span class="pctrl"><span class="t"></span></span>
+                                <span class="pmain"><i class="playicon"></i></span>
+                                <span class="pctrl"><span class="n"></span></span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:9px;color:var(--t3)"><span>列表循环</span><span>队列 3</span></div>
+                            <div class="qacts" style="margin-top:6px"><span>♡<br>收藏</span><span>词<br>歌词</span><span>音质</span><span>下载</span><span>倍速</span><span>更多</span></div>
+                            <div class="p3-tag">歌词 · 本机对齐 · 0 流量</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- ================= CHAT ================= -->
+    <style>
+        .ctop { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
+        .ctop b { font-size: 13px; font-weight: 650; }
+        .ctop span { font-size: 10.5px; color: var(--t3); }
+
+        .c1-msg {
+            max-width: 80%;
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            font-size: 10.5px;
+            line-height: 1.65;
+        }
+
+        .c1-user {
+            margin-left: auto;
+            background: rgba(215, 255, 95, 0.1);
+            border: 1px solid rgba(215, 255, 95, 0.16);
+            border-bottom-right-radius: 4px;
+        }
+
+        .c1-ai {
+            margin-right: auto;
+            background: #17171C;
+            border: 1px solid var(--line);
+            border-bottom-left-radius: 4px;
+        }
+
+        .c1-song {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            max-width: 84%;
+            margin-top: 8px;
+            padding: 6px;
+            border-radius: 9px;
+            background: #17171C;
+            border: 1px solid var(--line);
+        }
+
+        .c1-song img { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; }
+        .c1-song .tm { flex: 1; min-width: 0; }
+        .c1-song b { display: block; font-size: 10.5px; font-weight: 600; }
+        .c1-song span { display: block; margin-top: 1px; font-size: 9.5px; color: var(--t3); }
+        .c1-song .go { width: 24px; height: 24px; border-radius: 50%; background: var(--lime); color: var(--lime-ink); display: grid; place-items: center; }
+
+        .c1-chips { display: flex; gap: 6px; margin-top: 12px; overflow: hidden; }
+        .c1-chips span { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: #101013; font-size: 9.5px; color: var(--t2); }
+
+        .c1-input {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 12px;
+            height: 38px;
+            border-radius: 999px;
+            background: #141418;
+            border: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6px 0 12px;
+            font-size: 10.5px;
+            color: var(--t3);
+        }
+
+        .c1-send { width: 28px; height: 28px; border-radius: 50%; background: var(--lime); color: var(--lime-ink); display: grid; place-items: center; }
+
+        .c2-live { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--lime); margin-right: 4px; }
+
+        .c2-now {
+            margin-top: 12px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            background: #101013;
+            border: 1px solid var(--line);
+        }
+
+        .c2-now .cap { font-size: 9.5px; color: var(--t3); font-variant-numeric: tabular-nums; }
+        .c2-now .mood { margin-top: 4px; font-size: 16px; font-weight: 700; }
+        .c2-now .meta { margin-top: 3px; font-size: 10px; color: var(--t3); }
+        .c2-energy { display: flex; align-items: flex-end; gap: 3px; height: 16px; margin-top: 9px; }
+        .c2-energy i { width: 3px; height: 5px; border-radius: 1px; background: rgba(215, 255, 95, 0.3); }
+        .c2-energy i:nth-child(2) { height: 9px; background: rgba(215, 255, 95, 0.55); }
+        .c2-energy i:nth-child(3) { height: 13px; background: rgba(215, 255, 95, 0.8); }
+        .c2-energy i:nth-child(4) { height: 16px; background: var(--lime); }
+        .c2-energy i:nth-child(5) { height: 11px; background: rgba(215, 255, 95, 0.6); }
+        .c2-energy i:nth-child(6) { height: 6px; background: rgba(215, 255, 95, 0.3); }
+
+        .c2-set {
+            margin-top: 12px;
+            border-radius: 12px;
+            background: #101013;
+            border: 1px solid var(--line);
+            overflow: hidden;
+        }
+
+        .c2-set .hd { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 12px 6px; }
+        .c2-set .hd b { font-size: 12px; }
+        .c2-set .hd span { font-size: 9.5px; color: var(--t3); }
+        .c2-set .trk { padding: 0 12px; height: 40px; }
+        .c2-set .foot { padding: 9px 12px 11px; }
+
+        .c2-actions { display: flex; gap: 6px; margin-top: 10px; }
+        .c2-actions span { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: #101013; font-size: 9.5px; color: var(--t2); }
+
+        .c2-input {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 12px;
+            height: 38px;
+            border-radius: 10px;
+            background: #101013;
+            border: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 6px 0 10px;
+            font-size: 10px;
+            color: var(--t3);
+        }
+
+        .c2-input .prompt { color: var(--lime); font-weight: 700; }
+        .c2-input .send { margin-left: auto; width: 28px; height: 28px; border-radius: 7px; background: var(--lime); color: var(--lime-ink); display: grid; place-items: center; }
+
+        .c3-note {
+            position: relative;
+            margin-top: 14px;
+            width: 86%;
+            padding: 11px 13px 10px;
+            border-radius: 4px;
+            background: var(--paper);
+            color: var(--paper-ink);
+            border: 1px solid rgba(0, 0, 0, 0.16);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .c3-note.user { margin-left: auto; transform: rotate(0.6deg); }
+        .c3-note.ai { transform: rotate(-0.5deg); border-left: 3px solid var(--ai); }
+        .c3-note .who { font-size: 9px; color: rgba(26, 24, 19, 0.5); letter-spacing: 0.06em; }
+        .c3-note p { margin-top: 4px; font-size: 10.5px; line-height: 1.7; }
+        .c3-note .songs { margin-top: 7px; border-top: 1px solid rgba(26, 24, 19, 0.16); padding-top: 6px; }
+        .c3-note .songs div { display: flex; justify-content: space-between; font-size: 10px; line-height: 1.9; color: rgba(26, 24, 19, 0.82); }
+        .c3-note .songs span { color: rgba(26, 24, 19, 0.5); }
+        .c3-note .sign { margin-top: 5px; text-align: right; font-size: 9px; color: rgba(26, 24, 19, 0.45); }
+
+        .c3-input {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 12px;
+            height: 38px;
+            border-radius: 4px;
+            background: var(--paper);
+            color: rgba(26, 24, 19, 0.55);
+            border: 1px solid rgba(0, 0, 0, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+            font-size: 10.5px;
+            border-left: 3px solid var(--ai);
+        }
+
+        /* ---------------- search ---------------- */
+        .sbar {
+            height: 34px;
+            border-radius: 10px;
+            background: #141418;
+            border: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 0 10px;
+            font-size: 10.5px;
+            color: var(--t3);
+        }
+
+        .mag { width: 9px; height: 9px; border: 1.5px solid currentColor; border-radius: 50%; position: relative; flex: 0 0 9px; }
+        .mag::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 5px; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+
+        .sbar .cancel { margin-left: auto; color: var(--text2); }
+
+        .schips { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+        .schips span { padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); background: #101013; font-size: 9.5px; color: var(--t2); }
+
+        .sfilters { display: flex; gap: 6px; margin-top: 10px; }
+        .sfilters span { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: #101013; font-size: 9.5px; color: var(--t3); }
+        .sfilters span.on { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); font-weight: 650; }
+
+        .sghead { display: flex; align-items: baseline; justify-content: space-between; margin: 13px 0 4px; }
+        .sghead b { font-size: 11px; font-weight: 650; }
+        .sghead span { font-size: 9.5px; color: var(--t3); }
+
+        .srow { display: flex; align-items: center; gap: 8px; height: 40px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .srow img { width: 28px; height: 28px; border-radius: 5px; object-fit: cover; }
+        .srow .tm { flex: 1; min-width: 0; }
+        .srow b { display: block; font-size: 11px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .srow span { display: block; margin-top: 1px; font-size: 9.5px; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .srow em { font-style: normal; font-size: 9.5px; color: var(--t3); }
+
+        .smeta { margin-top: 8px; font-size: 9.5px; color: var(--t3); }
+
+        .wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+        .wall .it { min-width: 0; }
+        .wall img { width: 100%; aspect-ratio: 1; border-radius: 7px; object-fit: cover; }
+        .wall b { display: block; margin-top: 4px; font-size: 9.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wall span { display: block; margin-top: 1px; font-size: 9px; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+
+    <section class="sec" id="chat">
+        <div class="sec-head">
+            <h2>AI 聊天</h2>
+            <p>用说话的方式点歌、换风格、问为什么</p>
+            <span class="count">V1 对话流 / V2 DJ 控制台 / V3 纸条内页</span>
+        </div>
+        <p class="func"><b>保留功能</b><span>多轮记忆 · 本地 / 云端切换 · 快捷词 · 歌卡 · 重试 · 清空 · 会话持久化</span></p>
+        <div class="versions">
+
+            <article class="vcard" data-page="chat" data-ver="1" data-name="对话流">
+                <div class="vhead"><b>V1 · 对话流</b><span>最熟悉的聊天界面，歌卡穿插在回复里</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="ctop"><b>AI 聊天</b><span>本地 AI · 设置 · 清空</span></div>
+                        <div class="c1-msg c1-user">今晚想听点慢的，别太吵。</div>
+                        <div class="c1-msg c1-ai">给你一组深夜 R&amp;B，从 SZA 的《Snooze》开始，接 Brent Faiyaz，最后落在 Daniel Caesar 的旧钢琴上。</div>
+                        <div class="c1-song">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="tm"><b>Snooze</b><span>SZA · SOS</span></div>
+                            <div class="go"><i class="playicon"></i></div>
+                        </div>
+                        <div class="c1-msg c1-ai">这三首更适合你今晚的状态，先听第一首？</div>
+                        <div class="c1-song">
+                            <img src="assets/covers/cover3.jpg" alt="" />
+                            <div class="tm"><b>Wasting Time</b><span>Brent Faiyaz · Wasteland</span></div>
+                            <div class="go"><i class="playicon"></i></div>
+                        </div>
+                        <div class="c1-msg c1-ai">如果这首太满，就换 Daniel Caesar 的《Get You》，钢琴更少。</div>
+                        <div style="font-size:9px;color:var(--t3);margin-top:4px">重试</div>
+                        <div class="c1-chips"><span>更慢一点</span><span>换一批</span><span>只要女声</span></div>
+                        <div class="c1-input"><span>说点什么，或让我放一首…</span><span class="c1-send"><i class="playicon"></i></span></div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="chat" data-ver="2" data-name="DJ 控制台">
+                <div class="vhead"><b>V2 · DJ 控制台</b><span>聊天不是回话，是直接给你排一组歌</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="ctop"><b><span class="c2-live"></span>AI DJ</b><span>本地 AI · 设置 · 清空</span></div>
+                        <div class="c1-msg c1-user" style="max-width:72%;font-size:10px">今晚想听点慢的，别太吵。</div>
+                        <div class="c1-msg c1-ai" style="max-width:82%;font-size:10px">好，先按你此刻的状态排一组。</div>
+                        <div class="c2-now">
+                            <div class="cap">此刻 · 23:41 · 周三</div>
+                            <div class="mood">慢速 R&amp;B · 低能量</div>
+                            <div class="meta">根据最近 7 天：SZA / Brent Faiyaz / Frank Ocean</div>
+                            <div class="c2-energy"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        </div>
+                        <div class="c2-set">
+                            <div class="hd"><b>今晚这一组</b><span>3 首 · 11 分钟</span></div>
+                            <div class="trk"><span class="idx">01</span><div class="tm"><div class="tt">Snooze</div><div class="ta">SZA</div></div><span class="du">2:19</span></div>
+                            <div class="trk"><span class="idx">02</span><div class="tm"><div class="tt">Wasting Time</div><div class="ta">Brent Faiyaz</div></div><span class="du">4:04</span></div>
+                            <div class="trk"><span class="idx">03</span><div class="tm"><div class="tt">Get You</div><div class="ta">Daniel Caesar</div></div><span class="du">4:20</span></div>
+                            <div class="foot"><button class="limebtn" style="width:100%"><i class="playicon"></i>播放整组</button></div>
+                        </div>
+                        <div class="c2-actions"><span>更慢一点</span><span>更有节奏</span><span>换一批</span></div>
+                        <div class="c1-msg c1-ai" style="max-width:88%;font-size:10px">这组会从两首慢歌开始，第三首拉低音量。想换风格直接说。</div>
+                        <div class="c2-input"><span class="prompt">›</span><span>告诉 DJ 你想怎么听…</span><span class="send"><i class="playicon"></i></span></div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="chat" data-ver="3" data-name="纸条内页">
+                <div class="vhead"><b>V3 · 纸条内页</b><span>对话变成夹在磁带盒里的手写纸条</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="ctop"><b>内页</b><span>本地 AI · 设置 · 清空</span></div>
+                        <div class="c3-note user">
+                            <div class="who">你</div>
+                            <p>今晚想听点慢的，别太吵。</p>
+                        </div>
+                        <div class="c3-note ai">
+                            <div class="who">AL 的回信</div>
+                            <p>那就别急着说话，让 SZA 先把房间的灯关掉。给你挑了三首，按顺序听。</p>
+                            <div class="songs">
+                                <div><b>Snooze</b><span>SZA · 2:19</span></div>
+                                <div><b>Wasting Time</b><span>Brent Faiyaz · 4:04</span></div>
+                                <div><b>Get You</b><span>Daniel Caesar · 4:20</span></div>
+                            </div>
+                            <div class="sign">— AL</div>
+                        </div>
+                        <div style="font-size:9px;color:var(--t3);margin-top:5px">重试 · 清空</div>
+                        <div class="c1-chips"><span>更慢一点</span><span>换一批</span><span>只要女声</span></div>
+                        <div class="c3-input"><span>写点什么…</span><span style="color:var(--paper-ink);font-weight:700">→</span></div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- ================= SEARCH ================= -->
+    <section class="sec" id="search">
+        <div class="sec-head">
+            <h2>搜索</h2>
+            <p>从「找一个东西」到「逛逛看」</p>
+            <span class="count">V1 标准搜索 / V2 检索台 / V3 封面墙</span>
+        </div>
+        <p class="func"><b>保留功能</b><span>跨插件搜索 · 类型筛选 · 最近搜索 · 歌单导入 · 取消 / 清空</span></p>
+        <div class="versions">
+
+            <article class="vcard" data-page="search" data-ver="1" data-name="标准搜索">
+                <div class="vhead"><b>V1 · 标准搜索</b><span>输入即结果，最近搜索和插件来源都在</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="sbar"><span class="mag"></span><span>搜索歌曲、歌手、歌单</span><span class="cancel">取消</span></div>
+                        <div class="sfilters" style="margin-top:10px"><span class="on">歌曲</span><span>歌单</span><span>歌手</span></div>
+                        <div class="secrow" style="margin-top:12px"><b>最近搜索</b><span>清空</span></div>
+                        <div class="schips"><span>SZA</span><span>深夜 R&amp;B</span><span>Brent Faiyaz</span><span>通勤</span></div>
+                        <div class="secrow"><b>结果</b><span>128 条</span></div>
+                        <div class="srow"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>Snooze</b><span>SZA · SOS</span></div><em>网易云</em></div>
+                        <div class="srow"><img src="assets/covers/cover3.jpg" alt="" /><div class="tm"><b>Wasting Time</b><span>Brent Faiyaz · Wasteland</span></div><em>网易云</em></div>
+                        <div class="srow"><img src="assets/covers/cover5.jpg" alt="" /><div class="tm"><b>Get You</b><span>Daniel Caesar · Freudian</span></div><em>网易云</em></div>
+                        <div class="srow"><img src="assets/covers/cover6.jpg" alt="" /><div class="tm"><b>Pink + White</b><span>Frank Ocean · Blonde</span></div><em>网易云</em></div>
+                        <div class="sghead"><b>歌单</b><span>4</span></div>
+                        <div class="srow"><img src="assets/covers/cover7.jpg" alt="" /><div class="tm"><b>深夜 R&amp;B 慢速</b><span>网易云 · 64 首</span></div><em>导入</em></div>
+                        <div class="sghead"><b>歌手</b><span>2</span></div>
+                        <div class="srow"><img src="assets/covers/cover4.jpg" alt="" /><div class="tm"><b>SZA</b><span>歌手 · 128 首</span></div><em>查看</em></div>
+                        <div class="sghead"><b>专辑</b><span>3</span></div>
+                        <div class="srow"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>SOS</b><span>SZA · 23 首</span></div><em>查看</em></div>
+                        <div class="linkrow"><b>查看全部结果</b><span>128 条 →</span></div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="search" data-ver="2" data-name="检索台">
+                <div class="vhead"><b>V2 · 检索台</b><span>按类型分组、按插件聚合，像一个检索工具</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="sbar"><span class="mag"></span><span>sza</span><span style="margin-left:auto;color:var(--t3)">×</span></div>
+                        <div class="smeta" style="margin-top:8px">最近：SZA · 深夜 R&amp;B · 通勤</div>
+                        <div class="sfilters" style="margin-top:8px"><span class="on">歌曲</span><span>歌手</span><span>歌单</span><span>专辑</span></div>
+                        <div class="smeta">在 3 个音源插件中搜索 · 0.8 秒</div>
+                        <div class="sghead"><b>歌曲</b><span>12</span></div>
+                        <div class="srow"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>Snooze</b><span>SZA · SOS · 网易云</span></div><em>2:19</em></div>
+                        <div class="srow"><img src="assets/covers/cover4.jpg" alt="" /><div class="tm"><b>Kill Bill</b><span>SZA · SOS · 网易云</span></div><em>2:33</em></div>
+                        <div class="srow"><img src="assets/covers/cover8.jpg" alt="" /><div class="tm"><b>Snooze (Live)</b><span>SZA · 现场版 · 网易云</span></div><em>3:12</em></div>
+                        <div class="sghead"><b>歌单</b><span>4</span></div>
+                        <div class="srow"><img src="assets/covers/cover7.jpg" alt="" /><div class="tm"><b>深夜 R&amp;B 慢速</b><span>网易云 · 64 首</span></div><em>导入</em></div>
+                        <div class="srow"><img src="assets/covers/cover5.jpg" alt="" /><div class="tm"><b>SZA 全收录</b><span>网易云 · 120 首</span></div><em>导入</em></div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="search" data-ver="3" data-name="封面墙">
+                <div class="vhead"><b>V3 · 封面墙</b><span>不给列表，直接给你一面可以听的封面墙</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="sbar"><span class="mag"></span><span>sza</span><span style="margin-left:auto;color:var(--t3)">×</span></div>
+                        <div class="sfilters" style="margin-top:10px"><span class="on">封面</span><span>歌曲</span><span>歌单</span></div>
+                        <div class="smeta">找到 128 张封面 · 按相关度</div>
+                        <div class="wall">
+                            <div class="it"><img src="assets/covers/cover1.jpg" alt="" /><b>Snooze</b><span>SZA</span></div>
+                            <div class="it"><img src="assets/covers/cover4.jpg" alt="" /><b>Kill Bill</b><span>SZA</span></div>
+                            <div class="it"><img src="assets/covers/cover8.jpg" alt="" /><b>Live</b><span>SZA</span></div>
+                            <div class="it"><img src="assets/covers/cover7.jpg" alt="" /><b>慢速 R&amp;B</b><span>歌单</span></div>
+                            <div class="it"><img src="assets/covers/cover5.jpg" alt="" /><b>Get You</b><span>Daniel Caesar</span></div>
+                            <div class="it"><img src="assets/covers/cover6.jpg" alt="" /><b>Blonde</b><span>Frank Ocean</span></div>
+                            <div class="it"><img src="assets/covers/cover2.jpg" alt="" /><b>God's Plan</b><span>Drake</span></div>
+                            <div class="it"><img src="assets/covers/cover3.jpg" alt="" /><b>Wasteland</b><span>Brent Faiyaz</span></div>
+                            <div class="it"><img src="assets/covers/cover1.jpg" alt="" /><b>SOS</b><span>SZA · 专辑</span></div>
+                            <div class="it"><img src="assets/covers/cover4.jpg" alt="" /><b>Kill Bill</b><span>SZA</span></div>
+                            <div class="it"><img src="assets/covers/cover6.jpg" alt="" /><b>Blonde</b><span>Frank Ocean</span></div>
+                            <div class="it"><img src="assets/covers/cover3.jpg" alt="" /><b>Wasteland</b><span>Brent Faiyaz</span></div>
+                        </div>
+                        <div class="linkrow"><b>歌单结果 4 · 导入全部</b><span>查看更多 →</span></div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- ================= SHEET ================= -->
+    <style>
+        .sh-top { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
+        .sh-top b { font-size: 13px; font-weight: 650; }
+        .sh-top span { font-size: 10.5px; color: var(--t3); }
+
+        .sh1-head { display: flex; gap: 10px; margin-top: 10px; }
+        .sh1-cover { width: 86px; height: 86px; border-radius: 10px; object-fit: cover; flex: 0 0 86px; }
+        .sh1-info { flex: 1; min-width: 0; }
+        .sh1-title { margin-top: 2px; font-size: 19px; font-weight: 750; letter-spacing: -0.01em; }
+        .sh1-meta { margin-top: 4px; font-size: 10px; color: var(--t3); line-height: 1.6; }
+        .sh1-acts { display: flex; gap: 6px; margin-top: 8px; }
+        .sh1-acts .limebtn { height: 28px; font-size: 10.5px; padding: 0 10px; }
+        .sh1-acts .ghostbtn { height: 28px; font-size: 10.5px; padding: 0 10px; }
+
+        .sh2-quote {
+            margin-top: 12px;
+            padding-left: 10px;
+            border-left: 2px solid var(--lime);
+            font-size: 10.5px;
+            line-height: 1.7;
+            color: var(--t2);
+        }
+
+        .sh3-case {
+            margin-top: 10px;
+            background: #1E1E23;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 10px;
+            padding: 8px;
+        }
+
+        .sh3-label {
+            position: relative;
+            height: 58px;
+            border-radius: 4px;
+            background: var(--paper);
+            color: var(--paper-ink);
+            border-left: 3px solid var(--lime);
+            padding: 7px 9px;
+        }
+
+        .sh3-label .top { display: flex; justify-content: space-between; font-size: 8.5px; color: rgba(26, 24, 19, 0.6); font-weight: 600; }
+        .sh3-label .ttl { margin-top: 3px; font-size: 17px; font-weight: 750; }
+        .sh3-label .art { margin-top: 1px; font-size: 9px; color: rgba(26, 24, 19, 0.7); }
+        .sh3-label .bot { position: absolute; left: 9px; right: 9px; bottom: 4px; display: flex; gap: 5px; align-items: center; font-size: 8.5px; color: rgba(26, 24, 19, 0.55); }
+
+        .sh3-win { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px 0; }
+        .sh3-win .reel { width: 26px; height: 26px; border-width: 2.5px; }
+        .sh3-win .reel::before, .sh3-win .reel::after { width: 13px; }
+        .sh3-win span { font-size: 8.5px; color: var(--t3); }
+
+        .twocol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; margin-top: 4px; }
+
+        .tw-trk {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            height: 31px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 10px;
+        }
+
+        .tw-trk .n { width: 14px; flex: 0 0 14px; font-size: 9px; color: var(--t3); font-variant-numeric: tabular-nums; }
+        .tw-trk b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .sh3-play { margin-top: 12px; width: 100%; }
+    </style>
+
+    <section class="sec" id="sheet">
+        <div class="sec-head">
+            <h2>歌单详情</h2>
+            <p>打开一份歌单时，先看到什么</p>
+            <span class="count">V1 列表 / V2 唱片内页 / V3 磁带盒</span>
+        </div>
+        <p class="func"><b>保留功能</b><span>播放全部 · 收藏 · 更多 · 批量 / 多选 · 曲目播放与操作</span></p>
+        <div class="versions">
+
+            <article class="vcard" data-page="sheet" data-ver="1" data-name="列表">
+                <div class="vhead"><b>V1 · 列表</b><span>最直接：封面、标题、播放全部、曲目</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="sh-top"><b>‹ 歌单</b><span>•••</span></div>
+                        <div class="sh1-head">
+                            <img class="sh1-cover" src="assets/covers/cover1.jpg" alt="" />
+                            <div class="sh1-info">
+                                <div class="sh1-title">深夜漫游</div>
+                                <div class="sh1-meta">30 首 · AI 生成<br />2026.11.03 · 1 小时 52 分</div>
+                                <div class="sh1-acts"><button class="limebtn"><i class="playicon"></i>播放全部</button><button class="ghostbtn">收藏</button></div>
+                            </div>
+                        </div>
+                        <div class="secrow"><b>曲目</b><span>30 首 · 多选</span></div>
+                        <div class="trk"><span class="idx">01</span><div class="tm"><div class="tt">Snooze</div><div class="ta">SZA</div></div><span class="du">2:19</span></div>
+                        <div class="trk"><span class="idx">02</span><div class="tm"><div class="tt">Wasting Time</div><div class="ta">Brent Faiyaz</div></div><span class="du">4:04</span></div>
+                        <div class="trk"><span class="idx">03</span><div class="tm"><div class="tt">Get You</div><div class="ta">Daniel Caesar</div></div><span class="du">4:20</span></div>
+                        <div class="trk"><span class="idx">04</span><div class="tm"><div class="tt">Pink + White</div><div class="ta">Frank Ocean</div></div><span class="du">3:04</span></div>
+                        <div class="trk"><span class="idx">05</span><div class="tm"><div class="tt">God's Plan</div><div class="ta">Drake</div></div><span class="du">3:18</span></div>
+                        <div class="trk"><span class="idx">06</span><div class="tm"><div class="tt">Kill Bill</div><div class="ta">SZA</div></div><span class="du">2:33</span></div>
+                        <div class="linkrow"><b>播放全部</b><span>查看全部 30 首 →</span></div>
+                        <div class="mp">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="info"><b>Snooze</b><span>深夜漫游 · 01 / 30</span></div>
+                            <div class="pp"><i class="playicon"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="sheet" data-ver="2" data-name="唱片内页">
+                <div class="vhead"><b>V2 · 唱片内页</b><span>歌单像一张唱片的内页：标题、编辑的话、目录</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="mast"><span><b>ALMUSIC · SHEET</b></span><span>11.03</span></div>
+                        <div class="rule"></div>
+                        <div class="ed-title serif">深夜漫游</div>
+                        <div class="ed-meta">30 首 · 2026.11.03 · 本机生成</div>
+                        <div class="linkrow"><b>播放全部</b><span>收藏 · 更多 →</span></div>
+                        <div class="sh2-quote">今晚的风从 SZA 开始，绕过 Brent Faiyaz 的凌晨三点，最后停在 Daniel Caesar 的旧钢琴上。</div>
+                        <div class="secrow"><b>曲目</b><span>30 首 · 多选</span></div>
+                        <div class="edlist">
+                            <div class="edtr"><span class="n">01</span><div class="tm"><b>Snooze</b><small>SZA</small></div><em>2:19</em></div>
+                            <div class="edtr"><span class="n">02</span><div class="tm"><b>Wasting Time</b><small>Brent Faiyaz</small></div><em>4:04</em></div>
+                            <div class="edtr"><span class="n">03</span><div class="tm"><b>Get You</b><small>Daniel Caesar</small></div><em>4:20</em></div>
+                            <div class="edtr"><span class="n">04</span><div class="tm"><b>Pink + White</b><small>Frank Ocean</small></div><em>3:04</em></div>
+                            <div class="edtr"><span class="n">05</span><div class="tm"><b>God's Plan</b><small>Drake</small></div><em>3:18</em></div>
+                            <div class="edtr"><span class="n">06</span><div class="tm"><b>Kill Bill</b><small>SZA</small></div><em>2:33</em></div>
+                        </div>
+                        <div class="linkrow"><b>播放全部</b><span>查看全部 30 首 →</span></div>
+                        <div class="mp">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="info"><b>Snooze</b><span>唱片内页 · 01 / 30</span></div>
+                            <div class="pp"><i class="playicon"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+            <article class="vcard" data-page="sheet" data-ver="3" data-name="磁带盒">
+                <div class="vhead"><b>V3 · 磁带盒</b><span>歌单是一盘带子，A/B 面按序号排开</span></div>
+                <div class="ph">
+                    <div class="sb"><span>9:41</span><span class="dots">•••</span></div>
+                    <div class="bd">
+                        <div class="sh-top"><b>‹ 磁带盒</b><span>No.023</span></div>
+                        <div class="sh3-case">
+                            <div class="sh3-label">
+                                <div class="top"><span>ALmusic Daily</span><span>No.023</span></div>
+                                <div class="ttl">深夜漫游</div>
+                                <div class="art">SZA · Brent Faiyaz · Daniel Caesar</div>
+                                <div class="bot"><span class="stamp">A</span><span>30 首</span><span style="flex:1"></span><span>11.03</span></div>
+                            </div>
+                            <div class="sh3-win"><div class="reel"></div><span>REC 22:41</span><div class="reel"></div></div>
+                        </div>
+                        <div class="linkrow"><b>播放全部</b><span>收藏 · 更多 →</span></div>
+                        <div class="dtabs"><span class="dtab on">A 面 · 01-15</span><span class="dtab">B 面 · 16-30</span><span class="dtab">多选</span></div>
+                        <div class="twocol">
+                            <div class="tw-trk"><span class="n">01</span><b>Snooze</b></div>
+                            <div class="tw-trk"><span class="n">02</span><b>Wasting Time</b></div>
+                            <div class="tw-trk"><span class="n">03</span><b>Get You</b></div>
+                            <div class="tw-trk"><span class="n">04</span><b>Pink + White</b></div>
+                            <div class="tw-trk"><span class="n">05</span><b>God's Plan</b></div>
+                            <div class="tw-trk"><span class="n">06</span><b>Kill Bill</b></div>
+                            <div class="tw-trk"><span class="n">07</span><b>Runaway</b></div>
+                            <div class="tw-trk"><span class="n">08</span><b>Doja</b></div>
+                        </div>
+                        <button class="limebtn sh3-play"><i class="playicon"></i>播放 A 面</button>
+                        <div class="paper" style="margin-top:10px;padding:8px 10px;font-size:10px;line-height:1.6">
+                            <b style="font-size:10.5px">B 面 · 无限听</b><br />
+                            <span style="color:rgba(26,24,19,.55)">A 面听完，AI 接着往下刻</span>
+                        </div>
+                        <div class="linkrow"><b>重新生成这盘</b><span>导出 →</span></div>
+                    </div>
+                </div>
+                <button class="pick">选这个版本</button>
+            </article>
+
+        </div>
+    </section>
+
+    <p class="func" style="margin-top:46px"><b>说明</b><span>抽屉、设置、下载、插件、本地模型等次级页面不单独出稿；落地时继承所选组合的 token 与组件样式，功能保持现状。</span></p>
+
+</main>
+
+<div class="combo" id="combo">
+    <div class="slot empty" data-slot="home">首页<b>—</b></div>
+    <div class="slot empty" data-slot="daily">AI 日推<b>—</b></div>
+    <div class="slot empty" data-slot="player">播放器<b>—</b></div>
+    <div class="slot empty" data-slot="chat">AI 聊天<b>—</b></div>
+    <div class="slot empty" data-slot="search">搜索<b>—</b></div>
+    <div class="slot empty" data-slot="sheet">歌单详情<b>—</b></div>
+    <button class="clear" id="clear">清空</button>
+</div>
+
+<script>
+    (function () {
+        const picks = {};
+        const cards = Array.from(document.querySelectorAll('.vcard'));
+
+        function render() {
+            document.querySelectorAll('.slot').forEach(slot => {
+                const key = slot.dataset.slot;
+                const pick = picks[key];
+                slot.classList.toggle('empty', !pick);
+                slot.querySelector('b').textContent = pick ? pick : '—';
+            });
+        }
+
+        cards.forEach(card => {
+            card.querySelector('.pick').addEventListener('click', () => {
+                const page = card.dataset.page;
+                document.querySelectorAll('.vcard[data-page="' + page + '"]').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                picks[page] = card.dataset.name;
+                render();
+            });
+        });
+
+        const presets = {
+            editorial: { home: '3', daily: '2', player: '3', chat: '3', search: '2', sheet: '2' },
+            night: { home: '2', daily: '1', player: '1', chat: '1', search: '1', sheet: '1' },
+            tape: { home: '1', daily: '1', player: '2', chat: '2', search: '3', sheet: '3' }
+        };
+
+        document.querySelectorAll('.preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const map = presets[btn.dataset.preset];
+                cards.forEach(c => c.classList.remove('selected'));
+                Object.keys(picks).forEach(k => delete picks[k]);
+                Object.keys(map).forEach(page => {
+                    const card = document.querySelector('.vcard[data-page="' + page + '"][data-ver="' + map[page] + '"]');
+                    if (card) {
+                        card.classList.add('selected');
+                        picks[page] = card.dataset.name;
+                    }
+                });
+                document.querySelectorAll('.preset').forEach(b => b.classList.toggle('on', b === btn));
+                render();
+            });
+        });
+
+        document.getElementById('clear').addEventListener('click', () => {
+            cards.forEach(c => c.classList.remove('selected'));
+            Object.keys(picks).forEach(k => delete picks[k]);
+            document.querySelectorAll('.preset').forEach(b => b.classList.remove('on'));
+            render();
+        });
+
+        render();
+    })();
+</script>
+</body>
+</html>

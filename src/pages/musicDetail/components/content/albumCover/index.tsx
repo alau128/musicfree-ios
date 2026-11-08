@@ -11,6 +11,11 @@ import globalStyle from "@/constants/globalStyle";
 import Icon from "@/components/base/icon";
 import ThemeText from "@/components/base/themeText";
 import { showPanel } from "@/components/panels/usePanel";
+import {
+    SCENE_COLORS,
+    SCENE_PRESS_OPACITY,
+    SCENE_TYPE,
+} from "@/pages/home/components/sceneHome/palette";
 
 interface IProps {
     onTurnPageClick?: () => void;
@@ -58,10 +63,17 @@ export default function AlbumCover(props: IProps) {
                     accessibilityRole="button"
                     accessibilityLabel="查看歌词"
                     onPress={onTurnPageClick}
-                    style={styles.lyricBadge}>
-                    <Icon name="lyric" size={htmlPx(11)} color="#ffffff" />
+                    style={({ pressed }) => [
+                        styles.lyricBadge,
+                        pressed ? styles.pressed : null,
+                    ]}>
+                    <Icon
+                        name="lyric"
+                        size={htmlPx(SCENE_TYPE.caption)}
+                        color={SCENE_COLORS.text}
+                    />
                     <ThemeText
-                        color="#ffffff"
+                        color={SCENE_COLORS.text}
                         style={styles.lyricText}>
                         看歌词
                     </ThemeText>
@@ -76,12 +88,7 @@ const styles = StyleSheet.create({
         borderRadius: htmlPx(30),
         overflow: "hidden",
         borderWidth: StyleSheet.hairlineWidth,
-        borderColor: "rgba(255,255,255,0.16)",
-        elevation: 18,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 18 },
-        shadowOpacity: 0.45,
-        shadowRadius: 36,
+        borderColor: SCENE_COLORS.lineStrong,
     },
     cover: {
         width: "100%",
@@ -94,15 +101,18 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: htmlPx(4),
-        paddingHorizontal: htmlPx(8),
-        paddingVertical: htmlPx(5),
-        borderRadius: htmlPx(9),
-        backgroundColor: "rgba(7,7,8,0.55)",
+        paddingHorizontal: htmlPx(9),
+        paddingVertical: htmlPx(6),
+        borderRadius: htmlPx(10),
+        backgroundColor: SCENE_COLORS.raised2,
         borderWidth: StyleSheet.hairlineWidth,
-        borderColor: "rgba(255,255,255,0.18)",
+        borderColor: SCENE_COLORS.lineStrong,
     },
     lyricText: {
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
 });

@@ -18,6 +18,7 @@ import LyricOperations from "./lyricOperations";
 import { IParsedLrcItem } from "@/utils/lrcParser";
 import { IconButtonWithGesture } from "@/components/base/iconButton.tsx";
 import { getMediaExtraProperty } from "@/utils/mediaExtra";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 import lyricManager, { useCurrentLyricItem, useLyricState } from "@/core/lyricManager";
 import { useI18N } from "@/core/i18n";
 
@@ -229,7 +230,7 @@ export default function Lyric(props: IProps) {
             <GestureDetector gesture={tapGesture}>
                 <View style={globalStyle.fwflex1}>
                     {loading ? (
-                        <Loading color="white" />
+                        <Loading color={SCENE_COLORS.text} />
                     ) : lyrics?.length ? (
                         <FlatList
                             ref={_ => {
@@ -383,7 +384,7 @@ const styles = StyleSheet.create({
         paddingTop: "70%",
     },
     white: {
-        color: "white",
+        color: SCENE_COLORS.text,
     },
     lyricMeta: {
         position: "absolute",
@@ -396,12 +397,12 @@ const styles = StyleSheet.create({
         bottom: rpx(48),
     },
     lyricMetaText: {
-        color: "white",
+        color: SCENE_COLORS.text,
         opacity: 0.8,
         maxWidth: "80%",
     },
     linkText: {
-        color: "#66ccff",
+        color: SCENE_COLORS.text2,
         textDecorationLine: "underline",
     },
     draggingTime: {
@@ -417,20 +418,19 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
     },
     draggingTimeText: {
-        color: "#dddddd",
+        color: SCENE_COLORS.text2,
         fontSize: fontSizeConst.description,
         width: rpx(90),
     },
     singleLine: {
         width: "67%",
         height: 1,
-        backgroundColor: "#cccccc",
-        opacity: 0.4,
+        backgroundColor: SCENE_COLORS.lineStrong,
     },
     playIcon: {
         width: rpx(100),
         textAlign: "right",
-        color: "white",
+        color: SCENE_COLORS.text,
     },
     searchLyric: {
         width: rpx(180),
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
         paddingVertical: rpx(10),
         textAlign: "center",
         alignSelf: "center",
-        color: "#66eeff",
+        color: SCENE_COLORS.lime,
         textDecorationLine: "underline",
     },
 });

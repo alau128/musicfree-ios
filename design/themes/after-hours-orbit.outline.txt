@@ -1,0 +1,453 @@
+
+==================== SCREEN v2-screen orbit-screen ====================
+<div> .v2-screen.orbit-screen 
+  <header> .orbit-top 
+      <span>  | AFTER HOURS · 02
+      <b>  | 晚上好，AL
+    <div> .orbit-top-actions 
+        <svg> .icon 
+        <svg> .icon 
+  <div> .orbit-stage 
+    <div> .orbit-ring.r1 
+    <div> .orbit-ring.r2 
+    <div> .orbit-ring.r3 
+    <button> .orbit-node.n-ai 
+      <svg> .icon 
+      <b>  | AI 日推
+      <span>  | 30 首
+    <button> .orbit-node.n-playlist 
+      <svg> .icon 
+      <b>  | 我的歌单
+      <span>  | 4 个
+    <button> .orbit-node.n-library 
+      <svg> .icon 
+      <b>  | 音乐库
+      <span>  | 128 首
+    <button> .orbit-node.n-search 
+      <svg> .icon 
+      <b>  | 搜索
+      <span>  | 找唱片
+    <button> .orbit-node.n-chat 
+      <svg> .icon 
+      <b>  | AI 聊天
+      <span>  | 本地
+    <button> .orbit-node.n-settings 
+      <svg> .icon 
+      <b>  | 设置
+      <span>  | 系统
+    <button> .orbit-center 
+      <span> .orbit-cover 
+      <span> .orbit-play 
+        <svg> .icon.fill 
+  <div> .orbit-meta 
+    <span>  | NOW PLAYING · SPATIAL
+    <b>  | Starboy
+    <i>  | Sonny Alven / The Weeknd
+  <div> .orbit-progress 
+  <div> .orbit-queue 
+    <div> .orbit-queue-head 
+      <span>  | UP NEXT
+      <button>  | 队列 11
+        <svg> .icon 
+    <div> .orbit-queue-covers 
+      <button> .orbit-queue-more | +8
+  <div> .orbit-recent 
+    <span>  | RECENTLY PLAYED
+  <div> .orbit-signals 
+    <span>  | ORBIT SIGNALS
+        <b>  | 飙升榜
+        <i>  | 652 万
+        <b>  | 周五夜航
+        <i>  | 48 首
+        <b>  | 华语雷达
+        <i>  | 60 首
+  <div> .orbit-foot 
+    <span>  | 本地模型 · 已安装
+    <span>  | 0 流量
+    <span>  | 插件 · 网易云
+
+==================== SCREEN v2-screen orbit-ai-screen ====================
+<div> .v2-screen.orbit-ai-screen 
+  <header> .orbit-ai-top 
+    <button> .orbit-back 
+      <svg> .icon 
+      <span>  | AI DAILY · ORBIT
+      <b>  | 今晚的序列
+    <button> .orbit-back 
+      <svg> .icon 
+  <div> .orbit-ai-stage 
+    <div> .orbit-ring.r1 
+    <div> .orbit-ring.r2 
+    <div> .orbit-ai-cover 
+    <span> .orbit-ai-kicker | AI 日推 · 30 首 · 22:00
+    <h1>  | 周末精选
+    <p>  | 流行、R&B 与电子元素，为今晚留一点松弛。
+    <div> .orbit-ai-actions 
+      <button> .orbit-primary | 开始轨道
+        <svg> .icon.fill 
+      <button> .orbit-ghost | 重新生成
+    <div> .orbit-ai-badges 
+      <span>  | 本机 AI
+      <span>  | 0 流量
+      <span>  | A/B 面
+  <div> .orbit-sequence 
+    <div> .sequence-head 
+      <span>  | SEQUENCE · A 面
+      <button>  | 队列 30
+        <svg> .icon 
+    <div> .sequence-row 
+      <em>  | A1
+        <b>  | Starboy
+        <span>  | Sonny Alven / The Weeknd
+      <span>  | 3:52
+    <div> .sequence-row 
+      <em>  | A2
+        <b>  | Snooze
+        <span>  | SZA · SOS
+      <span>  | 3:21
+    <div> .sequence-row 
+      <em>  | A3
+        <b>  | Get You
+        <span>  | Daniel Caesar
+      <span>  | 4:20
+    <div> .sequence-row 
+      <em>  | A4
+        <b>  | Die For You
+        <span>  | The Weeknd
+      <span>  | 4:20
+    <div> .sequence-divider 
+      <span>  | B 面 · 16 首
+    <div> .sequence-row 
+      <em>  | B1
+        <b>  | Pink + White
+        <span>  | Frank Ocean · Blonde
+      <span>  | 3:04
+    <div> .sequence-row 
+      <em>  | B2
+        <b>  | Moon River
+        <span>  | Frank Ocean
+      <span>  | 3:08
+  <article> .orbit-ai-chat 
+    <span>  | AI 聊天 · 本地模型
+      <b>  | 让店员再挑一组
+      <i>  | “今晚想慢一点。”
+    <button>  | 进入
+
+==================== SCREEN v2-screen orbit-search-screen ====================
+<div> .v2-screen.orbit-search-screen 
+  <header> .orbit-search-top 
+    <span>  | SEARCH THE FIELD
+    <button>  | 取消
+  <div> .orbit-search-field 
+    <svg> .icon 
+    <span>  | 搜唱片、艺人、歌单
+    <button>  | 搜索
+  <div> .orbit-search-filters 
+    <button> .on | 全部
+    <button>  | 歌曲
+    <button>  | 歌单
+    <button>  | 艺人
+  <div> .orbit-search-grid 
+    <article> .orbit-result 
+      <div> .orbit-result-cover 
+      <span>  | SONG
+      <b>  | Snooze
+      <i>  | SZA · 3:21
+    <article> .orbit-result 
+      <div> .orbit-result-cover 
+      <span>  | ALBUM
+      <b>  | Blonde
+      <i>  | Frank Ocean
+    <article> .orbit-result 
+      <div> .orbit-result-cover 
+      <span>  | PLAYLIST
+      <b>  | 深夜驾车
+      <i>  | 48 首
+    <article> .orbit-result 
+      <div> .orbit-result-cover 
+      <span>  | ARTIST
+      <b>  | SZA
+      <i>  | 128 首
+  <div> .orbit-search-hint | 点一张进入轨道 · 长按加入队列
+  <div> .orbit-search-recent 
+    <span>  | RECENT FIELD
+      <button>  | SZA
+      <button>  | 深夜
+      <button>  | Blonde
+
+==================== SCREEN v2-screen spatial-player ====================
+<div> .v2-screen.spatial-player 
+  <header> .spatial-top 
+    <button> .ios-round-btn 
+      <svg> .icon 
+      <span>  | SPATIAL AUDIO
+      <b>  | Starboy
+    <button> .ios-round-btn 
+      <svg> .icon 
+  <div> .spatial-stage 
+    <div> .sound-rings 
+    <div> .spatial-progress-ring 
+    <div> .spatial-cover 
+    <span> .spatial-data.left | ATMOS
+    <span> .spatial-data.right | 7.1.4
+  <div> .spatial-meta 
+      <h2>  | Starboy
+      <p>  | Sonny Alven / The Weeknd · Starboy
+    <span> .spatial-badge | SPATIAL AUDIO
+  <div> .spatial-seg 
+    <button> .on | 歌词
+    <button>  | 队列
+    <button>  | 音源
+  <div> .spatial-controls 
+      <svg> .icon 
+      <svg> .icon.fill 
+    <button> .spatial-play 
+      <svg> .icon.fill 
+      <svg> .icon.fill 
+      <svg> .icon 
+  <div> .spatial-quick 
+    <button> .on 
+      <svg> .icon 
+      <span>  | 已收藏
+      <svg> .icon 
+      <span>  | 极高
+      <svg> .icon 
+      <span>  | 已下载
+      <svg> .icon 
+      <span>  | 1.0x
+      <svg> .icon 
+      <span>  | 歌词
+      <svg> .icon 
+      <span>  | 更多
+  <div> .spatial-foot | AL RECORDS · SPATIAL · 7.1.4 · 24-BIT / 96 KHZ
+
+==================== SCREEN v2-screen orbit-lib-screen ====================
+<div> .v2-screen.orbit-lib-screen 
+  <header> .orbit-lib-top 
+    <button> .orbit-back 
+      <svg> .icon 
+      <span>  | ARCHIVE · 128 FILES
+      <b>  | 资料库
+    <button> .orbit-back 
+      <svg> .icon 
+  <div> .orbit-lib-stats 
+    <span>  | 14 ALBUMS
+    <span>  | 4 ORBITS
+    <span>  | 0 TRAFFIC
+    <em>  | LOCAL
+  <div> .orbit-map 
+    <div> .orbit-map-ring.r1 
+    <div> .orbit-map-ring.r2 
+    <div> .orbit-map-core 
+      <span>  | ARCHIVE
+      <b>  | 128
+    <button> .orbit-map-node.m1 
+      <span>  | 深夜驾车
+      <em>  | 48
+    <button> .orbit-map-node.m2 
+      <span>  | Blonde
+      <em>  | 17
+    <button> .orbit-map-node.m3 
+      <span>  | 夏日公路
+      <em>  | 35
+    <button> .orbit-map-node.m4 
+      <span>  | 华语雷达
+      <em>  | 60
+  <div> .orbit-lib-tabs 
+    <button> .on | 最近
+    <button>  | 歌单
+    <button>  | 专辑
+    <button>  | 下载
+  <div> .orbit-lib-sort 
+    <span>  | GRAVITY · 最近引力
+      <svg> .icon 
+  <div> .orbit-lib-list 
+    <article> .orbit-lib-row 
+        <span>  | ORBIT 01
+        <b>  | 深夜驾车
+        <i>  | 48 首 · 3 小时 12 分
+      <button> .orbit-row-play 
+        <svg> .icon.fill 
+    <article> .orbit-lib-row 
+        <span>  | ORBIT 02
+        <b>  | Blonde
+        <i>  | 17 首 · Frank Ocean
+      <button> .orbit-row-play 
+        <svg> .icon.fill 
+    <article> .orbit-lib-row 
+        <span>  | ORBIT 03
+        <b>  | 夏日公路
+        <i>  | 35 首 · 已下载
+      <button> .orbit-row-play 
+        <svg> .icon.fill 
+    <article> .orbit-lib-row 
+        <span>  | ORBIT 04
+        <b>  | Wasteland
+        <i>  | 12 首 · Brent Faiyaz
+      <button> .orbit-row-play 
+        <svg> .icon.fill 
+  <div> .orbit-lib-shelf 
+    <span>  | RECENTLY PLAYED
+  <article> .orbit-lib-ai 
+    <span>  | AI · LOCAL MODEL
+      <b>  | 不知道听什么？
+      <i>  | 让店员根据今晚的引力再挑一组。
+    <button>  | 进入
+  <div> .orbit-lib-status 
+      <span>  | LOCAL MODEL
+      <b>  | 2.4 GB / 8 GB
+    <div> .orbit-lib-bar 
+  <div> .orbit-lib-foot 
+    <span>  | 已同步 · 本机
+    <span>  | 2.4 GB
+    <span>  | 0 流量
+
+==================== SCREEN v2-screen orbit-detail-screen ====================
+<div> .v2-screen.orbit-detail-screen 
+  <header> .orbit-detail-top 
+    <button> .orbit-back 
+      <svg> .icon 
+      <span>  | PLAYLIST · 48 TRACKS
+      <b>  | 深夜驾车
+    <button> .orbit-back 
+      <svg> .icon 
+  <div> .orbit-detail-stage 
+    <div> .orbit-detail-ring.r1 
+    <div> .orbit-detail-ring.r2 
+    <div> .orbit-detail-cover 
+    <span> .orbit-detail-lock | FIELD LOCK · 48
+    <span> .orbit-detail-signal | SIGNAL 96%
+  <div> .orbit-detail-meta 
+    <h1>  | 深夜驾车
+    <p>  | 网易云 · 3 小时 12 分 · 空间音频
+    <div> .orbit-detail-tags 
+      <span>  | NIGHT DRIVE
+      <span>  | LOCAL
+      <span>  | 7.1.4
+  <div> .orbit-detail-actions 
+    <button> .orbit-primary | 进入轨道
+      <svg> .icon.fill 
+    <button> .orbit-ghost 
+      <svg> .icon 
+    <button> .orbit-ghost 
+      <svg> .icon 
+    <button> .orbit-ghost 
+      <svg> .icon 
+  <div> .orbit-detail-seq 
+    <div> .sequence-head 
+      <span>  | SEQUENCE · A 面
+      <button>  | 队列 48
+        <svg> .icon 
+    <div> .sequence-row.is-active 
+      <em>  | A1
+        <b>  | Snooze
+        <span>  | SZA · SOS · 同频 96%
+      <span>  | 3:21
+    <div> .sequence-row 
+      <em>  | A2
+        <b>  | Nikes
+        <span>  | Frank Ocean · Blonde
+      <span>  | 5:14
+    <div> .sequence-row 
+      <em>  | A3
+        <b>  | Get You
+        <span>  | Daniel Caesar
+      <span>  | 4:20
+    <div> .sequence-divider 
+      <span>  | SIDE B
+    <div> .sequence-row 
+      <em>  | B1
+        <b>  | Pyramids
+        <span>  | Frank Ocean
+      <span>  | 4:50
+    <div> .sequence-row 
+      <em>  | B2
+        <b>  | 夏日公路
+        <span>  | 网易云 · 35 首
+      <span>  | 3:44
+  <article> .orbit-ai-chat 
+    <span>  | AI CHAT · LOCAL MODEL
+      <b>  | 和店员聊聊这张
+      <i>  | “今晚想慢一点。”
+    <button>  | 进入
+  <div> .orbit-detail-foot 
+    <span>  | 本机模型 · 0 流量
+    <span>  | 本地优先
+
+==================== SCREEN v2-screen orbit-settings-screen ====================
+<div> .v2-screen.orbit-settings-screen 
+  <div> .orbit-settings-bg 
+    <div> .orbit-settings-ring.r1 
+    <div> .orbit-settings-ring.r2 
+    <div> .orbit-settings-orb 
+  <header> .orbit-settings-top 
+    <span>  | SYSTEM · DRAWER
+    <button>  | 关闭
+  <aside> .orbit-drawer 
+    <div> .orbit-drawer-profile 
+      <span> .orbit-avatar | AL
+        <b>  | AL
+        <span>  | After Hours · 本机
+      <em>  | 0 流量
+    <nav> .orbit-drawer-menu 
+        <svg> .icon 
+        <span>  | AI 日推
+        <em>  | 30
+        <svg> .icon 
+        <span>  | 我的歌单
+        <em>  | 4
+        <svg> .icon 
+        <span>  | 音乐库
+        <em>  | 128
+        <svg> .icon 
+        <span>  | 搜索
+        <em>  | ›
+        <svg> .icon 
+        <span>  | AI 聊天
+        <em>  | LOCAL
+      <button> .on 
+        <svg> .icon 
+        <span>  | 系统设置
+        <em>  | ›
+    <div> .orbit-drawer-system 
+      <span>  | SYSTEM SETTINGS
+      <div> .orbit-setting-row 
+          <b>  | 空间音频
+          <span>  | 7.1.4 · Dolby
+        <button> .orbit-switch.on 
+      <div> .orbit-setting-row 
+          <b>  | 本地优先
+          <span>  | 不上传 · 0 流量
+        <button> .orbit-switch.on 
+      <div> .orbit-setting-row 
+          <b>  | 自动下载
+          <span>  | 仅 Wi-Fi
+        <button> .orbit-switch 
+      <div> .orbit-setting-row 
+          <b>  | 外观
+          <span>  | After Hours · 夜间
+        <em> .orbit-setting-value | ORBIT
+      <div> .orbit-setting-row 
+          <b>  | 备份
+          <span>  | 本机 · 上次 22:10
+        <em> .orbit-setting-value | OK
+    <div> .orbit-drawer-storage 
+        <span>  | LOCAL MODEL
+        <b>  | 2.4 GB / 8 GB
+      <div> .orbit-storage-bar 
+      <p>  | 本机 AI · 0 流量 · 已授权
+    <div> .orbit-drawer-log 
+      <span>  | ORBIT LOG
+        <em>  | 22:41
+        <b>  | SPATIAL ENGINE
+        <i>  | OK
+        <em>  | 22:44
+        <b>  | LOCAL MODEL
+        <i>  | OK
+    <div> .orbit-drawer-recent 
+      <span>  | RECENT COVERS
+    <div> .orbit-drawer-foot 
+      <span>  | BUILD 0.7.9
+      <span>  | ORBIT · LOCAL
+  <div> .orbit-settings-hint 
+    <span>  | 点击空白关闭

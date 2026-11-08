@@ -1,0 +1,464 @@
+
+==================== SCREEN v2-screen imax-home ====================
+<div> .v2-screen.imax-home 
+  <header> .imax-top 
+    <span>  | ALMUSIC · DEEP FIELD
+    <em>  | ATMOS 7.1.4 · 24/96
+  <div> .imax-layout 
+    <nav> .imax-rail 
+        <svg> .icon 
+        <span>  | SEARCH
+        <svg> .icon 
+        <span>  | LIBRARY
+      <button> .on 
+        <svg> .icon 
+        <span>  | AI DAILY
+        <svg> .icon 
+        <span>  | PLAYLISTS
+        <svg> .icon 
+        <span>  | LINK
+        <svg> .icon 
+        <span>  | SETTINGS
+    <div> .imax-center 
+      <div> .imax-hero 
+        <div> .sound-rings 
+        <div> .imax-orb 
+        <div> .imax-now 
+          <span>  | NOW ENTERING
+          <b>  | Starboy
+          <i>  | Sonny Alven / The Weeknd
+        <button> .imax-play 
+          <svg> .icon.fill 
+        <span> .imax-signal | SIGNAL 98% · 24/96
+      <div> .imax-mission 
+          <span>  | AI MISSION · 日推
+          <b>  | 周末精选 · 30 首
+        <div> .mission-covers 
+          <button>  | 进入
+            <svg> .icon 
+    <aside> .imax-signals 
+      <span>  | SIGNALS
+      <div> .signal-card 
+        <b>  | 飙升榜
+        <i>  | 652 万
+      <div> .signal-card 
+        <b>  | 周五夜航
+        <i>  | 48 首
+      <div> .signal-card 
+        <b>  | 华语雷达
+        <i>  | 60 首
+  <div> .imax-trajectory 
+    <span>  | TRAJECTORY
+      <b>  | Starboy
+      <i>  | Sonny Alven / The Weeknd
+      <div> .imax-wave 
+    <button> .trajectory-play 
+      <svg> .icon.fill 
+    <button> .trajectory-queue 
+      <svg> .icon 
+      <b>  | 11
+
+==================== SCREEN v2-screen imax-ai-screen ====================
+<div> .v2-screen.imax-ai-screen 
+  <header> .imax-top 
+    <span>  | MISSION CONTROL · AI DAILY
+    <em>  | LOCAL · 22:00
+  <div> .imax-ai-body 
+    <div> .imax-ai-stage 
+      <div> .imax-radar 
+      <div> .imax-reticle 
+      <div> .imax-ai-orb 
+      <span> .imax-ai-lock | TARGET LOCKED
+      <span> .imax-ai-signal | SIGNAL 98%
+    <div> .imax-ai-copy 
+      <span>  | MISSION 01 · 30 TRACKS
+      <h1>  | 周末精选
+      <p>  | 流行、R&B 与电子元素，为今晚留一点松弛。
+      <div> .imax-ai-actions 
+        <button> .imax-primary | 开始任务
+          <svg> .icon.fill 
+        <button> .imax-ghost | 重新校准
+    <div> .imax-telemetry 
+        <span>  | LOCAL AI
+        <b>  | ONLINE
+        <span>  | TRAFFIC
+        <b>  | 0 KB
+        <span>  | ENERGY
+        <b>  | 98%
+        <span>  | MODE
+        <b>  | ATMOS
+    <div> .imax-waypoints 
+        <span>  | WAYPOINTS · A 面
+        <button>  | QUEUE 30
+      <div> .imax-waypoint 
+        <em>  | A1
+          <b>  | Starboy
+          <span>  | Sonny Alven / The Weeknd
+        <span>  | 3:52
+      <div> .imax-waypoint 
+        <em>  | A2
+          <b>  | Nikes
+          <span>  | Frank Ocean · Blonde
+        <span>  | 5:14
+      <div> .imax-waypoint 
+        <em>  | A3
+          <b>  | Get You
+          <span>  | Daniel Caesar
+        <span>  | 4:20
+    <div> .imax-waypoints.imax-waypoints-b 
+        <span>  | WAYPOINTS · B 面
+        <button>  | +15
+      <div> .imax-waypoint 
+        <em>  | B1
+          <b>  | Pyramids
+          <span>  | Frank Ocean · Blonde
+        <span>  | 4:50
+      <div> .imax-waypoint 
+        <em>  | B2
+          <b>  | 夏日公路
+          <span>  | NIGHT DRIVE
+        <span>  | 3:44
+    <div> .imax-log 
+      <span>  | MISSION LOG
+        <em>  | 22:00
+        <b>  | LOCAL MODEL LOADED
+        <i>  | 0.4s
+        <em>  | 22:00
+        <b>  | 30 TRACKS · 0 TRAFFIC
+        <i>  | OK
+    <div> .imax-link-card 
+      <span>  | LINK · AI CHAT
+        <b>  | 和飞船聊聊
+        <i>  | “今晚想慢一点。”
+      <button>  | OPEN
+
+==================== SCREEN v2-screen imax-search-screen ====================
+<div> .v2-screen.imax-search-screen 
+  <header> .imax-top 
+    <span>  | SCAN THE FIELD
+    <em>  | GRID 07 · LIVE
+  <div> .imax-search-body 
+    <div> .imax-scan 
+      <div> .imax-scan-grid 
+      <div> .imax-scan-line 
+      <span> .imax-scan-circle.sc1 
+      <span> .imax-scan-circle.sc2 
+      <span> .imax-scan-cross 
+      <em>  | SCANNING ... 4 CONTACTS
+    <div> .imax-search-field 
+      <svg> .icon 
+      <span>  | 输入坐标 / 唱片 / 艺人
+      <button>  | SCAN
+    <div> .imax-search-tabs 
+      <button> .on | SIGNALS
+      <button>  | OBJECTS
+      <button>  | CREWS
+      <button>  | ARCHIVE
+    <div> .imax-contacts 
+      <article> .imax-contact 
+          <span>  | SONG · 3:21
+          <b>  | Snooze
+          <i>  | SZA · 34.05°N
+        <em>  | 98%
+      <article> .imax-contact 
+          <span>  | ALBUM · 17 FILES
+          <b>  | Blonde
+          <i>  | Frank Ocean · 07.2°E
+        <em>  | 94%
+      <article> .imax-contact 
+          <span>  | PLAYLIST · 48 FILES
+          <b>  | 深夜驾车
+          <i>  | NIGHT DRIVE · 92%
+        <em>  | 92%
+      <article> .imax-contact 
+          <span>  | CREW · 128 FILES
+          <b>  | SZA
+          <i>  | ARTIST · 88%
+        <em>  | 88%
+    <div> .imax-scan-log 
+      <span>  | RECENT COORDINATES
+        <button>  | SZA
+        <button>  | BLONDE
+        <button>  | NIGHT
+
+==================== SCREEN v2-screen imax-player ====================
+<div> .v2-screen.imax-player 
+  <header> .imax-player-top 
+      <svg> .icon 
+      <span>  | SPATIAL FIELD
+      <b>  | STARBOY · REEL 01
+      <svg> .icon 
+  <div> .imax-player-stage 
+    <div> .sound-rings 
+    <div> .imax-progress-ring 
+    <div> .imax-player-cover 
+    <span> .imax-side-hud.left | QUEUE · 11
+    <span> .imax-side-hud.right | LYRICS · ON
+    <span> .hud-badge | ATMOS · 7.1.4
+  <div> .imax-player-meta 
+      <h2>  | Starboy
+      <p>  | Sonny Alven / The Weeknd · Starboy
+    <span>  | 24-BIT / 96 KHZ
+  <div> .imax-command 
+    <div> .imax-command-wave 
+    <div> .imax-controls 
+        <svg> .icon 
+        <svg> .icon.fill 
+      <button> .imax-play-btn 
+        <svg> .icon.fill 
+        <svg> .icon.fill 
+        <svg> .icon 
+    <div> .imax-quick 
+      <button> .on 
+        <svg> .icon 
+        <span>  | 已收藏
+        <svg> .icon 
+        <span>  | 极高
+        <svg> .icon 
+        <span>  | 已下载
+        <svg> .icon 
+        <span>  | 1.0x
+        <svg> .icon 
+        <span>  | 歌词
+        <svg> .icon 
+        <span>  | 更多
+    <div> .imax-tabs 
+      <button> .on | 歌词
+      <button>  | 队列
+      <button>  | 信号
+      <button>  | 更多
+
+==================== SCREEN v2-screen imax-lib-screen ====================
+<div> .v2-screen.imax-lib-screen 
+  <header> .imax-top 
+    <span>  | DEEP ARCHIVE
+    <em>  | 128 FILES · LOCAL
+  <div> .imax-lib-body 
+    <div> .imax-archive-map 
+      <div> .imax-map-grid 
+      <div> .imax-map-orbit.o1 
+      <div> .imax-map-orbit.o2 
+      <div> .imax-map-core 
+        <span>  | ARCHIVE
+        <b>  | 128
+      <button> .imax-map-node.n1 
+        <span>  | DEEP DRIVE
+      <button> .imax-map-node.n2 
+        <span>  | BLONDE
+      <button> .imax-map-node.n3 
+        <span>  | ROAD
+      <button> .imax-map-node.n4 
+        <span>  | RADAR
+    <div> .imax-lib-tabs 
+      <button> .on | RECENT
+      <button>  | PLAYLISTS
+      <button>  | ALBUMS
+      <button>  | DOWNLOADS
+    <div> .imax-lib-list 
+      <article> .imax-lib-row 
+          <span>  | ORBIT 01
+          <b>  | 深夜驾车
+          <i>  | 48 FILES · 3H 12M
+        <em>  | 98%
+          <svg> .icon.fill 
+      <article> .imax-lib-row 
+          <span>  | ORBIT 02
+          <b>  | Blonde
+          <i>  | 17 FILES · LOCAL
+        <em>  | 94%
+          <svg> .icon.fill 
+      <article> .imax-lib-row 
+          <span>  | ORBIT 03
+          <b>  | 夏日公路
+          <i>  | 35 FILES · DOWNLOADED
+        <em>  | 91%
+          <svg> .icon.fill 
+      <article> .imax-lib-row 
+          <span>  | ORBIT 04
+          <b>  | Wasteland
+          <i>  | 12 FILES · LOCAL
+        <em>  | 87%
+          <svg> .icon.fill 
+    <div> .imax-analysis 
+        <span>  | SIGNAL ANALYSIS
+        <em>  | ARCHIVE 128
+      <div> .imax-analysis-wave 
+      <div> .imax-analysis-stats 
+        <span>  | AVG 94%
+        <span>  | LOCAL 98
+        <span>  | REMOTE 30
+    <div> .imax-log 
+      <span>  | ARCHIVE LOG
+        <em>  | 04:12
+        <b>  | ORBIT 01 SYNCED
+        <i>  | OK
+        <em>  | 04:13
+        <b>  | BLONDE INDEXED
+        <i>  | OK
+    <div> .imax-lib-summary 
+        <span>  | LOCAL
+        <b>  | 98
+        <span>  | REMOTE
+        <b>  | 30
+        <span>  | SIGNAL
+        <b>  | 94%
+    <div> .imax-lib-meter 
+      <span>  | DEEP STORAGE
+      <div> .imax-cells 
+      <b>  | 2.4 / 8 GB
+    <div> .imax-lib-foot 
+      <span>  | LOCAL · 0 TRAFFIC
+      <span>  | SYNC 100%
+
+==================== SCREEN v2-screen imax-detail-screen ====================
+<div> .v2-screen.imax-detail-screen 
+  <header> .imax-top 
+    <span>  | SIGNAL PROFILE
+    <em>  | PLAYLIST · 48 FILES
+  <div> .imax-detail-body 
+    <div> .imax-detail-stage 
+      <div> .imax-detail-ring.r1 
+      <div> .imax-detail-ring.r2 
+      <div> .imax-detail-orb 
+      <span> .imax-detail-lock | FIELD LOCK
+      <div> .imax-frequency 
+    <div> .imax-detail-copy 
+      <span>  | NIGHT DRIVE · NETEASE
+      <h1>  | 深夜驾车
+      <p>  | 48 FILES · 3H 12M · 24-BIT
+      <div> .imax-detail-actions 
+        <button> .imax-primary | ENGAGE
+        <button> .imax-ghost | QUEUE
+        <button> .imax-ghost | DOWNLOAD
+    <div> .imax-telemetry 
+        <span>  | INTEGRITY
+        <b>  | 96%
+        <span>  | TRAFFIC
+        <b>  | 0 KB
+        <span>  | DRIFT
+        <b>  | 0.02
+        <span>  | ATMOS
+        <b>  | 7.1.4
+    <div> .imax-waypoints 
+        <span>  | WAYPOINTS · A 面
+        <button>  | QUEUE 48
+      <div> .imax-waypoint.is-active 
+        <em>  | A1
+          <b>  | Snooze
+          <span>  | SZA · SOS
+        <span>  | 3:21
+      <div> .imax-waypoint 
+        <em>  | A2
+          <b>  | Nikes
+          <span>  | Frank Ocean · Blonde
+        <span>  | 5:14
+      <div> .imax-waypoint 
+        <em>  | A3
+          <b>  | Get You
+          <span>  | Daniel Caesar
+        <span>  | 4:20
+    <div> .imax-detail-link 
+      <span>  | LINK · AI CHAT
+      <b>  | Ask the ship
+      <i>  | “今晚想慢一点。”
+      <button>  | OPEN
+
+==================== SCREEN v2-screen imax-settings-screen ====================
+<div> .v2-screen.imax-settings-screen 
+  <header> .imax-top 
+    <span>  | SYSTEM CONSOLE
+    <em>  | BUILD 0.7.9 · LOCAL
+  <div> .imax-settings-layout 
+    <nav> .imax-settings-rail 
+        <svg> .icon 
+        <span>  | SCAN
+        <svg> .icon 
+        <span>  | ARCHIVE
+        <svg> .icon 
+        <span>  | AI
+        <svg> .icon 
+        <span>  | PLAY
+        <svg> .icon 
+        <span>  | LINK
+      <button> .on 
+        <svg> .icon 
+        <span>  | SYSTEM
+    <div> .imax-settings-content 
+      <div> .imax-core-card 
+        <div> .imax-core-ring 
+        <div> .imax-core-copy 
+          <span>  | LOCAL CORE
+          <b>  | ONLINE · 0 TRAFFIC
+          <i>  | 2.4 GB / 8 GB
+        <em>  | 98%
+      <div> .imax-settings-tabs 
+        <button> .on | SYSTEM
+        <button>  | AUDIO
+        <button>  | AI
+        <button>  | STORAGE
+      <div> .imax-settings-grid 
+        <div> .imax-setting-card 
+          <span>  | AUDIO
+          <b>  | 空间音频
+          <i>  | 7.1.4 · ON
+          <button> .imax-switch.on 
+        <div> .imax-setting-card 
+          <span>  | AI
+          <b>  | 本地优先
+          <i>  | 0 流量 · ON
+          <button> .imax-switch.on 
+        <div> .imax-setting-card 
+          <span>  | THEME
+          <b>  | Deep Field
+          <i>  | 当前主题
+          <button> .imax-switch 
+        <div> .imax-setting-card 
+          <span>  | SYNC
+          <b>  | 自动同步
+          <i>  | 仅 Wi-Fi
+          <button> .imax-switch.on 
+        <div> .imax-setting-card 
+          <span>  | BACKUP
+          <b>  | 备份
+          <i>  | 22:10 · LOCAL
+          <button> .imax-switch 
+        <div> .imax-setting-card 
+          <span>  | ACCESS
+          <b>  | 权限
+          <i>  | 本地优先
+          <button> .imax-switch.on 
+      <div> .imax-diagnostics 
+          <span>  | DIAGNOSTICS
+          <em>  | LIVE
+        <div> .imax-diag-wave 
+        <div> .imax-diag-stats 
+          <span>  | CPU 18%
+          <span>  | MEM 42%
+          <span>  | SIGNAL 98%
+      <div> .imax-log.imax-settings-log 
+        <span>  | SYSTEM LOG
+          <em>  | 22:45
+          <b>  | LOCAL CORE ONLINE
+          <i>  | OK
+          <em>  | 22:45
+          <b>  | MODEL LOADED · 0.4S
+          <i>  | OK
+          <em>  | 22:46
+          <b>  | DEEP FIELD READY
+          <i>  | OK
+      <div> .imax-system-map 
+        <div> .imax-sys-grid 
+        <div> .imax-sys-ring.r1 
+        <div> .imax-sys-ring.r2 
+        <div> .imax-sys-core | CORE
+          <b>  | AL
+        <span> .imax-sys-node.n-local | LOCAL
+        <span> .imax-sys-node.n-ai | AI
+        <span> .imax-sys-node.n-out | OUT
+      <div> .imax-settings-meter 
+        <span>  | ENERGY CELLS
+        <div> .imax-cells 
+        <b>  | 2.4 / 8 GB
+      <div> .imax-settings-foot 
+        <span>  | LOCAL MODEL · ONLINE
+        <span>  | BUILD 0.7.9

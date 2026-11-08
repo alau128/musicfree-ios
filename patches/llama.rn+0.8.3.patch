@@ -1,0 +1,22 @@
+diff --git a/node_modules/llama.rn/android/src/main/java/com/rnllama/RNLlama.java b/node_modules/llama.rn/android/src/main/java/com/rnllama/RNLlama.java
+index d8f5986..ec9f2b7 100644
+--- a/node_modules/llama.rn/android/src/main/java/com/rnllama/RNLlama.java
++++ b/node_modules/llama.rn/android/src/main/java/com/rnllama/RNLlama.java
+@@ -1116,14 +1116,8 @@ public class RNLlama implements LifecycleEventListener {
+       context.release();
+     }
+     contexts.clear();
+-    executorService.shutdown();
+-    try {
+-      if (!executorService.awaitTermination(5, TimeUnit.SECONDS)) {
+-        executorService.shutdownNow();
+-      }
+-    } catch (InterruptedException e) {
+-      executorService.shutdownNow();
+-      Thread.currentThread().interrupt();
+-    }
++    // Do not shutdown executorService here: the host Activity may be destroyed
++    // while the React process survives (foreground playback service), and a
++    // later initContext on the same module would throw RejectedExecutionException.
+   }
+ }

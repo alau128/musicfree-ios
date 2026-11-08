@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALmusic · 无限听独立模块</title>
+<style>
+    :root {
+        --ink: #070708;
+        --line: rgba(255,255,255,.08);
+        --line-strong: rgba(255,255,255,.15);
+        --text: #f5f5f7;
+        --text-2: #a6a6b0;
+        --text-3: #74747e;
+        --lime: #d7ff5f;
+        --lime-ink: #0c0e05;
+        --ai: #b7a6ff;
+        --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+        --serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", "STSong", serif;
+        --mono: "Cascadia Mono", ui-monospace, "SF Mono", Consolas, monospace;
+        --bg: #F3EFE8;
+        --surface: #FFFFFF;
+        --raised: #F7F1E7;
+        --muted: #6E6E73;
+        --faint: #8A8A8F;
+        --accent: #F26D35;
+        --accent-soft: rgba(242,109,53,.12);
+        --card-line: rgba(28,28,30,.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; min-height: 100vh; background: var(--ink); color: var(--text);
+        font-family: var(--font); -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+        content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        background:
+            radial-gradient(760px 480px at 84% 0%, rgba(242,109,53,.10), transparent 65%),
+            radial-gradient(900px 640px at 2% 36%, rgba(215,255,95,.045), transparent 62%);
+    }
+    button { font: inherit; cursor: pointer; color: inherit; border: 0; background: none; padding: 0; }
+    .page { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 38px 44px 70px; }
+    .masthead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px; }
+    .eyebrow { margin: 0 0 8px; color: var(--lime); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+    .masthead h1 { margin: 0; font-size: 35px; line-height: 1.12; letter-spacing: -.035em; font-weight: 650; }
+    .masthead h1 em { font-style: normal; color: var(--accent); }
+    .masthead p.lede { margin: 12px 0 0; max-width: 780px; color: var(--text-2); font-size: 13px; line-height: 1.75; }
+    .masthead p.lede strong { color: var(--text); font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.03); color: var(--text-2); border-radius: 999px; padding: 6px 12px; font-size: 11px; }
+    .pill.accent { color: var(--lime); border-color: rgba(215,255,95,.28); background: rgba(215,255,95,.07); }
+    .pill.ai { color: var(--ai); border-color: rgba(183,166,255,.3); background: rgba(183,166,255,.08); }
+    .note-badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(215,255,95,.24); background: rgba(215,255,95,.06); color: var(--lime); border-radius: 11px; padding: 9px 13px; font-size: 11px; font-weight: 600; }
+
+    .stage { display: flex; flex-wrap: wrap; gap: 48px; justify-content: center; margin-top: 44px; }
+    .phone-block { width: 390px; }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 2px; }
+    .meta-left { display: flex; align-items: baseline; gap: 9px; }
+    .idx { color: var(--lime); font-size: 10px; letter-spacing: .16em; font-weight: 700; }
+    .name { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+    .meta-right { font-size: 10px; color: var(--text-3); }
+    .phone {
+        position: relative; width: 390px; height: 844px; border-radius: 48px; overflow: hidden;
+        box-shadow: 0 44px 100px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.075), 0 0 0 7px #0b0b0e, 0 0 0 8px rgba(255,255,255,.05);
+        background: var(--bg);
+        cursor: default;
+    }
+    .phone::before { content: ""; position: absolute; top: 13px; left: 50%; transform: translateX(-50%); width: 92px; height: 26px; border-radius: 16px; background: #000; z-index: 20; }
+    .screen { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 46px 20px 0; color: #1C1C1E; }
+    .caption { margin: 15px 2px 0; color: var(--text-2); font-size: 11.5px; line-height: 1.72; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag { font-size: 9.5px; color: var(--text-3); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; }
+
+    /* ============ shared phone chrome ============ */
+    .status { position: absolute; top: 0; left: 0; right: 0; height: 44px; padding: 15px 26px 0; display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #1C1C1E; opacity: .66; z-index: 10; }
+    .status .sys { display: flex; align-items: center; gap: 5px; font-size: 9px; }
+    .batt { position: relative; width: 18px; height: 9px; border: 1px solid currentColor; border-radius: 3px; }
+    .batt::before { content: ""; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: currentColor; border-radius: 1px; }
+    .batt::after { content: ""; position: absolute; right: -3px; top: 2.5px; width: 2px; height: 3px; background: currentColor; border-radius: 0 1px 1px 0; }
+    .head { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    .round { width: 38px; height: 38px; border-radius: 19px; background: var(--surface); border: 1px solid var(--card-line); display: flex; align-items: center; justify-content: center; flex: none; }
+    .round svg { width: 18px; height: 18px; stroke: #1C1C1E; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .head-copy { flex: 1; min-width: 0; }
+    .head-copy p { margin: 0; color: var(--accent); font-family: var(--mono); font-size: 7.5px; font-weight: 700; letter-spacing: 1.4px; }
+    .head-copy h1 { margin: 3px 0 0; font-size: 31px; line-height: 34px; letter-spacing: -1.3px; font-weight: 700; }
+    .live { display: inline-flex; align-items: center; gap: 5px; height: 25px; padding: 0 10px; border-radius: 13px; background: rgba(242,109,53,.1); color: var(--accent); font-family: var(--mono); font-size: 7px; font-weight: 700; letter-spacing: .8px; flex: none; }
+    .live i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 7px rgba(242,109,53,.65); }
+    .scroll { flex: 1; overflow: hidden; padding-top: 16px; }
+
+    /* ============ idle ============ */
+    .idle-hero { position: relative; border-radius: 26px; background: radial-gradient(120% 100% at 50% 0%, #FFF8EF, #F5EDE1 70%, #F0E6D7); border: 1px solid rgba(242,109,53,.12); padding: 22px 20px 20px; overflow: hidden; }
+    .inf-mark { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; }
+    .inf-mark svg { width: 196px; height: 100px; overflow: visible; }
+    .inf-mark svg path { fill: none; stroke: url(#infGrad); stroke-width: 7; stroke-linecap: round; }
+    .inf-mark .spark { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 18px rgba(242,109,53,.75); }
+    .inf-mark .spark.s1 { left: 58px; top: 64px; }
+    .inf-mark .spark.s2 { right: 63px; bottom: 51px; width: 6px; height: 6px; background: #C7A45A; box-shadow: 0 0 12px rgba(199,164,90,.8); }
+    .idle-kicker { text-align: center; font-family: var(--mono); font-size: 8px; letter-spacing: 1.7px; color: var(--accent); font-weight: 700; }
+    .idle-title { margin: 8px 0 0; text-align: center; font-size: 27px; line-height: 31px; letter-spacing: -1.1px; }
+    .idle-desc { margin: 10px auto 0; max-width: 280px; text-align: center; color: var(--muted); font-size: 11px; line-height: 17px; }
+    .cta { margin-top: 20px; width: 100%; height: 48px; border-radius: 24px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 12px 26px rgba(242,109,53,.26); }
+    .cta svg { width: 15px; height: 15px; fill: currentColor; }
+    .local-line { margin-top: 13px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--faint); font-family: var(--mono); font-size: 7.5px; letter-spacing: .8px; }
+    .local-line i { width: 5px; height: 5px; border-radius: 50%; background: #2E9E5B; }
+    .mood { margin-top: 18px; }
+    .mood-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
+    .mood-head b { font-size: 13px; letter-spacing: -.3px; }
+    .mood-head span { font-family: var(--mono); font-size: 7px; color: var(--faint); letter-spacing: .8px; }
+    .mood-row { display: flex; gap: 7px; flex-wrap: wrap; }
+    .mood-chip { height: 30px; padding: 0 13px; border-radius: 15px; border: 1px solid var(--card-line); background: var(--surface); font-size: 10.5px; color: var(--muted); }
+    .mood-chip.on { background: #1C1C1E; border-color: #1C1C1E; color: #fff; font-weight: 600; }
+    .idle-steps { margin-top: 14px; border-radius: 20px; background: rgba(255,255,255,.68); border: 1px solid var(--card-line); padding: 12px 14px; }
+    .idle-step { display: flex; align-items: center; gap: 11px; padding: 7px 0; border-bottom: 1px solid var(--card-line); }
+    .idle-step:last-child { border-bottom: 0; }
+    .step-num { width: 22px; height: 22px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-size: 8px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+    .idle-step div { flex: 1; }
+    .idle-step b { display: block; font-size: 10.5px; font-weight: 600; }
+    .idle-step span { display: block; margin-top: 2px; color: var(--faint); font-size: 9px; }
+    .idle-foot { margin-top: auto; padding: 14px 0 28px; text-align: center; color: var(--faint); font-family: var(--mono); font-size: 7px; letter-spacing: 1px; }
+
+    /* ============ active ============ */
+    .now-card { border-radius: 24px; background: var(--surface); border: 1px solid var(--card-line); padding: 16px; box-shadow: 0 14px 30px rgba(60,42,25,.07); }
+    .now-top { display: flex; align-items: center; gap: 14px; }
+    .art-wrap { position: relative; width: 104px; height: 104px; flex: none; }
+    .art-wrap img { width: 104px; height: 104px; border-radius: 24px; object-fit: cover; display: block; }
+    .art-ring { position: absolute; inset: -7px; border-radius: 31px; border: 1px dashed rgba(242,109,53,.32); animation: spin 16s linear infinite; }
+    .art-ring::after { content: ""; position: absolute; right: 4px; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px rgba(242,109,53,.65); }
+    .now-copy { flex: 1; min-width: 0; }
+    .now-copy .k { font-family: var(--mono); font-size: 7px; letter-spacing: 1.2px; color: var(--accent); font-weight: 700; }
+    .now-copy h2 { margin: 6px 0 0; font-size: 18px; line-height: 22px; letter-spacing: -.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-copy .a { margin: 3px 0 0; color: var(--faint); font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-copy .why { display: inline-flex; margin-top: 7px; padding: 3px 7px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font-size: 8px; font-weight: 600; }
+    .now-progress { margin-top: 15px; height: 3px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+    .now-progress i { display: block; height: 100%; width: 42%; border-radius: 2px; background: var(--accent); }
+    .now-times { display: flex; justify-content: space-between; margin-top: 6px; color: var(--faint); font-family: var(--mono); font-size: 7px; }
+    .now-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 0 5px; }
+    .ctrl { width: 38px; height: 38px; border-radius: 19px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+    .ctrl svg { width: 19px; height: 19px; fill: currentColor; }
+    .ctrl.ghost { color: var(--faint); }
+    .play-main { width: 56px; height: 56px; border-radius: 28px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 22px rgba(242,109,53,.28); }
+    .play-main svg { width: 22px; height: 22px; fill: currentColor; }
+    .status-line { margin-top: 12px; display: flex; align-items: center; gap: 6px; color: var(--faint); font-family: var(--mono); font-size: 7px; letter-spacing: .4px; }
+    .status-line i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+
+    .up-head { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 9px; }
+    .up-head h3 { margin: 0; font-size: 16px; letter-spacing: -.5px; }
+    .up-head button { color: var(--accent); font-size: 10px; font-weight: 600; }
+    .up-card { border-radius: 20px; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9); overflow: hidden; }
+    .up-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--card-line); }
+    .up-row:last-child { border-bottom: 0; }
+    .up-row img { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; }
+    .up-copy { flex: 1; min-width: 0; }
+    .up-copy b { display: block; font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .up-copy span { display: block; margin-top: 2px; color: var(--faint); font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .up-why { font-size: 8px; color: var(--accent); background: var(--accent-soft); padding: 3px 6px; border-radius: 6px; flex: none; }
+    .up-dur { font-family: var(--mono); font-size: 8px; color: var(--faint); flex: none; }
+    .actions { display: flex; gap: 9px; margin-top: 15px; }
+    .btn-secondary { flex: 1; height: 42px; border-radius: 21px; border: 1px solid var(--card-line); background: var(--surface); font-size: 11px; font-weight: 600; color: #1C1C1E; }
+    .btn-ghost { height: 42px; padding: 0 16px; border-radius: 21px; font-size: 11px; font-weight: 600; color: var(--faint); }
+    .active-foot { margin-top: auto; padding: 12px 0 26px; text-align: center; color: var(--faint); font-family: var(--mono); font-size: 7px; letter-spacing: 1px; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+
+    /* ============ spec ============ */
+    .spec { margin-top: 56px; border: 1px solid var(--line); border-radius: 22px; background: rgba(255,255,255,.02); padding: 24px 26px; }
+    .spec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+    .spec-head h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+    .spec-head span { color: var(--text-3); font-size: 10px; }
+    .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+    .spec-card { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+    .spec-card h3 { margin: 0 0 7px; font-size: 12px; font-weight: 600; }
+    .spec-card p { margin: 0; color: var(--text-2); font-size: 11px; line-height: 1.7; }
+    .spec-card code { font-family: var(--mono); font-size: 10px; color: var(--lime); background: rgba(215,255,95,.07); padding: 1px 4px; border-radius: 4px; }
+    .pagefoot { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 10px; letter-spacing: .04em; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="page">
+    <header class="masthead">
+        <div>
+            <p class="eyebrow">ALmusic · Infinite Module · Preview</p>
+            <h1>懂你的无限听，<em>独立成一页</em></h1>
+            <p class="lede">不再是 AI 日推页里的一张小卡，而是一个完整模块：<strong>自己的路由、自己的心情、自己的队列</strong>。下面是「未开始」和「播放中」两个状态，先看设计，未落 RN、未构建。</p>
+            <div class="chips">
+                <span class="pill accent">独立路由 /infinite</span>
+                <span class="pill ai">Cupertino 主题</span>
+                <span class="pill">两态预览</span>
+            </div>
+        </div>
+        <span class="note-badge">设计预览 · 不构建</span>
+    </header>
+
+    <section class="stage">
+        <!-- idle -->
+        <article class="phone-block">
+            <div class="meta-row">
+                <div class="meta-left"><span class="idx">01</span><span class="name">未开始 · 入口页</span></div>
+                <span class="meta-right">IDLE STATE</span>
+            </div>
+            <div class="phone">
+                <div class="screen">
+                    <div class="status"><span>16:59</span><span class="sys">5G<i class="batt"></i></span></div>
+                    <header class="head">
+                        <button class="round" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+                        <div class="head-copy"><p>INFINITE · LOCAL AI</p><h1>无限听</h1></div>
+                    </header>
+
+                    <div class="scroll">
+                        <section class="idle-hero">
+                            <div class="inf-mark">
+                                <svg viewBox="0 0 220 110" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="infGrad" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0" stop-color="#F2A36D"/>
+                                            <stop offset=".5" stop-color="#F26D35"/>
+                                            <stop offset="1" stop-color="#B7A6FF"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M20 62 C20 34, 66 34, 90 62 S160 90, 200 62 C200 34, 154 34, 130 62 S60 90, 20 62 Z"/>
+                                </svg>
+                                <span class="spark s1"></span><span class="spark s2"></span>
+                            </div>
+                            <div class="idle-kicker">KEEP LISTENING · KEEP FINDING</div>
+                            <h2 class="idle-title">让 AI 接着放</h2>
+                            <p class="idle-desc">从你此刻的口味出发，一直续下去。剩 5 首时自动补歌，不需要你动手。</p>
+                            <button class="cta" id="idleStart">
+                                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                开始无限听
+                            </button>
+                            <div class="local-line"><i></i>本机 AI · 0 流量 · 只属于你</div>
+                        </section>
+
+                        <section class="mood">
+                            <div class="mood-head"><b>此刻想听</b><span>MOOD</span></div>
+                            <div class="mood-row">
+                                <button class="mood-chip on">此刻</button>
+                                <button class="mood-chip">更安静</button>
+                                <button class="mood-chip">更上头</button>
+                                <button class="mood-chip">只要中文</button>
+                            </div>
+                        </section>
+
+                        <section class="idle-steps">
+                            <div class="idle-step"><span class="step-num">01</span><div><b>按口味持续挑歌</b><span>收藏、常听与歌单共现加权</span></div></div>
+                            <div class="idle-step"><span class="step-num">02</span><div><b>真实音源逐首验源</b><span>只放能播的，不放幻觉歌名</span></div></div>
+                            <div class="idle-step"><span class="step-num">03</span><div><b>剩 5 首自动续歌</b><span>队列见底前，AI 已经准备好下一批</span></div></div>
+                        </section>
+                    </div>
+
+                    <div class="idle-foot">AL RECORDS · INFINITE · 0 TRAFFIC</div>
+                </div>
+            </div>
+            <p class="caption">入口页解释「它会做什么」，心情标签决定这一轮的口味；开始后直接进入播放中的队列，不再回日推页。</p>
+            <div class="tags"><span class="tag">独立模块</span><span class="tag">心情选择</span><span class="tag">开始 CTA</span></div>
+        </article>
+
+        <!-- active -->
+        <article class="phone-block">
+            <div class="meta-row">
+                <div class="meta-left"><span class="idx">02</span><span class="name">播放中 · 无限续歌</span></div>
+                <span class="meta-right">LIVE STATE</span>
+            </div>
+            <div class="phone">
+                <div class="screen">
+                    <div class="status"><span>16:59</span><span class="sys">5G<i class="batt"></i></span></div>
+                    <header class="head">
+                        <button class="round" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+                        <div class="head-copy"><p>INFINITE · AI 续歌中</p><h1>无限听</h1></div>
+                        <span class="live"><i></i>LIVE</span>
+                    </header>
+
+                    <div class="scroll">
+                        <section class="now-card">
+                            <div class="now-top">
+                                <div class="art-wrap">
+                                    <img src="assets/covers/cover8.jpg" alt="">
+                                    <span class="art-ring"></span>
+                                </div>
+                                <div class="now-copy">
+                                    <p class="k">NOW PLAYING</p>
+                                    <h2>Starboy</h2>
+                                    <p class="a">Sonny Alven / The Weeknd</p>
+                                    <span class="why">常听 · 晚间</span>
+                                </div>
+                            </div>
+                            <div class="now-progress"><i></i></div>
+                            <div class="now-times"><span>1:42</span><span>4:33</span></div>
+                            <div class="now-controls">
+                                <button class="ctrl ghost" aria-label="更多"><svg viewBox="0 0 24 24"><path d="M4 6h10v12H4zM17 9l4 3-4 3z"/></svg></button>
+                                <button class="ctrl" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+                                <button class="play-main" id="playToggle" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+                                <button class="ctrl" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+                                <button class="ctrl ghost" aria-label="队列"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h10v2H4z"/></svg></button>
+                            </div>
+                            <div class="status-line"><i></i>AI 已续 2 次 · 剩 5 首自动补歌</div>
+                        </section>
+
+                        <section class="mood">
+                            <div class="mood-head"><b>此刻想听</b><span>MOOD</span></div>
+                            <div class="mood-row">
+                                <button class="mood-chip on">此刻</button>
+                                <button class="mood-chip">更安静</button>
+                                <button class="mood-chip">更上头</button>
+                                <button class="mood-chip">只要中文</button>
+                            </div>
+                        </section>
+
+                        <div class="up-head"><h3>接下来</h3><button>查看队列</button></div>
+                        <section class="up-card">
+                            <div class="up-row"><img src="assets/covers/cover6.jpg" alt=""><div class="up-copy"><b>Snooze</b><span>SZA · SOS</span></div><span class="up-why">歌单共现</span><span class="up-dur">3:21</span></div>
+                            <div class="up-row"><img src="assets/covers/cover4.jpg" alt=""><div class="up-copy"><b>Get You</b><span>Daniel Caesar · Freudian</span></div><span class="up-why">常听</span><span class="up-dur">4:20</span></div>
+                            <div class="up-row"><img src="assets/covers/cover3.jpg" alt=""><div class="up-copy"><b>Die For You</b><span>The Weeknd · Starboy</span></div><span class="up-why">情绪相近</span><span class="up-dur">4:20</span></div>
+                        </section>
+
+                        <div class="actions">
+                            <button class="btn-secondary">保存为歌单</button>
+                            <button class="btn-ghost">结束无限听</button>
+                        </div>
+                    </div>
+
+                    <div class="active-foot">AL RECORDS · INFINITE · LIVE</div>
+                </div>
+            </div>
+            <p class="caption">播放中把「接下来」完整展开，心情可随时改，改完下一批自动换口味；底部只留保存/结束两个动作。</p>
+            <div class="tags"><span class="tag">实时续歌</span><span class="tag">接下来队列</span><span class="tag">保存/结束</span></div>
+        </article>
+    </section>
+
+    <section class="spec">
+        <div class="spec-head"><h2>模块说明</h2><span>设计稿 · 未落 RN</span></div>
+        <div class="spec-grid">
+            <div class="spec-card"><h3>入口</h3><p>AI 日推页保留一张紧凑入口卡；「懂你的无限听」点击后进入独立路由 <code>/infinite</code>。首页不新增入口，避免打破现有场景流。</p></div>
+            <div class="spec-card"><h3>复用现有能力</h3><p>直接接 <code>infiniteService</code>：开始/结束、心情、自动续歌、保存为歌单全部复用；播放与队列走现有 TrackPlayer，不做第二套播放器。</p></div>
+            <div class="spec-card"><h3>为什么独立</h3><p>无限听是「一直放下去」的状态，不是一次生成的结果。独立成页后可以专心看当前曲、接下来与心情，不再被日推的 30 首列表打断。</p></div>
+        </div>
+    </section>
+
+    <footer class="pagefoot">
+        <span>ALmusic · 无限听模块设计 · 2026-11-04</span>
+        <span>预览：<span style="color:var(--lime)">未构建 APK</span> · 确认后再落 RN</span>
+    </footer>
+</div>
+
+<script>
+    document.querySelectorAll('.mood-row').forEach(row => {
+        row.addEventListener('click', event => {
+            const chip = event.target.closest('.mood-chip');
+            if (!chip) return;
+            row.querySelectorAll('.mood-chip').forEach(el => el.classList.remove('on'));
+            chip.classList.add('on');
+        });
+    });
+
+    const playBtn = document.getElementById('playToggle');
+    let playing = true;
+    playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.innerHTML = playing
+            ? '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
+            : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+        playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+    });
+
+    const idleStart = document.getElementById('idleStart');
+    idleStart.addEventListener('click', () => {
+        idleStart.textContent = '已开始 · 正在准备第一组…';
+        idleStart.style.opacity = '.72';
+    });
+</script>
+</body>
+</html>

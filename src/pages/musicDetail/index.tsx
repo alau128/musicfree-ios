@@ -2,7 +2,7 @@ import StatusBar from "@/components/base/statusBar";
 import globalStyle from "@/constants/globalStyle";
 import useOrientation from "@/hooks/useOrientation";
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Background from "./components/background";
 import Bottom from "./components/bottom";
@@ -10,9 +10,37 @@ import Content, { MusicDetailTab } from "./components/content";
 import Lyric from "./components/content/lyric";
 import NavBar from "./components/navBar";
 import Config from "@/core/appConfig";
+import Theme from "@/core/theme";
+import CupertinoPlayer from "@/pages/themes/cupertino/player";
+import OrbitPlayer from "@/pages/themes/orbit/player";
+import PalacePlayer from "@/pages/themes/palace/player";
+import PaperWebPlayer from "@/pages/themes/paper/webPlayer";
+import PaperPlayer from "@/pages/themes/paper/player";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 
 export default function MusicDetail() {
+    const theme = Theme.useTheme();
+    if (theme.id === "cupertino-records") {
+        return <CupertinoPlayer />;
+    }
+    if (theme.id === "after-hours-orbit") {
+        return <OrbitPlayer />;
+    }
+    if (theme.id === "picture-palace") {
+        return <PalacePlayer />;
+    }
+    if (theme.id === "paper-record-store") {
+        return Platform.OS === "ios" ? (
+            <PaperPlayer />
+        ) : (
+            <PaperWebPlayer />
+        );
+    }
+    return <MonoMusicDetail />;
+}
+
+function MonoMusicDetail() {
+    Theme.useThemeRevision();
     const orientation = useOrientation();
     const [tab, setTab] = useState<MusicDetailTab>(
         Config.getConfig("basic.musicDetailDefault") || "album",

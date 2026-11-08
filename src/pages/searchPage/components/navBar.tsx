@@ -7,7 +7,6 @@ import { iconSizeConst } from "@/constants/uiConst";
 import { useI18N } from "@/core/i18n";
 import useColors from "@/hooks/useColors";
 import rpx from "@/utils/rpx";
-import Color from "color";
 import { useAtom, useSetAtom } from "jotai";
 import React from "react";
 import { StyleSheet, View } from "react-native";
@@ -41,7 +40,7 @@ export default function NavBar() {
         await addHistory(query);
     };
 
-    const hintTextColor = Color(colors.text).alpha(0.6).toString();
+    const hintTextColor = colors.textSecondary;
 
     return (
         <AppBar containerStyle={style.appbar} contentStyle={style.appbar}>
@@ -125,8 +124,8 @@ const style = StyleSheet.create({
         paddingHorizontal: rpx(64),
         borderRadius: rpx(36),
         borderWidth: 1,
-        height: rpx(72),
-        maxHeight: rpx(72),
+        height: rpx(88),
+        maxHeight: rpx(88),
         alignItems: "center",
     },
     magnify: {

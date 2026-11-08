@@ -3,13 +3,16 @@ import { Pressable, StyleSheet, View } from "react-native";
 import htmlPx from "@/utils/htmlPx";
 import { useNavigation } from "@react-navigation/native";
 import Share from "react-native-share";
-import { B64Asset } from "@/constants/assetsConst";
 import Icon, { IIconName } from "@/components/base/icon";
 import ThemeText from "@/components/base/themeText";
 import { useCurrentMusic } from "@/core/trackPlayer";
 import { showPanel } from "@/components/panels/usePanel";
 import { ROUTE_PATH } from "@/core/router";
-import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
+import {
+    SCENE_COLORS,
+    SCENE_PRESS_OPACITY,
+    SCENE_TYPE,
+} from "@/pages/home/components/sceneHome/palette";
 
 function NavButton(props: {
     name: IIconName;
@@ -23,7 +26,10 @@ function NavButton(props: {
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={onPress}
-            style={styles.button}>
+            style={({ pressed }) => [
+                styles.button,
+                pressed ? styles.pressed : null,
+            ]}>
             <Icon name={name} size={htmlPx(18)} color={SCENE_COLORS.text} />
         </Pressable>
     );
@@ -48,7 +54,7 @@ export default function NavBar() {
                 onPress={() => navigation.goBack()}
             />
             <View style={styles.center}>
-                <ThemeText color={SCENE_COLORS.text3} style={styles.overline}>
+                <ThemeText color={SCENE_COLORS.text2} style={styles.overline}>
                     NOW PLAYING
                 </ThemeText>
                 <ThemeText
@@ -63,13 +69,18 @@ export default function NavBar() {
                     name="share"
                     label="分享"
                     onPress={async () => {
+                        const trackLabel = musicItem
+                            ? `《${musicItem.title}》${
+                                musicItem.artist
+                                    ? ` - ${musicItem.artist}`
+                                    : ""
+                            }`
+                            : "音乐";
                         try {
                             await Share.open({
-                                type: "image/jpeg",
+                                type: "text/plain",
                                 title: "ALmusic - 分享正在听的歌",
-                                message: "ALmusic - 一个本地优先的音乐播放器",
-                                url: B64Asset.share,
-                                subject: "ALmusic 分享",
+                                message: `我在 ALmusic 听${trackLabel}\n本地优先的音乐播放器`,
                             });
                         } catch {}
                     }}
@@ -101,14 +112,17 @@ const styles = StyleSheet.create({
         paddingHorizontal: htmlPx(20),
     },
     button: {
-        width: htmlPx(38),
-        height: htmlPx(38),
-        borderRadius: htmlPx(19),
+        width: htmlPx(44),
+        height: htmlPx(44),
+        borderRadius: htmlPx(22),
         borderWidth: 1,
-        borderColor: "rgba(255,255,255,0.12)",
-        backgroundColor: "rgba(16,16,19,0.45)",
+        borderColor: SCENE_COLORS.lineStrong,
+        backgroundColor: SCENE_COLORS.surface,
         alignItems: "center",
         justifyContent: "center",
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
     center: {
         flex: 1,
@@ -116,12 +130,12 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     overline: {
-        fontSize: htmlPx(7.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         letterSpacing: htmlPx(1.5),
     },
     subtitle: {
         marginTop: htmlPx(3),
-        fontSize: htmlPx(11),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     actions: {

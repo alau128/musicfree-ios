@@ -1,0 +1,1464 @@
+
+==================== BLOCK 0 · 现在 · 原稿 ====================
+<section> .phone-block 
+  <div> .phone-label | 现在 · 原稿
+    <span>  | 冷真黑 / 紫 AI / 渐变卡
+  <div> .phone 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .screen 
+      <div> .home-head 
+        <button> .al-avatar | AL
+        <div> .hello 
+          <p>  | 周六 · 22:45
+          <h1>  | 此刻，想听什么？
+        <div> .head-actions 
+          <button> .round-btn 
+            <svg> .icon 
+      <div> .rail-head 
+        <h4>  | 我的歌单
+        <button>  | 全部
+      <div> .rail 
+        <button> .rail-card 
+          <div> .rail-art.liked 
+            <svg> .icon 
+            <span> .rail-badge | 8 个
+          <b>  | 我喜欢的
+          <span> .sub | 收藏的歌单
+        <button> .rail-card 
+          <div> .rail-art.created 
+            <svg> .icon 
+            <span> .rail-badge | 12 个
+          <b>  | 我创建的
+          <span> .sub | 管理歌单
+        <button> .rail-card 
+          <div> .rail-art.recent 
+            <svg> .icon 
+            <span> .rail-badge | 50 首
+          <b>  | 最近播放
+          <span> .sub | 继续上次
+        <button> .rail-card 
+          <div> .rail-art.daily 
+            <svg> .icon 
+            <span> .rail-badge | 30 首
+          <b>  | AI 日推
+          <span> .sub | 今日已生成
+      <div> .section-head 
+        <h3>  | 此刻推荐
+          <span> .sub | 按你的收藏与播放
+        <button>  | 换一换
+          <svg> .icon 
+      <article> .card 
+        <div> .row 
+          <span> .tag.ai | AI 日推 · 今天
+            <svg> .icon 
+          <span> .muted | 30 首 · 22:00
+        <h3>  | 周末精选
+        <p> .desc | 融合流行、R&B 与电子元素，为今晚留一点松弛。卡组试听已合并进日推。
+        <div> .tile-row 
+          <div> .cover.c1.sm 
+          <div> .cover.c2.sm 
+          <div> .cover.c3.sm 
+          <div> .more-tile | +27
+        <div> .card-actions 
+          <button> .play-pill | 播放 30 首
+            <svg> .icon.fill 
+          <button> .swipe-cta | 滑动试听
+            <svg> .icon 
+          <span> .spacer 
+          <button> .text-action.lime | 重新生成
+          <button> .text-action.ai | 查看歌单
+      <div> .section-head.design-note 
+        <h3>  | 排行榜
+        <button>  | 全部
+          <svg> .icon 
+      <div> .hscroll 
+        <button> .chart-card 
+          <div> .chart-cover 
+            <span> .rank | 01
+            <div> .cover.c1 
+            <span> .plays | 652 万
+          <b>  | 飙升榜
+          <span> .sub | 今日上升最快
+          <span> .top1 | 谁的错 · Top Barry
+        <button> .chart-card 
+          <div> .chart-cover 
+            <span> .rank | 02
+            <div> .cover.c2 
+            <span> .plays | 128 万
+          <b>  | 热歌榜
+          <span> .sub | 全站热度
+          <span> .top1 | 想你的夜 · 关喆
+        <button> .chart-card 
+          <div> .chart-cover 
+            <span> .rank | 03
+            <div> .cover.c3 
+            <span> .plays | 96 万
+          <b>  | 新歌榜
+          <span> .sub | 今日上新
+          <span> .top1 | 恒星 · 汪苏泷
+      <div> .section-head.design-note 
+        <h3>  | 推荐歌单
+        <button>  | 更多
+          <svg> .icon 
+      <div> .hscroll 
+        <button> .pl-card 
+          <div> .cover.c6 
+            <span> .plays | 35.2 万
+              <svg> .icon 
+          <b>  | 欧美 R&B 趋势
+          <span> .sub | 50 首 · 网易云
+        <button> .pl-card 
+          <div> .cover.c4 
+            <span> .plays | 21.6 万
+              <svg> .icon 
+          <b>  | 深夜驾车
+          <span> .sub | 48 首 · 网易云
+        <button> .pl-card 
+          <div> .cover.c5 
+            <span> .plays | 18.4 万
+              <svg> .icon 
+          <b>  | 华语流行雷达
+          <span> .sub | 60 首 · 网易云
+    <div> .dock.design-note 
+      <div> .mini 
+        <div> .mini-progress 
+        <div> .cover.c1 
+        <div> .meta 
+          <b>  | Starboy (Sonny Alven Sunday Mix)
+          <span>  | 懂你的无限听 · 第 3 首
+        <button> .mini-play 
+          <svg> .icon.fill 
+        <button> .mini-queue 
+          <svg> .icon 
+          <i>  | 11
+      <div> .safe-zone 
+        <div> .gesture-bar 
+      <div> .safe-flag | 预留系统手势区 · 播放条完整可见
+        <svg> .icon 
+
+==================== BLOCK 1 · 纸本版 · 同布局 ====================
+<section> .phone-block 
+  <div> .phone-label.shop | 纸本版 · 同布局
+    <span>  | 纸底 / 墨字 / 橙色动作 / 衬线标题
+  <div> .phone.skin-phone.home-phone 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .screen 
+      <div> .home-head 
+        <button> .al-avatar | AL
+        <div> .hello 
+          <p>  | 周六 · 22:45
+          <h1>  | 此刻，想听什么？
+        <div> .head-actions 
+          <button> .round-btn 
+            <svg> .icon 
+      <div> .rail-head 
+        <h4>  | 我的歌单
+        <button>  | 全部
+      <div> .rail 
+        <button> .rail-card 
+          <div> .rail-art.liked 
+            <svg> .icon 
+            <span> .rail-badge | 8 个
+          <b>  | 我喜欢的
+          <span> .sub | 收藏的歌单
+        <button> .rail-card 
+          <div> .rail-art.created 
+            <svg> .icon 
+            <span> .rail-badge | 12 个
+          <b>  | 我创建的
+          <span> .sub | 管理歌单
+        <button> .rail-card 
+          <div> .rail-art.recent 
+            <svg> .icon 
+            <span> .rail-badge | 50 首
+          <b>  | 最近播放
+          <span> .sub | 继续上次
+        <button> .rail-card 
+          <div> .rail-art.daily 
+            <svg> .icon 
+            <span> .rail-badge | 30 首
+          <b>  | AI 日推
+          <span> .sub | 今日已生成
+      <div> .section-head 
+        <h3>  | 此刻推荐
+          <span> .sub | 按你的收藏与播放
+        <button>  | 换一换
+          <svg> .icon 
+      <article> .card 
+        <div> .row 
+          <span> .tag.ai | AI 日推 · 今天
+            <svg> .icon 
+          <span> .muted | 30 首 · 22:00
+        <h3>  | 周末精选
+        <p> .desc | 融合流行、R&B 与电子元素，为今晚留一点松弛。卡组试听已合并进日推。
+        <div> .tile-row 
+          <div> .cover.c1.sm 
+          <div> .cover.c2.sm 
+          <div> .cover.c3.sm 
+          <div> .more-tile | +27
+        <div> .card-actions 
+          <button> .play-pill | 播放 30 首
+            <svg> .icon.fill 
+          <button> .swipe-cta | 滑动试听
+            <svg> .icon 
+          <span> .spacer 
+          <button> .text-action.lime | 重新生成
+          <button> .text-action.ai | 查看歌单
+      <div> .section-head.design-note 
+        <h3>  | 店内榜单
+        <button>  | 全部
+          <svg> .icon 
+      <div> .hscroll 
+        <button> .chart-card 
+          <div> .chart-cover 
+            <span> .rank | 01
+            <div> .cover.c1 
+            <span> .plays | 652 万
+          <b>  | 飙升榜
+          <span> .sub | 今日上升最快
+          <span> .top1 | 谁的错 · Top Barry
+        <button> .chart-card 
+          <div> .chart-cover 
+            <span> .rank | 02
+            <div> .cover.c2 
+            <span> .plays | 128 万
+          <b>  | 热歌榜
+          <span> .sub | 全站热度
+          <span> .top1 | 想你的夜 · 关喆
+        <button> .chart-card 
+          <div> .chart-cover 
+            <span> .rank | 03
+            <div> .cover.c3 
+            <span> .plays | 96 万
+          <b>  | 新歌榜
+          <span> .sub | 今日上新
+          <span> .top1 | 恒星 · 汪苏泷
+      <div> .section-head.design-note 
+        <h3>  | 店员货架
+        <button>  | 更多
+          <svg> .icon 
+      <div> .hscroll 
+        <button> .pl-card 
+          <div> .cover.c6 
+            <span> .plays | 35.2 万
+              <svg> .icon 
+          <b>  | 欧美 R&B 趋势
+          <span> .sub | 50 首 · 网易云
+        <button> .pl-card 
+          <div> .cover.c4 
+            <span> .plays | 21.6 万
+              <svg> .icon 
+          <b>  | 深夜驾车
+          <span> .sub | 48 首 · 网易云
+        <button> .pl-card 
+          <div> .cover.c5 
+            <span> .plays | 18.4 万
+              <svg> .icon 
+          <b>  | 华语流行雷达
+          <span> .sub | 60 首 · 网易云
+    <div> .dock.design-note 
+      <div> .mini 
+        <div> .mini-progress 
+        <div> .cover.c1 
+        <div> .meta 
+          <b>  | Starboy (Sonny Alven Sunday Mix)
+          <span>  | 懂你的无限听 · 第 3 首
+        <button> .mini-play 
+          <svg> .icon.fill 
+        <button> .mini-queue 
+          <svg> .icon 
+          <i>  | 11
+      <div> .safe-zone 
+        <div> .gesture-bar 
+      <div> .safe-flag | 预留系统手势区 · 播放条完整可见
+        <svg> .icon 
+
+==================== BLOCK 2 · 现在 · 原稿 ====================
+<section> .phone-block 
+  <div> .phone-label.ai | 现在 · 原稿
+    <span>  | 冷真黑 / 紫 AI 卡
+  <div> .phone 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .daily-screen 
+      <header> .daily-top 
+        <button> .glass-btn 
+          <svg> .icon 
+        <div> .daily-title 
+          <span>  | AI Daily
+          <b>  | AI 日推
+        <button> .glass-btn 
+          <svg> .icon 
+      <div> .daily-tabs 
+        <button> .dt.active | 每日 30 首
+        <button> .dt | 懂你的无限听
+          <svg> .icon 
+      <article> .daily-hero.design-note 
+        <div> .row 
+          <span> .tag.lime | 今日 · 30 首
+          <span> .muted | 2026-10-31 · 本机生成
+        <h2>  | 周末精选
+        <p>  | 融合流行、R&B 与电子元素，为今晚留一点松弛。
+        <div> .daily-actions 
+          <button> .play-pill | 播放全部
+            <svg> .icon.fill 
+          <span> .spacer 
+          <button> .text-action.lime | 重新生成
+      <article> .deck-entry.design-note 
+        <div> .stack-mini 
+          <div> .cover.c1.sm 
+          <div> .cover.c6.sm 
+          <div> .cover.c4.sm 
+        <div> .entry-text 
+          <span> .tag.ai | 试听卡组
+            <svg> .icon 
+          <h3>  | 滑动试听今天的歌
+          <p>  | 卡片出现自动试听 30 秒 · 右滑入队 · 左滑跳过 · 上滑收藏
+        <button> .play-pill | 开始挑歌
+      <div> .section-head 
+        <h3>  | 今日歌单
+          <span> .sub | 30 首
+        <button>  | 播放全部
+      <div> .daily-list 
+        <div> .song-row 
+          <span> .idx | 01
+          <div> .cover.c1.sm 
+          <div> .meta 
+            <b>  | Starboy (Sonny Alven Sunday Mix)
+            <span>  | Sonny Alven / The Weeknd
+          <span> .why.ai | 常听
+          <span> .dur | 3:52
+        <div> .song-row 
+          <span> .idx | 02
+          <div> .cover.c6.sm 
+          <div> .meta 
+            <b>  | Snooze
+            <span>  | SZA · SOS
+          <span> .why.ai | 歌单共现
+          <span> .dur | 3:21
+        <div> .song-row 
+          <span> .idx | 03
+          <div> .cover.c4.sm 
+          <div> .meta 
+            <b>  | Get You
+            <span>  | Daniel Caesar · Freudian
+          <span> .why | 常听
+          <span> .dur | 4:20
+        <div> .song-row 
+          <span> .idx | 04
+          <div> .cover.c3.sm 
+          <div> .meta 
+            <b>  | Die For You
+            <span>  | The Weeknd · Starboy
+          <span> .why.ai | 情绪相近
+          <span> .dur | 4:20
+        <div> .song-row 
+          <span> .idx | 05
+          <div> .cover.c2.sm 
+          <div> .meta 
+            <b>  | Pink + White
+            <span>  | Frank Ocean · Blonde
+          <span> .why | 歌单共现
+          <span> .dur | 3:04
+        <div> .song-row 
+          <span> .idx | 06
+          <div> .cover.c5.sm 
+          <div> .meta 
+            <b>  | Moon River
+            <span>  | Frank Ocean
+          <span> .why | 冷门探索
+          <span> .dur | 3:08
+
+==================== BLOCK 3 · 纸本版 · AI 日推 ====================
+<section> .phone-block 
+  <div> .phone-label.shop | 纸本版 · AI 日推
+    <span>  | 墨色主卡 / 橙块入口 / 纸本列表
+  <div> .phone.skin-phone 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .daily-screen 
+      <header> .daily-top 
+        <button> .glass-btn 
+          <svg> .icon 
+        <div> .daily-title 
+          <span>  | AI Daily
+          <b>  | AI 日推
+        <button> .glass-btn 
+          <svg> .icon 
+      <div> .daily-tabs 
+        <button> .dt.active | 每日 30 首
+        <button> .dt | 懂你的无限听
+          <svg> .icon 
+      <article> .daily-hero.design-note 
+        <div> .row 
+          <span> .tag.lime | 今日 · 30 首
+          <span> .muted | 2026-10-31 · 本机生成
+        <h2>  | 周末精选
+        <p>  | 融合流行、R&B 与电子元素，为今晚留一点松弛。
+        <div> .daily-actions 
+          <button> .play-pill | 播放全部
+            <svg> .icon.fill 
+          <span> .spacer 
+          <button> .text-action.lime | 重新生成
+      <article> .deck-entry.design-note 
+        <div> .stack-mini 
+          <div> .cover.c1.sm 
+          <div> .cover.c6.sm 
+          <div> .cover.c4.sm 
+        <div> .entry-text 
+          <span> .tag.ai | 试听卡组
+            <svg> .icon 
+          <h3>  | 滑动试听今天的歌
+          <p>  | 卡片出现自动试听 30 秒 · 右滑入队 · 左滑跳过 · 上滑收藏
+        <button> .play-pill | 开始挑歌
+      <div> .section-head 
+        <h3>  | A 面 · 今日歌单
+          <span> .sub | 30 首 · A/B 两面
+        <button>  | 播放全部
+      <div> .daily-list 
+        <div> .song-row 
+          <span> .idx | A1
+          <div> .cover.c1.sm 
+          <div> .meta 
+            <b>  | Starboy (Sonny Alven Sunday Mix)
+            <span>  | Sonny Alven / The Weeknd
+          <span> .why.ai | 常听
+          <span> .dur | 3:52
+        <div> .song-row 
+          <span> .idx | A2
+          <div> .cover.c6.sm 
+          <div> .meta 
+            <b>  | Snooze
+            <span>  | SZA · SOS
+          <span> .why.ai | 歌单共现
+          <span> .dur | 3:21
+        <div> .song-row 
+          <span> .idx | A3
+          <div> .cover.c4.sm 
+          <div> .meta 
+            <b>  | Get You
+            <span>  | Daniel Caesar · Freudian
+          <span> .why | 常听
+          <span> .dur | 4:20
+        <div> .song-row 
+          <span> .idx | A4
+          <div> .cover.c3.sm 
+          <div> .meta 
+            <b>  | Die For You
+            <span>  | The Weeknd · Starboy
+          <span> .why.ai | 情绪相近
+          <span> .dur | 4:20
+        <div> .song-row 
+          <span> .idx | A5
+          <div> .cover.c2.sm 
+          <div> .meta 
+            <b>  | Pink + White
+            <span>  | Frank Ocean · Blonde
+          <span> .why | 歌单共现
+          <span> .dur | 3:04
+        <div> .song-row 
+          <span> .idx | A6
+          <div> .cover.c5.sm 
+          <div> .meta 
+            <b>  | Moon River
+            <span>  | Frank Ocean
+          <span> .why | 冷门探索
+          <span> .dur | 3:08
+        <div> .side-flip 
+          <span> .sf-b | B
+          <div> .sf-copy 
+            <b>  | B 面 · 还有 24 首
+            <span>  | 前 15 首归 A 面 · 点这里翻面
+          <button>  | 翻面
+
+==================== BLOCK 4 · 现在 · 卡片堆 ====================
+<section> .phone-block 
+  <div> .phone-label.ai | 现在 · 卡片堆
+    <span>  | 冷真黑 / 紫卡 / 三方向滑动
+  <div> .phone 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .deck-screen.design-note 
+      <div> .deck-bg 
+      <header> .deck-top 
+        <button> .glass-btn 
+          <svg> .icon 
+        <div> .deck-title 
+          <span>  | 来自今天的 AI 日推
+          <b>  | 为你挑
+        <div> .deck-count 
+          <b>  | 4
+          <span>  | / 30
+      <div> .deck-body 
+        <div> .deck-stage 
+          <div> .deck-back.b2 
+          <div> .deck-back.b1 
+          <article> .deck-card 
+            <div> .deck-art 
+              <div> .cover.c1 
+              <span> .preview-chip | 试听中 00:12 / 00:30
+                <span> .eq 
+            <div> .deck-meta 
+              <span> .tag.ai | 常听 · The Weeknd
+              <h2>  | Starboy
+              <p>  | Sonny Alven / The Weeknd · Starboy
+              <span> .reason | 因为你在深夜常听 The Weeknd
+                <svg> .icon 
+        <div> .deck-hints 
+          <span>  | 跳过
+            <svg> .icon 
+          <span>  | 上滑收藏
+            <svg> .icon 
+          <span>  | 入队
+            <svg> .icon 
+        <div> .deck-actions 
+          <button> .deck-btn.side 
+            <svg> .icon 
+          <button> .deck-btn.fav 
+            <svg> .icon 
+          <button> .deck-btn.side 
+            <svg> .icon 
+        <button> .listen-full | 继续听整首
+          <svg> .icon.fill 
+        <div> .preview-note | 切到下一张重新试听 · 30 秒后自动暂停 · 退出恢复原播放
+          <svg> .icon 
+        <div> .deck-safe 
+          <div> .gesture-bar 
+
+==================== BLOCK 5 · 唱片机版 · 转盘试听 ====================
+<section> .phone-block 
+  <div> .phone-label.shop | 唱片机版 · 转盘试听
+    <span>  | 唱片上盘 · 拖动唱片 · 左跳过 / 右入队 / 上收藏
+  <div> #recordDeckPhone .phone.skin-phone.player-skin.booth-skin.record-deck-phone 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .deck-screen.booth-screen 
+      <div> .deck-bg 
+      <header> .deck-top 
+        <button> .glass-btn 
+          <svg> .icon 
+        <div> .deck-title 
+          <span>  | AL RECORDS · LISTENING BOOTH
+          <b>  | 试听间
+        <div> .deck-count 
+          <b> .deck-current | 04
+          <span>  | / 30
+      <div> .deck-body 
+        <div> .booth-shell 
+          <span> .booth-screw.s1 
+          <span> .booth-screw.s2 
+          <span> .booth-screw.s3 
+          <span> .booth-screw.s4 
+          <div> .booth-stage 
+            <div> .booth-platter 
+              <div> #recordDeck .record-deck 
+                <div> .deck-disc 
+                  <div> .deck-rotor 
+                    <img> #deckCover .deck-cover 
+                    <span> .deck-spindle 
+                  <span> #deckSide .deck-side-tag | SIDE A · 04
+                  <span> .preview-chip 
+                    <span> .eq 
+                    <span> #deckPreview  | 试听中 00:12 / 00:30
+                  <div> .deck-swipe-labels 
+                    <span> .swipe-label.right | 入队
+                    <span> .swipe-label.left | 跳过
+                    <span> .swipe-label.up | 收藏
+            <div> .booth-tonearm 
+              <span> .booth-weight 
+              <span> .booth-arm 
+              <span> .booth-pivot 
+              <span> .booth-head 
+            <div> .booth-brand | AL RECORDS · DIRECT DRIVE
+          <div> .deck-console 
+            <div> .console-label 
+              <div> .deck-meta-top 
+                <span> #deckTag .tag.ai | 常听 · SZA
+                <span> #deckCatalog .deck-catalog | AL-028
+              <h2> #deckTitle  | Snooze
+              <p> #deckArtist  | SZA · SOS
+              <span> .reason 
+                <svg> .icon 
+                <span> #deckReason  | 因为你在深夜常听 SZA
+            <div> .console-row 
+              <div> .console-actions 
+                <button> #deckSkip .deck-btn.side 
+                  <svg> .icon 
+                <button> #deckFav .deck-btn.fav 
+                  <svg> .icon 
+                <button> #deckQueue .deck-btn.side 
+                  <svg> .icon 
+              <div> .console-hardware 
+                <div> .speed-switch 
+                  <span> .on | 33
+                  <span>  | 45
+                <div> .pitch-slider 
+                <button> .console-start 
+            <div> .deck-hints 
+              <span>  | 跳过
+                <svg> .icon 
+              <span>  | 上滑收藏
+                <svg> .icon 
+              <span>  | 入队
+                <svg> .icon 
+        <button> .listen-full | 继续听整首
+          <svg> .icon.fill 
+        <div> .preview-note | 切到下一张重新试听 · 30 秒后自动暂停 · 退出恢复原播放
+          <svg> .icon 
+        <div> .deck-safe 
+          <div> .gesture-bar 
+  <div> .phone-caption | 出现即播 30 秒、切下一张重新试听、30 秒后自动暂停、继续听整首。现在唱片直接放在转盘上，左侧跳过、右侧入队、上滑收藏；下方就是唱机的控
+    <b>  | 同一套试听逻辑：
+
+==================== BLOCK 6 · 唱片箱 · 可操作 ====================
+<section> .phone-block 
+  <div> .phone-label.shop | 唱片箱 · 可操作
+    <span>  | 拖动翻箱 · 点封面抽出唱片
+  <div> .phone.skin-phone.search-phone 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .store-screen 
+      <header> .store-top 
+        <button> .store-back 
+          <svg> .icon 
+        <div> .store-title 
+          <span>  | AL RECORDS · CRATE 01
+          <b>  | 找唱片
+        <button> .store-more 
+          <svg> .icon 
+      <div> .store-search 
+        <div> .store-field 
+          <svg> .icon 
+          <input> .store-input 
+        <button> .store-go | 翻箱
+      <div> .store-filter 
+        <button> .on | 全部
+          <em>  | 8
+        <button>  | 歌曲
+          <em>  | 1
+        <button>  | 歌单
+          <em>  | 3
+        <button>  | 歌手
+          <em>  | 2
+        <button>  | 专辑
+          <em>  | 2
+      <div> .crate-meta 
+        <span> .crate-count | 8 张在架
+        <span>  | ← 按住拖动
+      <div> .crate 
+        <div> .crate-lip | AL RECORDS · CRATE 01 · 只收实体感
+        <div> .crate-inner 
+          <article> .sleeve 
+            <span> .sleeve-tab | SZA
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | Snooze
+              <span>  | SZA · 单曲
+          <article> .sleeve 
+            <span> .sleeve-tab | BLONDE
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | Blonde
+              <span>  | Frank Ocean · 专辑
+          <article> .sleeve 
+            <span> .sleeve-tab | WSTLND
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | Wasteland
+              <span>  | Brent Faiyaz · 专辑
+          <article> .sleeve 
+            <span> .sleeve-tab | NIGHT
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | 深夜驾车
+              <span>  | 网易云 · 歌单
+          <article> .sleeve 
+            <span> .sleeve-tab | DRAKE
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | Drake
+              <span>  | 网易云 · 歌手
+          <article> .sleeve 
+            <span> .sleeve-tab | C-POP
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | 华语流行雷达
+              <span>  | 网易云 · 歌单
+          <article> .sleeve 
+            <span> .sleeve-tab | ROAD
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | 夏日公路
+              <span>  | 网易云 · 歌单
+          <article> .sleeve 
+            <span> .sleeve-tab | FRANK
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | Frank Ocean
+              <span>  | 网易云 · 歌手
+        <div> .crate-empty 
+          <b>  | 这箱没有这张
+          <span>  | 换个词，或清空搜索再翻一遍。
+      <div> .store-hint | 按住箱子左右拖 · 点一张抽出来
+      <div> .store-note 
+        <b>  | 店员留话
+        <p>  | 今晚这箱偏慢：SZA 和 Blonde 在左边，公路歌单和 Frank 在右边。
+      <div> .store-recent 
+        <span>  | 最近翻过
+        <button>  | SZA
+        <button>  | 深夜驾车
+        <button>  | Blonde
+    <div> .store-sheet 
+      <div> .sheet-scrim 
+      <div> .record-panel 
+        <div> .panel-grabber 
+        <div> .record-head 
+          <div> .pullout 
+            <div> .pullout-vinyl 
+            <img> .pullout-cover 
+          <div> .record-meta 
+            <span> .record-kind | 单曲 · 网易云 · 33⅓ RPM
+            <h2> .sheet-title | Snooze
+            <p> .sheet-artist | SZA · SOS · 3:21
+            <div> .record-tags 
+              <span>  | AL-028
+              <span>  | SIDE A/B
+              <span>  | 12 INCH
+        <div> .record-tracks 
+          <div> .track-col 
+            <div> .side-label | A 面
+            <div> .track-list 
+              <div> .track 
+                <em>  | A1
+                <b>  | Snooze
+              <div> .track 
+                <em>  | A2
+                <b>  | Kill Bill
+          <div> .track-col 
+            <div> .side-label | B 面
+            <div> .track-list 
+              <div> .track 
+                <em>  | B1
+                <b>  | Good Days
+              <div> .track 
+                <em>  | B2
+                <b>  | Open Arms
+        <div> .record-actions 
+          <button> .record-play | 播放这张
+            <svg> .icon.fill 
+          <button> .record-add | 加入歌单
+        <button> .sheet-close | 合上唱片
+  <div> .phone-caption | 搜索页变成一只唱片箱。输入关键词只让匹配的唱片留在箱里，拖动翻箱，点一张就把唱片从封套里抽出来。原来的搜索、插件源和播放入口都没有动。
+    <b>  | 新玩法：
+
+==================== BLOCK 7 · 抽出唱片 · 详情 ====================
+<section> .phone-block 
+  <div> .phone-label.shop | 抽出唱片 · 详情
+    <span>  | A/B 面曲目 · 橙色播放
+  <div> .phone.skin-phone.search-phone.sheet-open 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .store-screen 
+      <header> .store-top 
+        <button> .store-back 
+          <svg> .icon 
+        <div> .store-title 
+          <span>  | AL RECORDS · CRATE 01
+          <b>  | 找唱片
+        <button> .store-more 
+          <svg> .icon 
+      <div> .store-search 
+        <div> .store-field 
+          <svg> .icon 
+          <input> .store-input 
+        <button> .store-go | 翻箱
+      <div> .store-filter 
+        <button> .on | 全部
+          <em>  | 8
+        <button>  | 歌曲
+          <em>  | 1
+        <button>  | 歌单
+          <em>  | 3
+        <button>  | 歌手
+          <em>  | 2
+        <button>  | 专辑
+          <em>  | 2
+      <div> .crate-meta 
+        <span> .crate-count | 8 张在架
+        <span>  | ← 按住拖动
+      <div> .crate 
+        <div> .crate-lip | AL RECORDS · CRATE 01 · 只收实体感
+        <div> .crate-inner 
+          <article> .sleeve 
+            <span> .sleeve-tab | SZA
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | Snooze
+              <span>  | SZA · 单曲
+          <article> .sleeve 
+            <span> .sleeve-tab | BLONDE
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | Blonde
+              <span>  | Frank Ocean · 专辑
+          <article> .sleeve 
+            <span> .sleeve-tab | WSTLND
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | Wasteland
+              <span>  | Brent Faiyaz · 专辑
+          <article> .sleeve 
+            <span> .sleeve-tab | NIGHT
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | 深夜驾车
+              <span>  | 网易云 · 歌单
+          <article> .sleeve 
+            <span> .sleeve-tab | DRAKE
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | Drake
+              <span>  | 网易云 · 歌手
+          <article> .sleeve 
+            <span> .sleeve-tab | C-POP
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | 华语流行雷达
+              <span>  | 网易云 · 歌单
+          <article> .sleeve 
+            <span> .sleeve-tab | ROAD
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | 夏日公路
+              <span>  | 网易云 · 歌单
+          <article> .sleeve 
+            <span> .sleeve-tab | FRANK
+            <div> .vinyl 
+            <img> .sleeve-cover 
+            <div> .sleeve-label 
+              <b>  | Frank Ocean
+              <span>  | 网易云 · 歌手
+        <div> .crate-empty 
+          <b>  | 这箱没有这张
+          <span>  | 换个词，或清空搜索再翻一遍。
+      <div> .store-hint | 按住箱子左右拖 · 点一张抽出来
+      <div> .store-note 
+        <b>  | 店员留话
+        <p>  | 今晚这箱偏慢：SZA 和 Blonde 在左边，公路歌单和 Frank 在右边。
+      <div> .store-recent 
+        <span>  | 最近翻过
+        <button>  | SZA
+        <button>  | 深夜驾车
+        <button>  | Blonde
+    <div> .store-sheet 
+      <div> .sheet-scrim 
+      <div> .record-panel 
+        <div> .panel-grabber 
+        <div> .record-head 
+          <div> .pullout 
+            <div> .pullout-vinyl 
+            <img> .pullout-cover 
+          <div> .record-meta 
+            <span> .record-kind | 单曲 · 网易云 · 33⅓ RPM
+            <h2> .sheet-title | Snooze
+            <p> .sheet-artist | SZA · SOS · 3:21
+            <div> .record-tags 
+              <span>  | AL-028
+              <span>  | SIDE A/B
+              <span>  | 12 INCH
+        <div> .record-tracks 
+          <div> .track-col 
+            <div> .side-label | A 面
+            <div> .track-list 
+              <div> .track 
+                <em>  | A1
+                <b>  | Snooze
+              <div> .track 
+                <em>  | A2
+                <b>  | Kill Bill
+          <div> .track-col 
+            <div> .side-label | B 面
+            <div> .track-list 
+              <div> .track 
+                <em>  | B1
+                <b>  | Good Days
+              <div> .track 
+                <em>  | B2
+                <b>  | Open Arms
+        <div> .record-actions 
+          <button> .record-play | 播放这张
+            <svg> .icon.fill 
+          <button> .record-add | 加入歌单
+        <button> .sheet-close | 合上唱片
+  <div> .phone-caption | 唱片从封套里滑出来，A/B 两面各列两首。播放、加入歌单、更换唱片都在这一张纸抽屉里完成。
+    <b>  | 抽出的唱片：
+
+==================== BLOCK 8 · 侧边抽屉 · 唱片店前台 ====================
+<section> .phone-block 
+  <div> .phone-label.shop | 侧边抽屉 · 唱片店前台
+    <span>  | 从左滑出 · 全部入口 · 纸本台账
+  <div> .phone.skin-phone.drawer-phone 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .drawer-screen 
+      <aside> .drawer-panel 
+        <header> .drawer-head 
+          <div> .drawer-avatar | AL
+          <div> .drawer-hello 
+            <span>  | AL RECORDS · FRONT DESK · OPEN
+            <h1>  | 晚上好
+            <i>  | ALmusic 0.7.9 · 本地优先
+          <button> .drawer-close 
+            <svg> .icon 
+        <div> .drawer-body 
+          <section> .dr-section 
+            <header> .dr-head 
+                <span> .dr-kicker | FRONT DESK · 01
+                <h2>  | 全部歌单
+                  <em>  | 3 个
+              <div> .dr-actions 
+                <button>  | 导入
+                  <svg> .icon 
+                <button>  | 新建
+                  <svg> .icon 
+            <button> .dr-pl 
+              <img> .dr-cover 
+              <div> .dr-meta 
+                <b>  | 我喜欢
+                <span>  | 554 首 · 我喜欢
+              <em> .dr-badge.like | 喜欢
+            <button> .dr-pl 
+              <img> .dr-cover 
+              <div> .dr-meta 
+                <b>  | AI 日推 2026-10-31
+                <span>  | 11 首 · AI 日推
+              <em> .dr-badge.ai | AI
+            <button> .dr-pl 
+              <img> .dr-cover 
+              <div> .dr-meta 
+                <b>  | 经常
+                <span>  | 300 首 · 自建
+              <em> .dr-badge | 自建
+          <section> .dr-section 
+            <header> .dr-head 
+                <span> .dr-kicker | LIBRARY · 02
+                <h2>  | 音乐库
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 本地音乐
+              <span>  | 128 首
+              <svg> .icon.chev 
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 正在下载
+              <span>  | 2 个
+              <svg> .icon.chev 
+          <section> .dr-section 
+            <header> .dr-head 
+                <span> .dr-kicker | AI COUNTER · 03
+                <h2>  | AI / 特色
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | AI 聊天
+              <span>  | 本地 / 云端
+              <svg> .icon.chev 
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 本地模型
+              <span>  | 已安装
+              <svg> .icon.chev 
+          <section> .dr-section 
+            <header> .dr-head 
+                <span> .dr-kicker | SETTINGS · 04
+                <h2>  | 系统 / 设置
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 插件管理
+              <span>  | 网易云 · 已启用
+              <svg> .icon.chev 
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 基本设置
+              <svg> .icon.chev 
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 主题与外观
+              <span> .hot | 纸本唱片店
+              <svg> .icon.chev 
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 定时关闭
+              <span>  | 未开启
+              <svg> .icon.chev 
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 语言
+              <span>  | 简体中文
+              <svg> .icon.chev 
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 备份与恢复
+              <span>  | 2 天前
+              <svg> .icon.chev 
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 权限管理
+              <svg> .icon.chev 
+          <section> .dr-section 
+            <header> .dr-head 
+                <span> .dr-kicker | SOFTWARE · 05
+                <h2>  | 软件
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 检查更新
+              <span>  | v0.7.9 · 已是最新
+              <svg> .icon.chev 
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 关于 ALmusic
+              <svg> .icon.chev 
+            <button> .dr-row 
+              <svg> .icon 
+              <b>  | 返回桌面
+              <svg> .icon.chev 
+            <button> .dr-row.danger 
+              <svg> .icon 
+              <b>  | 退出 App
+              <svg> .icon.chev 
+        <footer> .drawer-foot | AL RECORDS · 所有数据只在本机
+      <div> .drawer-sliver 
+  <div> .phone-caption | 保留原有全部歌单、音乐库、AI/特色、系统设置和软件入口；只是把圆角深色卡换成纸本台账、唱片封面和店章。右侧留一条首页的暗边，像真的从左边抽
+    <b>  | 抽屉：
+
+==================== BLOCK 9 · 设置 · 服务台 ====================
+<section> .phone-block 
+  <div> .phone-label.shop | 设置 · 服务台
+    <span>  | 抽屉 → 基本设置 · 分组与开关都在
+  <div> .phone.skin-phone.settings-phone 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .settings-screen 
+      <header> .set-head 
+        <button> .set-back 
+          <svg> .icon 
+        <div> .set-title 
+          <span>  | AL RECORDS · SERVICE DESK
+          <b>  | 基本设置
+        <span> .set-stamp | AL
+      <div> .set-tabs 
+        <button> .on | 常用
+        <button>  | 歌单与专辑
+        <button>  | 插件
+        <button>  | 播放
+        <button>  | 下载
+        <button>  | 网络
+        <button>  | 歌词
+        <button>  | 缓存
+        <button>  | 开发者
+      <div> .settings-body 
+        <section> #set-common .set-group 
+            <span> .set-no | 01
+              <h2>  | 常用
+              <i>  | COMMON
+            <span> .set-rule 
+          <div> .set-row 
+            <b>  | 最近播放上限
+            <span>  | 50 首
+            <svg> .icon.chev 
+          <div> .set-row 
+            <b>  | 详情页默认
+            <span>  | 专辑
+            <svg> .icon.chev 
+          <div> .set-row 
+            <b>  | 播放页常亮
+            <button> .paper-switch.on 
+          <div> .set-row 
+            <b>  | 关联歌词
+            <span>  | 搜索
+            <svg> .icon.chev 
+          <div> .set-row 
+            <b>  | 通知栏退出
+            <button> .paper-switch 
+        <section> #set-sheet .set-group 
+            <span> .set-no | 02
+              <h2>  | 歌单与专辑
+              <i>  | SHEETS & ALBUMS
+            <span> .set-rule 
+          <div> .set-row 
+            <b>  | 点搜索结果
+            <span>  | 播放
+            <svg> .icon.chev 
+          <div> .set-row 
+            <b>  | 点专辑
+            <span>  | 播放专辑
+            <svg> .icon.chev 
+          <div> .set-row 
+            <b>  | 本地歌单排序
+            <span>  | 标题
+            <svg> .icon.chev 
+        <section> #set-plugin .set-group 
+            <span> .set-no | 03
+              <h2>  | 插件
+              <i>  | PLUGINS
+            <span> .set-rule 
+          <div> .set-row 
+            <b>  | 自动更新插件
+            <button> .paper-switch.on 
+          <div> .set-row 
+            <b>  | 不检查插件版本
+            <button> .paper-switch 
+          <div> .set-row 
+            <b>  | 懒加载插件
+            <button> .paper-switch.on 
+        <section> #set-play .set-group 
+            <span> .set-no | 04
+              <h2>  | 播放
+              <i>  | PLAYBACK
+            <span> .set-rule 
+          <div> .set-row 
+            <b>  | 不打断当前播放
+            <button> .paper-switch.on 
+          <div> .set-row 
+            <b>  | 启动时自动播放
+            <button> .paper-switch 
+          <div> .set-row 
+            <b>  | 播放失败时换源
+            <button> .paper-switch.on 
+          <div> .set-row 
+            <b>  | 默认音质
+            <span>  | 极高
+            <svg> .icon.chev 
+        <section> #set-download .set-group 
+            <span> .set-no | 05
+              <h2>  | 下载
+              <i>  | DOWNLOADS
+            <span> .set-rule 
+          <div> .set-row 
+            <b>  | 下载目录
+            <span>  | Music / ALmusic
+            <svg> .icon.chev 
+          <div> .set-row 
+            <b>  | 同时下载
+            <span>  | 3 个
+            <svg> .icon.chev 
+          <div> .set-row 
+            <b>  | 下载音质
+            <span>  | 极高
+            <svg> .icon.chev 
+        <section> #set-network .set-group 
+            <span> .set-no | 06
+              <h2>  | 网络
+              <i>  | NETWORK
+            <span> .set-rule 
+          <div> .set-row 
+            <b>  | 移动网络播放
+            <button> .paper-switch 
+          <div> .set-row 
+            <b>  | 移动网络下载
+            <button> .paper-switch 
+        <section> #set-lyric .set-group 
+            <span> .set-no | 07
+              <h2>  | 歌词
+              <i>  | LYRICS
+            <span> .set-rule 
+          <div> .set-row 
+            <b>  | 自动搜索歌词
+            <button> .paper-switch.on 
+          <div> .set-row 
+            <b>  | 状态栏歌词
+            <button> .paper-switch 
+        <section> #set-cache .set-group 
+            <span> .set-no | 08
+              <h2>  | 缓存
+              <i>  | CACHE
+            <span> .set-rule 
+          <div> .set-row 
+            <b>  | 缓存上限
+            <span>  | 512 MB
+            <svg> .icon.chev 
+          <div> .set-row 
+            <b>  | 清除歌曲缓存
+            <span>  | 128 MB
+            <svg> .icon.chev 
+          <div> .set-row 
+            <b>  | 清除歌词缓存
+            <span>  | 12 MB
+            <svg> .icon.chev 
+        <section> #set-dev .set-group 
+            <span> .set-no | 09
+              <h2>  | 开发者
+              <i>  | DEVELOPER
+            <span> .set-rule 
+          <div> .set-row 
+            <b>  | 错误日志
+            <button> .paper-switch 
+          <div> .set-row 
+            <b>  | Trace 日志
+            <button> .paper-switch 
+          <div> .set-row 
+            <b>  | Dev 日志
+            <button> .paper-switch 
+        <footer> .set-note 
+          <span> .set-note-stamp | AL
+            <b>  | 所有设置只保存在本机
+            <i>  | 不上传、不读取账号 · AL RECORDS SERVICE DESK
+  <div> .phone-caption | 保留“常用 / 歌单与专辑 / 插件 / 播放 / 下载 / 网络 / 歌词 / 缓存 / 开发者”全部分组和开关；纸本表格、服务台编号和橙
+    <b>  | 设置：
+
+==================== BLOCK 10 · 现在 · 原稿 ====================
+<section> .phone-block 
+  <div> .phone-label.ai | 现在 · 原稿
+    <span>  | 冷灰玻璃 / 紫 AI
+  <div> .phone 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .immerse 
+      <div> .immerse-bg 
+        <div> .cover.c1 
+      <div> .final-inner 
+        <header> .immerse-head 
+          <button> .glass-btn 
+            <svg> .icon 
+          <div> .title 
+            <span>  | Now Playing
+            <b>  | 来自 AI 日推 · 周末精选
+          <div> .head-group 
+            <button> .glass-btn 
+              <svg> .icon 
+            <button> .glass-btn 
+              <svg> .icon 
+        <div> .final-art 
+          <div> .final-cover 
+            <div> .cover.c1 
+            <span> .lyric-badge | 看歌词
+              <svg> .icon 
+        <div> .glass-sheet.final-sheet 
+          <div> .sheet-grabber 
+          <div> .final-track 
+            <div> .meta 
+              <h2>  | Starboy
+              <p>  | Sonny Alven / The Weeknd · Starboy
+          <div> .sheet-progress 
+            <div> .bar 
+              <span> .thumb 
+            <div> .times 
+              <span>  | 1:42
+              <span>  | 4:33
+          <div> .sheet-controls 
+            <button> .ctl.small.mode-btn 
+              <svg> .icon 
+              <span> .ctl-label | 列表循环
+            <button> .ctl 
+              <svg> .icon.fill 
+            <button> .play-main 
+              <svg> .icon.fill 
+            <button> .ctl 
+              <svg> .icon.fill 
+            <button> .ctl 
+              <svg> .icon 
+          <div> .quick-actions 
+            <button> .quick-action.on 
+              <svg> .icon 
+              <span>  | 收藏
+              <span> .state | 已收藏
+            <button> .quick-action 
+              <svg> .icon 
+              <span>  | 音质
+              <span> .state | 极高
+            <button> .quick-action 
+              <svg> .icon 
+              <span>  | 下载
+              <span> .state | 已下载
+            <button> .quick-action 
+              <svg> .icon 
+              <span>  | 倍速
+              <span> .state | 1.0x
+            <button> .quick-action 
+              <svg> .icon 
+              <span>  | 歌词
+            <button> .quick-action 
+              <svg> .icon 
+              <span>  | 更多
+          <div> .immerse-safe 
+            <div> .gesture-bar 
+
+==================== BLOCK 11 · 纸本唱机 · 转盘播放器 ====================
+<section> .phone-block 
+  <div> .phone-label.shop | 纸本唱机 · 转盘播放器
+    <span>  | 木纹转盘 / 唱臂 / 纸本底栏
+  <div> .phone.skin-phone.player-skin 
+    <div> .statusbar 
+      <span>  | 22:45
+      <div> .status-icons 
+        <svg> .icon 
+        <svg> .icon 
+        <span> .battery 
+    <div> .punch 
+    <div> .immerse 
+      <div> .immerse-bg 
+        <div> .cover.c1 
+      <div> .final-inner 
+        <header> .immerse-head 
+          <button> .glass-btn 
+            <svg> .icon 
+          <div> .title 
+            <span>  | Now Spinning
+            <b>  | 来自 AI 日推 · 周末精选
+          <div> .head-group 
+            <button> .glass-btn 
+              <svg> .icon 
+            <button> .glass-btn 
+              <svg> .icon 
+        <div> .final-art.turntable-stage 
+          <div> .tt-plinth 
+            <span> .tt-screw.s1 
+            <span> .tt-screw.s2 
+            <span> .tt-screw.s3 
+            <span> .tt-screw.s4 
+            <div> .tt-sleeve 
+              <div> .cover.c1 
+              <span> .tt-sleeve-tag | NOW SPINNING
+            <div> .tt-platter 
+              <div> .tt-record 
+                <div> .tt-label 
+                  <span>  | AL RECORDS
+                  <b>  | SIDE A · 03
+                  <i>  | 33⅓ RPM
+                  <em>  | STEREO
+                <span> .tt-spindle 
+            <div> .tt-tonearm 
+              <span> .tt-weight 
+              <span> .tt-arm 
+              <span> .tt-pivot 
+              <span> .tt-head 
+            <div> .tt-controls 
+              <div> .tt-speed 
+                <button> .on | 33
+                <button>  | 45
+              <div> .tt-pitch 
+                <span>  | PITCH
+              <button> .tt-start 
+            <div> .tt-brand | AL RECORDS · DIRECT DRIVE
+        <div> .glass-sheet.final-sheet 
+          <div> .sheet-grabber 
+          <div> .final-track 
+            <div> .meta 
+              <h2>  | Starboy
+              <p>  | Sonny Alven / The Weeknd · Starboy
+            <span> .lyric-badge.tt-lyric | 看歌词
+              <svg> .icon 
+          <div> .sheet-progress 
+            <div> .bar 
+              <span> .thumb 
+            <div> .times 
+              <span>  | 1:42
+              <span>  | 4:33
+          <div> .sheet-controls 
+            <button> .ctl.small.mode-btn 
+              <svg> .icon 
+              <span> .ctl-label | 列表循环
+            <button> .ctl 
+              <svg> .icon.fill 
+            <button> .play-main 
+              <svg> .icon.fill 
+            <button> .ctl 
+              <svg> .icon.fill 
+            <button> .ctl 
+              <svg> .icon 
+          <div> .quick-actions 
+            <button> .quick-action.on 
+              <svg> .icon 
+              <span>  | 收藏
+              <span> .state | 已收藏
+            <button> .quick-action 
+              <svg> .icon 
+              <span>  | 音质
+              <span> .state | 极高
+            <button> .quick-action 
+              <svg> .icon 
+              <span>  | 下载
+              <span> .state | 已下载
+            <button> .quick-action 
+              <svg> .icon 
+              <span>  | 倍速
+              <span> .state | 1.0x
+            <button> .quick-action 
+              <svg> .icon 
+              <span>  | 歌词
+            <button> .quick-action 
+              <svg> .icon 
+              <span>  | 更多
+          <div> .immerse-safe 
+            <div> .gesture-bar 

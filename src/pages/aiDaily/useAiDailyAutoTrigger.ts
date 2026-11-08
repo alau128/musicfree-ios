@@ -25,12 +25,18 @@ export default function useAiDailyAutoTrigger() {
                 return;
             }
             await ensureModelSynced().catch(() => {});
+            if (disposed) {
+                return;
+            }
             hydrate();
             if (!isModelInstalled()) {
                 if (!modelHintShown) {
                     modelHintShown = true;
                     Toast.warn("未安装离线模型，AI 日推已暂停");
                 }
+                return;
+            }
+            if (disposed) {
                 return;
             }
             await autoGenerateIfNeeded();

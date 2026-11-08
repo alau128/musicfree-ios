@@ -1,0 +1,334 @@
+.sound-rings {position: absolute; z-index: 0; left: 50%; top: 50%; width: 356px; height: 356px; margin: -178px 0 0 -178px; border-radius: 50%; pointer-events: none;}
+.sound-rings i {position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255, 90, 95, 0.28); animation: ringPulse 4.4s ease-in-out infinite;}
+.sound-rings i:nth-child(2) {inset: -26px; animation-delay: 0.7s;}
+.sound-rings i:nth-child(3) {inset: -52px; animation-delay: 1.4s;}
+.spatial-badge, .reel-badge, .hud-badge {position: absolute; z-index: 4; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 6px; font-size: 7px; font-weight: 800; letter-spacing: 0.12em; pointer-events: none;}
+.spatial-badge {color: #FFB3B5; background: rgba(12, 12, 16, 0.72); border: 1px solid rgba(255, 90, 95, 0.38); backdrop-filter: blur(12px);}
+.spatial-badge::before {content: ""; width: 5px; height: 5px; border-radius: 50%; background: #FF5A5F; box-shadow: 0 0 8px rgba(255,90,95,.8);}
+.theme-ios-night .sound-rings i {border-color: rgba(255, 90, 95, 0.30);}
+.theme-cine-imax .sound-rings i {border-color: rgba(72, 216, 255, 0.48); box-shadow: 0 0 28px rgba(72,216,255,.10);}
+.theme-cine-imax .sound-rings i:nth-child(2) {border-color: rgba(139, 123, 255, 0.32);}
+.theme-cine-imax .sound-rings i:nth-child(3) {border-color: rgba(72, 216, 255, 0.20);}
+.v2-screen {flex: 1; min-height: 0; position: relative;}
+/* =====================================================================
+   01 · iOS DAYLIGHT · widget home
+   ===================================================================== */
+.theme-ios-day .v2-screen,
+.theme-ios-day .ios-day-screen {background: radial-gradient(300px 230px at 92% -4%, rgba(255, 149, 0, 0.15), transparent 66%), radial-gradient(260px 220px at -8% 30%, rgba(255, 122, 69, 0.08), transparent 70%), #F3EFE8;}
+.ios-round-btn {width: 36px; height: 36px; border-radius: 50%; flex: none; border: 1px solid rgba(28,28,30,.06); background: rgba(255,255,255,.72); color: var(--text); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,.06); backdrop-filter: blur(18px);}
+.ios-round-btn .icon {width: 16px; height: 16px;}
+/* =====================================================================
+   02 · iOS NIGHT · orbit home
+   ===================================================================== */
+.theme-ios-night .v2-screen {background: radial-gradient(340px 280px at 88% -8%, rgba(191, 90, 242, 0.20), transparent 66%), radial-gradient(300px 260px at 6% 30%, rgba(255, 69, 58, 0.12), transparent 70%), #08080C;}
+.orbit-screen {display: flex; flex-direction: column; padding: 6px 16px 10px; overflow: hidden;}
+.orbit-top {display: flex; align-items: center; justify-content: space-between; flex: none; padding: 3px 2px 4px;}
+.orbit-top > div:first-child span {display: block; color: #FF8A84; font-size: 6.5px; letter-spacing: 0.18em; font-weight: 800;}
+.orbit-top > div:first-child b {display: block; margin-top: 3px; font-size: 17px; font-weight: 700; letter-spacing: -0.03em;}
+.orbit-top-actions {display: flex; gap: 6px;}
+.orbit-top-actions button {width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: var(--text); display: flex; align-items: center; justify-content: center;}
+.orbit-top-actions .icon {width: 15px; height: 15px;}
+.orbit-stage {position: relative; width: 340px; height: 336px; margin: 4px auto 0; flex: none;}
+.orbit-ring {position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 1px solid rgba(255,255,255,.10); transform: translate(-50%,-50%); pointer-events: none;}
+.orbit-ring.r1 {width: 255px; height: 255px; border-color: rgba(255,90,95,.22);}
+.orbit-ring.r2 {width: 312px; height: 312px; border-color: rgba(191,90,242,.15);}
+.orbit-ring.r3 {width: 338px; height: 338px; border-color: rgba(255,255,255,.05);}
+.orbit-node {position: absolute; width: 74px; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 15px; border: 1px solid rgba(255,255,255,.10); background: rgba(24, 22, 30, 0.66); color: var(--text-2); backdrop-filter: blur(18px); box-shadow: 0 8px 22px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.07);}
+.orbit-node .icon {width: 14px; height: 14px; color: #FF8A84;}
+.orbit-node b {font-size: 8px; font-weight: 650; color: var(--text);}
+.orbit-node span {font-size: 6.5px; color: var(--text-3);}
+.orbit-node.n-ai {top: 0; left: 50%; transform: translateX(-50%);}
+.orbit-node.n-library {top: 89px; left: 0;}
+.orbit-node.n-playlist {top: 89px; right: 0;}
+.orbit-node.n-chat {bottom: 0; left: 16px;}
+.orbit-node.n-search {bottom: 0; right: 16px;}
+.orbit-node.n-settings {bottom: 0; left: 50%; transform: translateX(-50%);}
+.orbit-center {position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 156px; height: 156px; border-radius: 50%; border: 0; padding: 0; background: transparent; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 24px 50px rgba(0,0,0,.55), 0 0 46px rgba(255,69,58,.14);}
+.orbit-cover {position: absolute; inset: 0; border-radius: 50%; background-size: cover; background-position: center; border: 3px solid rgba(255,255,255,.12);}
+.orbit-center::after {content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(160deg, rgba(255,255,255,.14), transparent 36%, transparent 70%, rgba(0,0,0,.3));}
+.orbit-play {position: absolute; z-index: 2; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(8,8,12,.58); border: 1px solid rgba(255,255,255,.28); color: #fff; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px);}
+.orbit-play .icon {width: 16px; height: 16px;}
+.orbit-meta {flex: none; text-align: center; margin-top: 6px;}
+.orbit-meta span {display: block; color: #FF8A84; font-size: 6.5px; letter-spacing: 0.16em; font-weight: 800;}
+.orbit-meta b {display: block; margin-top: 4px; font-size: 20px; font-weight: 750; letter-spacing: -0.035em;}
+.orbit-meta i {display: block; margin-top: 2px; font-style: normal; color: var(--text-2); font-size: 8.5px;}
+.orbit-progress {flex: none; margin: 9px 6px 0; height: 3px; border-radius: 3px; background: rgba(255,255,255,.10);}
+.orbit-progress i {display: block; height: 100%; border-radius: 3px; background: var(--lime);}
+.orbit-queue {flex: none; margin-top: 10px; padding: 8px 10px 9px; border-radius: 16px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08);}
+.orbit-queue-head {display: flex; align-items: center; justify-content: space-between;}
+.orbit-queue-head span {color: var(--text-3); font-size: 6.5px; letter-spacing: 0.16em; font-weight: 800;}
+.orbit-queue-head button {border: 0; background: none; color: #FF8A84; font-size: 7.5px; display: flex; align-items: center; gap: 2px;}
+.orbit-queue-head .icon {width: 9px; height: 9px;}
+.orbit-queue-covers {display: flex; align-items: center; gap: 6px; margin-top: 7px;}
+.orbit-queue-covers img {width: 34px; height: 34px; border-radius: 9px; object-fit: cover;}
+.orbit-queue-more {width: 34px; height: 34px; border-radius: 9px; border: 1px dashed rgba(255,255,255,.16); background: transparent; color: var(--text-3); font-size: 8px;}
+.orbit-foot {margin-top: auto; display: flex; justify-content: center; gap: 6px; padding-top: 9px;}
+.orbit-foot span {padding: 4px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); color: var(--text-3); font-size: 6.5px;}
+.orbit-recent {flex: none; display: flex; align-items: center; gap: 8px; margin-top: 9px; padding: 0 2px;}
+.orbit-recent > span {color: var(--text-3); font-size: 6.5px; letter-spacing: 0.16em; font-weight: 800;}
+.orbit-recent > div {display: flex; gap: 6px; margin-left: auto;}
+.orbit-recent img {width: 30px; height: 30px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,.10);}
+.orbit-signals {flex: none; margin-top: 10px;}
+.orbit-signals > span {color: var(--text-3); font-size: 6.5px; letter-spacing: 0.16em; font-weight: 800;}
+.orbit-signals > div {display: flex; gap: 6px; margin-top: 6px;}
+.orbit-signals button {flex: 1; min-width: 0; padding: 7px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.035); text-align: left; color: var(--text);}
+.orbit-signals b {display: block; font-size: 8px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.orbit-signals i {display: block; margin-top: 2px; font-style: normal; font-size: 6.5px; color: var(--text-3);}
+/* ios night spatial player */
+.theme-ios-night .spatial-player {background: radial-gradient(340px 280px at 84% -8%, rgba(191, 90, 242, 0.20), transparent 66%), radial-gradient(300px 280px at 8% 38%, rgba(255, 69, 58, 0.12), transparent 70%), #08080C;}
+.spatial-player {display: flex; flex-direction: column; padding: 4px 20px 12px; overflow: hidden;}
+.spatial-top {display: flex; align-items: center; justify-content: space-between; flex: none; height: 42px;}
+.spatial-top > div {text-align: center;}
+.spatial-top span {display: block; color: #FF8A84; font-size: 6.5px; letter-spacing: 0.20em; font-weight: 800;}
+.spatial-top b {display: block; margin-top: 3px; font-size: 10px; color: var(--text-2); font-weight: 550;}
+.spatial-stage {flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center;}
+.spatial-progress-ring {position: absolute; width: 298px; height: 298px; border-radius: 50%; background: conic-gradient(#FF453A 0 38%, rgba(255,255,255,.08) 38% 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); z-index: 1;}
+.spatial-cover {position: relative; z-index: 2; width: 256px; height: 256px; border-radius: 50%; background-size: cover; background-position: center; border: 4px solid rgba(255,255,255,.10); box-shadow: 0 30px 60px rgba(0,0,0,.6), 0 0 60px rgba(255,69,58,.12); animation: floatCover 7s ease-in-out infinite;}
+.spatial-cover::after {content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(155deg, rgba(255,255,255,.16), transparent 34%, transparent 68%, rgba(0,0,0,.28));}
+.spatial-data {position: absolute; z-index: 3; font-family: ui-monospace, Consolas, monospace; font-size: 7px; letter-spacing: 0.14em; color: var(--text-3);}
+.spatial-data.left {left: 6px; top: 50%; transform: rotate(-90deg) translateY(-50%); transform-origin: left top;}
+.spatial-data.right {right: 6px; top: 50%; transform: rotate(90deg) translateY(-50%); transform-origin: right top;}
+.spatial-meta {flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 0;}
+.spatial-meta > div {flex: 1; min-width: 0;}
+.spatial-meta h2 {margin: 0; font-size: 23px; font-weight: 750; letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.spatial-meta p {margin: 3px 0 0; color: var(--text-2); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.spatial-meta .spatial-badge {position: static; flex: none; padding: 4px 7px;}
+.spatial-seg {display: flex; height: 30px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.06); flex: none;}
+.spatial-seg button {flex: 1; border: 0; border-radius: 999px; background: transparent; color: var(--text-3); font-size: 8px; font-weight: 600;}
+.spatial-seg button.on {background: rgba(255,255,255,.10); color: var(--text);}
+.spatial-controls {display: flex; align-items: center; justify-content: space-between; flex: none; padding: 5px 12px 3px;}
+.spatial-controls button {width: 44px; height: 44px; border: 0; background: none; color: var(--text); display: flex; align-items: center; justify-content: center;}
+.spatial-controls .icon {width: 20px; height: 20px;}
+.spatial-play {width: 62px !important; height: 62px !important; border-radius: 50% !important; background: var(--lime) !important; color: #fff !important; box-shadow: 0 10px 28px rgba(255,69,58,.32) !important;}
+.spatial-play .icon {width: 24px !important; height: 24px !important;}
+.spatial-quick {display: flex; justify-content: space-between; flex: none; padding: 8px 4px 5px; border-top: 1px solid rgba(255,255,255,.08);}
+.spatial-quick button {display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: none; color: var(--text-2); font-size: 7px; width: 44px;}
+.spatial-quick .icon {width: 15px; height: 15px;}
+.spatial-quick button.on {color: #FF8A84;}
+.spatial-foot {flex: none; text-align: center; color: var(--text-3); font-size: 6.5px; letter-spacing: 0.10em; padding-top: 3px;}
+/* =====================================================================
+   03 · CINEMA NOIR · picture palace
+   ===================================================================== */
+.theme-cine-noir .v2-screen {background: #090806;}
+/* =====================================================================
+   04 · IMAX · deep field console
+   ===================================================================== */
+.theme-cine-imax .v2-screen {background: radial-gradient(320px 260px at 84% -4%, rgba(72,216,255,.12), transparent 66%), radial-gradient(300px 260px at 4% 38%, rgba(139,123,255,.09), transparent 70%), #05070B;}
+.imax-hero .sound-rings {width: 270px; height: 270px; margin: -135px 0 0 -135px;}
+/* ---------- iOS DAY · search ---------- */
+.ios-search-screen .ios-round-btn {width: auto; padding: 0 11px; border-radius: 999px; font-size: 8.5px;}
+/* ---------- iOS NIGHT · AI page ---------- */
+.orbit-ai-screen {display: flex; flex-direction: column; overflow-y: auto; padding: 6px 16px 14px; scrollbar-width: none; background: radial-gradient(320px 250px at 86% -4%, rgba(191,90,242,.18), transparent 68%), radial-gradient(280px 250px at 4% 32%, rgba(255,69,58,.10), transparent 70%);}
+.orbit-ai-screen::-webkit-scrollbar {display: none;}
+.orbit-ai-top {display: flex; align-items: center; justify-content: space-between; flex: none; padding: 3px 2px 6px;}
+.orbit-back {width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: var(--text); display: flex; align-items: center; justify-content: center;}
+.orbit-back .icon {width: 15px; height: 15px;}
+.orbit-ai-top > div {text-align: center;}
+.orbit-ai-top span {color: #FF8A84; font-size: 6.5px; letter-spacing: .16em; font-weight: 800;}
+.orbit-ai-top b {display: block; margin-top: 3px; color: var(--text-2); font-size: 10px; font-weight: 550;}
+.orbit-ai-stage {position: relative; min-height: 310px; flex: none; text-align: center; padding: 12px 0 4px;}
+.orbit-ai-stage .orbit-ring.r1 {width: 230px; height: 230px;}
+.orbit-ai-stage .orbit-ring.r2 {width: 292px; height: 292px;}
+.orbit-ai-cover {position: relative; z-index: 2; width: 148px; height: 148px; margin: 0 auto; border-radius: 50%; background-size: cover; background-position: center; border: 3px solid rgba(255,255,255,.12); box-shadow: 0 22px 48px rgba(0,0,0,.55), 0 0 40px rgba(255,69,58,.12);}
+.orbit-ai-kicker {position: relative; z-index: 2; display: block; margin-top: 11px; color: #FF8A84; font-size: 6.5px; letter-spacing: .16em; font-weight: 800;}
+.orbit-ai-stage h1 {position: relative; z-index: 2; margin: 5px 0 3px; font-size: 24px; font-weight: 750; letter-spacing: -.04em;}
+.orbit-ai-stage p {position: relative; z-index: 2; margin: 0 auto; max-width: 250px; color: var(--text-2); font-size: 9px; line-height: 1.6;}
+.orbit-ai-actions {position: relative; z-index: 2; display: flex; justify-content: center; gap: 7px; margin-top: 11px;}
+.orbit-primary {height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--lime); color: #fff; font-size: 9px; font-weight: 700; display: flex; align-items: center; gap: 4px; box-shadow: 0 8px 18px rgba(255,69,58,.25);}
+.orbit-primary .icon {width: 11px; height: 11px;}
+.orbit-ghost {height: 32px; padding: 0 11px; border: 1px solid rgba(255,255,255,.20); border-radius: 999px; background: rgba(255,255,255,.06); color: var(--text); font-size: 9px;}
+.orbit-ai-badges {position: relative; z-index: 2; display: flex; justify-content: center; gap: 5px; margin-top: 10px;}
+.orbit-ai-badges span {padding: 3px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,.09); color: var(--text-3); font-size: 6px;}
+.orbit-sequence {flex: none; margin-top: 8px; padding: 9px 10px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.035); border-radius: 16px;}
+.sequence-head {display: flex; align-items: center; justify-content: space-between;}
+.sequence-head span {color: var(--text-3); font-size: 6.5px; letter-spacing: .16em; font-weight: 800;}
+.sequence-head button {border: 0; background: none; color: #FF8A84; font-size: 7.5px; display: flex; align-items: center; gap: 2px;}
+.sequence-head .icon {width: 9px; height: 9px;}
+.sequence-row {display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.06);}
+.sequence-row:last-child {border-bottom: 0;}
+.sequence-row em {flex: none; width: 17px; font-family: ui-monospace, Consolas, monospace; font-style: normal; font-size: 7px; color: #FF8A84;}
+.sequence-row img {width: 32px; height: 32px; border-radius: 8px; object-fit: cover;}
+.sequence-row div {flex: 1; min-width: 0;}
+.sequence-row b {display: block; font-size: 8.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.sequence-row span:last-child {font-size: 7px; color: var(--text-3); font-family: ui-monospace, Consolas, monospace;}
+.sequence-divider {display: flex; align-items: center; gap: 6px; padding: 7px 0 3px;}
+.sequence-divider span {color: #FF8A84; font-size: 6px; letter-spacing: .14em; font-weight: 800;}
+.sequence-divider i {flex: 1; height: 1px; background: rgba(255,255,255,.08);}
+.orbit-ai-chat {flex: none; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 9px; padding: 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.035);}
+.orbit-ai-chat > span {flex-basis: 100%; writing-mode: initial; transform: none; color: #FF8A84; font-size: 6px; letter-spacing: .10em; font-weight: 800;}
+.orbit-ai-chat > div {flex: 1; min-width: 0;}
+.orbit-ai-chat b {display: block; font-size: 8.5px; font-weight: 650;}
+.orbit-ai-chat i {display: block; margin-top: 2px; font-style: normal; font-size: 7px; color: var(--text-3);}
+.orbit-ai-chat > button {height: 26px; padding: 0 9px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: var(--text); border-radius: 999px; font-size: 7.5px;}
+/* ---------- iOS NIGHT · search ---------- */
+.orbit-search-screen {display: flex; flex-direction: column; padding: 8px 16px 12px; overflow: hidden;}
+.orbit-search-top {display: flex; align-items: center; justify-content: space-between; flex: none; padding: 2px;}
+.orbit-search-top span {color: #FF8A84; font-size: 6.5px; letter-spacing: .18em; font-weight: 800;}
+.orbit-search-top button {border: 0; background: none; color: var(--text-2); font-size: 8px;}
+.orbit-search-field {height: 46px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px; margin-top: 7px; border-radius: 15px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05);}
+.orbit-search-field .icon {width: 16px; height: 16px; color: #FF8A84;}
+.orbit-search-field span {flex: 1; color: var(--text-3); font-size: 10.5px;}
+.orbit-search-field button {height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--lime); color: #fff; font-size: 8.5px; font-weight: 700;}
+.orbit-search-filters {display: flex; gap: 6px; flex: none; margin-top: 10px;}
+.orbit-search-filters button {height: 25px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.10); background: transparent; color: var(--text-2); font-size: 8px;}
+.orbit-search-filters button.on {background: #FF453A; border-color: #FF453A; color: #fff;}
+.orbit-search-grid {display: grid; grid-template-columns: 1fr 1fr; gap: 9px; flex: none; margin-top: 12px;}
+.orbit-result {padding: 8px; border-radius: 15px; border: 1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.035);}
+.orbit-result-cover {width: 100%; aspect-ratio: 1 / 1; border-radius: 10px; background-size: cover; background-position: center; margin-bottom: 7px;}
+.orbit-result span {display: block; color: #FF8A84; font-size: 5.5px; letter-spacing: .12em; font-weight: 800;}
+.orbit-result b {display: block; margin-top: 2px; font-size: 9px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.orbit-result i {display: block; margin-top: 1px; font-style: normal; font-size: 7px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.orbit-search-hint {flex: none; text-align: center; color: var(--text-3); font-size: 7px; margin-top: 10px;}
+.orbit-search-recent {flex: none; margin-top: 10px; display: flex; align-items: center; gap: 8px;}
+.orbit-search-recent > span {color: var(--text-3); font-size: 6px; letter-spacing: .14em; font-weight: 800;}
+.orbit-search-recent > div {display: flex; gap: 5px; margin-left: auto;}
+.orbit-search-recent button {height: 24px; padding: 0 8px; border: 1px solid rgba(255,255,255,.10); border-radius: 999px; background: transparent; color: var(--text-2); font-size: 7px;}
+.theme-cine-noir .v2-screen {background: radial-gradient(130% 46% at 50% -8%, rgba(255, 186, 96, .10), transparent 62%), radial-gradient(90% 70% at 100% 26%, rgba(120, 42, 22, .08), transparent 66%), linear-gradient(180deg, #0D0805 0%, #080503 58%, #060402 100%);}
+/* green-black rooms */
+.theme-cine-noir .v2-screen {background: radial-gradient(130% 50% at 50% -8%, rgba(216, 154, 160, .12), transparent 62%), radial-gradient(110% 80% at 100% 22%, rgba(112, 26, 34, .24), transparent 68%), linear-gradient(180deg, #1C0A0E 0%, #130709 58%, #0B0405 100%);}
+/* =====================================================================
+   02 · AFTER HOURS ORBIT · library / detail / drawer
+   ===================================================================== */
+.orbit-lib-screen,
+.orbit-detail-screen {display: flex; flex-direction: column; padding: 6px 16px 12px; overflow-y: auto; scrollbar-width: none; background: radial-gradient(320px 250px at 86% -4%, rgba(191,90,242,.16), transparent 68%), radial-gradient(280px 250px at 4% 32%, rgba(255,69,58,.11), transparent 70%);}
+.orbit-lib-screen::-webkit-scrollbar,
+.orbit-detail-screen::-webkit-scrollbar {display: none;}
+.orbit-lib-top,
+.orbit-detail-top {display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; padding: 3px 1px 7px;}
+.orbit-lib-top > div,
+.orbit-detail-top > div {flex: 1; min-width: 0; text-align: center;}
+.orbit-lib-top span,
+.orbit-detail-top span {display: block; color: #FF8A84; font-size: 6.5px; letter-spacing: .16em; font-weight: 800;}
+.orbit-lib-top b,
+.orbit-detail-top b {display: block; margin-top: 3px; color: var(--text); font-size: 12px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.orbit-lib-stats {flex: none; display: flex; align-items: center; gap: 5px; margin-top: 3px;}
+.orbit-lib-stats span {padding: 4px 7px; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 6px; letter-spacing: .08em;}
+.orbit-lib-stats em {margin-left: auto; font-style: normal; color: #FF8A84; font-family: ui-monospace, Consolas, monospace; font-size: 6px; letter-spacing: .10em;}
+.orbit-map {position: relative; flex: none; width: 100%; height: 230px; margin-top: 6px; border: 1px solid rgba(255,255,255,.09); border-radius: 22px; background: radial-gradient(circle at 50% 50%, rgba(255,69,58,.10), transparent 38%), rgba(255,255,255,.025); overflow: hidden;}
+.orbit-map::before {content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.18) .7px, transparent .7px); background-size: 18px 18px; opacity: .22;}
+.orbit-map-ring {position: absolute; left: 50%; top: 50%; border: 1px solid rgba(255,255,255,.10); border-radius: 50%; transform: translate(-50%,-50%);}
+.orbit-map-ring.r1 {width: 158px; height: 158px; border-color: rgba(255,90,95,.20);}
+.orbit-map-ring.r2 {width: 226px; height: 226px; border-color: rgba(191,90,242,.13);}
+.orbit-map-core {position: absolute; z-index: 2; left: 50%; top: 50%; width: 84px; height: 84px; transform: translate(-50%,-50%); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 38% 30%, rgba(255,138,132,.24), rgba(10,10,16,.94) 70%); border: 1px solid rgba(255,138,132,.28); box-shadow: 0 0 28px rgba(255,69,58,.14);}
+.orbit-map-core span {color: #FF8A84; font-family: ui-monospace, Consolas, monospace; font-size: 5px; letter-spacing: .16em;}
+.orbit-map-core b {margin-top: 3px; font-size: 20px; font-weight: 750; letter-spacing: -.05em;}
+.orbit-map-node {position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 84px; border: 0; background: none; color: var(--text); padding: 0;}
+.orbit-map-node img {width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 8px 16px rgba(0,0,0,.45);}
+.orbit-map-node span {max-width: 84px; font-size: 6.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.orbit-map-node em {position: absolute; top: -3px; right: 8px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #FF453A; color: #fff; font-style: normal; font-family: ui-monospace, Consolas, monospace; font-size: 6px; line-height: 16px; text-align: center;}
+.orbit-map-node.m1 {top: 15px; left: 17px;}
+.orbit-map-node.m2 {top: 13px; right: 17px;}
+.orbit-map-node.m3 {bottom: 12px; left: 25px;}
+.orbit-map-node.m4 {bottom: 12px; right: 23px;}
+.orbit-lib-tabs {flex: none; display: flex; gap: 5px; margin-top: 8px;}
+.orbit-lib-tabs button {flex: 1; height: 28px; border: 1px solid rgba(255,255,255,.09); border-radius: 999px; background: rgba(255,255,255,.03); color: var(--text-3); font-size: 7.5px;}
+.orbit-lib-tabs button.on {background: #FF453A; border-color: #FF453A; color: #fff;}
+.orbit-lib-sort {flex: none; display: flex; align-items: center; justify-content: space-between; margin-top: 9px; padding: 0 3px; color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 6px; letter-spacing: .10em;}
+.orbit-lib-sort button {width: 24px; height: 24px; border: 0; background: none; color: #FF8A84; display: flex; align-items: center; justify-content: center;}
+.orbit-lib-sort .icon {width: 12px; height: 12px;}
+.orbit-lib-list {flex: none; display: flex; flex-direction: column; gap: 6px; margin-top: 3px;}
+.orbit-lib-row {display: flex; align-items: center; gap: 9px; padding: 8px; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; background: rgba(255,255,255,.035);}
+.orbit-lib-row img {width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,.10);}
+.orbit-lib-row > div {flex: 1; min-width: 0;}
+.orbit-lib-row span {display: block; color: #FF8A84; font-family: ui-monospace, Consolas, monospace; font-size: 5.5px; letter-spacing: .12em;}
+.orbit-lib-row b {display: block; margin-top: 2px; font-size: 9px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.orbit-lib-row i {display: block; margin-top: 1px; font-style: normal; color: var(--text-3); font-size: 6.5px;}
+.orbit-row-play {width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid rgba(255,138,132,.24); background: rgba(255,69,58,.12); color: #FF8A84; display: flex; align-items: center; justify-content: center;}
+.orbit-row-play .icon {width: 11px; height: 11px;}
+.orbit-lib-foot {flex: none; display: flex; justify-content: center; gap: 6px; margin-top: 10px;}
+.orbit-lib-foot span {padding: 4px 7px; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; color: var(--text-3); font-size: 6px;}
+.orbit-detail-stage {position: relative; flex: none; height: 236px; display: flex; align-items: center; justify-content: center;}
+.orbit-detail-ring {position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 1px solid rgba(255,255,255,.10); transform: translate(-50%,-50%);}
+.orbit-detail-ring.r1 {width: 206px; height: 206px; border-color: rgba(255,90,95,.20);}
+.orbit-detail-ring.r2 {width: 272px; height: 272px; border-color: rgba(191,90,242,.13);}
+.orbit-detail-cover {position: relative; z-index: 2; width: 152px; height: 152px; border-radius: 28px; background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 24px 46px rgba(0,0,0,.55), 0 0 36px rgba(255,69,58,.10);}
+.orbit-detail-cover::after {content: ""; position: absolute; inset: 0; border-radius: 28px; background: linear-gradient(145deg, rgba(255,255,255,.14), transparent 34%, rgba(0,0,0,.28));}
+.orbit-detail-lock {position: absolute; left: 16px; top: 18px; color: #FF8A84; font-family: ui-monospace, Consolas, monospace; font-size: 5.5px; letter-spacing: .14em;}
+.orbit-detail-signal {position: absolute; right: 14px; bottom: 18px; color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 5.5px; letter-spacing: .12em;}
+.orbit-detail-meta {flex: none; text-align: center;}
+.orbit-detail-meta h1 {margin: 0; font-size: 27px; font-weight: 750; letter-spacing: -.045em;}
+.orbit-detail-meta p {margin: 3px 0 0; color: var(--text-2); font-size: 8px;}
+.orbit-detail-tags {display: flex; justify-content: center; gap: 4px; margin-top: 7px;}
+.orbit-detail-tags span {padding: 3px 7px; border: 1px solid rgba(255,255,255,.09); border-radius: 999px; color: var(--text-3); font-size: 5.5px; letter-spacing: .06em;}
+.orbit-detail-actions {display: flex; justify-content: center; gap: 6px; flex: none; margin-top: 9px;}
+.orbit-detail-actions .orbit-primary {height: 32px;}
+.orbit-detail-actions .orbit-ghost {width: 32px; padding: 0; display: flex; align-items: center; justify-content: center;}
+.orbit-detail-actions .icon {width: 12px; height: 12px;}
+.orbit-detail-seq {flex: none; margin-top: 10px; padding: 9px 10px; border: 1px solid rgba(255,255,255,.09); border-radius: 16px; background: rgba(255,255,255,.035);}
+.sequence-row.is-active {background: rgba(255,69,58,.08); margin: 0 -4px; padding-left: 4px; padding-right: 4px;}
+.sequence-row.is-active em {color: #fff;}
+.orbit-detail-foot {flex: none; display: flex; justify-content: center; gap: 7px; margin-top: 10px; color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 5.5px; letter-spacing: .08em;}
+.orbit-settings-screen {position: relative; overflow: hidden; background: #08080C;}
+.orbit-settings-bg {position: absolute; inset: 0; overflow: hidden;}
+.orbit-settings-ring {position: absolute; left: 70%; top: 47%; border: 1px solid rgba(255,255,255,.07); border-radius: 50%; transform: translate(-50%,-50%);}
+.orbit-settings-ring.r1 {width: 300px; height: 300px;}
+.orbit-settings-ring.r2 {width: 440px; height: 440px; border-color: rgba(255,90,95,.10);}
+.orbit-settings-orb {position: absolute; z-index: 1; left: 70%; top: 47%; width: 86px; height: 86px; border-radius: 50%; transform: translate(-50%,-50%); background-size: cover; background-position: center; filter: blur(1px) brightness(.55); border: 1px solid rgba(255,255,255,.12);}
+.orbit-settings-bg::after {content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 56%, rgba(8,8,12,.7) 82%, #08080C);}
+.orbit-settings-top {position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px;}
+.orbit-settings-top span {color: #FF8A84; font-family: ui-monospace, Consolas, monospace; font-size: 6.5px; letter-spacing: .16em;}
+.orbit-settings-top button {border: 0; background: none; color: var(--text-2); font-size: 8px;}
+.orbit-drawer {position: absolute; z-index: 4; left: 0; top: 42px; bottom: 0; width: 326px; padding: 12px 14px 14px; border-radius: 0 26px 26px 0; background: rgba(14,14,19,.88); border: 1px solid rgba(255,255,255,.10); border-left: 0; box-shadow: 24px 0 60px rgba(0,0,0,.55); backdrop-filter: blur(26px);}
+.orbit-drawer::after {content: ""; position: absolute; right: -1px; top: 50%; width: 3px; height: 74px; transform: translateY(-50%); border-radius: 3px; background: linear-gradient(transparent, rgba(255,138,132,.55), transparent);}
+.orbit-drawer-profile {display: flex; align-items: center; gap: 10px; padding: 3px 2px 12px; border-bottom: 1px solid rgba(255,255,255,.09);}
+.orbit-avatar {width: 40px; height: 40px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, rgba(255,69,58,.3), rgba(191,90,242,.18)); border: 1px solid rgba(255,138,132,.30); color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 0 22px rgba(255,69,58,.12);}
+.orbit-drawer-profile > div {flex: 1; min-width: 0;}
+.orbit-drawer-profile b {display: block; font-size: 13px; font-weight: 700;}
+.orbit-drawer-profile span {display: block; margin-top: 2px; color: var(--text-3); font-size: 7px;}
+.orbit-drawer-profile em {font-style: normal; color: #FF8A84; font-family: ui-monospace, Consolas, monospace; font-size: 6px; letter-spacing: .06em;}
+.orbit-drawer-menu {display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.09);}
+.orbit-drawer-menu button {display: flex; align-items: center; gap: 9px; width: 100%; height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--text-2); font-size: 8.5px; text-align: left;}
+.orbit-drawer-menu button .icon {width: 13px; height: 13px; color: #FF8A84;}
+.orbit-drawer-menu button span {flex: 1;}
+.orbit-drawer-menu button em {font-style: normal; color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 6px;}
+.orbit-drawer-menu button.on {border-color: rgba(255,138,132,.20); background: rgba(255,69,58,.09); color: #fff;}
+.orbit-drawer-menu button.on em {color: #FF8A84;}
+.orbit-drawer-system {padding: 10px 0 8px; border-bottom: 1px solid rgba(255,255,255,.09);}
+.orbit-drawer-system > span {color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 5.5px; letter-spacing: .14em;}
+.orbit-setting-row {display: flex; align-items: center; gap: 8px; padding: 7px 0;}
+.orbit-setting-row > div {flex: 1; min-width: 0;}
+.orbit-setting-row b {display: block; font-size: 8.5px; font-weight: 600;}
+.orbit-setting-row span {display: block; margin-top: 1px; color: var(--text-3); font-size: 6.5px;}
+.orbit-switch {width: 34px; height: 20px; flex: none; padding: 2px; border: 1px solid rgba(255,255,255,.10); border-radius: 999px; background: rgba(255,255,255,.08);}
+.orbit-switch i {display: block; width: 15px; height: 15px; border-radius: 50%; background: rgba(255,255,255,.8); box-shadow: 0 1px 2px rgba(0,0,0,.3);}
+.orbit-switch.on {background: #FF453A; border-color: #FF453A;}
+.orbit-switch.on i {margin-left: 14px; background: #fff;}
+.orbit-drawer-storage {padding: 10px 0 8px;}
+.orbit-drawer-storage > div:first-child {display: flex; align-items: baseline; justify-content: space-between;}
+.orbit-drawer-storage span {color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 5.5px; letter-spacing: .12em;}
+.orbit-drawer-storage b {color: var(--text-2); font-family: ui-monospace, Consolas, monospace; font-size: 7px; font-weight: 500;}
+.orbit-storage-bar {display: flex; gap: 3px; margin-top: 7px;}
+.orbit-storage-bar i {flex: 1; height: 8px; border-radius: 2px; background: linear-gradient(180deg, #FF8A84, #FF453A); opacity: .88;}
+.orbit-storage-bar i:nth-child(n+4) {background: rgba(255,255,255,.08); opacity: 1;}
+.orbit-drawer-storage p {margin: 5px 0 0; color: var(--text-3); font-size: 6.5px;}
+.orbit-drawer-foot {display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.08); color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 5.5px; letter-spacing: .06em;}
+.orbit-settings-hint {position: absolute; z-index: 2; right: 8px; bottom: 54px; width: 54px; color: var(--text-3); font-size: 6px; line-height: 1.5; text-align: center; opacity: .7;}
+/* supplemental content for the extra screens */
+.orbit-lib-shelf {display: flex; align-items: center; gap: 7px; flex: none; margin-top: 8px; padding: 0 2px;}
+.orbit-lib-shelf > span {color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 5px; letter-spacing: .12em;}
+.orbit-lib-shelf > div {display: flex; gap: 5px; margin-left: auto;}
+.orbit-lib-shelf img {width: 27px; height: 27px; border-radius: 7px; object-fit: cover; border: 1px solid rgba(255,255,255,.10);}
+.orbit-lib-ai {display: flex; align-items: center; gap: 8px; flex: none; margin-top: 8px; padding: 8px 9px; border: 1px dashed rgba(255,138,132,.22); background: rgba(255,69,58,.04);}
+.orbit-lib-ai > span {writing-mode: vertical-rl; transform: rotate(180deg); color: #FF8A84; font-family: ui-monospace, Consolas, monospace; font-size: 4.5px; letter-spacing: .10em;}
+.orbit-lib-ai > div {flex: 1; min-width: 0;}
+.orbit-lib-ai b {display: block; font-size: 8.5px; font-weight: 650;}
+.orbit-lib-ai i {display: block; margin-top: 2px; color: var(--text-3); font-style: normal; font-size: 6.5px;}
+.orbit-lib-ai > button {height: 25px; padding: 0 8px; border: 1px solid rgba(255,138,132,.24); border-radius: 999px; background: transparent; color: #FF8A84; font-size: 7px;}
+.orbit-lib-status {flex: none; margin-top: 8px; padding: 7px 8px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025);}
+.orbit-lib-status > div:first-child {display: flex; justify-content: space-between; align-items: baseline;}
+.orbit-lib-status span {color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 5px; letter-spacing: .10em;}
+.orbit-lib-status b {color: var(--text-2); font-family: ui-monospace, Consolas, monospace; font-size: 6.5px; font-weight: 500;}
+.orbit-lib-bar {display: flex; gap: 2px; margin-top: 5px;}
+.orbit-lib-bar i {flex: 1; height: 5px; background: rgba(255,255,255,.08);}
+.orbit-lib-bar i:nth-child(-n+3) {background: linear-gradient(180deg,#FF8A84,#FF453A);}
+.orbit-setting-value {margin-left: auto; font-style: normal; color: #FF8A84; font-family: ui-monospace, Consolas, monospace; font-size: 5.5px; letter-spacing: .06em;}
+.orbit-drawer-log {padding: 8px 0 7px; border-top: 1px solid rgba(255,255,255,.08);}
+.orbit-drawer-log > span {color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 5px; letter-spacing: .12em;}
+.orbit-drawer-log > div {display: flex; align-items: baseline; gap: 6px; padding-top: 4px;}
+.orbit-drawer-log em {width: 29px; flex: none; color: #FF8A84; font-style: normal; font-family: ui-monospace, Consolas, monospace; font-size: 5px;}
+.orbit-drawer-log b {flex: 1; color: var(--text-2); font-family: ui-monospace, Consolas, monospace; font-size: 5.5px; font-weight: 500;}
+.orbit-drawer-log i {color: #FF8A84; font-style: normal; font-family: ui-monospace, Consolas, monospace; font-size: 5px;}
+.orbit-drawer-recent {display: flex; align-items: center; gap: 6px; padding: 6px 0 7px; border-top: 1px solid rgba(255,255,255,.08);}
+.orbit-drawer-recent > span {color: var(--text-3); font-family: ui-monospace, Consolas, monospace; font-size: 4.5px; letter-spacing: .08em;}
+.orbit-drawer-recent > div {display: flex; gap: 4px; margin-left: auto;}
+.orbit-drawer-recent img {width: 23px; height: 23px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(255,255,255,.10);}

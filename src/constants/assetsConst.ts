@@ -6,6 +6,12 @@ export const ImgAsset = {
     author: require("@/assets/imgs/author.jpg"),
     logoTransparent: require("@/assets/imgs/logo-transparent.png"),
     splashMonogram: require("@/assets/splash/monogram.png"),
+    splashNoise: require("@/assets/splash/noise.png"),
+    splashStars: require("@/assets/splash/stars.png"),
+    splashCover8: require("@/assets/splash/covers/cover8.jpg"),
+    splashCover6: require("@/assets/splash/covers/cover6.jpg"),
+    splashCover3: require("@/assets/splash/covers/cover3.jpg"),
+    splashCover4: require("@/assets/splash/covers/cover4.jpg"),
     wechatChannel: require("@/assets/imgs/wechat_channel.jpg"),
     // 音质
     quality: {

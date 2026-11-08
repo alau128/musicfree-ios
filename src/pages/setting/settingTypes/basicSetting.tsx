@@ -443,7 +443,7 @@ export default function BasicSetting() {
                             title: t("dialog.setCacheTitle"),
                             placeholder: t("dialog.setCachePlaceholder"),
                             onOk(text, closePanel) {
-                                let val = parseInt(text);
+                                let val = parseInt(text, 10);
                                 if (val < 100) {
                                     val = 100;
                                 } else if (val > 8192) {
@@ -810,7 +810,7 @@ function LyricSetting() {
                 <Slider
                     style={lyricStyles.slider}
                     minimumTrackTintColor={colors.primary}
-                    maximumTrackTintColor={colors.text ?? "#999999"}
+                    maximumTrackTintColor={colors.divider}
                     thumbTintColor={colors.primary}
                     minimumValue={0}
                     step={0.01}
@@ -831,7 +831,7 @@ function LyricSetting() {
                 <Slider
                     style={lyricStyles.slider}
                     minimumTrackTintColor={colors.primary}
-                    maximumTrackTintColor={colors.text ?? "#999999"}
+                    maximumTrackTintColor={colors.divider}
                     thumbTintColor={colors.primary}
                     minimumValue={0}
                     value={topPercent ?? 0}
@@ -852,7 +852,7 @@ function LyricSetting() {
                 <Slider
                     style={lyricStyles.slider}
                     minimumTrackTintColor={colors.primary}
-                    maximumTrackTintColor={colors.text ?? "#999999"}
+                    maximumTrackTintColor={colors.divider}
                     thumbTintColor={colors.primary}
                     minimumValue={0}
                     step={0.01}
@@ -873,7 +873,7 @@ function LyricSetting() {
                 <Slider
                     style={lyricStyles.slider}
                     minimumTrackTintColor={colors.primary}
-                    maximumTrackTintColor={colors.text ?? "#999999"}
+                    maximumTrackTintColor={colors.divider}
                     thumbTintColor={colors.primary}
                     minimumValue={Math.round(rpx(18))}
                     step={0.5}
@@ -903,9 +903,9 @@ function LyricSetting() {
                     showPanel("ColorPicker", {
                         closePanelWhenSelected: true,
                         defaultColor: color ?? "transparent",
-                        onSelected(color) {
+                        onSelected(pickedColor) {
                             if (showStatusBarLyric) {
-                                const colorStr = color.hexa();
+                                const colorStr = pickedColor.hexa();
                                 LyricUtil.setStatusBarColors(colorStr, null);
                                 Config.setConfig("lyric.color", colorStr);
                             }
@@ -923,9 +923,9 @@ function LyricSetting() {
                         closePanelWhenSelected: true,
                         defaultColor:
                             backgroundColor ?? "transparent",
-                        onSelected(color) {
+                        onSelected(pickedColor) {
                             if (showStatusBarLyric) {
-                                const colorStr = color.hexa();
+                                const colorStr = pickedColor.hexa();
                                 LyricUtil.setStatusBarColors(null, colorStr);
                                 Config.setConfig(
                                     "lyric.backgroundColor",

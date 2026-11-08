@@ -4,7 +4,7 @@ import htmlPx from "@/utils/htmlPx";
 import Slider from "@react-native-community/slider";
 import timeformat from "@/utils/timeformat";
 import TrackPlayer, { useProgress } from "@/core/trackPlayer";
-import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
+import { SCENE_COLORS, SCENE_TYPE } from "@/pages/home/components/sceneHome/palette";
 
 export default function SeekBar() {
     const progress = useProgress(1000);
@@ -16,7 +16,7 @@ export default function SeekBar() {
             <Slider
                 style={styles.slider}
                 minimumTrackTintColor={SCENE_COLORS.lime}
-                maximumTrackTintColor="rgba(255,255,255,0.10)"
+                maximumTrackTintColor={SCENE_COLORS.line}
                 thumbTintColor={SCENE_COLORS.lime}
                 minimumValue={0}
                 maximumValue={progress.duration}
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
         marginTop: htmlPx(6),
     },
     text: {
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         includeFontPadding: false,
         color: SCENE_COLORS.text3,
     },

@@ -12,8 +12,14 @@ import useAiDailyAutoTrigger from "@/pages/aiDaily/useAiDailyAutoTrigger";
 import { useInfiniteAutoExtend } from "@/pages/aiDaily/infiniteService";
 import SceneHome from "./components/sceneHome";
 import { SCENE_COLORS } from "./components/sceneHome/palette";
+import Theme from "@/core/theme";
+import CupertinoHome from "@/pages/themes/cupertino/home";
+import OrbitHome from "@/pages/themes/orbit/home";
+import PalaceHome from "@/pages/themes/palace/home";
+import PaperHome from "@/pages/themes/paper/home";
 
 function Home() {
+    Theme.useThemeRevision();
     useAiDailyAutoTrigger();
     useInfiniteAutoExtend();
 
@@ -32,6 +38,19 @@ const renderDrawerContent = (props: any) => <HomeDrawer {...props} />;
 
 const LeftDrawer = createDrawerNavigator();
 export default function App() {
+    const theme = Theme.useThemeRevision();
+    if (theme.id === "cupertino-records") {
+        return <CupertinoHome />;
+    }
+    if (theme.id === "after-hours-orbit") {
+        return <OrbitHome />;
+    }
+    if (theme.id === "picture-palace") {
+        return <PalaceHome />;
+    }
+    if (theme.id === "paper-record-store") {
+        return <PaperHome />;
+    }
     return (
         <LeftDrawer.Navigator
             screenOptions={{
@@ -40,7 +59,7 @@ export default function App() {
                     width: "84%",
                     backgroundColor: SCENE_COLORS.bg,
                 },
-                overlayColor: "rgba(0, 0, 0, 0.55)",
+                overlayColor: SCENE_COLORS.scrim,
             }}
             initialRouteName="HOME-MAIN"
             drawerContent={renderDrawerContent}>

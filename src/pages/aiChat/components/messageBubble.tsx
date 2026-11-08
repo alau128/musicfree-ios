@@ -1,10 +1,20 @@
 import ThemeText from "@/components/base/themeText";
 import useColors from "@/hooks/useColors";
+import {
+    SCENE_PRESS_OPACITY,
+} from "@/pages/home/components/sceneHome/palette";
 import rpx from "@/utils/rpx";
 import React, { useMemo } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import {
+    ActivityIndicator,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
 import SongCard from "./songCard";
 import type { AiSource } from "../aiService";
+import { useChatTheme } from "../chatTheme";
 
 export interface IChatMessage {
     id: string;
@@ -42,6 +52,7 @@ export default function MessageBubble(props: {
 }) {
     const { message, onRetry } = props;
     const colors = useColors();
+    const { variant, scene } = useChatTheme();
     const isUser = message.role === "user";
     const showLoading = !isUser && message.pending && !message.text;
 
@@ -57,80 +68,229 @@ export default function MessageBubble(props: {
         });
     }, [message.songs]);
 
+    const bubbleStyle = useMemo(() => {
+        if (variant === "cupertino") {
+            return isUser
+                ? {
+                    backgroundColor: scene.lime,
+                    borderBottomRightRadius: rpx(6),
+                }
+                : {
+                    backgroundColor: scene.surface,
+                    borderWidth: 1,
+                    borderColor: scene.line,
+                    borderBottomLeftRadius: rpx(6),
+                };
+        }
+        if (variant === "orbit") {
+            return isUser
+                ? {
+                    backgroundColor: scene.limeSubtle,
+                    borderWidth: 1,
+                    borderColor: scene.limeLine,
+                    borderBottomRightRadius: 0,
+                }
+                : {
+                    backgroundColor: "transparent",
+                    borderWidth: 1,
+                    borderColor: scene.line,
+                    borderBottomLeftRadius: 0,
+                };
+        }
+        if (variant === "cinema") {
+            return isUser
+                ? {
+                    backgroundColor: scene.limeSubtle,
+                    borderWidth: 1,
+                    borderColor: scene.limeLine,
+                    borderBottomRightRadius: rpx(2),
+                }
+                : {
+                    backgroundColor: scene.raised,
+                    borderWidth: 1,
+                    borderColor: scene.line,
+                    borderBottomLeftRadius: rpx(2),
+                };
+        }
+        if (variant === "paper") {
+            return isUser
+                ? {
+                    backgroundColor: scene.lime,
+                    borderBottomRightRadius: 0,
+                }
+                : {
+                    backgroundColor: scene.surface,
+                    borderWidth: 1,
+                    borderColor: scene.line,
+                    borderLeftWidth: rpx(5),
+                    borderLeftColor: scene.lime,
+                    borderBottomLeftRadius: 0,
+                };
+        }
+        return isUser
+            ? {
+                backgroundColor: colors.primary,
+                borderBottomRightRadius: rpx(8),
+            }
+            : {
+                backgroundColor: colors.placeholder,
+                borderBottomLeftRadius: rpx(8),
+            };
+    }, [colors, isUser, scene, variant]);
+
+    const bubblePadding = useMemo(() => {
+        switch (variant) {
+        case "cupertino":
+            return { paddingHorizontal: rpx(24), paddingVertical: rpx(18) };
+        case "orbit":
+            return { paddingHorizontal: rpx(20), paddingVertical: rpx(14) };
+        case "cinema":
+            return { paddingHorizontal: rpx(22), paddingVertical: rpx(16) };
+        case "paper":
+            return { paddingHorizontal: rpx(20), paddingVertical: rpx(14) };
+        default:
+            return { paddingHorizontal: rpx(24), paddingVertical: rpx(16) };
+        }
+    }, [variant]);
+
+    const userTextColor =
+        variant === "cupertino" || variant === "paper"
+            ? scene.limeInk
+            : variant === "mono"
+                ? colors.onPrimary
+                : scene.text;
+    const aiTextColor = variant === "mono" ? colors.text : scene.text;
+    const textFont =
+        variant === "paper" && !isUser ? "NotoSerifSC" : undefined;
+
+    const sourceTag = (
+        <Text
+            style={[
+                styles.sourceTag,
+                variant === "orbit" || variant === "cinema"
+                    ? styles.sourceTagMono
+                    : null,
+                {
+                    color:
+                        variant === "orbit"
+                            ? scene.lime
+                            : variant === "cinema"
+                                ? scene.lime
+                                : variant === "paper"
+                                    ? scene.text3
+                                    : colors.textSecondary,
+                },
+            ]}>
+            {variant === "orbit"
+                ? `SIGNAL IN · ${SOURCE_LABELS[message.source!]}`
+                : variant === "cinema"
+                    ? `CONCIERGE · ${SOURCE_LABELS[message.source!]}`
+                    : variant === "paper"
+                        ? `回信 · ${SOURCE_LABELS[message.source!]}`
+                        : SOURCE_LABELS[message.source!]}
+        </Text>
+    );
+
     return (
-        <View style={[styles.row, isUser ? styles.rowRight : styles.rowLeft]}>
-            <View
-                style={[
-                    styles.bubble,
-                    isUser
-                        ? {
-                            backgroundColor: colors.primary,
-                            borderBottomRightRadius: rpx(8),
-                        }
-                        : {
-                            backgroundColor: colors.placeholder,
-                            borderBottomLeftRadius: rpx(8),
-                        },
-                ]}>
-                {!isUser && message.source ? (
-                    <ThemeText
-                        fontSize="tag"
-                        fontColor="textSecondary"
-                        style={styles.sourceTag}>
-                        {SOURCE_LABELS[message.source]}
-                    </ThemeText>
-                ) : null}
+        <View
+            style={[
+                styles.row,
+                isUser ? styles.rowRight : styles.rowLeft,
+                variant === "orbit" || variant === "cinema"
+                    ? styles.rowTight
+                    : null,
+            ]}>
+            <View style={[styles.bubble, bubblePadding, bubbleStyle]}>
+                {!isUser && message.source ? sourceTag : null}
                 {showLoading ? (
                     <View style={styles.statusRow}>
                         <ActivityIndicator
                             size="small"
-                            color={colors.textHighlight ?? colors.primary}
+                            color={
+                                variant === "mono"
+                                    ? colors.textHighlight ?? colors.primary
+                                    : scene.lime
+                            }
                         />
                         <ThemeText
                             fontSize="content"
                             fontColor="textSecondary"
-                            style={styles.statusText}>
+                            style={[
+                                styles.statusText,
+                                variant === "paper"
+                                    ? { fontFamily: "NotoSerifSC" }
+                                    : null,
+                                variant === "orbit" || variant === "cinema"
+                                    ? styles.statusTextMono
+                                    : null,
+                            ]}>
                             {message.status ?? "思考中…"}
                         </ThemeText>
                     </View>
                 ) : (
                     <>
-                        <ThemeText
-                            color={
-                                isUser
-                                    ? colors.onPrimary ?? "#ffffff"
-                                    : colors.text
-                            }
-                            fontSize="content">
+                        <Text
+                            style={[
+                                styles.messageText,
+                                {
+                                    color: isUser ? userTextColor : aiTextColor,
+                                },
+                                textFont ? { fontFamily: textFont } : null,
+                                variant === "orbit" || variant === "cinema"
+                                    ? styles.messageTextMono
+                                    : null,
+                            ]}>
                             {message.text}
-                        </ThemeText>
+                        </Text>
                         {!isUser && message.pending && message.text ? (
                             <View style={[styles.statusRow, styles.statusInline]}>
                                 <ActivityIndicator
                                     size="small"
-                                    color={colors.textHighlight ?? colors.primary}
+                                    color={
+                                        variant === "mono"
+                                            ? colors.textHighlight ?? colors.primary
+                                            : scene.lime
+                                    }
                                 />
                                 <ThemeText
                                     fontSize="tag"
                                     fontColor="textSecondary"
-                                    style={styles.statusText}>
+                                    style={[
+                                        styles.statusText,
+                                        variant === "orbit" || variant === "cinema"
+                                            ? styles.statusTextMono
+                                            : null,
+                                    ]}>
                                     {message.status ?? "正在生成歌曲…"}
                                 </ThemeText>
                             </View>
                         ) : null}
                         {message.error && message.retryInput ? (
                             <Pressable
-                                style={[
+                                style={({ pressed }) => [
                                     styles.retry,
                                     {
                                         borderColor:
-                                            colors.textHighlight ?? colors.primary,
+                                            variant === "mono"
+                                                ? colors.textHighlight ?? colors.primary
+                                                : scene.lime,
                                     },
+                                    variant === "orbit" || variant === "cinema"
+                                        ? styles.retrySquare
+                                        : null,
+                                    pressed ? styles.pressed : null,
                                 ]}
                                 onPress={() => onRetry?.(message.retryInput!)}>
                                 <ThemeText
                                     fontSize="description"
-                                    fontColor="textHighlight">
+                                    fontColor={
+                                        variant === "mono"
+                                            ? "textHighlight"
+                                            : undefined
+                                    }
+                                    color={
+                                        variant === "mono" ? undefined : scene.lime
+                                    }>
                                     重试
                                 </ThemeText>
                             </Pressable>
@@ -152,6 +312,9 @@ const styles = StyleSheet.create({
         marginBottom: rpx(24),
         alignItems: "flex-start",
     },
+    rowTight: {
+        marginBottom: rpx(14),
+    },
     rowLeft: {
         alignItems: "flex-start",
     },
@@ -161,11 +324,27 @@ const styles = StyleSheet.create({
     bubble: {
         maxWidth: "80%",
         borderRadius: rpx(24),
-        paddingHorizontal: rpx(24),
-        paddingVertical: rpx(16),
     },
     sourceTag: {
+        fontSize: rpx(18),
+        fontWeight: "600",
+        letterSpacing: 0.6,
         marginBottom: rpx(6),
+        includeFontPadding: false,
+    },
+    sourceTagMono: {
+        fontFamily: "monospace",
+        letterSpacing: 1.6,
+    },
+    messageText: {
+        fontSize: rpx(29),
+        lineHeight: rpx(46),
+        includeFontPadding: false,
+    },
+    messageTextMono: {
+        fontFamily: "monospace",
+        fontSize: rpx(27),
+        lineHeight: rpx(44),
     },
     statusRow: {
         flexDirection: "row",
@@ -174,6 +353,10 @@ const styles = StyleSheet.create({
     statusText: {
         marginLeft: rpx(12),
     },
+    statusTextMono: {
+        fontFamily: "monospace",
+        letterSpacing: 0.8,
+    },
     statusInline: {
         marginTop: rpx(10),
     },
@@ -181,9 +364,15 @@ const styles = StyleSheet.create({
         marginTop: rpx(14),
         alignSelf: "flex-start",
         borderWidth: 1,
-        borderRadius: rpx(20),
+        borderRadius: rpx(44),
         paddingHorizontal: rpx(20),
-        paddingVertical: rpx(6),
+        paddingVertical: rpx(30),
+    },
+    retrySquare: {
+        borderRadius: rpx(2),
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
     cardWrapper: {
         width: "100%",

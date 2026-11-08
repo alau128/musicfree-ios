@@ -34,6 +34,20 @@ class UtilsModule(context: ReactApplicationContext) : ReactContextBaseJavaModule
     }
 
     @ReactMethod
+    fun restartApp() {
+        val context = reactContext.applicationContext
+        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        intent?.addFlags(
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TASK
+        )
+        context.startActivity(intent)
+        android.os.Process.killProcess(android.os.Process.myPid())
+        exitProcess(0)
+    }
+
+    @ReactMethod
     fun checkStoragePermission(promise: Promise) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             promise.resolve(Environment.isExternalStorageManager())

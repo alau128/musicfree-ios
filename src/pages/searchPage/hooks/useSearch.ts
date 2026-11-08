@@ -1,14 +1,14 @@
 import { devLog, errorLog, trace } from "@/utils/log";
 import { RequestStateCode } from "@/constants/commonConst";
 import { produce } from "immer";
-import { getDefaultStore, useAtom, useSetAtom } from "jotai";
+import { getDefaultStore, useSetAtom } from "jotai";
 import { useCallback, useRef } from "react";
 import { PageStatus, pageStatusAtom, searchResultsAtom } from "../store/atoms";
 import PluginManager, { Plugin } from "@/core/pluginManager";
 
 export default function useSearch() {
     const setPageStatus = useSetAtom(pageStatusAtom);
-    const [searchResults, setSearchResults] = useAtom(searchResultsAtom);
+    const setSearchResults = useSetAtom(searchResultsAtom);
 
     // 当前正在搜索
     const currentQueryRef = useRef<string>("");
@@ -51,8 +51,9 @@ export default function useSearch() {
 
                 const searchType =
                     type ?? plugin.instance.defaultSearchType ?? "music";
-                // 上一份搜索结果
-                const prevPluginResult = searchResults[searchType][plugin.hash];
+                // 直接读 store, 避免两次快速触发都看到旧的渲染快照
+                const allResults = getDefaultStore().get(searchResultsAtom);
+                const prevPluginResult = allResults[searchType][plugin.hash];
                 /** 上一份搜索还没返回/已经结束 */
                 if (
                     (prevPluginResult?.state ===
@@ -71,18 +72,18 @@ export default function useSearch() {
                     queryPage === 1;
 
                 // 本次搜索关键词
-                currentQueryRef.current = query =
+                const activeQuery =
                     query ?? prevPluginResult?.query ?? "";
+                currentQueryRef.current = activeQuery;
 
                 /** 搜索的页码 */
                 const page =
-                    queryPage ?? newSearch
-                        ? 1
-                        : (prevPluginResult?.page ?? 0) + 1;
+                    queryPage ??
+                    (newSearch ? 1 : (prevPluginResult?.page ?? 0) + 1);
 
                 trace("开始搜索", {
                     _platform,
-                    query,
+                    query: activeQuery,
                     page,
                     searchType,
                 });
@@ -95,23 +96,22 @@ export default function useSearch() {
                                 state: newSearch
                                     ? RequestStateCode.PENDING_FIRST_PAGE
                                     : RequestStateCode.PENDING_REST_PAGE,
-                                // @ts-ignore
                                 data: newSearch
                                     ? []
                                     : prevMediaResult[_hash]?.data ?? [],
-                                query: query,
+                                query: activeQuery,
                                 page,
                             };
                         }),
                     );
                     // !! jscore的promise有问题，改成hermes就好了，可能和JIT有关，不知道。
                     const result = await plugin?.methods?.search?.(
-                        query,
+                        activeQuery,
                         page,
                         searchType,
                     );
                     /** 如果搜索结果不是本次结果 */
-                    if (currentQueryRef.current !== query) {
+                    if (currentQueryRef.current !== activeQuery) {
                         return;
                     }
                     /** 切换到结果页 */
@@ -126,9 +126,7 @@ export default function useSearch() {
                     setSearchResults(
                         produce(draft => {
                             const prevMediaResult = draft[searchType];
-                            const prevPluginResult: any = prevMediaResult[
-                                _hash
-                            ] ?? {
+                            const prevEntry: any = prevMediaResult[_hash] ?? {
                                 data: [],
                             };
                             const currResult = result.data ?? [];
@@ -139,11 +137,11 @@ export default function useSearch() {
                                         result?.data?.length
                                         ? RequestStateCode.PARTLY_DONE
                                         : RequestStateCode.FINISHED,
-                                query,
+                                query: activeQuery,
                                 page,
                                 data: newSearch
                                     ? currResult
-                                    : (prevPluginResult.data ?? []).concat(
+                                    : (prevEntry.data ?? []).concat(
                                         currResult,
                                     ),
                             };
@@ -155,7 +153,7 @@ export default function useSearch() {
                     devLog(
                         "error",
                         "搜索失败",
-                        `Plugin: ${plugin.name} Query: ${query} Page: ${page}`,
+                        `Plugin: ${plugin.name} Query: ${activeQuery} Page: ${page}`,
                         e,
                         e?.message,
                     );
@@ -167,11 +165,11 @@ export default function useSearch() {
                     setSearchResults(
                         produce(draft => {
                             const prevMediaResult = draft[searchType];
-                            const prevPluginResult = prevMediaResult[_hash] ?? {
+                            const prevEntry: any = prevMediaResult[_hash] ?? {
                                 data: [],
                             };
 
-                            prevPluginResult.state =
+                            prevEntry.state =
                                 RequestStateCode.ERROR;
                             return draft;
                         }),
@@ -179,7 +177,7 @@ export default function useSearch() {
                 }
             });
         },
-        [searchResults],
+        [setPageStatus, setSearchResults],
     );
 
     return search;

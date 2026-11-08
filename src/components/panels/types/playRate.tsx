@@ -42,7 +42,7 @@ export default function PlayRate(props: IPlayRateProps) {
                                         key={`btn-${key}`}
                                         style={style.item}
                                         onPress={() => {
-                                            onRatePress(key);
+                                            onRatePress?.(key);
                                             hidePanel();
                                         }}>
                                         <ThemeText>{key / 100}x</ThemeText>

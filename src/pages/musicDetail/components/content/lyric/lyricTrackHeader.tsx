@@ -6,7 +6,7 @@ import FastImage from "@/components/base/fastImage";
 import ThemeText from "@/components/base/themeText";
 import { useCurrentMusic } from "@/core/trackPlayer";
 import timeformat from "@/utils/timeformat";
-import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
+import { SCENE_COLORS, SCENE_TYPE } from "@/pages/home/components/sceneHome/palette";
 
 export default function LyricTrackHeader() {
     const musicItem = useCurrentMusic();
@@ -80,15 +80,15 @@ const styles = StyleSheet.create({
         paddingVertical: htmlPx(2),
         borderRadius: htmlPx(6),
         borderWidth: 1,
-        borderColor: "rgba(183,166,255,0.28)",
-        backgroundColor: "rgba(183,166,255,0.09)",
+        borderColor: SCENE_COLORS.aiLine,
+        backgroundColor: SCENE_COLORS.aiSubtle,
     },
     aiTagText: {
-        fontSize: htmlPx(7.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     subtitle: {
         marginTop: htmlPx(3),
-        fontSize: htmlPx(9.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
 });

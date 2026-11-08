@@ -53,11 +53,14 @@ export default function useColors() {
     const { colors } = useTheme();
 
     const cColors: CustomizedColors = useMemo(() => {
+        const themeColors = colors as CustomizedColors;
         return {
-            ...colors,
-            textSecondary: Color(colors.text).alpha(0.7).toString(),
-            // @ts-ignore
-            background: colors.pageBackground ?? colors.background,
+            ...themeColors,
+            textSecondary:
+                themeColors.textSecondary ??
+                Color(themeColors.text).alpha(0.7).toString(),
+            background:
+                themeColors.pageBackground ?? themeColors.background,
         };
     }, [colors]);
 

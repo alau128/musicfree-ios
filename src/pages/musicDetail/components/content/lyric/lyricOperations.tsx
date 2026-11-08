@@ -4,7 +4,6 @@ import rpx from "@/utils/rpx";
 import { iconSizeConst } from "@/constants/uiConst";
 import TranslationIcon from "@/assets/icons/translation.svg";
 import { useAppConfig } from "@/core/appConfig";
-import useColors from "@/hooks/useColors";
 import Toast from "@/utils/toast";
 import { hidePanel, showPanel } from "@/components/panels/usePanel";
 import TrackPlayer from "@/core/trackPlayer";
@@ -13,6 +12,7 @@ import useOrientation from "@/hooks/useOrientation";
 import HeartIcon from "../heartIcon";
 import Icon from "@/components/base/icon.tsx";
 import lyricManager, { useLyricState } from "@/core/lyricManager";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 
 interface ILyricOperationsProps {
     scrollToCurrentLrcItem: () => void;
@@ -28,7 +28,6 @@ export default function LyricOperations(props: ILyricOperationsProps) {
         "lyric.showTranslation",
         false,
     );
-    const colors = useColors();
     const orientation = useOrientation();
 
     return (
@@ -37,7 +36,7 @@ export default function LyricOperations(props: ILyricOperationsProps) {
             <Icon
                 name="font-size"
                 size={iconSizeConst.normal}
-                color="white"
+                color={SCENE_COLORS.text2}
                 onPress={() => {
                     showPanel("SetFontSize", {
                         defaultSelect: detailFontSize ?? 1,
@@ -51,7 +50,7 @@ export default function LyricOperations(props: ILyricOperationsProps) {
             <Icon
                 name="arrows-left-right"
                 size={iconSizeConst.normal}
-                color="white"
+                color={SCENE_COLORS.text2}
                 onPress={() => {
                     const currentMusicItem = TrackPlayer.currentMusic;
 
@@ -71,7 +70,7 @@ export default function LyricOperations(props: ILyricOperationsProps) {
             <Icon
                 name="magnifying-glass"
                 size={iconSizeConst.normal}
-                color="white"
+                color={SCENE_COLORS.text2}
                 onPress={() => {
                     const currentMusic = TrackPlayer.currentMusic;
                     if (!currentMusic) {
@@ -96,7 +95,9 @@ export default function LyricOperations(props: ILyricOperationsProps) {
                 height={iconSizeConst.normal}
                 opacity={!hasTranslation ? 0.2 : showTranslation ? 1 : 0.5}
                 color={
-                    showTranslation && hasTranslation ? colors.primary : "white"
+                    showTranslation && hasTranslation
+                        ? SCENE_COLORS.lime
+                        : SCENE_COLORS.text2
                 }
                 // style={}
                 onPress={() => {
@@ -115,7 +116,7 @@ export default function LyricOperations(props: ILyricOperationsProps) {
             <Icon
                 name="ellipsis-vertical"
                 size={iconSizeConst.normal}
-                color={"white"}
+                color={SCENE_COLORS.text2}
                 onPress={() => {
                     const currentMusic = TrackPlayer.currentMusic;
                     if (currentMusic) {

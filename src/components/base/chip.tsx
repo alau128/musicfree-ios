@@ -4,6 +4,7 @@ import rpx from "@/utils/rpx";
 import ThemeText from "./themeText";
 import useColors from "@/hooks/useColors";
 import IconButton from "./iconButton";
+import { SCENE_PRESS_OPACITY } from "@/pages/home/components/sceneHome/palette";
 
 interface IChipProps {
     containerStyle?: StyleProp<ViewStyle>;
@@ -18,11 +19,12 @@ export default function Chip(props: IChipProps) {
     return (
         <Pressable
             onPress={onPress}
-            style={[
+            style={({ pressed }) => [
                 styles.container,
                 {
                     backgroundColor: colors.placeholder,
                 },
+                pressed ? styles.pressed : null,
                 containerStyle,
             ]}>
             {typeof children === "string" ? (
@@ -44,14 +46,17 @@ export default function Chip(props: IChipProps) {
 
 const styles = StyleSheet.create({
     container: {
-        height: rpx(56),
+        height: rpx(88),
         paddingHorizontal: rpx(18),
-        borderRadius: rpx(28),
+        borderRadius: rpx(44),
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
     },
     icon: {
         marginLeft: rpx(8),
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
 });

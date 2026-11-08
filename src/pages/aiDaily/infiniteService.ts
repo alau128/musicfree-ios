@@ -18,6 +18,8 @@ export const INFINITE_MOODS = ["此刻", "更安静", "更上头", "只要中文
 let anchorKey: string | null = null;
 let generating = false;
 let mood = "此刻";
+/** 会话代号: stop / 重新 start 后让旧的异步结果失效 */
+let sessionToken = 0;
 
 function setStatus(text: string | null) {
     getDefaultStore().set(infiniteStatusAtom, text);
@@ -41,6 +43,7 @@ export function isInfiniteActive() {
 }
 
 export function stopInfiniteSession() {
+    sessionToken += 1;
     anchorKey = null;
     setBusy(false);
     getDefaultStore().set(infiniteActiveAtom, false);
@@ -59,22 +62,35 @@ export async function startInfiniteSession() {
     if (generating) {
         return;
     }
+    sessionToken += 1;
+    const token = sessionToken;
     setBusy(true);
     setStatus("AI 正在准备第一组…");
     try {
         const items = await requestBatch();
+        if (token !== sessionToken) {
+            // 生成期间用户已结束会话 / 重新开始, 丢弃这一批
+            return;
+        }
         if (!items.length) {
             throw new Error("没搜到合适的歌，稍后再试");
         }
         anchorKey = getMediaUniqueKey(items[0]);
         await TrackPlayer.playWithReplacePlayList(items[0], items);
+        if (token !== sessionToken) {
+            return;
+        }
         getDefaultStore().set(infiniteActiveAtom, true);
         setStatus(`已准备 ${items.length} 首 · 剩 5 首时自动续歌`);
     } catch (e: any) {
-        setStatus(null);
-        Toast.warn(e?.message ?? "启动失败，请重试");
+        if (token === sessionToken) {
+            setStatus(null);
+            Toast.warn(e?.message ?? "启动失败，请重试");
+        }
     } finally {
-        setBusy(false);
+        if (token === sessionToken) {
+            setBusy(false);
+        }
     }
 }
 
@@ -91,11 +107,18 @@ export async function extendInfiniteSession() {
         stopInfiniteSession();
         return;
     }
+    const token = sessionToken;
+    const currentAnchor = anchorKey;
     setBusy(true);
     setStatus("AI 正在续下一批…");
     try {
         const items = await requestBatch();
-        if (!isInfiniteActive()) {
+        if (
+            token !== sessionToken ||
+            !isInfiniteActive() ||
+            currentAnchor !== anchorKey
+        ) {
+            // 会话已停止 / 重开 / 播放列表被替换, 不再追加
             return;
         }
         if (items.length) {
@@ -105,10 +128,14 @@ export async function extendInfiniteSession() {
             setStatus("暂时没搜到新歌，稍后再试");
         }
     } catch (e: any) {
-        setStatus(null);
-        Toast.warn(e?.message ?? "续歌失败，稍后重试");
+        if (token === sessionToken) {
+            setStatus(null);
+            Toast.warn(e?.message ?? "续歌失败，稍后重试");
+        }
     } finally {
-        setBusy(false);
+        if (token === sessionToken) {
+            setBusy(false);
+        }
     }
 }
 

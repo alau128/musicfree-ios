@@ -5,6 +5,9 @@ import ThemeText from "@/components/base/themeText";
 import globalStyle from "@/constants/globalStyle";
 import { useI18N } from "@/core/i18n";
 import PluginManager, { Plugin, useSortedPlugins } from "@/core/pluginManager";
+import Theme from "@/core/theme";
+import { variantOf } from "@/components/panels/base/panelChrome";
+import SettingsSubHeader from "@/pages/themes/shared/SettingsSubHeader";
 import useColors from "@/hooks/useColors";
 import rpx from "@/utils/rpx";
 import Toast from "@/utils/toast";
@@ -12,14 +15,21 @@ import React, { useState } from "react";
 import { StatusBar, StyleSheet, TouchableOpacity, View } from "react-native";
 
 const ITEM_HEIGHT = rpx(96);
-const marginTop = rpx(188) + (StatusBar.currentHeight ?? 0);
 
 export default function PluginSort() {
     const plugins = useSortedPlugins();
     const [sortingPlugins, setSortingPlugins] = useState([...plugins]);
+    const theme = Theme.useTheme();
+    const themeVariant = variantOf(theme.id);
 
     const colors = useColors();
     const { t } = useI18N();
+
+    // SettingsSubHeader 比 AppBar 高：纸本 +52rpx，其余主题 +30rpx
+    const headerDelta =
+        themeVariant === "mono" ? 0 : themeVariant === "paper" ? 52 : 30;
+    const marginTop =
+        rpx(188 + headerDelta) + (StatusBar.currentHeight ?? 0);
 
     function renderSortingItem({ item }: { item: Plugin }) {
         return (
@@ -30,7 +40,11 @@ export default function PluginSort() {
     }
     return (
         <>
-            <AppBar>{t("pluginSetting.menu.sort")}</AppBar>
+            {themeVariant === "mono" ? (
+                <AppBar>{t("pluginSetting.menu.sort")}</AppBar>
+            ) : (
+                <SettingsSubHeader title={t("pluginSetting.menu.sort")} />
+            )}
             <HorizontalSafeAreaView style={style.sortWrapper}>
                 <>
                     <ThemeText fontWeight="bold">{t("pluginSetting.menu.sort")}</ThemeText>

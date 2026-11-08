@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ALmusic · 风格包 2 · iOS 与大厂</title>
+<style>
+    :root {
+        --bg: #070708;
+        --card: #0C0C0E;
+        --line: rgba(255, 255, 255, 0.08);
+        --text: #F5F5F7;
+        --t2: rgba(245, 245, 247, 0.68);
+        --t3: rgba(245, 245, 247, 0.5);
+        --lime: #D7FF5F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: 80px;
+    }
+
+    .page-head {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 48px 40px 16px;
+    }
+
+    .page-head .kicker {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--lime);
+    }
+
+    .page-head h1 {
+        margin-top: 8px;
+        font-size: 34px;
+        font-weight: 750;
+        letter-spacing: -0.025em;
+    }
+
+    .page-head p {
+        margin-top: 9px;
+        max-width: 680px;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--t2);
+    }
+
+    .nav {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        height: 50px;
+        padding: 0 40px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .nav::-webkit-scrollbar { display: none; }
+
+    .nav a {
+        color: var(--t3);
+        font-size: 12.5px;
+        text-decoration: none;
+        white-space: nowrap;
+        padding: 6px 10px;
+        border-radius: 8px;
+    }
+
+    .nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+
+    .board {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 40px;
+    }
+
+    .style-sec {
+        display: flex;
+        gap: 48px;
+        align-items: flex-start;
+        padding: 56px 0;
+        border-bottom: 1px solid var(--line);
+        scroll-margin-top: 66px;
+    }
+
+    .style-meta {
+        flex: 0 0 300px;
+        position: sticky;
+        top: 76px;
+    }
+
+    .style-meta h2 {
+        font-size: 24px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+    }
+
+    .style-meta p {
+        margin-top: 10px;
+        font-size: 12.5px;
+        line-height: 1.75;
+        color: var(--t2);
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .chips span {
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 10.5px;
+        color: var(--t2);
+    }
+
+    .tokens {
+        margin-top: 12px;
+        font-size: 10.5px;
+        line-height: 1.8;
+        color: var(--t3);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .frames { display: flex; gap: 20px; flex-wrap: wrap; }
+
+    .frame-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+    .frame-label {
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        color: var(--t3);
+    }
+
+    .ph {
+        width: 300px;
+        height: 650px;
+        border-radius: 30px;
+        overflow: hidden;
+        position: relative;
+        background: var(--pbg);
+        color: var(--pfg);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        font-size: 12px;
+    }
+
+    .sb {
+        position: relative;
+        z-index: 5;
+        height: 28px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 0 16px 4px;
+        font-size: 10.5px;
+        font-weight: 650;
+        color: var(--pfg);
+    }
+
+    .sb .d { font-size: 9px; opacity: 0.5; letter-spacing: 2px; }
+
+    .bd { position: relative; height: 622px; overflow: hidden; }
+
+    .cover { object-fit: cover; display: block; }
+
+    /* ================= cupertino ================= */
+    .ios {
+        --pbg: #F2F2F7; --pfg: #1C1C1E; --pt2: #6E6E73; --pline: rgba(60, 60, 67, 0.16);
+        --pblue: #0A84FF; --psurface: #FFFFFF;
+    }
+
+    .ios-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 4px; }
+    .ios-head h3 { font-size: 27px; font-weight: 700; letter-spacing: -0.025em; }
+    .ios-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--pblue); color: #fff; display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+
+    .ios-search {
+        height: 35px;
+        margin: 6px 16px 8px;
+        border-radius: 10px;
+        background: rgba(118, 118, 128, 0.13);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 10px;
+        font-size: 11.5px;
+        color: var(--pt2);
+    }
+
+    .mag { width: 10px; height: 10px; border: 1.5px solid currentColor; border-radius: 50%; position: relative; flex: 0 0 10px; }
+    .mag::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 5px; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+
+    .ios-label { margin: 13px 20px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--pt2); text-transform: uppercase; }
+
+    .ios-group { margin: 0 16px; background: var(--psurface); border-radius: 12px; overflow: hidden; }
+
+    .ios-row { display: flex; align-items: center; gap: 10px; height: 53px; padding: 0 12px; border-bottom: 1px solid var(--pline); }
+    .ios-row:last-child { border-bottom: 0; }
+    .ios-row img { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; }
+    .ios-row .tm { flex: 1; min-width: 0; }
+    .ios-row b { font-size: 13px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ios-row span { display: block; margin-top: 1px; font-size: 11px; color: var(--pt2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ios-row .chev { color: #C7C7CC; font-size: 15px; }
+
+    .ios-tabbar {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        height: 58px;
+        background: rgba(249, 249, 249, 0.94);
+        border-top: 1px solid var(--pline);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        font-size: 9px;
+        color: var(--pt2);
+    }
+    .ios-tabbar span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .ios-tabbar .on { color: var(--pblue); }
+    .tabicon { width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 5px; }
+
+    .ios-player { --pbg: #000; --pfg: #fff; }
+    .iosp-bg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(28px) brightness(0.72) saturate(1.15); }
+    .iosp-tint { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.42)); }
+
+    .iosp-sheet {
+        position: absolute;
+        left: 10px; right: 10px; top: 118px; bottom: 10px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(30px) saturate(1.3);
+        color: #1C1C1E;
+        padding: 9px 18px 14px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .grabber { width: 34px; height: 4px; border-radius: 2px; background: rgba(60, 60, 67, 0.22); margin: 0 auto 8px; }
+    .iosp-cover { width: 152px; height: 152px; border-radius: 10px; object-fit: cover; margin: 2px auto 0; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28); }
+    .iosp-title { margin-top: 14px; text-align: center; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .iosp-art { margin-top: 3px; text-align: center; font-size: 11px; color: #6E6E73; }
+    .iosp-progress { margin-top: 17px; height: 3px; border-radius: 2px; background: rgba(60, 60, 67, 0.18); }
+    .iosp-progress i { display: block; width: 35%; height: 100%; border-radius: 2px; background: #1C1C1E; }
+    .iosp-times { display: flex; justify-content: space-between; margin-top: 4px; font-size: 9.5px; color: #8E8E93; font-variant-numeric: tabular-nums; }
+    .iosp-controls { display: flex; align-items: center; justify-content: center; gap: 28px; margin-top: 14px; }
+    .iosp-controls .pp { width: 46px; height: 46px; border-radius: 50%; background: #1C1C1E; color: #fff; display: grid; place-items: center; }
+    .iosp-controls .sk { width: 0; height: 0; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+    .iosp-controls .sk.l { border-left: 0; border-right: 8px solid currentColor; }
+    .iosp-actions { display: flex; justify-content: space-between; margin-top: 18px; font-size: 9px; color: #6E6E73; }
+    .iosp-actions span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .iosp-lyric { margin-top: 16px; text-align: center; font-size: 10.5px; color: #8E8E93; }
+    .iosp-volume { margin-top: 10px; height: 3px; border-radius: 2px; background: rgba(60, 60, 67, 0.18); }
+    .iosp-volume i { display: block; width: 62%; height: 100%; border-radius: 2px; background: rgba(60, 60, 67, 0.45); }
+
+    /* ================= apple music ================= */
+    .am {
+        --pbg: #FFFFFF; --pfg: #1D1D1F; --pt2: #6E6E73; --pline: rgba(0, 0, 0, 0.1);
+        --pred: #D70015; --psurface: #F5F5F7;
+    }
+
+    .am-head { padding: 14px 16px 4px; }
+    .am-head .k { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--pred); }
+    .am-head h3 { margin-top: 3px; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+
+    .am-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 16px 0; }
+    .am-card img { width: 100%; aspect-ratio: 1; border-radius: 6px; object-fit: cover; }
+    .am-card b { display: block; margin-top: 5px; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .am-card span { display: block; margin-top: 1px; font-size: 10px; color: var(--pt2); }
+
+    .am-secrow { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 16px 7px; }
+    .am-secrow b { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .am-secrow span { font-size: 10.5px; color: var(--pred); }
+
+    .am-shelf { display: flex; gap: 10px; margin: 0 16px; overflow: hidden; }
+    .am-shelf .it { flex: 0 0 76px; }
+    .am-shelf img { width: 76px; height: 76px; border-radius: 6px; object-fit: cover; }
+    .am-shelf b { display: block; margin-top: 4px; font-size: 10px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .am-tabbar {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 58px;
+        background: rgba(255, 255, 255, 0.96);
+        border-top: 1px solid var(--pline);
+        display: flex; justify-content: space-around; align-items: center;
+        font-size: 9px; color: var(--pt2);
+    }
+    .am-tabbar span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .am-tabbar .on { color: var(--pred); }
+
+    .am-player { --pbg: #000; --pfg: #fff; }
+    .am-bg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(34px) brightness(0.55) saturate(1.3); }
+    .am-tint { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.75) 70%, #000 100%); }
+    .am-body { position: relative; z-index: 2; padding: 0 20px; }
+    .am-cover { width: 198px; height: 198px; border-radius: 8px; object-fit: cover; margin: 34px auto 0; box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55); }
+    .am-title { margin-top: 20px; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+    .am-artist { margin-top: 3px; font-size: 11px; color: rgba(255, 255, 255, 0.6); }
+    .am-progress { margin-top: 16px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.3); }
+    .am-progress i { display: block; width: 38%; height: 100%; border-radius: 2px; background: #fff; }
+    .am-times { display: flex; justify-content: space-between; margin-top: 4px; font-size: 9.5px; color: rgba(255, 255, 255, 0.55); font-variant-numeric: tabular-nums; }
+    .am-controls { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 16px; }
+    .am-controls .pp { width: 50px; height: 50px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; }
+    .am-skip { width: 0; height: 0; border-left: 9px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+    .am-skip.l { border-left: 0; border-right: 9px solid #fff; }
+    .am-actions { display: flex; justify-content: space-between; margin-top: 20px; font-size: 9px; color: rgba(255, 255, 255, 0.55); }
+    .am-actions span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .am-lyric { margin-top: 16px; text-align: center; font-size: 10.5px; color: rgba(255, 255, 255, 0.45); }
+    .am-next { margin-top: 10px; font-size: 10px; color: rgba(255, 255, 255, 0.55); }
+
+    @media (max-width: 980px) {
+        .style-sec { flex-direction: column; gap: 24px; }
+        .style-meta { position: static; flex: none; max-width: 640px; }
+        .page-head, .board { padding-left: 24px; padding-right: 24px; }
+        .nav { padding: 0 24px; }
+    }
+
+    .foot-note {
+        margin: 30px 0 0;
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+        font-size: 12px;
+        line-height: 1.75;
+        color: var(--t3);
+    }
+
+    .foot-note b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+    <div class="kicker">ALmusic · Style Pack 2</div>
+    <h1>iOS 与大厂风格</h1>
+    <p>同一套功能，六种成熟平台的设计语言。每套展示两个关键页面，只换视觉系统，不改交互与功能。确认气质后，再把这套 token 映射到 6 个核心页面。</p>
+</header>
+
+<nav class="nav">
+    <a href="#cupertino">Cupertino</a>
+    <a href="#applemusic">Apple Music</a>
+    <a href="#material">Material You</a>
+    <a href="#spotify">Spotify</a>
+    <a href="#youtube">YouTube Music</a>
+    <a href="#liquid">Liquid Glass</a>
+</nav>
+
+<main class="board">
+
+    <!-- ================= cupertino ================= -->
+    <section class="style-sec" id="cupertino">
+        <div class="style-meta">
+            <h2>Cupertino / iOS 原生</h2>
+            <p>把 App 做成一等 iOS 公民：大标题、分组 inset 列表、SF 字重、系统蓝、底部 Tab、半透明播放面板。处处是原生控件的手感。</p>
+            <div class="chips"><span>SF / 系统字</span><span>分组列表</span><span>底部 Tab</span><span>毛玻璃播放面板</span></div>
+            <div class="tokens">#F2F2F7 · #FFFFFF · #0A84FF<br />圆角 10–24 · 触控 44pt</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph ios">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="ios-head"><h3>资料库</h3><span class="ios-avatar">AL</span></div>
+                        <div class="ios-search"><span class="mag"></span>搜索歌曲、歌手、歌单</div>
+                        <div class="ios-label">最近播放</div>
+                        <div class="ios-group">
+                            <div class="ios-row"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>Snooze</b><span>SZA · SOS</span></div><span class="chev">›</span></div>
+                            <div class="ios-row"><img src="assets/covers/cover3.jpg" alt="" /><div class="tm"><b>Wasting Time</b><span>Brent Faiyaz</span></div><span class="chev">›</span></div>
+                            <div class="ios-row"><img src="assets/covers/cover5.jpg" alt="" /><div class="tm"><b>Get You</b><span>Daniel Caesar</span></div><span class="chev">›</span></div>
+                        </div>
+                        <div class="ios-label">我的歌单</div>
+                        <div class="ios-group">
+                            <div class="ios-row"><img src="assets/covers/cover4.jpg" alt="" /><div class="tm"><b>我喜欢的</b><span>128 首</span></div><span class="chev">›</span></div>
+                            <div class="ios-row"><img src="assets/covers/cover7.jpg" alt="" /><div class="tm"><b>通勤低空</b><span>42 首</span></div><span class="chev">›</span></div>
+                        </div>
+                        <div class="ios-tabbar">
+                            <span class="on"><i class="tabicon"></i>首页</span>
+                            <span><i class="tabicon"></i>搜索</span>
+                            <span><i class="tabicon"></i>资料库</span>
+                            <span><i class="tabicon"></i>我的</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame-label">Home · 资料库</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph ios-player">
+                    <img class="iosp-bg" src="assets/covers/cover1.jpg" alt="" />
+                    <div class="iosp-tint"></div>
+                    <div class="sb"><span style="color:#fff">9:41</span><span class="d" style="color:#fff">●●●</span></div>
+                    <div class="iosp-sheet">
+                        <div class="grabber"></div>
+                        <img class="iosp-cover" src="assets/covers/cover1.jpg" alt="" />
+                        <div class="iosp-title">Snooze</div>
+                        <div class="iosp-art">SZA · SOS</div>
+                        <div class="iosp-progress"><i></i></div>
+                        <div class="iosp-times"><span>1:02</span><span>-2:19</span></div>
+                        <div class="iosp-controls">
+                            <span class="sk l"></span>
+                            <span class="pp"><span class="sk"></span></span>
+                            <span class="sk"></span>
+                        </div>
+                        <div class="iosp-actions"><span>♡ 收藏</span><span>词 歌词</span><span>音质</span><span>更多</span></div>
+                        <div class="iosp-lyric">I can't lose when I'm with you</div>
+                        <div class="iosp-volume"><i></i></div>
+                    </div>
+                </div>
+                <div class="frame-label">Now Playing</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= apple music ================= -->
+    <section class="style-sec" id="applemusic">
+        <div class="style-meta">
+            <h2>Apple Music / 编辑流媒体</h2>
+            <p>白底、超大字、红点缀，封面按杂志式网格排布；播放页把封面当海报，文案克制。最接近「大厂音乐 App」的默认答案。</p>
+            <div class="chips"><span>白底</span><span>大标题</span><span>封面网格</span><span>红色强调</span></div>
+            <div class="tokens">#FFFFFF · #1D1D1F · #D70015<br />圆角 6 · 字号 10–30</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph am">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="am-head"><div class="k">ALMUSIC</div><h3>现在就听</h3></div>
+                        <div class="am-grid">
+                            <div class="am-card"><img src="assets/covers/cover1.jpg" alt="" /><b>深夜漫游</b><span>AI 日推 · 30 首</span></div>
+                            <div class="am-card"><img src="assets/covers/cover4.jpg" alt="" /><b>我喜欢的</b><span>128 首</span></div>
+                            <div class="am-card"><img src="assets/covers/cover7.jpg" alt="" /><b>通勤低空</b><span>42 首</span></div>
+                            <div class="am-card"><img src="assets/covers/cover6.jpg" alt="" /><b>雨天旧钢琴</b><span>26 首</span></div>
+                        </div>
+                        <div class="am-secrow"><b>为你推荐</b><span>全部 →</span></div>
+                        <div class="am-shelf">
+                            <div class="it"><img src="assets/covers/cover2.jpg" alt="" /><b>God's Plan</b></div>
+                            <div class="it"><img src="assets/covers/cover3.jpg" alt="" /><b>Wasteland</b></div>
+                            <div class="it"><img src="assets/covers/cover5.jpg" alt="" /><b>Freudian</b></div>
+                        </div>
+                        <div class="am-tabbar">
+                            <span class="on">● 现在就听</span>
+                            <span>浏览</span>
+                            <span>广播</span>
+                            <span>资料库</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame-label">Home · 现在就听</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph am-player">
+                    <img class="am-bg" src="assets/covers/cover1.jpg" alt="" />
+                    <div class="am-tint"></div>
+                    <div class="sb"><span style="color:#fff">9:41</span><span class="d" style="color:#fff">●●●</span></div>
+                    <div class="am-body">
+                        <img class="am-cover" src="assets/covers/cover1.jpg" alt="" />
+                        <div class="am-title">Snooze</div>
+                        <div class="am-artist">SZA · SOS</div>
+                        <div class="am-progress"><i></i></div>
+                        <div class="am-times"><span>1:02</span><span>-2:19</span></div>
+                        <div class="am-controls">
+                            <span class="am-skip l"></span>
+                            <span class="pp"><span class="sk" style="border-left:9px solid #000;border-top:6px solid transparent;border-bottom:6px solid transparent"></span></span>
+                            <span class="am-skip"></span>
+                        </div>
+                        <div class="am-actions"><span>♡ 收藏</span><span>词 歌词</span><span>音质</span><span>更多</span></div>
+                        <div class="am-lyric">I can't lose when I'm with you</div>
+                        <div class="am-next">接下来 · Wasting Time — Brent Faiyaz</div>
+                    </div>
+                </div>
+                <div class="frame-label">Now Playing</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= material you ================= -->
+    <style>
+        .my {
+            --pbg: #F7F9FF; --pfg: #1A1C1E; --pt2: #5C6B7A; --pline: rgba(47, 94, 129, 0.14);
+            --pblue: #2F5E81; --pcontainer: #DDE7F5; --psurface: #FFFFFF;
+        }
+
+        .my-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 6px; }
+        .my-head h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+        .my-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--pcontainer); color: var(--pblue); display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+
+        .my-hero { margin: 10px 16px 0; background: var(--pcontainer); border-radius: 24px; padding: 12px; display: flex; gap: 10px; align-items: center; }
+        .my-hero img { width: 84px; height: 84px; border-radius: 16px; object-fit: cover; }
+        .my-hero .tm { flex: 1; min-width: 0; }
+        .my-hero .cap { font-size: 10px; color: var(--pblue); font-weight: 650; }
+        .my-hero b { display: block; margin-top: 3px; font-size: 17px; font-weight: 750; }
+        .my-hero span { display: block; margin-top: 2px; font-size: 10.5px; color: var(--pt2); }
+
+        .my-play {
+            display: inline-flex; align-items: center; gap: 5px;
+            height: 30px; padding: 0 12px; margin-top: 8px;
+            border-radius: 999px; background: var(--pblue); color: #fff;
+            font-size: 11px; font-weight: 650;
+        }
+
+        .my-secrow { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 16px 8px; }
+        .my-secrow b { font-size: 15px; font-weight: 700; }
+        .my-secrow span { font-size: 10.5px; color: var(--pblue); }
+
+        .my-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px; }
+        .my-card { background: var(--psurface); border-radius: 20px; padding: 8px; }
+        .my-card img { width: 100%; aspect-ratio: 1; border-radius: 14px; object-fit: cover; }
+        .my-card b { display: block; margin-top: 6px; font-size: 11.5px; font-weight: 600; }
+        .my-card span { display: block; margin-top: 1px; font-size: 10px; color: var(--pt2); }
+
+        .my-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 16px 0; }
+        .my-chips span { padding: 5px 10px; border-radius: 8px; background: var(--pcontainer); color: var(--pblue); font-size: 10px; font-weight: 600; }
+
+        .my-list { margin: 8px 16px 0; }
+        .my-row { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px; border-bottom: 1px solid var(--pline); }
+        .my-row img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+        .my-row .tm { flex: 1; min-width: 0; }
+        .my-row b { font-size: 12px; font-weight: 550; }
+        .my-row span { display: block; margin-top: 1px; font-size: 10px; color: var(--pt2); }
+        .my-row .dur { font-size: 10px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+
+        .my-nav {
+            position: absolute; left: 16px; right: 16px; bottom: 14px;
+            height: 54px; border-radius: 27px; background: var(--psurface);
+            display: flex; justify-content: space-around; align-items: center;
+            box-shadow: 0 8px 20px rgba(47, 94, 129, 0.12);
+        }
+        .my-nav span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: var(--pt2); }
+        .my-nav .on { color: var(--pblue); font-weight: 650; }
+        .my-nav .pill { width: 38px; height: 22px; border-radius: 11px; background: var(--pcontainer); }
+
+        /* ================= spotify ================= */
+        .sp {
+            --pbg: #121212; --pfg: #FFFFFF; --pt2: #B3B3B3; --pline: rgba(255, 255, 255, 0.1);
+            --pgreen: #1DB954; --psurface: #181818;
+        }
+
+        .sp-head { padding: 14px 16px 6px; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+
+        .sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 16px 0; }
+        .sp-tile { display: flex; align-items: center; gap: 8px; height: 48px; border-radius: 4px; background: #282828; overflow: hidden; }
+        .sp-tile img { width: 48px; height: 48px; object-fit: cover; }
+        .sp-tile b { padding-right: 6px; font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .sp-secrow { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 16px 8px; }
+        .sp-secrow b { font-size: 16px; font-weight: 750; }
+        .sp-secrow span { font-size: 10px; color: var(--pt2); }
+
+        .sp-shelf { display: flex; gap: 10px; margin: 0 16px; overflow: hidden; }
+        .sp-shelf .it { flex: 0 0 84px; }
+        .sp-shelf img { width: 84px; height: 84px; border-radius: 4px; object-fit: cover; }
+        .sp-shelf b { display: block; margin-top: 4px; font-size: 10.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .sp-now {
+            position: absolute; left: 8px; right: 8px; bottom: 8px; height: 50px;
+            border-radius: 6px; background: #181818; border: 1px solid var(--pline);
+            display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+        }
+        .sp-now img { width: 34px; height: 34px; border-radius: 4px; object-fit: cover; }
+        .sp-now .tm { flex: 1; min-width: 0; }
+        .sp-now b { font-size: 10.5px; }
+        .sp-now span { display: block; margin-top: 1px; font-size: 9px; color: var(--pt2); }
+        .sp-now .pp { width: 27px; height: 27px; border-radius: 50%; background: var(--pgreen); color: #000; display: grid; place-items: center; }
+        .sp-now .sk { width: 0; height: 0; border-left: 7px solid #000; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+
+        .sp-player { --pbg: #121212; --pfg: #FFFFFF; }
+        .sp-body { padding: 0 20px; }
+        .sp-cover { width: 210px; height: 210px; border-radius: 8px; object-fit: cover; margin: 30px auto 0; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); }
+        .sp-title { margin-top: 18px; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+        .sp-artist { margin-top: 3px; font-size: 11px; color: var(--pt2); }
+        .sp-progress { margin-top: 16px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); }
+        .sp-progress i { display: block; width: 35%; height: 100%; border-radius: 2px; background: var(--pgreen); }
+        .sp-times { display: flex; justify-content: space-between; margin-top: 4px; font-size: 9.5px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .sp-controls { display: flex; align-items: center; justify-content: center; gap: 28px; margin-top: 16px; }
+        .sp-controls .pp { width: 50px; height: 50px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; }
+        .sp-skip { width: 0; height: 0; border-left: 9px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+        .sp-skip.l { border-left: 0; border-right: 9px solid #fff; }
+        .sp-actions { display: flex; justify-content: space-between; margin-top: 20px; font-size: 9px; color: var(--pt2); }
+        .sp-actions span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .sp-qhead { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--pline); font-size: 11px; font-weight: 650; }
+        .sp-qhead span { font-size: 10px; color: var(--pt2); font-weight: 400; }
+        .sp-qrow { display: flex; align-items: center; gap: 8px; height: 42px; }
+        .sp-qrow img { width: 30px; height: 30px; border-radius: 3px; object-fit: cover; }
+        .sp-qrow .tm { flex: 1; min-width: 0; }
+        .sp-qrow b { font-size: 10.5px; font-weight: 500; }
+        .sp-qrow span { display: block; margin-top: 1px; font-size: 9px; color: var(--pt2); }
+    </style>
+
+    <section class="style-sec" id="material">
+        <div class="style-meta">
+            <h2>Material You / Google</h2>
+            <p>从封面取主色，生成整套动态色调：大圆角、tonal 卡片、胶囊按钮、底部导航。默认更亮、更亲和，适合白天的「推荐/发现」场景。</p>
+            <div class="chips"><span>封面取色</span><span>动态主题</span><span>大圆角</span><span>胶囊按钮</span></div>
+            <div class="tokens">#F7F9FF · #2F5E81 · #DDE7F5<br />圆角 20–24 · 主色来自封面</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph my">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="my-head"><h3>晚上好</h3><span class="my-avatar">AL</span></div>
+                        <div class="my-hero">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="tm">
+                                <div class="cap">今日为你生成</div>
+                                <b>深夜漫游</b>
+                                <span>30 首 · 本机推理</span>
+                                <span class="my-play"><i style="width:0;height:0;border-left:6px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent;display:inline-block"></i>开始播放</span>
+                            </div>
+                        </div>
+                        <div class="my-secrow"><b>我的歌单</b><span>全部 →</span></div>
+                        <div class="my-grid">
+                            <div class="my-card"><img src="assets/covers/cover4.jpg" alt="" /><b>我喜欢的</b><span>128 首</span></div>
+                            <div class="my-card"><img src="assets/covers/cover7.jpg" alt="" /><b>通勤低空</b><span>42 首</span></div>
+                        </div>
+                        <div class="my-nav">
+                            <span class="on"><i class="pill"></i>首页</span>
+                            <span>搜索</span>
+                            <span>资料库</span>
+                            <span>我的</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame-label">Home · 动态取色</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph my">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="my-head"><h3>AI 日推</h3><span class="my-avatar">023</span></div>
+                        <div class="my-chips"><span>每日 30 首</span><span>无限听</span><span>试听卡组</span></div>
+                        <div class="my-list">
+                            <div class="my-row"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>Snooze</b><span>SZA · 常听</span></div><span class="dur">2:19</span></div>
+                            <div class="my-row"><img src="assets/covers/cover3.jpg" alt="" /><div class="tm"><b>Wasting Time</b><span>Brent Faiyaz · 歌单共现</span></div><span class="dur">4:04</span></div>
+                            <div class="my-row"><img src="assets/covers/cover5.jpg" alt="" /><div class="tm"><b>Get You</b><span>Daniel Caesar · 常听</span></div><span class="dur">4:20</span></div>
+                            <div class="my-row"><img src="assets/covers/cover6.jpg" alt="" /><div class="tm"><b>Pink + White</b><span>Frank Ocean · 收藏</span></div><span class="dur">3:04</span></div>
+                            <div class="my-row"><img src="assets/covers/cover2.jpg" alt="" /><div class="tm"><b>God's Plan</b><span>Drake · 探索</span></div><span class="dur">3:18</span></div>
+                            <div class="my-row"><img src="assets/covers/cover4.jpg" alt="" /><div class="tm"><b>Kill Bill</b><span>SZA · 常听</span></div><span class="dur">2:33</span></div>
+                            <div class="my-row"><img src="assets/covers/cover8.jpg" alt="" /><div class="tm"><b>Snooze (Live)</b><span>SZA · 现场版</span></div><span class="dur">3:12</span></div>
+                        </div>
+                        <div class="mini-links"><b>重新生成</b><span>查看全部 30 首 →</span></div>
+                        <div class="my-nav">
+                            <span class="on"><i class="pill"></i>日推</span>
+                            <span>搜索</span>
+                            <span>资料库</span>
+                            <span>我的</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame-label">Daily · 每日 30 首</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= spotify ================= -->
+    <section class="style-sec" id="spotify">
+        <div class="style-meta">
+            <h2>Spotify / 深色流媒体</h2>
+            <p>分层近黑、绿色只给动作、封面货架 + 2 列网格。信息密度高，熟手感强；播放器把封面铺满，控制区极简。</p>
+            <div class="chips"><span>分层近黑</span><span>绿色动作</span><span>封面网格</span><span>底部播放条</span></div>
+            <div class="tokens">#121212 · #181818 · #1DB954<br />圆角 4 · 字号 9–22</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph sp">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="sp-head">晚上好</div>
+                        <div class="sp-grid">
+                            <div class="sp-tile"><img src="assets/covers/cover1.jpg" alt="" /><b>深夜漫游</b></div>
+                            <div class="sp-tile"><img src="assets/covers/cover4.jpg" alt="" /><b>我喜欢的</b></div>
+                            <div class="sp-tile"><img src="assets/covers/cover7.jpg" alt="" /><b>通勤低空</b></div>
+                            <div class="sp-tile"><img src="assets/covers/cover6.jpg" alt="" /><b>雨天旧钢琴</b></div>
+                        </div>
+                        <div class="sp-secrow"><b>为你而做</b><span>全部 →</span></div>
+                        <div class="sp-shelf">
+                            <div class="it"><img src="assets/covers/cover2.jpg" alt="" /><b>God's Plan</b></div>
+                            <div class="it"><img src="assets/covers/cover3.jpg" alt="" /><b>Wasteland</b></div>
+                            <div class="it"><img src="assets/covers/cover5.jpg" alt="" /><b>Freudian</b></div>
+                        </div>
+                        <div class="sp-secrow"><b>最近播放</b><span>全部 →</span></div>
+                        <div class="sp-shelf">
+                            <div class="it"><img src="assets/covers/cover1.jpg" alt="" /><b>深夜漫游</b></div>
+                            <div class="it"><img src="assets/covers/cover6.jpg" alt="" /><b>雨天旧钢琴</b></div>
+                            <div class="it"><img src="assets/covers/cover7.jpg" alt="" /><b>通勤低空</b></div>
+                        </div>
+                        <div class="sp-now">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div class="tm"><b>Snooze</b><span>SZA · 队列 3</span></div>
+                            <div class="pp"><span class="sk"></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame-label">Home · 晚上好</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph sp-player">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="sp-body">
+                            <img class="sp-cover" src="assets/covers/cover1.jpg" alt="" />
+                            <div class="sp-title">Snooze</div>
+                            <div class="sp-artist">SZA · SOS</div>
+                            <div class="sp-progress"><i></i></div>
+                            <div class="sp-times"><span>1:02</span><span>-2:19</span></div>
+                            <div class="sp-controls">
+                                <span class="sp-skip l"></span>
+                                <span class="pp"><span class="sk" style="border-left:9px solid #000;border-top:6px solid transparent;border-bottom:6px solid transparent"></span></span>
+                                <span class="sp-skip"></span>
+                            </div>
+                            <div class="sp-actions"><span>♡ 收藏</span><span>词 歌词</span><span>音质</span><span>更多</span></div>
+                            <div class="sp-qhead"><b>接下来</b><span>队列 3</span></div>
+                            <div class="sp-qrow"><img src="assets/covers/cover3.jpg" alt="" /><div class="tm"><b>Wasting Time</b><span>Brent Faiyaz</span></div></div>
+                            <div class="sp-qrow"><img src="assets/covers/cover5.jpg" alt="" /><div class="tm"><b>Get You</b><span>Daniel Caesar</span></div></div>
+                            <div class="sp-qrow"><img src="assets/covers/cover6.jpg" alt="" /><div class="tm"><b>Pink + White</b><span>Frank Ocean</span></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame-label">Now Playing</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= youtube music ================= -->
+    <style>
+        .yt {
+            --pbg: #030303; --pfg: #FFFFFF; --pt2: #AAAAAA; --pline: rgba(255, 255, 255, 0.12);
+            --pred: #FF0000; --psurface: #212121;
+        }
+
+        .yt-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 4px; }
+        .yt-head h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+
+        .yt-search {
+            height: 38px; margin: 8px 16px; border-radius: 10px; background: #212121;
+            display: flex; align-items: center; gap: 7px; padding: 0 11px;
+            font-size: 11px; color: var(--pt2);
+        }
+
+        .yt-chips { display: flex; gap: 6px; margin: 0 16px; overflow: hidden; }
+        .yt-chips span { flex: 0 0 auto; padding: 5px 10px; border-radius: 8px; background: #272727; font-size: 10px; color: #DDD; }
+        .yt-chips .on { background: #fff; color: #030303; font-weight: 650; }
+
+        .yt-secrow { display: flex; align-items: baseline; justify-content: space-between; margin: 14px 16px 6px; font-size: 12px; font-weight: 650; }
+        .yt-secrow span { font-size: 10px; color: var(--pt2); font-weight: 400; }
+
+        .yt-row { display: flex; align-items: center; gap: 10px; height: 55px; padding: 0 16px; border-bottom: 1px solid var(--pline); }
+        .yt-row img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
+        .yt-row .tm { flex: 1; min-width: 0; }
+        .yt-row b { font-size: 12px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .yt-row span { display: block; margin-top: 1px; font-size: 10px; color: var(--pt2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .yt-row .more { font-size: 15px; color: var(--pt2); }
+
+        .yt-player { --pbg: #030303; --pfg: #FFFFFF; }
+        .yt-body { padding: 0 18px; }
+        .yt-cover { width: 228px; height: 228px; border-radius: 8px; object-fit: cover; margin: 26px auto 0; }
+        .yt-title { margin-top: 16px; font-size: 20px; font-weight: 750; letter-spacing: -0.02em; }
+        .yt-artist { margin-top: 3px; font-size: 11px; color: var(--pt2); }
+        .yt-progress { margin-top: 14px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); }
+        .yt-progress i { display: block; width: 32%; height: 100%; border-radius: 2px; background: var(--pred); }
+        .yt-times { display: flex; justify-content: space-between; margin-top: 4px; font-size: 9.5px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .yt-controls { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 14px; }
+        .yt-controls .pp { width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; }
+        .yt-skip { width: 0; height: 0; border-left: 9px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+        .yt-skip.l { border-left: 0; border-right: 9px solid #fff; }
+
+        .yt-queue { margin-top: 16px; border-top: 1px solid var(--pline); padding-top: 8px; }
+        .yt-qhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+        .yt-qhead b { font-size: 12px; font-weight: 650; }
+        .yt-qhead span { font-size: 10px; color: var(--pt2); }
+        .yt-qrow { display: flex; align-items: center; gap: 9px; height: 44px; }
+        .yt-qrow img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
+        .yt-qrow .tm { flex: 1; min-width: 0; }
+        .yt-qrow b { font-size: 11px; font-weight: 500; }
+        .yt-qrow span { display: block; margin-top: 1px; font-size: 9.5px; color: var(--pt2); }
+
+        /* ================= liquid glass ================= */
+        .lg { --pbg: #0A0A0B; --pfg: #FFFFFF; --pt2: rgba(255, 255, 255, 0.66); }
+        .lg-bg { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(36px) brightness(0.55) saturate(1.35); }
+        .lg-tint { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 8, 10, 0.18), rgba(8, 8, 10, 0.78)); }
+        .lg-body { position: relative; z-index: 2; padding: 12px 14px; }
+        .lg-glass {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            backdrop-filter: blur(24px) saturate(1.3);
+            border-radius: 22px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+
+        .lg-search { height: 38px; border-radius: 19px; display: flex; align-items: center; gap: 7px; padding: 0 13px; font-size: 11px; color: var(--pt2); }
+        .lg-head { margin-top: 14px; padding: 0 4px; font-size: 23px; font-weight: 750; letter-spacing: -0.02em; text-shadow: 0 2px 22px rgba(0, 0, 0, 0.4); }
+        .lg-hero { margin-top: 10px; padding: 10px; display: flex; align-items: center; gap: 10px; }
+        .lg-hero img { width: 82px; height: 82px; border-radius: 16px; object-fit: cover; }
+        .lg-hero .tm { flex: 1; min-width: 0; }
+        .lg-hero .cap { font-size: 9.5px; color: rgba(255, 255, 255, 0.62); }
+        .lg-hero b { display: block; margin-top: 3px; font-size: 16px; font-weight: 750; }
+        .lg-hero span { display: block; margin-top: 1px; font-size: 10px; color: rgba(255, 255, 255, 0.62); }
+        .lg-play { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; margin-top: 7px; border-radius: 999px; background: var(--lime); color: #0C0E05; font-size: 10.5px; font-weight: 700; }
+
+        .lg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+        .lg-card { padding: 8px; }
+        .lg-card img { width: 100%; aspect-ratio: 1; border-radius: 16px; object-fit: cover; }
+        .lg-card b { display: block; margin-top: 6px; font-size: 11px; font-weight: 600; }
+        .lg-card span { display: block; margin-top: 1px; font-size: 9.5px; color: var(--pt2); }
+
+        .lg-tabbar { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 54px; border-radius: 27px; display: flex; justify-content: space-around; align-items: center; font-size: 9px; color: var(--pt2); }
+        .lg-tabbar .on { color: var(--lime); font-weight: 650; }
+        .lg-tabbar span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+
+        .lg-player { --pbg: #0A0A0B; }
+        .lg-sheet { position: absolute; left: 10px; right: 10px; top: 128px; bottom: 10px; border-radius: 28px; padding: 9px 18px 14px; color: #fff; }
+        .lg-cover { width: 160px; height: 160px; border-radius: 18px; object-fit: cover; margin: 2px auto 0; box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4); }
+        .lg-title { margin-top: 14px; text-align: center; font-size: 19px; font-weight: 750; letter-spacing: -0.02em; }
+        .lg-artist { margin-top: 3px; text-align: center; font-size: 11px; color: var(--pt2); }
+        .lg-progress { margin-top: 16px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); }
+        .lg-progress i { display: block; width: 35%; height: 100%; border-radius: 2px; background: var(--lime); }
+        .lg-times { display: flex; justify-content: space-between; margin-top: 4px; font-size: 9.5px; color: var(--pt2); font-variant-numeric: tabular-nums; }
+        .lg-controls { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 14px; }
+        .lg-controls .pp { width: 46px; height: 46px; border-radius: 50%; background: var(--lime); color: #0C0E05; display: grid; place-items: center; }
+        .lg-skip { width: 0; height: 0; border-left: 8px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+        .lg-skip.l { border-left: 0; border-right: 8px solid #fff; }
+        .lg-actions { display: flex; justify-content: space-between; margin-top: 18px; font-size: 9px; color: var(--pt2); }
+        .lg-actions span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .lg-lyric { margin-top: 16px; text-align: center; font-size: 10.5px; color: rgba(255, 255, 255, 0.5); }
+        .lg-volume { margin-top: 10px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); }
+        .lg-volume i { display: block; width: 62%; height: 100%; border-radius: 2px; background: rgba(255, 255, 255, 0.7); }
+        .yt-actions { display: flex; justify-content: space-between; margin-top: 12px; font-size: 9px; color: var(--pt2); }
+        .mini-links { display: flex; justify-content: space-between; margin: 10px 16px 0; font-size: 10px; color: var(--pt2); }
+        .mini-links b { color: var(--pblue); font-weight: 600; }
+    </style>
+
+    <section class="style-sec" id="youtube">
+        <div class="style-meta">
+            <h2>YouTube Music / 队列优先</h2>
+            <p>列表 + 缩略图 + 队列是主角，红色只给进度和播放。最适合「找歌—排队—连续听」的重度使用方式，信息密度最高。</p>
+            <div class="chips"><span>列表优先</span><span>缩略图</span><span>队列常驻</span><span>红色进度</span></div>
+            <div class="tokens">#030303 · #212121 · #FF0000<br />圆角 6–10 · 行高 44–55</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph yt">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="yt-head"><h3>搜索</h3><span style="font-size:10px;color:var(--pt2)">取消</span></div>
+                        <div class="yt-search"><span class="mag"></span>sza</div>
+                        <div class="yt-chips"><span class="on">全部</span><span>歌曲</span><span>歌单</span><span>专辑</span></div>
+                        <div class="yt-secrow"><span>歌曲</span><span>12 条结果</span></div>
+                        <div class="yt-row"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>Snooze</b><span>SZA · SOS · 2:19</span></div><span class="more">⋮</span></div>
+                        <div class="yt-row"><img src="assets/covers/cover4.jpg" alt="" /><div class="tm"><b>Kill Bill</b><span>SZA · SOS · 2:33</span></div><span class="more">⋮</span></div>
+                        <div class="yt-row"><img src="assets/covers/cover8.jpg" alt="" /><div class="tm"><b>Snooze (Live)</b><span>SZA · 现场版 · 3:12</span></div><span class="more">⋮</span></div>
+                        <div class="yt-secrow"><span>歌单</span><span>导入</span></div>
+                        <div class="yt-row"><img src="assets/covers/cover7.jpg" alt="" /><div class="tm"><b>深夜 R&amp;B 慢速</b><span>网易云 · 64 首</span></div><span class="more">⋮</span></div>
+                        <div class="yt-secrow"><span>专辑</span><span>3</span></div>
+                        <div class="yt-row"><img src="assets/covers/cover1.jpg" alt="" /><div class="tm"><b>SOS</b><span>SZA · 23 首</span></div><span class="more">⋮</span></div>
+                        <div class="yt-row"><img src="assets/covers/cover6.jpg" alt="" /><div class="tm"><b>Blonde</b><span>Frank Ocean · 17 首</span></div><span class="more">⋮</span></div>
+                    </div>
+                </div>
+                <div class="frame-label">Search · 结果 + 队列</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph yt-player">
+                    <div class="sb"><span>9:41</span><span class="d">●●●</span></div>
+                    <div class="bd">
+                        <div class="yt-body">
+                            <img class="yt-cover" src="assets/covers/cover1.jpg" alt="" />
+                            <div class="yt-title">Snooze</div>
+                            <div class="yt-artist">SZA · SOS</div>
+                            <div class="yt-progress"><i></i></div>
+                            <div class="yt-times"><span>1:02</span><span>-2:19</span></div>
+                            <div class="yt-controls">
+                                <span class="yt-skip l"></span>
+                                <span class="pp"><span class="sk" style="border-left:9px solid #000;border-top:6px solid transparent;border-bottom:6px solid transparent"></span></span>
+                                <span class="yt-skip"></span>
+                            </div>
+                            <div class="yt-queue">
+                                <div class="yt-qhead"><b>接下来</b><span>队列 3</span></div>
+                                <div class="yt-qrow"><img src="assets/covers/cover3.jpg" alt="" /><div class="tm"><b>Wasting Time</b><span>Brent Faiyaz</span></div></div>
+                                <div class="yt-qrow"><img src="assets/covers/cover5.jpg" alt="" /><div class="tm"><b>Get You</b><span>Daniel Caesar</span></div></div>
+                                <div class="yt-qrow"><img src="assets/covers/cover6.jpg" alt="" /><div class="tm"><b>Pink + White</b><span>Frank Ocean</span></div></div>
+                            </div>
+                            <div class="yt-actions"><span>♡ 收藏</span><span>词 歌词</span><span>音质</span><span>更多</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame-label">Player · 队列优先</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= liquid glass ================= -->
+    <section class="style-sec" id="liquid">
+        <div class="style-meta">
+            <h2>Liquid Glass / iOS 26</h2>
+            <p>悬浮玻璃控件、折射高光、背景封面透出来。最接近下一代 iOS 的观感；落地需要原生模糊（当前 RN 工程未装 blur 库），适合做可选皮肤。</p>
+            <div class="chips"><span>毛玻璃</span><span>悬浮胶囊</span><span>折射高光</span><span>封面透底</span></div>
+            <div class="tokens">封面模糊底 · rgba(255,255,255,.1)<br />圆角 19–28 · 需 blur 依赖</div>
+        </div>
+        <div class="frames">
+            <div class="frame-wrap">
+                <div class="ph lg">
+                    <img class="lg-bg" src="assets/covers/cover1.jpg" alt="" />
+                    <div class="lg-tint"></div>
+                    <div class="sb"><span style="color:#fff">9:41</span><span class="d" style="color:#fff">●●●</span></div>
+                    <div class="bd">
+                        <div class="lg-body">
+                            <div class="lg-search lg-glass"><span class="mag"></span>搜索歌曲、歌手、歌单</div>
+                            <div class="lg-head">晚上好</div>
+                            <div class="lg-hero lg-glass">
+                                <img src="assets/covers/cover1.jpg" alt="" />
+                                <div class="tm">
+                                    <div class="cap">AI DAILY · No.023</div>
+                                    <b>深夜漫游</b>
+                                    <span>30 首 · 本机推理 · 0 流量</span>
+                                    <span class="lg-play"><i style="width:0;height:0;border-left:6px solid #0C0E05;border-top:4px solid transparent;border-bottom:4px solid transparent;display:inline-block"></i>开始播放</span>
+                                </div>
+                            </div>
+                            <div class="lg-grid">
+                                <div class="lg-card lg-glass"><img src="assets/covers/cover4.jpg" alt="" /><b>我喜欢的</b><span>128 首</span></div>
+                                <div class="lg-card lg-glass"><img src="assets/covers/cover7.jpg" alt="" /><b>通勤低空</b><span>42 首</span></div>
+                            </div>
+                            <div class="lg-tabbar lg-glass">
+                                <span class="on">首页</span><span>搜索</span><span>资料库</span><span>我的</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="frame-label">Home · 玻璃卡片</div>
+            </div>
+            <div class="frame-wrap">
+                <div class="ph lg-player">
+                    <img class="lg-bg" src="assets/covers/cover1.jpg" alt="" />
+                    <div class="lg-tint"></div>
+                    <div class="sb"><span style="color:#fff">9:41</span><span class="d" style="color:#fff">●●●</span></div>
+                    <div class="lg-sheet lg-glass">
+                        <div class="grabber" style="background:rgba(255,255,255,.3)"></div>
+                        <img class="lg-cover" src="assets/covers/cover1.jpg" alt="" />
+                        <div class="lg-title">Snooze</div>
+                        <div class="lg-artist">SZA · SOS</div>
+                        <div class="lg-progress"><i></i></div>
+                        <div class="lg-times"><span>1:02</span><span>-2:19</span></div>
+                        <div class="lg-controls">
+                            <span class="lg-skip l"></span>
+                            <span class="pp"><span class="sk" style="border-left:8px solid #0C0E05;border-top:5px solid transparent;border-bottom:5px solid transparent"></span></span>
+                            <span class="lg-skip"></span>
+                        </div>
+                        <div class="lg-actions"><span>♡ 收藏</span><span>词 歌词</span><span>音质</span><span>更多</span></div>
+                        <div class="lg-lyric">I can't lose when I'm with you</div>
+                        <div class="lg-volume"><i></i></div>
+                    </div>
+                </div>
+                <div class="frame-label">Now Playing</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MORE_STYLES -->
+    <p class="foot-note"><b>落地说明</b> 浅色三套（Cupertino / Apple Music / Material You）需要新增 light theme token 并重跑全页面对比度；Liquid Glass 需要原生 blur 依赖（当前工程未装，可先用半透明 + 高光近似）；其余只改 StyleSheet，不改业务逻辑和路由。</p>
+
+</main>
+
+</body>
+</html>

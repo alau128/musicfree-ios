@@ -17,10 +17,13 @@ import { copyFile } from "react-native-fs";
 import { ScrollView, TouchableOpacity } from "react-native-gesture-handler";
 import ImageColors from "react-native-image-colors";
 import { launchImageLibrary } from "react-native-image-picker";
+import useColors from "@/hooks/useColors";
+import { SCENE_PRESS_OPACITY } from "@/pages/home/components/sceneHome/palette";
 
 export default function Body() {
     const theme = Theme.useTheme();
     const backgroundInfo = Theme.useBackground();
+    const colors = useColors();
     const { t } = useI18N();
 
     async function onImageClick() {
@@ -41,7 +44,7 @@ export default function Body() {
             const colorsResult = await ImageColors.getColors(uri, {
                 fallback: "#ffffff",
             });
-            const colors = {
+            const picked = {
                 primary:
                     colorsResult.platform === "android"
                         ? colorsResult.dominant
@@ -62,14 +65,14 @@ export default function Body() {
                             : colorsResult.vibrant,
             };
 
-            const primaryGrayRate = grayRate(colors.primary!);
+            const primaryGrayRate = grayRate(picked.primary!);
 
             let themeColors: Partial<CustomizedColors>;
             if (primaryGrayRate < -0.4) {
-                const primaryColor = Color(colors.primary!);
+                const primaryColor = Color(picked.primary!);
 
                 console.log(
-                    colors.primary,
+                    picked.primary,
                     primaryGrayRate,
                     primaryColor
                         .whiten(3 * primaryGrayRate)
@@ -77,32 +80,32 @@ export default function Body() {
                         .toString(),
                 );
                 themeColors = {
-                    appBar: colors.primary,
+                    appBar: picked.primary,
                     primary: primaryColor
                         .darken(primaryGrayRate * 5)
                         .toString(),
-                    musicBar: colors.primary,
+                    musicBar: picked.primary,
                     card: "rgba(0,0,0,0.2)",
                     tabBar: primaryColor.alpha(0.2).toString(),
                 };
             } else if (primaryGrayRate > 0.4) {
                 themeColors = {
-                    appBar: colors.primary,
-                    primary: Color(colors.primary)
+                    appBar: picked.primary,
+                    primary: Color(picked.primary)
                         .darken(primaryGrayRate * 5)
                         .toString(),
-                    musicBar: colors.primary,
+                    musicBar: picked.primary,
                     card: "rgba(0,0,0,0.2)",
                 };
             } else {
-                // const primaryColor = Color(colors.primary!);
+                // const primaryColor = Color(picked.primary!);
 
                 themeColors = {
-                    appBar: colors.primary,
-                    primary: Color(colors.primary)
+                    appBar: picked.primary,
+                    primary: Color(picked.primary)
                         .saturate(Math.abs(primaryGrayRate) * 2 + 2)
                         .toString(),
-                    musicBar: colors.primary,
+                    musicBar: picked.primary,
                     card: "rgba(0,0,0,0.2)",
                 };
             }
@@ -125,7 +128,10 @@ export default function Body() {
 
     return (
         <ScrollView style={globalStyle.fwflex1}>
-            <TouchableOpacity onPress={onImageClick}>
+            <TouchableOpacity
+                onPress={onImageClick}
+                activeOpacity={SCENE_PRESS_OPACITY}
+                style={styles.imageTouchable}>
                 <Image
                     style={styles.image}
                     uri={backgroundInfo?.url}
@@ -138,7 +144,7 @@ export default function Body() {
                 <Slider
                     style={styles.slider}
                     minimumTrackTintColor={theme.colors.primary}
-                    maximumTrackTintColor={theme.colors.text ?? "#999999"}
+                    maximumTrackTintColor={theme.colors.divider}
                     thumbTintColor={theme.colors.primary}
                     minimumValue={0}
                     step={1}
@@ -156,7 +162,7 @@ export default function Body() {
                 <Slider
                     style={styles.slider}
                     minimumTrackTintColor={theme.colors.primary}
-                    maximumTrackTintColor={theme.colors.text ?? "#999999"}
+                    maximumTrackTintColor={theme.colors.divider}
                     thumbTintColor={theme.colors.primary}
                     minimumValue={0.3}
                     step={0.01}
@@ -185,8 +191,13 @@ export default function Body() {
                                     },
                                 });
                             }}
+                            activeOpacity={SCENE_PRESS_OPACITY}
                             style={styles.colorItemBlockContainer}>
-                            <View style={[styles.colorBlockContainer]}>
+                            <View
+                                style={[
+                                    styles.colorBlockContainer,
+                                    { borderColor: colors.divider },
+                                ]}>
                                 <Image
                                     resizeMode="repeat"
                                     emptySrc={ImgAsset.transparentBg}
@@ -230,6 +241,9 @@ const styles = StyleSheet.create({
         height: rpx(690),
         alignSelf: "center",
     },
+    imageTouchable: {
+        alignSelf: "center",
+    },
     sliderWrapper: {
         marginTop: rpx(48),
         width: "100%",
@@ -261,7 +275,6 @@ const styles = StyleSheet.create({
         height: rpx(50),
         borderWidth: 1,
         borderStyle: "solid",
-        borderColor: "#ccc",
     },
     colorBlock: {
         width: "100%",

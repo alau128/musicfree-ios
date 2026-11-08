@@ -25,7 +25,40 @@ function toItem(song) {
                 .join("/") || "未知歌手",
         album: album.name || "",
         artwork: album.picUrl || "",
-        duration: Math.floor(Number(song.dt || 0) / 1000),
+        duration: Math.floor(Number(song.dt || song.duration || 0) / 1000),
+    };
+}
+
+function toAlbumItem(album) {
+    const artistList = (album.artists || [])
+        .map(it => it && it.name)
+        .filter(Boolean);
+    if (!artistList.length && album.artist && album.artist.name) {
+        artistList.push(album.artist.name);
+    }
+    return {
+        id: String(album.id),
+        platform: PLATFORM,
+        title: album.name || "未知专辑",
+        artist: artistList.join("/") || "未知歌手",
+        artwork: album.picUrl || album.blurPicUrl || "",
+        description: album.description || album.briefDesc || "",
+        worksNum: Number(album.size || 0),
+        date: album.publishTime
+            ? new Date(album.publishTime).toISOString().slice(0, 10)
+            : undefined,
+    };
+}
+
+function toArtistItem(artist) {
+    return {
+        id: String(artist.id),
+        platform: PLATFORM,
+        name: artist.name || "未知艺人",
+        avatar: artist.picUrl || artist.img1v1Url || "",
+        description: artist.briefDesc || (artist.alias || []).join(" / "),
+        worksNum: Number(artist.musicSize || artist.albumSize || 0),
+        fans: Number(artist.fansSize || 0) || undefined,
     };
 }
 
@@ -143,10 +176,10 @@ function parseSheetId(input) {
 
 module.exports = {
     platform: PLATFORM,
-    version: "1.2.0",
+    version: "1.3.0",
     author: "local",
     cacheControl: "no-cache",
-    supportedSearchType: ["music", "sheet"],
+    supportedSearchType: ["music", "sheet", "artist", "album"],
     hints: {
         importMusicSheet: [
             "粘贴网易云歌单链接（music.163.com/playlist?id=xxx）或纯数字歌单 ID",
@@ -155,7 +188,13 @@ module.exports = {
     },
 
     async search(query, page, type) {
-        if (type && type !== "music" && type !== "sheet") {
+        if (
+            type &&
+            type !== "music" &&
+            type !== "sheet" &&
+            type !== "artist" &&
+            type !== "album"
+        ) {
             return { isEnd: true, data: [] };
         }
         const keyword = String(query || "").trim();
@@ -164,11 +203,19 @@ module.exports = {
         }
         const limit = 30;
         const offset = (Math.max(1, Math.floor(Number(page) || 1)) - 1) * limit;
+        const searchType =
+            type === "sheet"
+                ? 1000
+                : type === "artist"
+                    ? 100
+                    : type === "album"
+                        ? 10
+                        : 1;
         const res = await axios.get(OFFICIAL + "/api/cloudsearch/pc", {
             params: {
                 s: keyword,
-                // 1=单曲 1000=歌单
-                type: type === "sheet" ? 1000 : 1,
+                // 1=单曲 10=专辑 100=艺人 1000=歌单
+                type: searchType,
                 limit,
                 offset,
             },
@@ -186,6 +233,24 @@ module.exports = {
                     offset + playlists.length >=
                     Number(result.playlistCount || 0),
                 data: playlists.map(toPlaylistItem),
+            };
+        }
+        if (type === "artist") {
+            const artists = result.artists || [];
+            return {
+                isEnd:
+                    offset + artists.length >=
+                    Number(result.artistCount || 0),
+                data: artists.map(toArtistItem),
+            };
+        }
+        if (type === "album") {
+            const albums = result.albums || [];
+            return {
+                isEnd:
+                    offset + albums.length >=
+                    Number(result.albumCount || 0),
+                data: albums.map(toAlbumItem),
             };
         }
         const songs = result.songs || [];
@@ -210,6 +275,68 @@ module.exports = {
             sheetItem: toPlaylistItem(playlist),
             musicList,
         };
+    },
+
+    async getAlbumInfo(albumItem, page) {
+        const id = String(albumItem.id);
+        const res = await axios.get(OFFICIAL + "/api/v1/album/" + id, {
+            headers: HEADERS,
+            timeout: 20000,
+        });
+        const album = res.data && res.data.album;
+        if (!album) {
+            throw new Error("专辑不存在或不可见");
+        }
+        const songs = res.data && res.data.songs ? res.data.songs : [];
+        const pageSize = 50;
+        const current = Math.max(1, Math.floor(Number(page) || 1));
+        const start = (current - 1) * pageSize;
+        const slice = songs.slice(start, start + pageSize);
+        return {
+            isEnd: start + slice.length >= songs.length,
+            albumItem: toAlbumItem(album),
+            musicList: slice.map(toItem),
+        };
+    },
+
+    async getArtistWorks(artistItem, page, type) {
+        const id = String(artistItem.id);
+        const current = Math.max(1, Math.floor(Number(page) || 1));
+        if (type === "album") {
+            const limit = 30;
+            const offset = (current - 1) * limit;
+            const res = await axios.get(
+                OFFICIAL + "/api/artist/albums/" + id,
+                {
+                    params: { limit, offset },
+                    headers: HEADERS,
+                    timeout: 20000,
+                },
+            );
+            const albums = (res.data && res.data.hotAlbums) || [];
+            return {
+                isEnd: !(res.data && res.data.more),
+                data: albums.map(toAlbumItem),
+            };
+        }
+        if (type === "music") {
+            const limit = 100;
+            const offset = (current - 1) * limit;
+            const res = await axios.get(
+                OFFICIAL + "/api/v1/artist/songs",
+                {
+                    params: { id, limit, offset, order: "hot" },
+                    headers: HEADERS,
+                    timeout: 20000,
+                },
+            );
+            const songs = (res.data && res.data.songs) || [];
+            return {
+                isEnd: !(res.data && res.data.more),
+                data: songs.map(toItem),
+            };
+        }
+        return { isEnd: true, data: [] };
     },
 
     async getRecommendSheetTags() {

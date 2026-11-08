@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import {
     BackHandler,
     DeviceEventEmitter,
@@ -18,9 +18,11 @@ import Animated, {
     withTiming,
 } from "react-native-reanimated";
 import useColors from "@/hooks/useColors";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 import { panelInfoStore } from "../usePanel";
 import { vh } from "@/utils/rpx.ts";
 import useOrientation from "@/hooks/useOrientation.ts";
+import { ELEVATION, Z_INDEX } from "@/constants/layers";
 
 const ANIMATION_EASING: EasingFunction = Easing.out(Easing.exp);
 const ANIMATION_DURATION = 250;
@@ -56,8 +58,9 @@ export default function (props: IPanelFullScreenProps) {
 
     const hideCallbackRef = useRef<Function[]>([]);
 
-    const orientation = useOrientation();
-    const windowHeight = useMemo(() => vh(100), [orientation]);
+    // 仅用于横竖屏切换时触发重渲染，vh() 在渲染期间读取最新窗口尺寸
+    useOrientation();
+    const windowHeight = vh(100);
 
     useEffect(() => {
         snapPoint.value = 1;
@@ -91,7 +94,7 @@ export default function (props: IPanelFullScreenProps) {
             }
             listenerSubscription.remove();
         };
-    }, []);
+    }, [snapPoint]);
 
     const maskAnimated = useAnimatedStyle(() => {
         return {
@@ -183,11 +186,11 @@ const style = StyleSheet.create({
         left: 0,
         right: 0,
         bottom: 0,
-        zIndex: 15000,
+        zIndex: Z_INDEX.panelMask,
+        elevation: ELEVATION.panel,
     },
     mask: {
-        backgroundColor: "#000",
-        opacity: 0.5,
+        backgroundColor: SCENE_COLORS.scrim,
     },
     wrapper: {
         position: "absolute",
@@ -195,10 +198,11 @@ const style = StyleSheet.create({
         height: "100%",
         bottom: 0,
         right: 0,
-        zIndex: 15010,
+        zIndex: Z_INDEX.panel,
+        elevation: ELEVATION.panel,
         flexDirection: "column",
     },
     kbContainer: {
-        zIndex: 15010,
+        zIndex: Z_INDEX.panel,
     },
 });

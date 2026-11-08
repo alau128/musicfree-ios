@@ -10,6 +10,7 @@ import Animated, {
 import Portal from "./portal";
 import rpx from "@/utils/rpx";
 import useColors from "@/hooks/useColors";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 import { timingConfig } from "@/constants/commonConst";
 
 type TipPosition = "top" | "bottom" | "left" | "right";
@@ -287,7 +288,7 @@ export default function Tip({
 const styles = StyleSheet.create({
     tipContainer: {
         position: "absolute",
-        backgroundColor: "rgba(0, 0, 0, 0.8)",
+        backgroundColor: SCENE_COLORS.scrimStrong,
         paddingHorizontal: rpx(16),
         paddingVertical: rpx(8),
         borderRadius: rpx(8),

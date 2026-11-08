@@ -17,7 +17,11 @@ import TrackPlayer, {
 } from "@/core/trackPlayer";
 import delay from "@/utils/delay";
 import { musicIsPaused } from "@/utils/trackUtils";
-import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
+import {
+    SCENE_COLORS,
+    SCENE_PRESS_OPACITY,
+    SCENE_TYPE,
+} from "@/pages/home/components/sceneHome/palette";
 
 export default function PlayControl() {
     const repeatMode = useRepeatMode();
@@ -35,7 +39,10 @@ export default function PlayControl() {
                         TrackPlayer.toggleRepeatMode();
                     });
                 }}
-                style={styles.mode}>
+                style={({ pressed }) => [
+                    styles.mode,
+                    pressed ? styles.pressed : null,
+                ]}>
                 <Icon
                     name={repeatModeConst[repeatMode].icon}
                     size={htmlPx(17)}
@@ -52,7 +59,10 @@ export default function PlayControl() {
                 accessibilityRole="button"
                 accessibilityLabel="上一首"
                 onPress={() => TrackPlayer.skipToPrevious()}
-                style={styles.ctl}>
+                style={({ pressed }) => [
+                    styles.ctl,
+                    pressed ? styles.pressed : null,
+                ]}>
                 <Icon name="skip-left" size={htmlPx(23)} color={SCENE_COLORS.text} />
             </Pressable>
             <Pressable
@@ -65,7 +75,10 @@ export default function PlayControl() {
                         await TrackPlayer.pause();
                     }
                 }}
-                style={styles.playButton}>
+                style={({ pressed }) => [
+                    styles.playButton,
+                    pressed ? styles.pressed : null,
+                ]}>
                 <Icon
                     name={isPaused ? "play" : "pause"}
                     size={htmlPx(23)}
@@ -76,14 +89,20 @@ export default function PlayControl() {
                 accessibilityRole="button"
                 accessibilityLabel="下一首"
                 onPress={() => TrackPlayer.skipToNext()}
-                style={styles.ctl}>
+                style={({ pressed }) => [
+                    styles.ctl,
+                    pressed ? styles.pressed : null,
+                ]}>
                 <Icon name="skip-right" size={htmlPx(23)} color={SCENE_COLORS.text} />
             </Pressable>
             <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="播放队列"
                 onPress={() => showPanel("PlayList")}
-                style={styles.ctl}>
+                style={({ pressed }) => [
+                    styles.ctl,
+                    pressed ? styles.pressed : null,
+                ]}>
                 <Icon name="playlist" size={htmlPx(23)} color={SCENE_COLORS.text} />
             </Pressable>
         </View>
@@ -100,18 +119,19 @@ const styles = StyleSheet.create({
         marginTop: htmlPx(8),
     },
     mode: {
-        width: htmlPx(52),
+        width: htmlPx(60),
+        height: htmlPx(44),
         alignItems: "center",
         justifyContent: "center",
     },
     modeText: {
         marginTop: htmlPx(2),
-        fontSize: htmlPx(6.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     ctl: {
-        width: htmlPx(42),
-        height: htmlPx(42),
+        width: htmlPx(44),
+        height: htmlPx(44),
         alignItems: "center",
         justifyContent: "center",
     },
@@ -122,10 +142,8 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: SCENE_COLORS.lime,
-        shadowColor: SCENE_COLORS.lime,
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.25,
-        shadowRadius: 24,
-        elevation: 12,
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
 });

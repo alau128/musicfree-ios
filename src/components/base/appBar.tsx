@@ -25,6 +25,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Portal from "./portal";
 import ListItem from "./listItem";
+import { SCENE_PRESS_OPACITY } from "@/pages/home/components/sceneHome/palette";
 
 interface IAppBarProps {
     titleTextOpacity?: number;
@@ -63,19 +64,20 @@ function AppBarIcon(props: {
     onLayout?: (evt: any) => void;
     style?: StyleProp<ViewStyle>;
 }) {
-    const { name, color, onPress, onLayout, style } = props;
+    const { name, color: tint, onPress, onLayout, style } = props;
     return (
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={name}
             onPress={onPress}
             onLayout={onLayout}
+            hitSlop={6}
             style={({ pressed }) => [
                 styles.circleButton,
                 pressed ? styles.circleButtonPressed : null,
                 style,
             ]}>
-            <Icon name={name} size={rpx(36)} color={color} />
+            <Icon name={name} size={rpx(36)} color={tint} />
         </Pressable>
     );
 }
@@ -229,7 +231,6 @@ export default function AppBar(props: IAppBarProps) {
                                     (menuWithStatusBar
                                         ? OriginalStatusBar.currentHeight ?? 0
                                         : 0),
-                                shadowColor: colors.shadow,
                             },
                             transformStyle,
                             styles.menu,
@@ -284,7 +285,7 @@ const styles = StyleSheet.create({
         flexShrink: 0,
     },
     circleButtonPressed: {
-        opacity: 0.55,
+        opacity: SCENE_PRESS_OPACITY,
     },
     rightButton: {
         marginLeft: rpx(10),
@@ -314,12 +315,5 @@ const styles = StyleSheet.create({
         zIndex: 10011,
         position: "absolute",
         opacity: 0,
-        shadowOffset: {
-            width: 0,
-            height: 12,
-        },
-        shadowOpacity: 0.35,
-        shadowRadius: 28,
-        elevation: 12,
     },
 });

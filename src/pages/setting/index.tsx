@@ -7,18 +7,61 @@ import { useParams } from "@/core/router";
 import HorizontalSafeAreaView from "@/components/base/horizontalSafeAreaView.tsx";
 import AppBar from "@/components/base/appBar";
 import { useI18N } from "@/core/i18n";
+import Theme from "@/core/theme";
+import CupertinoSettings from "@/pages/themes/cupertino/settings";
+import OrbitSettings from "@/pages/themes/orbit/settings";
+import PalaceSettings from "@/pages/themes/palace/settings";
+import PaperSettings from "@/pages/themes/paper/settings";
+import ThemeSetting from "./settingTypes/themeSetting";
+import SettingsSubHeader from "@/pages/themes/shared/SettingsSubHeader";
+import { variantOf } from "@/components/panels/base/panelChrome";
 
 export default function Setting() {
     const { type } = useParams<"setting">();
-    const settingItem = settingTypes[type];
-
+    const theme = Theme.useTheme();
     const { t } = useI18N();
+    const themeVariant = variantOf(theme.id);
+
+    if (theme.id === "cupertino-records" && (!type || type === "root")) {
+        return <CupertinoSettings />;
+    }
+
+    if (theme.id === "after-hours-orbit" && (!type || type === "root")) {
+        return <OrbitSettings />;
+    }
+
+    if (theme.id === "picture-palace" && (!type || type === "root")) {
+        return <PalaceSettings />;
+    }
+
+    if (theme.id === "paper-record-store" && (!type || type === "root")) {
+        return <PaperSettings />;
+    }
+
+    const settingItem = settingTypes[type];
+    if (!settingItem) {
+        return (
+            <SafeAreaView edges={["bottom", "top"]} style={style.wrapper}>
+                <StatusBar />
+                {themeVariant === "mono" ? (
+                    <AppBar>主题设置</AppBar>
+                ) : (
+                    <SettingsSubHeader title="主题设置" />
+                )}
+                <ThemeSetting />
+            </SafeAreaView>
+        );
+    }
+
+    const title = t(settingItem.i18nKey as any);
 
     return (
         <SafeAreaView edges={["bottom", "top"]} style={style.wrapper}>
             <StatusBar />
-            {settingItem.showNav === false ? null : (
-                <AppBar>{t(settingItem.i18nKey as any)}</AppBar>
+            {settingItem.showNav === false ? null : themeVariant === "mono" ? (
+                <AppBar>{title}</AppBar>
+            ) : (
+                <SettingsSubHeader title={title} />
             )}
 
             {type === "plugin" ? (
@@ -36,13 +79,5 @@ const style = StyleSheet.create({
     wrapper: {
         width: "100%",
         flex: 1,
-    },
-    appbar: {
-        shadowColor: "transparent",
-        backgroundColor: "#2b333eaa",
-    },
-    header: {
-        backgroundColor: "transparent",
-        shadowColor: "transparent",
     },
 });

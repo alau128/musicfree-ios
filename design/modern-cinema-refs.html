@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Modern Cinema · 三种方向参考</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        background: #0b0b0d;
+        color: #f4f1ea;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        padding: 48px 40px 80px;
+    }
+    .page-head { max-width: 860px; margin: 0 auto 42px; }
+    .page-head span { color: #8c8679; font-size: 11px; letter-spacing: .24em; font-weight: 700; }
+    .page-head h1 { margin-top: 8px; font-size: 30px; font-weight: 700; letter-spacing: -.03em; }
+    .page-head p { margin-top: 8px; color: #8c8679; font-size: 13px; line-height: 1.7; }
+    .grid { display: flex; flex-direction: column; gap: 54px; align-items: center; }
+    .dir { width: 100%; max-width: 900px; }
+    .dir-head {
+        display: flex; align-items: baseline; gap: 12px;
+        margin-bottom: 16px; padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .dir-head b { font-size: 15px; letter-spacing: .04em; }
+    .dir-head span { color: #8c8679; font-size: 11px; }
+    .dir-head em { margin-left: auto; color: #6f6a60; font-style: normal; font-size: 10px; letter-spacing: .12em; }
+    .phones { display: flex; gap: 24px; justify-content: center; }
+    .pack-phone-block { display: flex; flex-direction: column; gap: 10px; }
+    .phone-label { color: #777268; font-size: 10px; letter-spacing: .16em; font-weight: 700; padding-left: 4px; }
+
+    .phone {
+        position: relative; width: 390px; height: 844px; overflow: hidden;
+        border-radius: 42px; border: 1px solid rgba(255,255,255,.14);
+        background: #050608;
+        box-shadow: 0 30px 80px rgba(0,0,0,.6);
+        font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+    .status {
+        position: relative; z-index: 30; height: 44px; flex: none;
+        display: flex; align-items: flex-end; justify-content: space-between;
+        padding: 0 22px 7px; font-size: 10.5px; font-weight: 600;
+    }
+    .sicons { display: flex; align-items: center; gap: 5px; }
+    .sicons i { display: block; width: 14px; height: 8px; border-radius: 2px; background: currentColor; opacity: .8; }
+    .sicons u { display: block; width: 18px; height: 9px; border-radius: 2px; border: 1px solid currentColor; text-decoration: none; }
+    .ic { width: 18px; height: 18px; fill: currentColor; flex: none; }
+    .ic.line { fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+    /* ============================================================
+       A · DOLBY 黑金 LED
+       ============================================================ */
+    .dir-a { background: #050608; color: #f2eee5; }
+    .dir-a .status { color: #cfc6b6; }
+    .a-screen {
+        position: absolute; inset: 44px 0 0;
+        background:
+            radial-gradient(90% 36% at 50% -8%, rgba(232,180,100,.16), transparent 70%),
+            linear-gradient(180deg, #0a0b0e 0%, #050608 60%, #030405 100%);
+        padding: 10px 18px 0; display: flex; flex-direction: column;
+    }
+    .a-top { display: flex; align-items: center; justify-content: space-between; flex: none; }
+    .a-top span { display: block; color: #e8b464; font-size: 6.5px; letter-spacing: .22em; font-weight: 800; }
+    .a-top b { display: block; margin-top: 4px; font-size: 17px; letter-spacing: -.03em; font-weight: 650; }
+    .a-avatar {
+        width: 34px; height: 34px; border-radius: 50%;
+        border: 1px solid rgba(232,180,100,.42); background: rgba(232,180,100,.08);
+        color: #e8b464; font-size: 9px; font-weight: 800; letter-spacing: .08em;
+    }
+    .a-led {
+        height: 2px; margin: 12px 0 12px; border-radius: 2px;
+        background: linear-gradient(90deg, transparent, #e8b464 18%, #ffe3b4 50%, #e8b464 82%, transparent);
+        box-shadow: 0 0 14px rgba(232,180,100,.55);
+        flex: none;
+    }
+    .a-hero {
+        position: relative; height: 258px; flex: none; overflow: hidden;
+        border: 1px solid rgba(232,180,100,.30);
+        background: #0b0c0f;
+        box-shadow: 0 18px 42px rgba(0,0,0,.55), 0 0 44px rgba(232,180,100,.06);
+    }
+    .a-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.88) contrast(1.04); }
+    .a-hero-shade {
+        position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(5,6,8,.06) 12%, rgba(5,6,8,.44) 48%, rgba(5,6,8,.96) 100%);
+    }
+    .a-hero-copy { position: absolute; left: 15px; right: 15px; bottom: 13px; }
+    .a-kicker { color: #e8b464; font-size: 5.5px; letter-spacing: .18em; font-weight: 800; }
+    .a-hero h1 { margin-top: 5px; font-size: 30px; font-weight: 680; letter-spacing: -.045em; line-height: 1; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+    .a-hero p { margin-top: 5px; color: #b9b0a0; font-size: 8.5px; }
+    .a-chips { display: flex; gap: 5px; margin-top: 9px; }
+    .a-chips i {
+        font-style: normal; padding: 3px 6px; border: 1px solid rgba(232,180,100,.26);
+        color: #d9c7a4; font-size: 5.5px; letter-spacing: .1em; font-weight: 700;
+        background: rgba(5,6,8,.34);
+    }
+    .a-actions { display: flex; gap: 7px; margin-top: 11px; align-items: center; }
+    .a-play {
+        height: 32px; padding: 0 14px; border: 0; border-radius: 1px;
+        background: linear-gradient(180deg, #ffd899, #e8b464 55%, #b8863f);
+        color: #100b05; font-size: 8.5px; font-weight: 800; letter-spacing: .02em;
+        display: flex; align-items: center; gap: 5px;
+        box-shadow: 0 4px 14px rgba(232,180,100,.28), inset 0 1px rgba(255,255,255,.4);
+    }
+    .a-play .ic { width: 10px; height: 10px; }
+    .a-seat {
+        height: 32px; padding: 0 10px; border: 1px solid rgba(232,180,100,.24);
+        background: rgba(5,6,8,.3); color: #b7ac98; font-size: 7.5px; font-weight: 600;
+        letter-spacing: .04em;
+    }
+    .a-showtimes {
+        height: 44px; margin-top: 11px; flex: none;
+        display: flex; align-items: center; gap: 8px; padding: 0 10px;
+        border: 1px solid rgba(255,255,255,.08);
+        background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.015));
+    }
+    .a-showtimes > span { color: #817a6c; font-size: 5.5px; letter-spacing: .16em; font-weight: 800; }
+    .a-showtimes button {
+        height: 24px; padding: 0 9px; border: 1px solid rgba(255,255,255,.10);
+        background: transparent; color: #b6ac99; font-size: 8px; font-family: inherit;
+    }
+    .a-showtimes button.on {
+        background: #e8b464; border-color: #f3d294; color: #140e06; font-weight: 800;
+    }
+    .a-showtimes em { margin-left: auto; font-style: normal; color: #6e675b; font-size: 5.5px; letter-spacing: .1em; }
+    .a-section { display: flex; align-items: baseline; justify-content: space-between; margin-top: 15px; flex: none; }
+    .a-section span { color: #d8cbb4; font-size: 10px; letter-spacing: .12em; font-weight: 700; }
+    .a-section b { color: #8a8171; font-size: 7px; font-weight: 600; }
+    .a-row { display: flex; gap: 10px; margin-top: 9px; flex: none; }
+    .a-card { flex: 1; min-width: 0; }
+    .a-card-img {
+        position: relative; width: 100%; aspect-ratio: 1 / 1.28; overflow: hidden;
+        border: 1px solid rgba(232,180,100,.18); background: #0b0c0f;
+    }
+    .a-card-img img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.82) contrast(1.03); }
+    .a-card-img span {
+        position: absolute; left: 5px; top: 5px; padding: 2px 4px;
+        background: rgba(5,6,8,.7); color: #d8bd8e; font-size: 5px; letter-spacing: .1em;
+        border: 1px solid rgba(232,180,100,.24); font-weight: 800;
+    }
+    .a-card b { display: block; margin-top: 6px; font-size: 8px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .a-card i { display: block; margin-top: 2px; font-style: normal; color: #776f61; font-size: 6.5px; }
+    .a-mini {
+        position: absolute; left: 14px; right: 14px; bottom: 14px; height: 62px; z-index: 20;
+        background: linear-gradient(180deg, rgba(18,19,23,.96), rgba(9,10,13,.98));
+        border: 1px solid rgba(255,255,255,.10);
+        box-shadow: 0 14px 34px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.4);
+        display: flex; align-items: center; gap: 10px; padding: 0 11px;
+        backdrop-filter: blur(18px);
+    }
+    .a-mini img { width: 40px; height: 40px; object-fit: cover; border: 1px solid rgba(232,180,100,.22); }
+    .a-mini div { flex: 1; min-width: 0; }
+    .a-mini span { display: block; color: #e8b464; font-size: 5px; letter-spacing: .16em; font-weight: 800; }
+    .a-mini b { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .a-mini i { display: block; margin-top: 1px; font-style: normal; color: #7f7768; font-size: 6.5px; }
+    .a-mini .a-prog { margin-top: 5px; height: 2px; background: rgba(255,255,255,.10); }
+    .a-mini .a-prog u { display: block; width: 34%; height: 100%; background: #e8b464; text-decoration: none; }
+    .a-mini-btn {
+        width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(232,180,100,.36);
+        background: rgba(232,180,100,.10); color: #e8b464;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .a-mini-btn .ic { width: 12px; height: 12px; }
+
+    /* A player */
+    .a-player {
+        position: absolute; inset: 44px 0 0; padding: 4px 18px 14px;
+        background:
+            radial-gradient(80% 42% at 50% 8%, rgba(232,180,100,.12), transparent 70%),
+            linear-gradient(180deg, #08090c, #040507 70%, #020304);
+        display: flex; flex-direction: column;
+    }
+    .a-p-top { height: 38px; flex: none; display: flex; align-items: center; justify-content: space-between; }
+    .a-round {
+        width: 34px; height: 34px; border-radius: 50%;
+        border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04);
+        color: #cfc6b6; display: flex; align-items: center; justify-content: center;
+    }
+    .a-p-top div { text-align: center; }
+    .a-p-top span { display: block; color: #e8b464; font-size: 5.5px; letter-spacing: .22em; font-weight: 800; }
+    .a-p-top b { display: block; margin-top: 3px; color: #cfc6b6; font-size: 9px; font-weight: 500; }
+    .a-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+    .a-stage::before {
+        content: ""; position: absolute; width: 312px; height: 312px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(232,180,100,.17), transparent 66%);
+        filter: blur(8px);
+    }
+    .a-cover {
+        position: relative; z-index: 2; width: 268px; height: 268px; object-fit: cover;
+        border: 1px solid rgba(232,180,100,.34);
+        box-shadow: 0 30px 70px rgba(0,0,0,.65), 0 0 0 9px rgba(232,180,100,.06), 0 0 60px rgba(232,180,100,.12);
+    }
+    .a-cover::after { content: ""; }
+    .a-led-v {
+        position: absolute; top: 18%; bottom: 18%; width: 2px; z-index: 1;
+        background: linear-gradient(180deg, transparent, #e8b464, transparent);
+        box-shadow: 0 0 12px rgba(232,180,100,.5);
+    }
+    .a-led-v.l { left: 16px; }
+    .a-led-v.r { right: 16px; }
+    .a-format {
+        position: absolute; z-index: 3; bottom: 26px; left: 50%; transform: translateX(-50%);
+        padding: 4px 9px; border: 1px solid rgba(232,180,100,.3);
+        background: rgba(5,6,8,.62); color: #e8b464;
+        font-size: 5.5px; letter-spacing: .16em; font-weight: 800;
+    }
+    .a-pmeta { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 0 0; }
+    .a-pmeta div { flex: 1; min-width: 0; }
+    .a-pmeta h2 { font-size: 25px; font-weight: 680; letter-spacing: -.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .a-pmeta p { margin-top: 3px; color: #a2998a; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .a-badge {
+        flex: none; padding: 4px 6px; border: 1px solid rgba(232,180,100,.26);
+        color: #d9bd8b; font-size: 5.5px; letter-spacing: .08em; font-weight: 800;
+    }
+    .a-progress { flex: none; position: relative; height: 3px; margin-top: 14px; background: rgba(255,255,255,.09); }
+    .a-progress u { display: block; width: 32%; height: 100%; background: linear-gradient(90deg, #b8863f, #ffd899); text-decoration: none; }
+    .a-progress b {
+        position: absolute; left: 32%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+        border-radius: 50%; background: #ffd899; box-shadow: 0 0 0 4px rgba(232,180,100,.16);
+    }
+    .a-times { flex: none; display: flex; justify-content: space-between; margin-top: 6px; color: #786f61; font-size: 7.5px; font-variant-numeric: tabular-nums; }
+    .a-controls { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px 4px; color: #f2eee5; }
+    .a-controls .a-ctl { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: #a2998a; }
+    .a-controls .a-ctl .ic { width: 19px; height: 19px; }
+    .a-controls .a-main {
+        width: 62px; height: 62px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28);
+        background: radial-gradient(circle at 35% 30%, #ffd899, #d6a35a 58%, #a9782f);
+        color: #140e06; display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 10px 28px rgba(232,180,100,.28), 0 0 0 7px rgba(232,180,100,.07);
+    }
+    .a-controls .a-main .ic { width: 24px; height: 24px; }
+    .a-quick { flex: none; display: flex; justify-content: space-between; padding: 10px 4px 4px; border-top: 1px solid rgba(255,255,255,.07); margin-top: 8px; }
+    .a-quick button { width: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: #9c9282; font-size: 6.5px; font-family: inherit; }
+    .a-quick .ic { width: 15px; height: 15px; }
+    .a-quick .on { color: #e8b464; }
+    .a-foot { flex: none; text-align: center; color: #5f594e; font-size: 5.5px; letter-spacing: .12em; padding-top: 6px; }
+
+    /* ============================================================
+       B · MULTIPLEX DIGITAL
+       ============================================================ */
+    .dir-b { background: #070a12; color: #eaf6ff; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+    .dir-b .status { color: #9db3c8; }
+    .b-screen {
+        position: absolute; inset: 44px 0 0; padding: 8px 16px 0;
+        background:
+            radial-gradient(80% 40% at 85% -6%, rgba(89,225,255,.16), transparent 66%),
+            radial-gradient(70% 42% at 0% 10%, rgba(255,77,141,.12), transparent 70%),
+            linear-gradient(180deg, #0a0e18, #070a12 64%, #05070d);
+        display: flex; flex-direction: column;
+    }
+    .b-top { display: flex; align-items: center; justify-content: space-between; flex: none; }
+    .b-top span { display: block; color: #59e1ff; font-size: 6px; letter-spacing: .22em; font-weight: 800; }
+    .b-top b { display: block; margin-top: 4px; font-size: 16px; letter-spacing: -.03em; font-weight: 700; }
+    .b-date { display: flex; gap: 5px; }
+    .b-date button { height: 25px; padding: 0 8px; border: 1px solid rgba(140,200,255,.14); background: rgba(255,255,255,.03); color: #7890a7; font-size: 7px; font-family: inherit; }
+    .b-date button.on { background: #59e1ff; border-color: #59e1ff; color: #04121a; font-weight: 800; }
+    .b-hero { position: relative; height: 196px; flex: none; margin-top: 12px; overflow: hidden; border: 1px solid rgba(89,225,255,.20); }
+    .b-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.05) contrast(1.03); }
+    .b-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4,8,14,.9) 0%, rgba(4,8,14,.48) 56%, rgba(4,8,14,.12) 100%), linear-gradient(0deg, rgba(4,8,14,.88), transparent 52%); }
+    .b-hero-copy { position: absolute; z-index: 2; left: 13px; bottom: 12px; right: 110px; }
+    .b-tag { display: inline-block; padding: 3px 6px; background: #ff4d8d; color: #16040b; font-size: 5.5px; font-weight: 800; letter-spacing: .1em; }
+    .b-hero h1 { margin-top: 7px; font-size: 27px; font-weight: 750; letter-spacing: -.045em; line-height: 1; }
+    .b-hero p { margin-top: 5px; color: #a8c0d4; font-size: 7.5px; }
+    .b-format { display: flex; gap: 4px; margin-top: 8px; }
+    .b-format i { font-style: normal; padding: 2px 5px; border: 1px solid rgba(89,225,255,.28); color: #9fe9ff; font-size: 5px; letter-spacing: .08em; font-weight: 700; }
+    .b-score {
+        position: absolute; z-index: 3; right: 11px; top: 11px; width: 46px; height: 46px; border-radius: 50%;
+        border: 2px solid #59e1ff; background: rgba(4,10,16,.72); color: #eaf6ff;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        box-shadow: 0 0 18px rgba(89,225,255,.28);
+    }
+    .b-score b { font-size: 13px; line-height: 1; }
+    .b-score span { margin-top: 1px; color: #59e1ff; font-size: 4.5px; letter-spacing: .08em; }
+    .b-show { display: flex; gap: 6px; margin-top: 9px; flex: none; }
+    .b-show button {
+        flex: 1; height: 30px; border: 1px solid rgba(89,225,255,.16); background: rgba(89,225,255,.05);
+        color: #bfeaff; font-size: 8px; font-weight: 700; font-family: inherit;
+    }
+    .b-show button.hot { background: #59e1ff; color: #04121a; border-color: #59e1ff; }
+    .b-show button span { display: block; font-size: 4.5px; font-weight: 600; opacity: .7; letter-spacing: .06em; }
+    .b-section { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; flex: none; }
+    .b-section span { color: #8fb0c6; font-size: 8px; letter-spacing: .16em; font-weight: 800; }
+    .b-section b { color: #59e1ff; font-size: 6.5px; font-weight: 600; }
+    .b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 8px; flex: none; }
+    .b-card { display: flex; gap: 7px; padding: 6px; background: rgba(255,255,255,.028); border: 1px solid rgba(140,200,255,.10); }
+    .b-card img { width: 42px; height: 56px; object-fit: cover; flex: none; border: 1px solid rgba(89,225,255,.16); }
+    .b-card div { min-width: 0; }
+    .b-card b { display: block; font-size: 7.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b-card i { display: block; margin-top: 2px; font-style: normal; color: #70899e; font-size: 5.5px; }
+    .b-card em { display: block; margin-top: 5px; font-style: normal; color: #59e1ff; font-size: 5.5px; font-weight: 700; }
+    .b-ticket {
+        margin-top: 12px; flex: none; display: flex; align-items: center; gap: 10px;
+        padding: 9px 10px; border: 1px dashed rgba(89,225,255,.28);
+        background: linear-gradient(90deg, rgba(89,225,255,.07), rgba(255,77,141,.04));
+    }
+    .b-qr { width: 44px; height: 44px; flex: none; background:
+        repeating-linear-gradient(0deg, #bff3ff 0 2px, transparent 2px 4px),
+        repeating-linear-gradient(90deg, #bff3ff 0 2px, #061018 2px 4px); border: 2px solid #bff3ff; }
+    .b-ticket div { flex: 1; min-width: 0; }
+    .b-ticket span { display: block; color: #59e1ff; font-size: 5px; letter-spacing: .16em; font-weight: 800; }
+    .b-ticket b { display: block; margin-top: 3px; font-size: 10px; letter-spacing: .04em; }
+    .b-ticket i { display: block; margin-top: 2px; font-style: normal; color: #7f9bb0; font-size: 6px; }
+    .b-mini {
+        position: absolute; left: 14px; right: 14px; bottom: 14px; height: 58px; z-index: 20;
+        display: flex; align-items: center; gap: 9px; padding: 0 10px;
+        background: rgba(8,13,22,.92); border: 1px solid rgba(89,225,255,.16);
+        box-shadow: 0 12px 32px rgba(0,0,0,.55), 0 0 26px rgba(89,225,255,.05);
+    }
+    .b-mini img { width: 38px; height: 38px; object-fit: cover; border: 1px solid rgba(89,225,255,.22); }
+    .b-mini div { flex: 1; min-width: 0; }
+    .b-mini span { display: block; color: #59e1ff; font-size: 4.5px; letter-spacing: .16em; font-weight: 800; }
+    .b-mini b { display: block; margin-top: 2px; font-size: 9px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b-mini i { display: block; margin-top: 2px; height: 2px; background: rgba(255,255,255,.1); }
+    .b-mini i u { display: block; width: 34%; height: 100%; background: linear-gradient(90deg, #59e1ff, #ff4d8d); text-decoration: none; }
+    .b-mini-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(89,225,255,.3); background: rgba(89,225,255,.1); color: #59e1ff; display: flex; align-items: center; justify-content: center; }
+    .b-mini-btn .ic { width: 12px; height: 12px; }
+
+    .b-player {
+        position: absolute; inset: 44px 0 0; padding: 4px 16px 12px; display: flex; flex-direction: column;
+        background:
+            radial-gradient(90% 46% at 50% 6%, rgba(89,225,255,.16), transparent 68%),
+            radial-gradient(60% 40% at 100% 40%, rgba(255,77,141,.10), transparent 70%),
+            linear-gradient(180deg, #080d16, #060912 60%, #04060b);
+    }
+    .b-p-top { height: 38px; flex: none; display: flex; align-items: center; justify-content: space-between; }
+    .b-p-top div { text-align: center; }
+    .b-p-top span { display: block; color: #59e1ff; font-size: 5.5px; letter-spacing: .2em; font-weight: 800; }
+    .b-p-top b { display: block; margin-top: 3px; color: #a8c0d4; font-size: 9px; font-weight: 500; }
+    .b-round { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(140,200,255,.16); background: rgba(255,255,255,.04); color: #9db3c8; display: flex; align-items: center; justify-content: center; }
+    .b-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+    .b-stage::before { content: ""; position: absolute; width: 300px; height: 300px; border-radius: 50%; background: conic-gradient(from 180deg, rgba(89,225,255,.16), transparent 26%, transparent 58%, rgba(255,77,141,.12) 66%, transparent 82%); filter: blur(10px); }
+    .b-cover { position: relative; z-index: 2; width: 264px; height: 264px; object-fit: cover; border: 1px solid rgba(89,225,255,.34); box-shadow: 0 26px 60px rgba(0,0,0,.62), 0 0 0 8px rgba(89,225,255,.04), 0 0 50px rgba(89,225,255,.12); }
+    .b-format-badge { position: absolute; z-index: 3; bottom: 14px; left: 50%; transform: translateX(-50%); padding: 3px 8px; background: rgba(4,10,16,.72); border: 1px solid rgba(89,225,255,.3); color: #59e1ff; font-size: 5px; letter-spacing: .16em; font-weight: 800; }
+    .b-pmeta { flex: none; display: flex; align-items: center; gap: 9px; padding-top: 8px; }
+    .b-pmeta div { flex: 1; min-width: 0; }
+    .b-pmeta h2 { font-size: 24px; font-weight: 750; letter-spacing: -.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b-pmeta p { margin-top: 3px; color: #8da6bb; font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b-pmeta em { flex: none; font-style: normal; padding: 3px 5px; border: 1px solid rgba(255,77,141,.4); color: #ff82ae; font-size: 5px; font-weight: 800; letter-spacing: .08em; }
+    .b-progress { flex: none; position: relative; height: 4px; margin-top: 13px; background: rgba(255,255,255,.08); }
+    .b-progress u { display: block; width: 32%; height: 100%; background: linear-gradient(90deg, #59e1ff, #ff4d8d); text-decoration: none; box-shadow: 0 0 10px rgba(89,225,255,.4); }
+    .b-progress b { position: absolute; left: 32%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #bff3ff; box-shadow: 0 0 0 4px rgba(89,225,255,.16); }
+    .b-times { flex: none; display: flex; justify-content: space-between; margin-top: 6px; color: #627b90; font-size: 7px; font-variant-numeric: tabular-nums; }
+    .b-controls { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 3px; }
+    .b-controls .b-ctl { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: #8da6bb; }
+    .b-controls .b-ctl .ic { width: 19px; height: 19px; }
+    .b-controls .b-main { width: 60px; height: 60px; border-radius: 50%; border: 1px solid rgba(89,225,255,.5); background: radial-gradient(circle at 35% 28%, #9deeff, #59e1ff 55%, #1f9dc0); color: #04121a; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 26px rgba(89,225,255,.28), 0 0 0 7px rgba(89,225,255,.05); }
+    .b-controls .b-main .ic { width: 23px; height: 23px; }
+    .b-quick { flex: none; display: flex; justify-content: space-between; padding: 9px 4px 4px; border-top: 1px solid rgba(140,200,255,.09); margin-top: 8px; }
+    .b-quick button { width: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: #7e96ab; font-size: 6.5px; font-family: inherit; }
+    .b-quick .ic { width: 15px; height: 15px; }
+    .b-quick .on { color: #59e1ff; }
+    .b-foot { flex: none; text-align: center; color: #526a7e; font-size: 5.5px; letter-spacing: .1em; padding-top: 6px; }
+
+    /* ============================================================
+       C · BOUTIQUE CINEMA
+       ============================================================ */
+    .dir-c { background: #1a1713; color: #f1e8da; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+    .dir-c .status { color: #d8c9b6; }
+    .c-screen {
+        position: absolute; inset: 44px 0 0; padding: 16px 22px 0;
+        background:
+            radial-gradient(80% 38% at 86% 0%, rgba(255,217,166,.13), transparent 68%),
+            linear-gradient(180deg, #201d18, #1a1713 58%, #15120f);
+        display: flex; flex-direction: column;
+    }
+    .c-top { display: flex; align-items: flex-start; justify-content: space-between; flex: none; }
+    .c-top span { display: block; color: #b79a75; font-size: 6px; letter-spacing: .2em; font-weight: 700; }
+    .c-top b { display: block; margin-top: 6px; font-family: Georgia, "Songti SC", serif; font-size: 24px; font-weight: 500; letter-spacing: -.02em; }
+    .c-top i { display: block; margin-top: 3px; font-style: normal; color: #9d8d79; font-size: 8px; }
+    .c-plus { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,217,166,.24); color: #ffd9a6; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 300; }
+    .c-hero { position: relative; height: 320px; flex: none; margin-top: 16px; overflow: hidden; background: #12100d; }
+    .c-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.86) contrast(1.02) brightness(.92); }
+    .c-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 42%, rgba(21,18,15,.74) 78%, #15120f 100%); }
+    .c-hero-copy { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0 0 14px; }
+    .c-hero-copy span { display: block; color: #d8b98c; font-size: 5.5px; letter-spacing: .18em; font-weight: 700; }
+    .c-hero-copy h1 { margin-top: 6px; font-family: Georgia, "Songti SC", serif; font-size: 34px; font-weight: 500; letter-spacing: -.03em; line-height: 1.05; }
+    .c-hero-copy p { margin-top: 5px; color: #bfae98; font-size: 8px; }
+    .c-acts { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+    .c-play { height: 33px; padding: 0 15px; border: 1px solid #ffd9a6; background: #ffd9a6; color: #241c11; font-size: 8.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .c-play .ic { width: 10px; height: 10px; }
+    .c-link { color: #c9b291; font-size: 7.5px; text-decoration: none; border-bottom: 1px solid rgba(201,178,145,.4); padding-bottom: 2px; }
+    .c-meta { display: flex; align-items: center; gap: 14px; margin-top: 12px; flex: none; }
+    .c-meta span { color: #8e7f6b; font-size: 7px; letter-spacing: .04em; }
+    .c-meta span b { color: #d8c9b6; font-weight: 600; }
+    .c-rule { height: 1px; background: rgba(216,201,182,.12); margin-top: 12px; flex: none; }
+    .c-section { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; flex: none; }
+    .c-section span { font-family: Georgia, "Songti SC", serif; color: #e9ddcb; font-size: 12px; font-weight: 500; letter-spacing: .02em; }
+    .c-section b { color: #a08c72; font-size: 6.5px; font-weight: 600; }
+    .c-row { display: flex; gap: 11px; margin-top: 10px; flex: none; }
+    .c-card { flex: 1; min-width: 0; }
+    .c-card img { width: 100%; aspect-ratio: 1 / 1.3; object-fit: cover; filter: saturate(.82) contrast(1.01) brightness(.94); border: 1px solid rgba(216,201,182,.10); }
+    .c-card b { display: block; margin-top: 7px; font-family: Georgia, "Songti SC", serif; font-size: 9px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-card i { display: block; margin-top: 2px; font-style: normal; color: #8e7f6b; font-size: 6.5px; }
+    .c-membership {
+        margin-top: 14px; flex: none; display: flex; align-items: center; gap: 10px;
+        padding: 10px 11px; border: 1px solid rgba(216,201,182,.14);
+        background: linear-gradient(120deg, rgba(255,217,166,.06), rgba(255,217,166,.015));
+    }
+    .c-membership span { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,217,166,.3); display: flex; align-items: center; justify-content: center; color: #ffd9a6; font-size: 5.5px; font-weight: 700; flex: none; }
+    .c-membership div { flex: 1; min-width: 0; }
+    .c-membership b { display: block; font-family: Georgia, "Songti SC", serif; font-size: 9px; font-weight: 500; }
+    .c-membership i { display: block; margin-top: 2px; font-style: normal; color: #8e7f6b; font-size: 6px; }
+    .c-membership em { font-style: normal; color: #ffd9a6; font-size: 6px; letter-spacing: .08em; }
+    .c-mini {
+        position: absolute; left: 20px; right: 20px; bottom: 16px; height: 56px; z-index: 20;
+        display: flex; align-items: center; gap: 10px; padding: 0 11px;
+        background: rgba(29,25,20,.94); border: 1px solid rgba(216,201,182,.16);
+        box-shadow: 0 14px 34px rgba(0,0,0,.45);
+    }
+    .c-mini img { width: 34px; height: 34px; object-fit: cover; filter: saturate(.8); }
+    .c-mini div { flex: 1; min-width: 0; }
+    .c-mini span { display: block; color: #b79a75; font-size: 4.5px; letter-spacing: .14em; font-weight: 700; }
+    .c-mini b { display: block; margin-top: 2px; font-family: Georgia, "Songti SC", serif; font-size: 9.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-mini i { display: block; margin-top: 2px; color: #8e7f6b; font-style: normal; font-size: 6px; }
+    .c-mini-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,217,166,.3); color: #ffd9a6; display: flex; align-items: center; justify-content: center; }
+    .c-mini-btn .ic { width: 11px; height: 11px; }
+
+    .c-player {
+        position: absolute; inset: 44px 0 0; padding: 6px 22px 16px; display: flex; flex-direction: column;
+        background:
+            radial-gradient(80% 46% at 50% 6%, rgba(255,217,166,.12), transparent 70%),
+            linear-gradient(180deg, #211d18, #191510 62%, #13100d);
+    }
+    .c-p-top { height: 38px; flex: none; display: flex; align-items: center; justify-content: space-between; }
+    .c-p-top div { text-align: center; }
+    .c-p-top span { display: block; color: #b79a75; font-size: 5.5px; letter-spacing: .2em; font-weight: 700; }
+    .c-p-top b { display: block; margin-top: 3px; color: #bfae98; font-size: 9px; font-weight: 400; }
+    .c-round { width: 33px; height: 33px; border-radius: 50%; border: 1px solid rgba(216,201,182,.16); color: #c9b291; display: flex; align-items: center; justify-content: center; }
+    .c-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+    .c-stage::before { content: ""; position: absolute; width: 306px; height: 306px; border-radius: 50%; background: radial-gradient(circle, rgba(255,217,166,.10), transparent 68%); filter: blur(8px); }
+    .c-cover { position: relative; z-index: 2; width: 262px; height: 262px; object-fit: cover; filter: saturate(.85) contrast(1.02); border: 10px solid #efe3cf; box-shadow: 0 26px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(70,52,34,.4); }
+    .c-room { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; color: #8e7f6b; font-size: 5.5px; letter-spacing: .16em; }
+    .c-pmeta { flex: none; text-align: center; padding-top: 8px; }
+    .c-pmeta span { color: #b79a75; font-size: 5.5px; letter-spacing: .18em; font-weight: 700; }
+    .c-pmeta h2 { margin-top: 5px; font-family: Georgia, "Songti SC", serif; font-size: 26px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-pmeta p { margin-top: 3px; color: #a08c72; font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-progress { flex: none; position: relative; height: 2px; margin-top: 14px; background: rgba(216,201,182,.14); }
+    .c-progress u { display: block; width: 32%; height: 100%; background: #ffd9a6; text-decoration: none; }
+    .c-progress b { position: absolute; left: 32%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #ffd9a6; box-shadow: 0 0 0 4px rgba(255,217,166,.12); }
+    .c-times { flex: none; display: flex; justify-content: space-between; margin-top: 6px; color: #7f705d; font-size: 7px; font-variant-numeric: tabular-nums; }
+    .c-controls { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 9px 8px 3px; }
+    .c-controls .c-ctl { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: #a08c72; }
+    .c-controls .c-ctl .ic { width: 18px; height: 18px; }
+    .c-controls .c-main { width: 58px; height: 58px; border-radius: 50%; border: 1px solid #ffd9a6; background: #ffd9a6; color: #241c11; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+    .c-controls .c-main .ic { width: 22px; height: 22px; }
+    .c-quick { flex: none; display: flex; justify-content: space-between; padding: 9px 4px 4px; border-top: 1px solid rgba(216,201,182,.12); margin-top: 8px; }
+    .c-quick button { width: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: #8e7f6b; font-size: 6.5px; font-family: inherit; }
+    .c-quick .ic { width: 15px; height: 15px; }
+    .c-quick .on { color: #ffd9a6; }
+    .c-foot { flex: none; text-align: center; color: #5f5344; font-size: 5.5px; letter-spacing: .12em; padding-top: 6px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9 12l9-6v12z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM15 12L6 18V6z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-8.5C1 9.2 2.7 6 6 6c2 0 3.2 1.1 4 2.2C10.8 7.1 12 6 14 6c3.3 0 5 3.2 3.3 6.5C19 16.6 12 21 12 21z"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h9v2H4zM16 15v3h3v2h-3v3h-2v-3h-3v-2h3v-3z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M6 10a2 2 0 110 4 2 2 0 010-4zm6 0a2 2 0 110 4 2 2 0 010-4zm6 0a2 2 0 110 4 2 2 0 010-4z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></symbol>
+</svg>
+
+<header class="page-head">
+    <span>MODERN CINEMA · DIRECTION REFS</span>
+    <h1>现代影院 · 三套方向关键页参考</h1>
+    <p>同一套内容结构，仅替换视觉语言。每套给出首页与播放器，方便比较材质、灯光、信息密度和操作气质。</p>
+</header>
+
+<main class="grid">
+    <!-- ================= A ================= -->
+    <section class="dir">
+        <div class="dir-head">
+            <b>A · DOLBY 黑金 LED</b>
+            <span>深黑 / 琥珀灯带 / 烟熏玻璃 / 高端影厅</span>
+            <em>推荐方向</em>
+        </div>
+        <div class="phones">
+            <div class="pack-phone-block">
+                <div class="phone-label">A · 首页</div>
+                <div class="phone dir-a">
+                    <div class="status"><span>22:45</span><div class="sicons"><i></i><i></i><u></u></div></div>
+                    <div class="a-screen">
+                        <header class="a-top">
+                            <div><span>AL CINEMA</span><b>今晚放映</b></div>
+                            <button class="a-avatar">AL</button>
+                        </header>
+                        <div class="a-led"></div>
+                        <article class="a-hero">
+                            <img src="assets/covers/cover8.jpg" alt="" />
+                            <div class="a-hero-shade"></div>
+                            <div class="a-hero-copy">
+                                <span class="a-kicker">NOW SHOWING · DOLBY ATMOS</span>
+                                <h1>周末精选</h1>
+                                <p>AI 日推 · 30 首 · 2H 18M</p>
+                                <div class="a-chips"><i>4K LASER</i><i>DOLBY ATMOS</i><i>SCREEN 01</i></div>
+                                <div class="a-actions">
+                                    <button class="a-play"><svg class="ic"><use href="#i-play"/></svg>入场 · 播放</button>
+                                    <button class="a-seat">座位 F-06</button>
+                                </div>
+                            </div>
+                        </article>
+                        <div class="a-showtimes">
+                            <span>TONIGHT</span>
+                            <button class="on">19:30</button>
+                            <button>22:00</button>
+                            <button>00:45</button>
+                            <em>SCREEN 01</em>
+                        </div>
+                        <div class="a-section"><span>PREMIERES</span><b>全部</b></div>
+                        <div class="a-row">
+                            <div class="a-card"><div class="a-card-img"><img src="assets/covers/cover1.jpg" alt="" /><span>DOLBY</span></div><b>深夜驾车</b><i>48 首 · 3H 12M</i></div>
+                            <div class="a-card"><div class="a-card-img"><img src="assets/covers/cover6.jpg" alt="" /><span>4K</span></div><b>Blonde</b><i>17 首 · Frank Ocean</i></div>
+                            <div class="a-card"><div class="a-card-img"><img src="assets/covers/cover3.jpg" alt="" /><span>ATMOS</span></div><b>Wasteland</b><i>12 首 · Brent Faiyaz</i></div>
+                        </div>
+                    </div>
+                    <div class="a-mini">
+                        <img src="assets/covers/cover8.jpg" alt="" />
+                        <div><span>NOW PLAYING · REEL 01</span><b>Starboy</b><i>The Weeknd · Starboy</i><div class="a-prog"><u></u></div></div>
+                        <button class="a-mini-btn"><svg class="ic"><use href="#i-pause"/></svg></button>
+                    </div>
+                </div>
+            </div>
+            <div class="pack-phone-block">
+                <div class="phone-label">A · 播放器</div>
+                <div class="phone dir-a">
+                    <div class="status"><span>22:45</span><div class="sicons"><i></i><i></i><u></u></div></div>
+                    <div class="a-player">
+                        <div class="a-p-top">
+                            <button class="a-round"><svg class="ic line"><use href="#i-down"/></svg></button>
+                            <div><span>NOW PLAYING</span><b>DOLBY CINEMA · SCREEN 01</b></div>
+                            <button class="a-round"><svg class="ic"><use href="#i-more"/></svg></button>
+                        </div>
+                        <div class="a-stage">
+                            <span class="a-led-v l"></span>
+                            <span class="a-led-v r"></span>
+                            <img class="a-cover" src="assets/covers/cover8.jpg" alt="" />
+                            <span class="a-format">DOLBY ATMOS · 4K LASER</span>
+                        </div>
+                        <div class="a-pmeta">
+                            <div><h2>Starboy</h2><p>The Weeknd · Starboy · 2016</p></div>
+                            <span class="a-badge">DOLBY ATMOS</span>
+                        </div>
+                        <div class="a-progress"><u></u><b></b></div>
+                        <div class="a-times"><span>1:12</span><span>3:57</span></div>
+                        <div class="a-controls">
+                            <button class="a-ctl"><svg class="ic"><use href="#i-queue"/></svg></button>
+                            <button class="a-ctl"><svg class="ic"><use href="#i-prev"/></svg></button>
+                            <button class="a-main"><svg class="ic"><use href="#i-pause"/></svg></button>
+                            <button class="a-ctl"><svg class="ic"><use href="#i-next"/></svg></button>
+                            <button class="a-ctl"><svg class="ic line"><use href="#i-more"/></svg></button>
+                        </div>
+                        <div class="a-quick">
+                            <button class="on"><svg class="ic"><use href="#i-heart"/></svg>收藏</button>
+                            <button><span style="font-size:12px;line-height:15px">HQ</span>音质</button>
+                            <button><svg class="ic line" viewBox="0 0 24 24"><path d="M12 4v10m0 0l4-4m-4 4l-4-4M5 20h14"/></svg>下载</button>
+                            <button><span style="font-size:11px;line-height:15px">1×</span>倍速</button>
+                            <button><span style="font-size:10px;line-height:15px">Ly</span>歌词</button>
+                            <button><svg class="ic"><use href="#i-more"/></svg>更多</button>
+                        </div>
+                        <div class="a-foot">AL CINEMA · DOLBY ATMOS · 24-BIT / 96 KHZ · LOCAL</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= B ================= -->
+    <section class="dir">
+        <div class="dir-head">
+            <b>B · 数字多厅 MULTIPLEX</b>
+            <span>冷黑 / 霓虹青品红 / 数字售票 / IMAX 气质</span>
+            <em>年轻、信息密度高</em>
+        </div>
+        <div class="phones">
+            <div class="pack-phone-block">
+                <div class="phone-label">B · 首页</div>
+                <div class="phone dir-b">
+                    <div class="status"><span>22:45</span><div class="sicons"><i></i><i></i><u></u></div></div>
+                    <div class="b-screen">
+                        <header class="b-top">
+                            <div><span>SHOWTIMES · 今晚</span><b>选择你的场次</b></div>
+                            <div class="b-date"><button class="on">今天</button><button>明天</button></div>
+                        </header>
+                        <article class="b-hero">
+                            <img src="assets/covers/cover8.jpg" alt="" />
+                            <span class="b-score"><b>9.1</b><span>AL PICK</span></span>
+                            <div class="b-hero-copy">
+                                <span class="b-tag">AI 日推 · 热映</span>
+                                <h1>周末精选</h1>
+                                <p>30 首 · 2H 18M · 今晚 22:00</p>
+                                <div class="b-format"><i>IMAX</i><i>DOLBY</i><i>4DX</i></div>
+                            </div>
+                        </article>
+                        <div class="b-show">
+                            <button class="hot">19:30<span>SCREEN 1 · 剩 32 座</span></button>
+                            <button>22:00<span>SCREEN 2 · 剩 8 座</span></button>
+                            <button>00:45<span>SCREEN 3 · 包场</span></button>
+                        </div>
+                        <div class="b-section"><span>NOW PLAYING</span><b>全部 12 部</b></div>
+                        <div class="b-grid">
+                            <div class="b-card"><img src="assets/covers/cover1.jpg" alt="" /><div><b>深夜驾车</b><i>48 首 · 3H 12M</i><em>IMAX · 19:30</em></div></div>
+                            <div class="b-card"><img src="assets/covers/cover6.jpg" alt="" /><div><b>Blonde</b><i>17 首 · Frank Ocean</i><em>DOLBY · 22:00</em></div></div>
+                        </div>
+                        <div class="b-ticket">
+                            <span class="b-qr"></span>
+                            <div><span>YOUR TICKET</span><b>周末精选 · F-06</b><i>今晚 22:00 · 扫码入场</i></div>
+                        </div>
+                    </div>
+                    <div class="b-mini">
+                        <img src="assets/covers/cover8.jpg" alt="" />
+                        <div><span>NOW PLAYING</span><b>Starboy</b><i><u></u></i></div>
+                        <button class="b-mini-btn"><svg class="ic"><use href="#i-pause"/></svg></button>
+                    </div>
+                </div>
+            </div>
+            <div class="pack-phone-block">
+                <div class="phone-label">B · 播放器</div>
+                <div class="phone dir-b">
+                    <div class="status"><span>22:45</span><div class="sicons"><i></i><i></i><u></u></div></div>
+                    <div class="b-player">
+                        <div class="b-p-top">
+                            <button class="b-round"><svg class="ic line"><use href="#i-down"/></svg></button>
+                            <div><span>NOW PLAYING · DOLBY</span><b>SCREEN 02 · 4K LASER</b></div>
+                            <button class="b-round"><svg class="ic"><use href="#i-more"/></svg></button>
+                        </div>
+                        <div class="b-stage">
+                            <img class="b-cover" src="assets/covers/cover8.jpg" alt="" />
+                            <span class="b-format-badge">IMAX · DOLBY ATMOS · 4DX</span>
+                        </div>
+                        <div class="b-pmeta">
+                            <div><h2>Starboy</h2><p>The Weeknd · Starboy · 2016</p></div>
+                            <em>LOSSLESS</em>
+                        </div>
+                        <div class="b-progress"><u></u><b></b></div>
+                        <div class="b-times"><span>1:12</span><span>3:57</span></div>
+                        <div class="b-controls">
+                            <button class="b-ctl"><svg class="ic"><use href="#i-queue"/></svg></button>
+                            <button class="b-ctl"><svg class="ic"><use href="#i-prev"/></svg></button>
+                            <button class="b-main"><svg class="ic"><use href="#i-pause"/></svg></button>
+                            <button class="b-ctl"><svg class="ic"><use href="#i-next"/></svg></button>
+                            <button class="b-ctl"><svg class="ic line"><use href="#i-more"/></svg></button>
+                        </div>
+                        <div class="b-quick">
+                            <button class="on"><svg class="ic"><use href="#i-heart"/></svg>收藏</button>
+                            <button><span style="font-size:12px;line-height:15px">4K</span>画质</button>
+                            <button><svg class="ic line" viewBox="0 0 24 24"><path d="M12 4v10m0 0l4-4m-4 4l-4-4M5 20h14"/></svg>缓存</button>
+                            <button><span style="font-size:11px;line-height:15px">1×</span>倍速</button>
+                            <button><span style="font-size:10px;line-height:15px">Ly</span>字幕</button>
+                            <button><svg class="ic"><use href="#i-more"/></svg>更多</button>
+                        </div>
+                        <div class="b-foot">AL CINEMA · 4K LASER · DOLBY ATMOS · LOCAL</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= C ================= -->
+    <section class="dir">
+        <div class="dir-head">
+            <b>C · 精品影院 BOUTIQUE</b>
+            <span>暖灰 / 木饰面 / 柔和灯带 / 杂志感</span>
+            <em>安静、克制</em>
+        </div>
+        <div class="phones">
+            <div class="pack-phone-block">
+                <div class="phone-label">C · 首页</div>
+                <div class="phone dir-c">
+                    <div class="status"><span>22:45</span><div class="sicons"><i></i><i></i><u></u></div></div>
+                    <div class="c-screen">
+                        <header class="c-top">
+                            <div><span>THURSDAY · 22:45</span><b>今晚放映</b><i>AL Cinema · 私人放映室</i></div>
+                            <button class="c-plus">+</button>
+                        </header>
+                        <article class="c-hero">
+                            <img src="assets/covers/cover8.jpg" alt="" />
+                            <div class="c-hero-copy">
+                                <span>A FEATURE PRESENTATION</span>
+                                <h1>周末精选</h1>
+                                <p>AI 日推 · 30 首 · 112 分钟</p>
+                                <div class="c-acts">
+                                    <button class="c-play"><svg class="ic"><use href="#i-play"/></svg>入场播放</button>
+                                    <a class="c-link" href="#">查看节目单</a>
+                                </div>
+                                <div class="c-meta">
+                                    <span>19:30</span><span>22:00</span><span>00:45</span>
+                                    <span style="margin-left:auto">1 号放映室</span>
+                                </div>
+                            </div>
+                        </article>
+                        <div class="c-rule"></div>
+                        <div class="c-section"><span>今晚还有</span><b>全部场次</b></div>
+                        <div class="c-row">
+                            <div class="c-card"><img src="assets/covers/cover1.jpg" alt="" /><b>深夜驾车</b><i>48 首 · 3H 12M</i></div>
+                            <div class="c-card"><img src="assets/covers/cover6.jpg" alt="" /><b>Blonde</b><i>17 首 · Frank Ocean</i></div>
+                            <div class="c-card"><img src="assets/covers/cover3.jpg" alt="" /><b>Wasteland</b><i>12 首 · Brent Faiyaz</i></div>
+                        </div>
+                        <div class="c-membership">
+                            <span>AL</span>
+                            <div><b>今晚的座位 · F-06</b><i>1 号放映室 · 杜比全景声</i></div>
+                            <em>入场凭证</em>
+                        </div>
+                    </div>
+                    <div class="c-mini">
+                        <img src="assets/covers/cover8.jpg" alt="" />
+                        <div><span>NOW PLAYING</span><b>Starboy</b><i>The Weeknd</i></div>
+                        <button class="c-mini-btn"><svg class="ic"><use href="#i-pause"/></svg></button>
+                    </div>
+                </div>
+            </div>
+            <div class="pack-phone-block">
+                <div class="phone-label">C · 播放器</div>
+                <div class="phone dir-c">
+                    <div class="status"><span>22:45</span><div class="sicons"><i></i><i></i><u></u></div></div>
+                    <div class="c-player">
+                        <div class="c-p-top">
+                            <button class="c-round"><svg class="ic line"><use href="#i-down"/></svg></button>
+                            <div><span>NOW PLAYING</span><b>1 号放映室</b></div>
+                            <button class="c-round"><svg class="ic"><use href="#i-more"/></svg></button>
+                        </div>
+                        <div class="c-stage">
+                            <img class="c-cover" src="assets/covers/cover8.jpg" alt="" />
+                            <span class="c-room">1 号放映室 · 杜比全景声</span>
+                        </div>
+                        <div class="c-pmeta">
+                            <span>FROM THE ALBUM</span>
+                            <h2>Starboy</h2>
+                            <p>The Weeknd · Starboy · 2016</p>
+                        </div>
+                        <div class="c-progress"><u></u><b></b></div>
+                        <div class="c-times"><span>1:12</span><span>3:57</span></div>
+                        <div class="c-controls">
+                            <button class="c-ctl"><svg class="ic"><use href="#i-queue"/></svg></button>
+                            <button class="c-ctl"><svg class="ic"><use href="#i-prev"/></svg></button>
+                            <button class="c-main"><svg class="ic"><use href="#i-pause"/></svg></button>
+                            <button class="c-ctl"><svg class="ic"><use href="#i-next"/></svg></button>
+                            <button class="c-ctl"><svg class="ic line"><use href="#i-more"/></svg></button>
+                        </div>
+                        <div class="c-quick">
+                            <button class="on"><svg class="ic"><use href="#i-heart"/></svg>收藏</button>
+                            <button><span style="font-size:12px;line-height:15px">HQ</span>音质</button>
+                            <button><svg class="ic line" viewBox="0 0 24 24"><path d="M12 4v10m0 0l4-4m-4 4l-4-4M5 20h14"/></svg>下载</button>
+                            <button><span style="font-size:11px;line-height:15px">1×</span>倍速</button>
+                            <button><span style="font-size:10px;line-height:15px">Ly</span>歌词</button>
+                            <button><svg class="ic"><use href="#i-more"/></svg>更多</button>
+                        </div>
+                        <div class="c-foot">AL CINEMA · PRIVATE SCREENING ROOM · LOCAL</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

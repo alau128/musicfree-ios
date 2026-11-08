@@ -3,8 +3,8 @@ import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import rpx from "@/utils/rpx";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import ThemeText from "@/components/base/themeText";
-import Divider from "@/components/base/divider";
 import i18n from "@/core/i18n";
+import { usePanelChrome } from "./panelChrome";
 
 interface IPanelHeaderProps {
     title: string;
@@ -27,10 +27,16 @@ export default function PanelHeader(props: IPanelHeaderProps) {
         hideDivider,
         style,
     } = props;
+    const chrome = usePanelChrome();
 
     return (
         <>
-            <View style={[styles.header, style]}>
+            <View
+                style={[
+                    styles.header,
+                    { height: chrome.headerHeight },
+                    style,
+                ]}>
                 {hideButtons ? null : (
                     <TouchableOpacity style={styles.button} onPress={onCancel}>
                         <ThemeText fontWeight="medium">
@@ -39,9 +45,16 @@ export default function PanelHeader(props: IPanelHeaderProps) {
                     </TouchableOpacity>
                 )}
                 <ThemeText
-                    style={styles.title}
-                    fontWeight="bold"
-                    fontSize="title"
+                    style={[
+                        styles.title,
+                        {
+                            fontFamily: chrome.titleFont,
+                            fontSize: chrome.titleSize,
+                            lineHeight: Math.round(chrome.titleSize * 1.3),
+                            letterSpacing: chrome.titleTracking,
+                            fontWeight: chrome.titleWeight,
+                        },
+                    ]}
                     numberOfLines={1}>
                     {title}
                 </ThemeText>
@@ -55,7 +68,15 @@ export default function PanelHeader(props: IPanelHeaderProps) {
                     </TouchableOpacity>
                 )}
             </View>
-            {hideDivider ? null : <Divider />}
+            {hideDivider ? null : (
+                <View
+                    style={{
+                        borderTopWidth: 1,
+                        borderStyle: chrome.divider,
+                        borderTopColor: chrome.dividerColor,
+                    }}
+                />
+            )}
         </>
     );
 }

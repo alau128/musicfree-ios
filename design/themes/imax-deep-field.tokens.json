@@ -1,0 +1,70 @@
+{
+  "id": "imax-deep-field",
+  "name": "IMAX Deep Field",
+  "kicker": "CINEMA · DEEP FIELD",
+  "no": "04",
+  "accent": "#48D8FF",
+  "sub": "驾驶舱 HUD / 信号台 / 深空档案",
+  "chips": [
+    "任务控制台",
+    "扫描场",
+    "深空档案",
+    "信号详情"
+  ],
+  "palette": {
+    "ground": "#05070B",
+    "panel": "rgba(10,20,28,.55)",
+    "accent": "#48D8FF",
+    "accent-2": "#8B7BFF",
+    "text": "#F1F7FB",
+    "muted": "#7EA4B4"
+  },
+  "signatures": [
+    "雷达锁定 AI 日推",
+    "扫描场联系人",
+    "深空档案星图",
+    "系统台 + 能量格"
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "label": "首页 · 驾驶舱"
+    },
+    {
+      "id": "ai",
+      "label": "AI 日推 · 任务控制"
+    },
+    {
+      "id": "search",
+      "label": "扫描场搜索"
+    },
+    {
+      "id": "player",
+      "label": "播放器 · 空间音频"
+    },
+    {
+      "id": "library",
+      "label": "资料库 · 深空档案"
+    },
+    {
+      "id": "detail",
+      "label": "歌单详情 · 信号档案"
+    },
+    {
+      "id": "settings",
+      "label": "系统台 + 本机设置"
+    }
+  ],
+  "files": {
+    "html": "themes/imax-deep-field.html",
+    "preview": "themes/previews/imax-deep-field.png",
+    "tokens": "themes/imax-deep-field.tokens.json",
+    "splash": "themes/splash.html"
+  },
+  "splash": {
+    "file": "themes/splash.html",
+    "duration": "2.4s",
+    "anchor": "imax-deep-field"
+  },
+  "rn": "雷达扫描用 conic-gradient 旋转 + SVG 环；星图节点用绝对定位，连接线用 SVG；HUD 读数用等宽字体；所有动画走 Reanimated 单一共享值。"
+}

@@ -12,11 +12,13 @@ import TrackPlayer, { useCurrentMusic } from "@/core/trackPlayer";
 import htmlPx from "@/utils/htmlPx";
 import { isSameMediaItem } from "@/utils/mediaUtils";
 import timeformat from "@/utils/timeformat";
-import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
+import {
+    SCENE_COLORS,
+    SCENE_PRESS_OPACITY,
+    SCENE_TYPE,
+} from "@/pages/home/components/sceneHome/palette";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-
-const ACCENT_RED = "#e31639";
 
 interface ISongRowProps {
     item: IMusic.IMusicItem;
@@ -66,7 +68,10 @@ export default function SongRow(props: ISongRowProps) {
 
     return (
         <Pressable
-            style={styles.row}
+            style={({ pressed }) => [
+                styles.row,
+                pressed ? styles.pressed : null,
+            ]}
             onPress={() =>
                 TrackPlayer.playWithReplacePlayList(item, musicList)
             }>
@@ -122,16 +127,18 @@ export default function SongRow(props: ISongRowProps) {
                 name="x-mark"
                 size={htmlPx(16)}
                 color={
-                    feedback === "dislike" ? ACCENT_RED : SCENE_COLORS.text3
+                    feedback === "dislike"
+                        ? SCENE_COLORS.danger
+                        : SCENE_COLORS.text3
                 }
-                hitSlop={htmlPx(7)}
+                hitSlop={htmlPx(14)}
                 onPress={onDislike}
             />
             <Icon
                 name={favorite ? "heart" : "heart-outline"}
                 size={htmlPx(16)}
-                color={favorite ? ACCENT_RED : SCENE_COLORS.text3}
-                hitSlop={htmlPx(7)}
+                color={favorite ? SCENE_COLORS.danger : SCENE_COLORS.text3}
+                hitSlop={htmlPx(14)}
                 onPress={onFavorite}
             />
         </Pressable>
@@ -147,10 +154,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: htmlPx(7),
         borderRadius: htmlPx(12),
     },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
+    },
     idx: {
         width: htmlPx(14),
         textAlign: "center",
-        fontSize: htmlPx(9),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     cover: {
         width: htmlPx(40),
@@ -162,12 +172,12 @@ const styles = StyleSheet.create({
         minWidth: 0,
     },
     metaTitle: {
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     metaArtist: {
         marginTop: htmlPx(2),
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     why: {
         maxWidth: htmlPx(92),
@@ -178,12 +188,12 @@ const styles = StyleSheet.create({
         borderColor: SCENE_COLORS.line,
     },
     whyAi: {
-        borderColor: "rgba(183,166,255,0.25)",
+        borderColor: SCENE_COLORS.aiLine,
     },
     whyText: {
-        fontSize: htmlPx(8),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     dur: {
-        fontSize: htmlPx(8.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
 });

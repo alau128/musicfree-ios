@@ -9,6 +9,7 @@ import {
     NativeEventSubscription,
     Pressable,
     StyleSheet,
+    View,
 } from "react-native";
 import Animated, {
     Easing,
@@ -22,6 +23,8 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { panelInfoStore } from "../usePanel";
 import NativeUtils from "@/native/utils";
+import { usePanelChrome } from "./panelChrome";
+import { ELEVATION, Z_INDEX } from "@/constants/layers";
 
 const ANIMATION_EASING: EasingFunction = Easing.out(Easing.exp);
 const ANIMATION_DURATION = 250;
@@ -49,13 +52,14 @@ export default function (props: IPanelBaseProps) {
     const snapPoint = useSharedValue(0);
 
     const colors = useColors();
+    const chrome = usePanelChrome();
     const [loading, setLoading] = useState(true); // 是否处于弹出状态
     const timerRef = useRef<any>();
     const safeAreaInsets = useSafeAreaInsets();
     const orientation = useOrientation();
     const useAnimatedBase = useMemo(
         () => (orientation === "horizontal" ? rpx(750) : height),
-        [orientation],
+        [height, orientation],
     );
 
     const backHandlerRef = useRef<NativeEventSubscription>();
@@ -66,10 +70,8 @@ export default function (props: IPanelBaseProps) {
         snapPoint.value = withTiming(1, timingConfig);
 
         timerRef.current = setTimeout(() => {
-            if (loading) {
-                // 兜底
-                setLoading(false);
-            }
+            // 兜底：动画结束后仍未上报 mount 时解除 loading
+            setLoading(false);
         }, 400);
         if (backHandlerRef.current) {
             backHandlerRef.current.remove();
@@ -104,7 +106,7 @@ export default function (props: IPanelBaseProps) {
             }
             listenerSubscription.remove();
         };
-    }, []);
+    }, [snapPoint]);
 
     const maskAnimated = useAnimatedStyle(() => {
         return {
@@ -173,8 +175,25 @@ export default function (props: IPanelBaseProps) {
                     borderColor: colors.divider,
                     shadowColor: colors.shadow,
                 },
+                {
+                    borderTopLeftRadius: chrome.radius,
+                    borderTopRightRadius: chrome.radius,
+                    borderTopColor: chrome.borderColor,
+                },
                 panelAnimated,
             ]}>
+            {chrome.grabber ? (
+                <View pointerEvents="none" style={style.grabberWrap}>
+                    <View
+                        style={{
+                            width: chrome.grabber.width,
+                            height: chrome.grabber.height,
+                            borderRadius: chrome.grabber.height / 2,
+                            backgroundColor: chrome.grabber.color,
+                        }}
+                    />
+                </View>
+            ) : null}
             {renderBody(loading)}
         </Animated.View>
     );
@@ -212,10 +231,19 @@ const style = StyleSheet.create({
         left: 0,
         right: 0,
         bottom: 0,
-        zIndex: 15000,
+        zIndex: Z_INDEX.panelMask,
+        elevation: ELEVATION.panel,
     },
     mask: {
         backgroundColor: "#000",
+    },
+    grabberWrap: {
+        position: "absolute",
+        top: rpx(12),
+        left: 0,
+        right: 0,
+        alignItems: "center",
+        zIndex: 3,
     },
     wrapper: {
         position: "absolute",
@@ -230,10 +258,11 @@ const style = StyleSheet.create({
         },
         shadowOpacity: 0.35,
         shadowRadius: 28,
-        elevation: 20,
-        zIndex: 15010,
+        elevation: ELEVATION.panel,
+        zIndex: Z_INDEX.panel,
     },
     kbContainer: {
-        zIndex: 15010,
+        zIndex: Z_INDEX.panel,
+        elevation: ELEVATION.panel,
     },
 });

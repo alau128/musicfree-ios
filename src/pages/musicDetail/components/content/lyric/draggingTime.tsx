@@ -4,6 +4,7 @@ import rpx from "@/utils/rpx";
 import timeformat from "@/utils/timeformat";
 import { fontSizeConst } from "@/constants/uiConst";
 import { useProgress } from "@/core/trackPlayer";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 
 export default function DraggingTime(props: { time: number }) {
     const progress = useProgress();
@@ -19,11 +20,11 @@ export default function DraggingTime(props: { time: number }) {
 
 const style = StyleSheet.create({
     draggingTimeText: {
-        color: "#dddddd",
+        color: SCENE_COLORS.text2,
         paddingHorizontal: rpx(8),
         paddingVertical: rpx(6),
         borderRadius: rpx(12),
-        backgroundColor: "rgba(255,255,255,0.1)",
+        backgroundColor: SCENE_COLORS.raised,
         fontSize: fontSizeConst.description,
     },
 });

@@ -1,0 +1,69 @@
+{
+  "id": "after-hours-orbit",
+  "name": "After Hours Orbit",
+  "kicker": "iOS · AFTER HOURS",
+  "no": "02",
+  "accent": "#FF5A5F",
+  "sub": "轨道入口 / 空间音频 / 玻璃抽屉",
+  "chips": [
+    "轨道星图",
+    "同频序列",
+    "玻璃抽屉",
+    "系统设置"
+  ],
+  "palette": {
+    "ground": "#08080C",
+    "text": "#F5F5F7",
+    "accent": "#FF453A",
+    "accent-2": "#FF8A84",
+    "glass": "rgba(255,255,255,.06)"
+  },
+  "signatures": [
+    "轨道节点首页",
+    "藏品星图 / 引力排序",
+    "同频序列 + A/B 面",
+    "左侧玻璃抽屉 + 内嵌设置"
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "label": "首页 · 轨道入口"
+    },
+    {
+      "id": "ai",
+      "label": "AI 日推 · 今晚的序列"
+    },
+    {
+      "id": "search",
+      "label": "场域搜索"
+    },
+    {
+      "id": "player",
+      "label": "播放器 · 空间音频"
+    },
+    {
+      "id": "library",
+      "label": "资料库 · 藏品星图"
+    },
+    {
+      "id": "detail",
+      "label": "歌单详情 · 同频序列"
+    },
+    {
+      "id": "settings",
+      "label": "抽屉 + 系统设置"
+    }
+  ],
+  "files": {
+    "html": "themes/after-hours-orbit.html",
+    "preview": "themes/previews/after-hours-orbit.png",
+    "tokens": "themes/after-hours-orbit.tokens.json",
+    "splash": "themes/splash.html"
+  },
+  "splash": {
+    "file": "themes/splash.html",
+    "duration": "2.4s",
+    "anchor": "after-hours-orbit"
+  },
+  "rn": "轨道环与同频波形用 SVG + Reanimated；抽屉从左侧 translateX 进入，背景压暗；玻璃用预模糊封面或半透明层，Android 不依赖实时 blur。"
+}

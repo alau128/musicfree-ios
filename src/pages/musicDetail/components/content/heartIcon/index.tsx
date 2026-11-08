@@ -3,6 +3,7 @@ import { iconSizeConst } from "@/constants/uiConst";
 import { useCurrentMusic } from "@/core/trackPlayer";
 import Icon from "@/components/base/icon.tsx";
 import MusicSheet, { useFavorite } from "@/core/musicSheet";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 
 export default function () {
     const musicItem = useCurrentMusic();
@@ -13,7 +14,7 @@ export default function () {
         <Icon
             name="heart"
             size={iconSizeConst.normal}
-            color="red"
+            color={SCENE_COLORS.danger}
             onPress={() => {
                 if (!musicItem) {
                     return;
@@ -25,7 +26,7 @@ export default function () {
         <Icon
             name="heart-outline"
             size={iconSizeConst.normal}
-            color="white"
+            color={SCENE_COLORS.text2}
             onPress={() => {
                 if (musicItem) {
                     MusicSheet.addMusic(MusicSheet.defaultSheet.id, musicItem);

@@ -150,7 +150,7 @@ class Downloader extends EventEmitter<IEvents> implements IInjectable {
     /** 匹配文件后缀 */
     private getExtensionName(url: string) {
         const regResult = url.match(
-            /^https?\:\/\/.+\.([^\?\.]+?$)|(?:([^\.]+?)\?.+$)/,
+            /^https?:\/\/.+\.([^?.]+?$)|(?:([^.]+?)\?.+$)/,
         );
         if (regResult) {
             return regResult[1] ?? regResult[2] ?? "mp3";
@@ -352,8 +352,8 @@ class Downloader extends EventEmitter<IEvents> implements IInjectable {
         const key = getMediaUniqueKey(musicItem);
         if (downloadTasks.get(key)?.status === DownloadStatus.Completed) {
             downloadTasks.delete(key);
-            const downloadQueue = getDefaultStore().get(downloadQueueAtom);
-            const newDownloadQueue = downloadQueue.filter(item => !isSameMediaItem(item, musicItem));
+            const queue = getDefaultStore().get(downloadQueueAtom);
+            const newDownloadQueue = queue.filter(item => !isSameMediaItem(item, musicItem));
             getDefaultStore().set(downloadQueueAtom, newDownloadQueue);
         }
     }
@@ -418,8 +418,8 @@ class Downloader extends EventEmitter<IEvents> implements IInjectable {
         }
         if (task.status === DownloadStatus.Pending || task.status === DownloadStatus.Error) {
             downloadTasks.delete(key);
-            const downloadQueue = getDefaultStore().get(downloadQueueAtom);
-            const newDownloadQueue = downloadQueue.filter(item => !isSameMediaItem(item, musicItem));
+            const queue = getDefaultStore().get(downloadQueueAtom);
+            const newDownloadQueue = queue.filter(item => !isSameMediaItem(item, musicItem));
             getDefaultStore().set(downloadQueueAtom, newDownloadQueue);
             return true;
         }

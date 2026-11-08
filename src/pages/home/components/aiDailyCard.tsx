@@ -82,8 +82,7 @@ export default function AiDailyCard() {
                             style={[
                                 styles.progressTrack,
                                 {
-                                    backgroundColor:
-                                        colors.divider ?? "#88888833",
+                                    backgroundColor: colors.divider,
                                 },
                             ]}>
                             <View

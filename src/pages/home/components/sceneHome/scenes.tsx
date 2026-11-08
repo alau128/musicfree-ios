@@ -1,6 +1,5 @@
 import React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import LinearGradient from "react-native-linear-gradient";
 
 import FastImage from "@/components/base/fastImage";
 import Icon from "@/components/base/icon";
@@ -16,7 +15,12 @@ import {
 import rpx from "@/utils/rpx";
 import { confirmRegenerateToday } from "@/pages/aiDaily/regenerate";
 import htmlPx from "@/utils/htmlPx";
-import { SCENE_COLORS } from "./palette";
+import {
+    SCENE_COLORS,
+    SCENE_PRESS_OPACITY,
+    SCENE_RADIUS,
+    SCENE_TYPE,
+} from "./palette";
 
 export function playMusicList(musicList: IMusic.IMusicItem[]) {
     if (!musicList.length) {
@@ -27,25 +31,19 @@ export function playMusicList(musicList: IMusic.IMusicItem[]) {
     );
 }
 
-function SceneCard(props: { glow: string; children: React.ReactNode }) {
-    const { glow, children } = props;
-    return (
-        <LinearGradient
-            colors={[glow, SCENE_COLORS.surface]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.card}>
-            <View pointerEvents="none" style={styles.cardSheen} />
-            {children}
-        </LinearGradient>
-    );
+function SceneCard(props: { children: React.ReactNode }) {
+    const { children } = props;
+    return <View style={styles.card}>{children}</View>;
 }
 
 function SceneTag(props: { label: string; color: string }) {
     const { label, color } = props;
     return (
         <View style={[styles.tag, { backgroundColor: `${color}22` }]}>
-            <ThemeText fontSize="tag" fontWeight="bold" color={color}>
+            <ThemeText
+                fontWeight="bold"
+                color={color}
+                style={styles.tagText}>
                 {label}
             </ThemeText>
         </View>
@@ -59,7 +57,11 @@ function PlayButton(props: { onPress: () => void; color?: string }) {
             accessibilityRole="button"
             accessibilityLabel="播放"
             onPress={onPress}
-            style={[styles.playButton, { backgroundColor: color }]}>
+            style={({ pressed }) => [
+                styles.playButton,
+                { backgroundColor: color },
+                pressed && styles.pressed,
+            ]}>
             <Icon
                 name="play"
                 size={rpx(30)}
@@ -117,7 +119,6 @@ function TrackTiles(props: { musicList: IMusic.IMusicItem[] }) {
 interface ICollectionSceneProps {
     tag: string;
     accent: string;
-    glow: string;
     title: string;
     description: string;
     musicList: IMusic.IMusicItem[];
@@ -125,12 +126,12 @@ interface ICollectionSceneProps {
 }
 
 export function CollectionScene(props: ICollectionSceneProps) {
-    const { tag, accent, glow, title, description, musicList, onOpen } = props;
+    const { tag, accent, title, description, musicList, onOpen } = props;
     return (
-        <SceneCard glow={glow}>
+        <SceneCard>
             <View style={styles.cardHead}>
                 <SceneTag label={tag} color={accent} />
-                <ThemeText fontSize="tag" color={SCENE_COLORS.text3}>
+                <ThemeText color={SCENE_COLORS.text3} style={styles.cardMeta}>
                     {`${musicList.length} 首`}
                 </ThemeText>
             </View>
@@ -161,7 +162,10 @@ export function CollectionScene(props: ICollectionSceneProps) {
                 <Pressable
                     accessibilityRole="button"
                     onPress={onOpen}
-                    style={styles.openButton}>
+                    style={({ pressed }) => [
+                        styles.openButton,
+                        pressed && styles.pressed,
+                    ]}>
                     <ThemeText
                         fontSize="description"
                         fontWeight="medium"
@@ -234,8 +238,8 @@ function DailyReadyCard(props: IDailyReadyCardProps) {
                     {musicList.length > 3 ? (
                         <View style={styles.readyMore}>
                             <ThemeText
-                                fontSize="tag"
-                                color={SCENE_COLORS.text3}>
+                                color={SCENE_COLORS.text3}
+                                style={styles.tagText}>
                                 {`+${musicList.length - 3}`}
                             </ThemeText>
                         </View>
@@ -255,7 +259,10 @@ function DailyReadyCard(props: IDailyReadyCardProps) {
                         accessibilityRole="button"
                         accessibilityLabel={`播放 ${musicList.length} 首`}
                         onPress={() => playMusicList(musicList)}
-                        style={styles.readyPlay}>
+                        style={({ pressed }) => [
+                            styles.readyPlay,
+                            pressed && styles.pressed,
+                        ]}>
                         <Icon
                             name="play"
                             size={htmlPx(13)}
@@ -274,7 +281,10 @@ function DailyReadyCard(props: IDailyReadyCardProps) {
                         accessibilityRole="button"
                         accessibilityLabel="滑动试听"
                         onPress={onStartDeck}
-                        style={styles.readySwipe}>
+                        style={({ pressed }) => [
+                            styles.readySwipe,
+                            pressed && styles.pressed,
+                        ]}>
                         <Icon
                             name="circle-stack"
                             size={htmlPx(12)}
@@ -292,7 +302,10 @@ function DailyReadyCard(props: IDailyReadyCardProps) {
                 {isToday ? (
                     <Pressable
                         onPress={confirmRegenerateToday}
-                        style={styles.readyActionText}>
+                        style={({ pressed }) => [
+                            styles.readyActionText,
+                            pressed && styles.pressed,
+                        ]}>
                         <ThemeText
                             fontWeight="medium"
                             color={SCENE_COLORS.lime}
@@ -303,7 +316,10 @@ function DailyReadyCard(props: IDailyReadyCardProps) {
                 ) : (
                     <Pressable
                         onPress={onGenerate}
-                        style={styles.readyActionText}>
+                        style={({ pressed }) => [
+                            styles.readyActionText,
+                            pressed && styles.pressed,
+                        ]}>
                         <ThemeText
                             fontWeight="medium"
                             color={SCENE_COLORS.lime}
@@ -312,7 +328,12 @@ function DailyReadyCard(props: IDailyReadyCardProps) {
                         </ThemeText>
                     </Pressable>
                 )}
-                <Pressable onPress={onOpen} style={styles.readyActionText}>
+                <Pressable
+                    onPress={onOpen}
+                    style={({ pressed }) => [
+                        styles.readyActionText,
+                        pressed && styles.pressed,
+                    ]}>
                     <ThemeText
                         fontWeight="medium"
                         color={SCENE_COLORS.ai}
@@ -341,10 +362,10 @@ function DailyGenerating(props: {
         typeof status.progress === "number" ? status.progress : null;
 
     return (
-        <SceneCard glow="rgba(183,166,255,0.14)">
+        <SceneCard>
             <View style={styles.cardHead}>
                 <SceneTag label="AI 日推" color={SCENE_COLORS.ai} />
-                <ThemeText fontSize="tag" color={SCENE_COLORS.text3}>
+                <ThemeText color={SCENE_COLORS.text3} style={styles.cardMeta}>
                     生成中
                 </ThemeText>
             </View>
@@ -381,7 +402,12 @@ function DailyGenerating(props: {
                 />
             </View>
             <View style={styles.cardActions}>
-                <Pressable onPress={onOpen} style={styles.primaryAction}>
+                <Pressable
+                    onPress={onOpen}
+                    style={({ pressed }) => [
+                        styles.primaryAction,
+                        pressed && styles.pressed,
+                    ]}>
                     <ThemeText
                         fontSize="description"
                         fontWeight="bold"
@@ -416,7 +442,7 @@ function DailyMessageCard(props: {
     } = props;
 
     return (
-        <SceneCard glow={`${accent}14`}>
+        <SceneCard>
             <View style={styles.cardHead}>
                 <SceneTag label={tag} color={accent} />
             </View>
@@ -434,7 +460,12 @@ function DailyMessageCard(props: {
                 {description}
             </ThemeText>
             <View style={styles.cardActions}>
-                <Pressable onPress={onPrimary} style={styles.primaryAction}>
+                <Pressable
+                    onPress={onPrimary}
+                    style={({ pressed }) => [
+                        styles.primaryAction,
+                        pressed && styles.pressed,
+                    ]}>
                     <ThemeText
                         fontSize="description"
                         fontWeight="bold"
@@ -445,7 +476,10 @@ function DailyMessageCard(props: {
                 {secondaryText && onSecondary ? (
                     <Pressable
                         onPress={onSecondary}
-                        style={styles.inlineAction}>
+                        style={({ pressed }) => [
+                            styles.inlineAction,
+                            pressed && styles.pressed,
+                        ]}>
                         <ThemeText
                             fontSize="description"
                             color={SCENE_COLORS.text2}>
@@ -565,7 +599,7 @@ export default function DailyScene(props: IDailySceneProps) {
 
 const styles = StyleSheet.create({
     readyCard: {
-        borderRadius: htmlPx(22),
+        borderRadius: SCENE_RADIUS.md,
         borderWidth: 1,
         borderColor: SCENE_COLORS.line,
         backgroundColor: SCENE_COLORS.surface,
@@ -579,7 +613,7 @@ const styles = StyleSheet.create({
         marginBottom: htmlPx(9),
     },
     readyDate: {
-        fontSize: htmlPx(9),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     readyTitle: {
         fontSize: htmlPx(20),
@@ -587,7 +621,7 @@ const styles = StyleSheet.create({
         lineHeight: htmlPx(24),
     },
     readyDesc: {
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.body),
         marginTop: htmlPx(4),
         lineHeight: htmlPx(16),
     },
@@ -599,14 +633,14 @@ const styles = StyleSheet.create({
     readyCover: {
         width: htmlPx(48),
         height: htmlPx(48),
-        borderRadius: htmlPx(11),
+        borderRadius: SCENE_RADIUS.sm,
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: SCENE_COLORS.line,
     },
     readyMore: {
         width: htmlPx(48),
         height: htmlPx(48),
-        borderRadius: htmlPx(11),
+        borderRadius: SCENE_RADIUS.sm,
         borderWidth: 1,
         borderStyle: "dashed",
         borderColor: SCENE_COLORS.lineStrong,
@@ -622,55 +656,48 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: htmlPx(6),
-        height: htmlPx(32),
+        height: htmlPx(44),
         paddingHorizontal: htmlPx(13),
-        borderRadius: htmlPx(16),
+        borderRadius: SCENE_RADIUS.full,
         backgroundColor: SCENE_COLORS.lime,
         marginRight: htmlPx(4),
     },
     readyPlayText: {
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.body),
     },
     readySwipe: {
         flexDirection: "row",
         alignItems: "center",
         gap: htmlPx(4),
-        height: htmlPx(28),
+        height: htmlPx(44),
         paddingHorizontal: htmlPx(10),
-        borderRadius: htmlPx(14),
+        borderRadius: SCENE_RADIUS.full,
         borderWidth: 1,
-        borderColor: "rgba(215,255,95,0.25)",
-        backgroundColor: "rgba(215,255,95,0.07)",
+        borderColor: SCENE_COLORS.limeLine,
+        backgroundColor: SCENE_COLORS.limeSubtle,
     },
     readySwipeText: {
-        fontSize: htmlPx(9.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     readySpacer: {
         flex: 1,
     },
     readyActionText: {
-        paddingVertical: htmlPx(4),
-        paddingLeft: htmlPx(2),
+        justifyContent: "center",
+        minHeight: htmlPx(44),
+        paddingLeft: htmlPx(8),
     },
     readyActionLabel: {
-        fontSize: htmlPx(10),
+        fontSize: htmlPx(SCENE_TYPE.small),
     },
     card: {
-        borderRadius: rpx(40),
+        borderRadius: SCENE_RADIUS.md,
         borderWidth: 1,
         borderColor: SCENE_COLORS.line,
+        backgroundColor: SCENE_COLORS.surface,
         padding: rpx(30),
         marginBottom: rpx(24),
         overflow: "hidden",
-    },
-    cardSheen: {
-        position: "absolute",
-        width: rpx(420),
-        height: rpx(420),
-        borderRadius: rpx(210),
-        right: rpx(-150),
-        top: rpx(-190),
-        backgroundColor: "rgba(255,255,255,0.045)",
     },
     sceneTitle: {
         letterSpacing: -0.5,
@@ -682,13 +709,19 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         marginBottom: rpx(16),
     },
+    cardMeta: {
+        fontSize: htmlPx(SCENE_TYPE.caption),
+    },
     tag: {
         paddingHorizontal: rpx(12),
         paddingVertical: rpx(6),
-        borderRadius: rpx(20),
+        borderRadius: SCENE_RADIUS.full,
+    },
+    tagText: {
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     desc: {
-        fontSize: rpx(21),
+        fontSize: htmlPx(SCENE_TYPE.small),
         lineHeight: rpx(34),
         marginTop: rpx(6),
         marginBottom: rpx(4),
@@ -705,16 +738,16 @@ const styles = StyleSheet.create({
     trackCover: {
         width: rpx(150),
         height: rpx(150),
-        borderRadius: rpx(20),
+        borderRadius: SCENE_RADIUS.sm,
         backgroundColor: SCENE_COLORS.raised,
     },
     trackTitle: {
         marginTop: rpx(9),
-        fontSize: rpx(20),
+        fontSize: htmlPx(SCENE_TYPE.small),
     },
     trackArtist: {
         marginTop: rpx(3),
-        fontSize: rpx(17),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     cardActions: {
         flexDirection: "row",
@@ -724,30 +757,37 @@ const styles = StyleSheet.create({
     playButton: {
         width: rpx(66),
         height: rpx(66),
-        borderRadius: rpx(33),
+        borderRadius: SCENE_RADIUS.full,
         alignItems: "center",
         justifyContent: "center",
         marginRight: rpx(14),
     },
     actionText: {
         flex: 1,
-        fontSize: rpx(21),
+        fontSize: htmlPx(SCENE_TYPE.small),
     },
     openButton: {
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "center",
         gap: rpx(6),
-        paddingVertical: rpx(8),
+        minHeight: htmlPx(44),
     },
     inlineAction: {
-        paddingVertical: rpx(8),
+        justifyContent: "center",
+        minHeight: htmlPx(44),
         paddingHorizontal: rpx(14),
     },
     primaryAction: {
         backgroundColor: SCENE_COLORS.lime,
+        justifyContent: "center",
+        minHeight: htmlPx(44),
         paddingHorizontal: rpx(26),
         paddingVertical: rpx(16),
-        borderRadius: rpx(32),
+        borderRadius: SCENE_RADIUS.full,
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
     emptyHint: {
         paddingVertical: rpx(24),

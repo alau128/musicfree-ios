@@ -109,7 +109,6 @@ const styles = StyleSheet.create({
     wrapper: {
         width: rpx(750),
         height: headerHeight,
-        backgroundColor: "rgba(28, 28, 28, 0.1)",
         zIndex: 1,
     },
     artist: {

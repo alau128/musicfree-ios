@@ -233,6 +233,8 @@ export interface ILocalCompletionOptions {
     /** 自定义输出 schema (语法约束), 缺省为聊天用的 AI_JSON_SCHEMA */
     schema?: object;
     onToken?: (text: string) => void;
+    /** 取消生成 (页面离开 / 用户停止), 会调用 native stopCompletion */
+    signal?: AbortSignal;
 }
 
 /**
@@ -248,33 +250,49 @@ export async function localCompletion(
         temperature = 0.7,
         schema = AI_JSON_SCHEMA,
         onToken,
+        signal,
     } = options;
 
     return runInLlamaQueue(async () => {
         if (!context) {
             throw new Error("llama context not initialized");
         }
+        if (signal?.aborted) {
+            throw new Error("生成已取消");
+        }
+        const ctx = context;
         let fullText = "";
+        const handleAbort = () => {
+            ctx.stopCompletion().catch(() => {});
+        };
+        signal?.addEventListener("abort", handleAbort);
 
-        await context.completion(
-            {
-                messages,
-                n_predict: maxTokens,
-                temperature,
-                response_format: {
-                    type: "json_schema",
-                    json_schema: {
-                        schema,
+        try {
+            await ctx.completion(
+                {
+                    messages,
+                    n_predict: maxTokens,
+                    temperature,
+                    response_format: {
+                        type: "json_schema",
+                        json_schema: {
+                            schema,
+                        },
                     },
                 },
-            },
-            data => {
-                if (data.token) {
-                    fullText += data.token;
-                    onToken?.(data.token);
-                }
-            },
-        );
+                data => {
+                    if (data.token && !signal?.aborted) {
+                        fullText += data.token;
+                        onToken?.(data.token);
+                    }
+                },
+            );
+        } finally {
+            signal?.removeEventListener("abort", handleAbort);
+        }
+        if (signal?.aborted) {
+            throw new Error("生成已取消");
+        }
 
         return { fullText };
     });

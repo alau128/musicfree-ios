@@ -12,10 +12,12 @@ import MusicSheet, {
     useStarredSheets,
 } from "@/core/musicSheet";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
+import Theme from "@/core/theme";
 import TrackPlayer from "@/core/trackPlayer";
 import { checkUpdateAndShowResult } from "@/hooks/useCheckUpdate.ts";
 import NativeUtils from "@/native/utils";
 import rpx from "@/utils/rpx";
+import htmlPx from "@/utils/htmlPx";
 import { useScheduleCloseCountDown } from "@/utils/scheduleClose";
 import timeformat from "@/utils/timeformat";
 import { DrawerContentScrollView } from "@react-navigation/drawer";
@@ -30,7 +32,11 @@ import {
 } from "react-native";
 import DeviceInfo from "react-native-device-info";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { SCENE_COLORS } from "../sceneHome/palette";
+import {
+    SCENE_COLORS,
+    SCENE_RADIUS,
+    SCENE_TYPE,
+} from "../sceneHome/palette";
 
 function greeting() {
     const hour = new Date().getHours();
@@ -122,7 +128,8 @@ function PlaylistRow(props: IPlaylistRowProps) {
                 <ThemeText
                     fontSize="tag"
                     color={SCENE_COLORS.text3}
-                    numberOfLines={1}>
+                    numberOfLines={1}
+                    style={styles.playlistSubtitle}>
                     {subtitle}
                 </ThemeText>
             </View>
@@ -132,8 +139,8 @@ function PlaylistRow(props: IPlaylistRowProps) {
                     {
                         backgroundColor:
                             badge === "收藏" || badge === "AI"
-                                ? "rgba(183,166,255,0.12)"
-                                : "rgba(215,255,95,0.1)",
+                                ? SCENE_COLORS.aiSubtle
+                                : SCENE_COLORS.limeTag,
                     },
                 ]}>
                 <ThemeText
@@ -142,7 +149,8 @@ function PlaylistRow(props: IPlaylistRowProps) {
                         badge === "收藏" || badge === "AI"
                             ? SCENE_COLORS.ai
                             : SCENE_COLORS.lime
-                    }>
+                    }
+                    style={styles.miniTagText}>
                     {badge}
                 </ThemeText>
             </View>
@@ -177,7 +185,7 @@ function AboutContent(props: { version: string }) {
                 许可；软件按原样提供，不附带任何担保。
             </ThemeText>
             <ThemeText
-                fontSize="tag"
+                fontSize="description"
                 color={SCENE_COLORS.text3}
                 style={styles.aboutParagraph}>
                 {`当前版本 ${version} · 国内直连更新`}
@@ -194,6 +202,7 @@ function AboutContent(props: { version: string }) {
 }
 
 function HomeDrawer(props: any) {
+    Theme.useThemeRevision();
     const navigate = useNavigate();
     const { getSupportedLanguages, getLanguage, setLanguage } = useI18N();
     const allSheets = useSheetsBase();
@@ -294,7 +303,8 @@ function HomeDrawer(props: any) {
                     <ThemeText
                         fontSize="tag"
                         color={SCENE_COLORS.text3}
-                        numberOfLines={1}>
+                        numberOfLines={1}
+                        style={styles.headerSub}>
                         {`ALmusic ${version} · 本地优先`}
                     </ThemeText>
                 </View>
@@ -338,7 +348,8 @@ function HomeDrawer(props: any) {
                         />
                         <ThemeText
                             fontSize="tag"
-                            color={SCENE_COLORS.text2}>
+                            color={SCENE_COLORS.text2}
+                            style={styles.smallActionText}>
                             导入
                         </ThemeText>
                     </Pressable>
@@ -354,7 +365,8 @@ function HomeDrawer(props: any) {
                         />
                         <ThemeText
                             fontSize="tag"
-                            color={SCENE_COLORS.text2}>
+                            color={SCENE_COLORS.text2}
+                            style={styles.smallActionText}>
                             新建
                         </ThemeText>
                     </Pressable>
@@ -558,7 +570,7 @@ const styles = StyleSheet.create({
     avatar: {
         width: rpx(76),
         height: rpx(76),
-        borderRadius: rpx(38),
+        borderRadius: SCENE_RADIUS.full,
         backgroundColor: SCENE_COLORS.raised2,
         borderWidth: 1,
         borderColor: SCENE_COLORS.lineStrong,
@@ -570,9 +582,9 @@ const styles = StyleSheet.create({
         marginLeft: rpx(14),
     },
     closeButton: {
-        width: rpx(64),
-        height: rpx(64),
-        borderRadius: rpx(32),
+        width: rpx(88),
+        height: rpx(88),
+        borderRadius: SCENE_RADIUS.full,
         backgroundColor: SCENE_COLORS.surface,
         borderWidth: 1,
         borderColor: SCENE_COLORS.line,
@@ -584,7 +596,7 @@ const styles = StyleSheet.create({
         marginBottom: rpx(14),
         paddingVertical: rpx(6),
         backgroundColor: SCENE_COLORS.surface,
-        borderRadius: rpx(22),
+        borderRadius: SCENE_RADIUS.md,
         borderWidth: 1,
         borderColor: SCENE_COLORS.line,
         overflow: "hidden",
@@ -598,6 +610,7 @@ const styles = StyleSheet.create({
     },
     sectionCount: {
         marginLeft: rpx(10),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     sectionSpacer: {
         flex: 1,
@@ -605,10 +618,14 @@ const styles = StyleSheet.create({
     smallAction: {
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "center",
         gap: rpx(4),
-        paddingVertical: rpx(4),
+        minHeight: htmlPx(44),
         paddingHorizontal: rpx(8),
         marginLeft: rpx(6),
+    },
+    smallActionText: {
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     row: {
         height: rpx(88),
@@ -617,7 +634,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: rpx(16),
     },
     rowPressed: {
-        backgroundColor: SCENE_COLORS.raised,
+        backgroundColor: SCENE_COLORS.raised2,
     },
     rowTitle: {
         flex: 1,
@@ -626,6 +643,7 @@ const styles = StyleSheet.create({
     rowValue: {
         maxWidth: rpx(220),
         marginLeft: rpx(12),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     playlistRow: {
         minHeight: rpx(96),
@@ -637,7 +655,7 @@ const styles = StyleSheet.create({
     playlistCover: {
         width: rpx(64),
         height: rpx(64),
-        borderRadius: rpx(12),
+        borderRadius: SCENE_RADIUS.sm,
         backgroundColor: SCENE_COLORS.raised2,
     },
     playlistMeta: {
@@ -645,10 +663,19 @@ const styles = StyleSheet.create({
         marginLeft: rpx(14),
         marginRight: rpx(10),
     },
+    playlistSubtitle: {
+        fontSize: htmlPx(SCENE_TYPE.caption),
+    },
+    headerSub: {
+        fontSize: htmlPx(SCENE_TYPE.caption),
+    },
     miniTag: {
         paddingHorizontal: rpx(10),
         paddingVertical: rpx(4),
-        borderRadius: rpx(10),
+        borderRadius: SCENE_RADIUS.full,
+    },
+    miniTagText: {
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
     aboutParagraph: {
         lineHeight: rpx(40),

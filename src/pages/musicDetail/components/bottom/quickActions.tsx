@@ -12,7 +12,11 @@ import { showPanel } from "@/components/panels/usePanel";
 import PersistStatus from "@/utils/persistStatus";
 import Toast from "@/utils/toast";
 import { ROUTE_PATH } from "@/core/router";
-import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
+import {
+    SCENE_COLORS,
+    SCENE_PRESS_OPACITY,
+    SCENE_TYPE,
+} from "@/pages/home/components/sceneHome/palette";
 
 const QUALITY_LABEL: Record<string, string> = {
     low: "低",
@@ -26,25 +30,27 @@ interface IQuickActionProps {
     label: string;
     state?: string;
     active?: boolean;
+    activeColor?: string;
     onPress?: () => void;
 }
 
 function QuickAction(props: IQuickActionProps) {
-    const { icon, label, state, active, onPress } = props;
+    const { icon, label, state, active, activeColor, onPress } = props;
+    const accent = activeColor ?? SCENE_COLORS.text;
+    const fg = active ? accent : SCENE_COLORS.text2;
 
     return (
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={onPress}
-            style={styles.item}>
-            <Icon
-                name={icon}
-                size={htmlPx(19)}
-                color={active ? SCENE_COLORS.lime : SCENE_COLORS.text2}
-            />
+            style={({ pressed }) => [
+                styles.item,
+                pressed ? styles.pressed : null,
+            ]}>
+            <Icon name={icon} size={htmlPx(19)} color={fg} />
             <ThemeText
-                color={active ? SCENE_COLORS.lime : SCENE_COLORS.text2}
+                color={fg}
                 numberOfLines={1}
                 style={styles.label}>
                 {label}
@@ -77,6 +83,7 @@ export default function QuickActions(props: {
                 label="收藏"
                 state={isFavorite ? "已收藏" : ""}
                 active={isFavorite}
+                activeColor={SCENE_COLORS.danger}
                 onPress={() => {
                     if (!musicItem) {
                         return;
@@ -184,15 +191,18 @@ const styles = StyleSheet.create({
         marginTop: htmlPx(8),
     },
     item: {
-        width: htmlPx(46),
+        width: htmlPx(48),
         alignItems: "center",
         gap: htmlPx(4),
     },
     label: {
-        fontSize: htmlPx(8),
+        fontSize: htmlPx(SCENE_TYPE.caption),
         fontWeight: "600",
     },
     state: {
-        fontSize: htmlPx(7),
+        fontSize: htmlPx(SCENE_TYPE.caption),
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
 });

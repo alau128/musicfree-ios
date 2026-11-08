@@ -9,7 +9,6 @@ import useColors from "@/hooks/useColors";
 import rpx from "@/utils/rpx";
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import LinearGradient from "react-native-linear-gradient";
 
 export default function Header() {
     const { id = "favorite" } = useParams<"local-sheet-detail">();
@@ -18,18 +17,23 @@ export default function Header() {
     const { t } = useI18N();
 
     return (
-        <LinearGradient
-            colors={[
-                "rgba(183,166,255,0.12)",
-                colors.card,
-                colors.pageBackground ?? colors.background,
-            ]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[style.headerCard, { borderColor: colors.divider }]}>
+        <View
+            style={[
+                style.headerCard,
+                {
+                    borderColor: colors.divider,
+                    backgroundColor: colors.card,
+                },
+            ]}>
             <View style={style.content}>
                 <FastImage
-                    style={[style.coverImg, { backgroundColor: colors.placeholder }]}
+                    style={[
+                        style.coverImg,
+                        {
+                            backgroundColor: colors.placeholder,
+                            borderColor: colors.divider,
+                        },
+                    ]}
                     source={sheet?.coverImg}
                     placeholderSource={ImgAsset.albumDefault}
                 />
@@ -49,7 +53,7 @@ export default function Header() {
                 </View>
             </View>
             <PlayAllBar musicList={sheet?.musicList} musicSheet={sheet} />
-        </LinearGradient>
+        </View>
     );
 }
 
@@ -76,7 +80,6 @@ const style = StyleSheet.create({
         height: rpx(200),
         borderRadius: rpx(28),
         borderWidth: 1,
-        borderColor: "rgba(255,255,255,0.08)",
     },
     details: {
         paddingHorizontal: rpx(28),

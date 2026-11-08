@@ -20,6 +20,8 @@ import Animated, {
     withTiming,
 } from "react-native-reanimated";
 import Icon from "@/components/base/icon.tsx";
+import { SCENE_PRESS_OPACITY } from "@/pages/home/components/sceneHome/palette";
+import { ELEVATION, Z_INDEX } from "@/constants/layers";
 
 export interface IToastConfig {
     /** 类型 */
@@ -47,11 +49,9 @@ const activeToastStore = new GlobalState<IToastConfigInner | null>(null);
 const typeConfig = {
     success: {
         name: "check-circle",
-        color: "#457236",
     },
     warn: {
         name: "exclamation-circle",
-        color: "#de7622",
     },
 } as const;
 
@@ -121,14 +121,17 @@ export function ToastBaseComponent() {
                         styles.contentContainer,
                         {
                             backgroundColor: colors.notification,
-                            shadowColor: colors.shadow,
                         },
                         toastAnimStyle,
                     ]}>
                     <Icon
                         size={fontSizeConst.appbar}
                         name={typeConfig[activeToast.type].name}
-                        color={typeConfig[activeToast.type].color}
+                        color={
+                            activeToast.type === "success"
+                                ? colors.success
+                                : colors.danger
+                        }
                     />
                     <Text
                         numberOfLines={2}
@@ -137,15 +140,16 @@ export function ToastBaseComponent() {
                     </Text>
                     {activeToast.actionText && activeToast.onActionClick ? (
                         <Pressable
-                            style={[
+                            style={({ pressed }) => [
                                 styles.actionTextContainer,
                                 { backgroundColor: colors.primary },
+                                pressed ? styles.pressed : null,
                             ]}
                             onPress={activeToast.onActionClick}>
                             <Text
                                 style={[
                                     styles.actionText,
-                                    { color: colors.onPrimary ?? "white" },
+                                    { color: colors.onPrimary },
                                 ]}
                                 numberOfLines={1}>
                                 {activeToast.actionText}
@@ -165,24 +169,16 @@ const styles = StyleSheet.create({
         width: "100%",
         alignItems: "center",
         height: rpx(100),
-        zIndex: 20000,
+        zIndex: Z_INDEX.toast,
+        elevation: ELEVATION.toast,
     },
     contentContainer: {
         width: rpx(688),
         height: "100%",
         borderRadius: rpx(12),
-        backgroundColor: "blue",
         flexDirection: "row",
         alignItems: "center",
         paddingHorizontal: rpx(24),
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.2,
-        shadowRadius: 1.41,
-
-        elevation: 2,
     },
     text: {
         fontSize: fontSizeConst.content,
@@ -193,7 +189,6 @@ const styles = StyleSheet.create({
     actionText: {
         fontSize: fontSizeConst.content,
         includeFontPadding: false,
-        color: "white",
     },
     actionTextContainer: {
         marginLeft: rpx(24),
@@ -202,8 +197,11 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
-        borderRadius: rpx(30),
-        height: rpx(58),
+        borderRadius: rpx(44),
+        height: rpx(88),
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
 });
 

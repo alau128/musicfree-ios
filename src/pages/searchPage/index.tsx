@@ -17,8 +17,30 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import StatusBar from "@/components/base/statusBar";
 import NoPlugin from "../../components/base/noPlugin";
 import { useI18N } from "@/core/i18n";
+import Theme from "@/core/theme";
+import CupertinoSearch from "@/pages/themes/cupertino/search";
+import OrbitSearch from "@/pages/themes/orbit/search";
+import PalaceSearch from "@/pages/themes/palace/search";
+import PaperSearch from "@/pages/themes/paper/search";
 
-export default function () {
+export default function SearchPage() {
+    const theme = Theme.useTheme();
+    if (theme.id === "cupertino-records") {
+        return <CupertinoSearch />;
+    }
+    if (theme.id === "after-hours-orbit") {
+        return <OrbitSearch />;
+    }
+    if (theme.id === "picture-palace") {
+        return <PalaceSearch />;
+    }
+    if (theme.id === "paper-record-store") {
+        return <PaperSearch />;
+    }
+    return <MonoSearchPage />;
+}
+
+function MonoSearchPage() {
     const [pageStatus, setPageStatus] = useAtom(pageStatusAtom);
     const setQuery = useSetAtom(queryAtom);
     const setSearchResultsState = useSetAtom(searchResultsAtom);

@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ALmusic · 封面电影感 · 原型</title>
+<style>
+    :root {
+        --bg: #08080A;
+        --surface: #101014;
+        --raised: #17171D;
+        --line: rgba(255, 255, 255, 0.08);
+        --text: #F4F2ED;
+        --text2: rgba(244, 242, 237, 0.68);
+        --text3: rgba(244, 242, 237, 0.55);
+        --lime: #D7FF5F;
+        --lime-ink: #0C0E05;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { min-height: 100%; }
+
+    body {
+        background:
+            radial-gradient(1100px 620px at 78% -10%, rgba(47, 94, 129, 0.18), transparent 62%),
+            radial-gradient(900px 520px at 10% 8%, rgba(183, 166, 255, 0.08), transparent 60%),
+            #050506;
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: 90px;
+    }
+
+    .page-head {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 52px 40px 8px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+
+    .eyebrow {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        color: var(--lime);
+        text-transform: uppercase;
+    }
+
+    .page-head h1 {
+        margin-top: 10px;
+        font-size: 30px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+    }
+
+    .page-head p {
+        margin-top: 8px;
+        font-size: 12.5px;
+        line-height: 1.7;
+        color: var(--text2);
+    }
+
+    .token-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-width: 430px;
+        justify-content: flex-end;
+    }
+
+    .token {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 30px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(255, 255, 255, 0.03);
+        font-size: 10.5px;
+        letter-spacing: 0.04em;
+        color: var(--text2);
+    }
+
+    .token i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: block;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .stage {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 64px;
+        flex-wrap: wrap;
+        padding: 36px 24px 28px;
+    }
+
+    .device-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .frame-label {
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #6C6C72;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .frame-label::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--lime);
+    }
+
+    .phone {
+        width: 390px;
+        height: 844px;
+        border-radius: 54px;
+        background: var(--bg);
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        box-shadow:
+            0 50px 130px rgba(0, 0, 0, 0.72),
+            0 0 0 1px rgba(255, 255, 255, 0.08),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    .island {
+        position: absolute;
+        z-index: 60;
+        top: 11px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 118px;
+        height: 33px;
+        border-radius: 20px;
+        background: #000;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    .island::after {
+        content: "";
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #10131A;
+        box-shadow: inset 0 0 0 1px rgba(80, 110, 150, 0.25);
+    }
+
+    .statusbar {
+        position: relative;
+        z-index: 50;
+        height: 54px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 0 28px 7px;
+        font-size: 13px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+        color: var(--text);
+        pointer-events: none;
+    }
+
+    .status-icons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-icons svg { display: block; }
+
+    /* ---------------- HOME ---------------- */
+
+    .home-scroll {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-top: 58px;
+        padding-bottom: 112px;
+        scrollbar-width: none;
+    }
+
+    .home-scroll::-webkit-scrollbar { display: none; }
+
+    .topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 20px 14px;
+    }
+
+    .monogram {
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(215, 255, 95, 0.34);
+        background: rgba(215, 255, 95, 0.07);
+        color: var(--lime);
+        font-size: 10.5px;
+        font-weight: 750;
+        letter-spacing: 0.05em;
+    }
+
+    .greeting b {
+        display: block;
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+    }
+
+    .greeting span {
+        display: block;
+        margin-top: 3px;
+        font-size: 10.5px;
+        letter-spacing: 0.02em;
+        color: var(--text3);
+    }
+
+    .top-actions {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+    }
+
+    .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text2);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+    }
+
+    .icon-btn svg { width: 17px; height: 17px; }
+
+    .hero-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 2px 20px 11px;
+    }
+
+    .kicker {
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--lime);
+    }
+
+    .date {
+        font-size: 10px;
+        letter-spacing: 0.13em;
+        color: var(--text3);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .hero-block { position: relative; }
+
+    .hero-glow {
+        position: absolute;
+        left: -40px;
+        right: -40px;
+        bottom: -84px;
+        height: 300px;
+        background: radial-gradient(58% 78% at 50% 82%, #2F5E81 0%, transparent 70%);
+        filter: blur(52px);
+        opacity: 0.6;
+        z-index: 0;
+        pointer-events: none;
+        animation: glow 9s ease-in-out infinite;
+    }
+
+    .hero-card {
+        position: relative;
+        height: 432px;
+        overflow: hidden;
+        border-radius: 0 0 30px 30px;
+        background: #121216;
+    }
+
+    .hero-img {
+        position: absolute;
+        inset: -2%;
+        width: 104%;
+        height: 104%;
+        object-fit: cover;
+        animation: kenburns 30s ease-in-out infinite alternate;
+    }
+
+    .hero-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg,
+            rgba(8, 8, 10, 0) 34%,
+            rgba(8, 8, 10, 0.34) 56%,
+            rgba(8, 8, 10, 0.82) 78%,
+            rgba(8, 8, 10, 0.97) 100%);
+    }
+
+    .hero-content {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: 20px;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hero-tag {
+        align-self: flex-start;
+        font-size: 9.5px;
+        letter-spacing: 0.13em;
+        color: rgba(255, 255, 255, 0.86);
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        padding: 5px 9px;
+        border-radius: 999px;
+        backdrop-filter: blur(8px);
+    }
+
+    .hero-title {
+        margin-top: 11px;
+        font-size: 33px;
+        line-height: 1.04;
+        font-weight: 760;
+        letter-spacing: -0.025em;
+        color: #FFFFFF;
+    }
+
+    .hero-artists {
+        margin-top: 8px;
+        font-size: 12.5px;
+        letter-spacing: 0.01em;
+        color: rgba(255, 255, 255, 0.74);
+    }
+
+    .hero-meta {
+        margin-top: 5px;
+        font-size: 10.5px;
+        letter-spacing: 0.05em;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .btn-play {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--lime);
+        color: var(--lime-ink);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 750;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        box-shadow: 0 10px 34px rgba(215, 255, 95, 0.18);
+    }
+
+    .btn-play svg { width: 13px; height: 13px; }
+
+    .btn-ghost {
+        height: 44px;
+        padding: 0 17px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.9);
+        font-family: inherit;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+    }
+
+    .section {
+        position: relative;
+        z-index: 2;
+        margin-top: 24px;
+        padding: 0 20px;
+    }
+
+    .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+
+    .section-title {
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+    }
+
+    .section-more {
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        color: var(--text3);
+    }
+
+    .shelf {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        margin: 0 -20px;
+        padding: 0 20px 4px;
+        scrollbar-width: none;
+    }
+
+    .shelf::-webkit-scrollbar { display: none; }
+
+    .shelf-card {
+        flex: 0 0 112px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .shelf-cover {
+        width: 112px;
+        height: 112px;
+        border-radius: 12px;
+        object-fit: cover;
+        display: block;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.46);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .shelf-card:hover .shelf-cover {
+        transform: translateY(-2px) scale(1.015);
+        box-shadow: 0 22px 46px rgba(0, 0, 0, 0.56);
+    }
+
+    .shelf-title {
+        margin-top: 9px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .shelf-sub {
+        margin-top: 2px;
+        font-size: 10.5px;
+        color: var(--text3);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hint {
+        margin-top: 10px;
+        font-size: 9.5px;
+        letter-spacing: 0.04em;
+        color: var(--text3);
+        opacity: 0.85;
+    }
+
+    .compact-row {
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        margin: 0 -20px;
+        padding: 0 20px;
+        scrollbar-width: none;
+    }
+
+    .compact-row::-webkit-scrollbar { display: none; }
+
+    .compact {
+        flex: 0 0 64px;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .compact img {
+        width: 64px;
+        height: 64px;
+        border-radius: 10px;
+        object-fit: cover;
+        display: block;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .compact div {
+        margin-top: 6px;
+        font-size: 10px;
+        color: var(--text2);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mini {
+        position: absolute;
+        z-index: 40;
+        left: 12px;
+        right: 12px;
+        bottom: 16px;
+        height: 70px;
+        padding: 10px 12px 14px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        background: rgba(18, 18, 22, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        backdrop-filter: blur(26px) saturate(1.25);
+        box-shadow: 0 20px 54px rgba(0, 0, 0, 0.58);
+    }
+
+    .mini-cover {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        object-fit: cover;
+        flex: 0 0 44px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mini-info { flex: 1; min-width: 0; }
+
+    .mini-title {
+        font-size: 12.5px;
+        font-weight: 650;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mini-sub {
+        margin-top: 3px;
+        font-size: 10px;
+        color: var(--text3);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .eq {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 14px;
+        margin-right: 2px;
+    }
+
+    .eq span {
+        width: 2.5px;
+        border-radius: 2px;
+        background: var(--lime);
+        transform-origin: bottom;
+        animation: eq 1.15s ease-in-out infinite;
+    }
+
+    .eq span:nth-child(1) { height: 8px; animation-delay: -0.2s; }
+    .eq span:nth-child(2) { height: 13px; animation-delay: -0.55s; }
+    .eq span:nth-child(3) { height: 6px; animation-delay: -0.35s; }
+    .eq span:nth-child(4) { height: 10px; animation-delay: -0.8s; }
+
+    .mini-play {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--lime);
+        color: var(--lime-ink);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+    }
+
+    .mini-play svg { width: 14px; height: 14px; }
+
+    .mini-progress {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 6px;
+        height: 2px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+    }
+
+    .mini-progress i {
+        display: block;
+        width: 31%;
+        height: 100%;
+        background: var(--lime);
+        border-radius: 2px;
+    }
+
+    /* ---------------- PLAYER ---------------- */
+
+    #playerPhone {
+        --ambient: #2F5E81;
+        background: var(--bg);
+    }
+
+    .player-bg {
+        position: absolute;
+        inset: -48px;
+        background-image: url("assets/covers/cover1.jpg");
+        background-size: cover;
+        background-position: center;
+        filter: blur(52px) saturate(1.35) brightness(0.5);
+        transform: scale(1.16);
+        z-index: 0;
+    }
+
+    .player-tint {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background:
+            linear-gradient(180deg,
+                rgba(8, 8, 10, 0.3) 0%,
+                rgba(8, 8, 10, 0.52) 42%,
+                rgba(8, 8, 10, 0.9) 76%,
+                var(--bg) 100%);
+    }
+
+    .player-ambient {
+        position: absolute;
+        z-index: 1;
+        left: 50%;
+        top: 168px;
+        width: 460px;
+        height: 460px;
+        transform: translateX(-50%);
+        background: radial-gradient(circle, var(--ambient) 0%, transparent 64%);
+        filter: blur(66px);
+        opacity: 0.52;
+        pointer-events: none;
+        animation: glow 11s ease-in-out infinite;
+    }
+
+    .player-top {
+        position: relative;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 60px 22px 0;
+    }
+
+    .player-top .icon-btn {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.82);
+    }
+
+    .player-top-label {
+        font-size: 9.5px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .player-body {
+        position: relative;
+        z-index: 5;
+        padding: 0 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .player-kicker {
+        margin-top: 42px;
+        font-size: 9.5px;
+        font-weight: 750;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--lime);
+    }
+
+    .player-cover {
+        margin-top: 18px;
+        width: 292px;
+        height: 292px;
+        border-radius: 20px;
+        object-fit: cover;
+        box-shadow:
+            0 36px 96px rgba(0, 0, 0, 0.64),
+            0 0 0 1px rgba(255, 255, 255, 0.14),
+            0 0 110px -12px var(--ambient);
+    }
+
+    .player-text {
+        width: 100%;
+        margin-top: 32px;
+    }
+
+    .player-title {
+        font-size: 30px;
+        line-height: 1.08;
+        font-weight: 760;
+        letter-spacing: -0.025em;
+        color: #FFFFFF;
+    }
+
+    .player-artist {
+        margin-top: 7px;
+        font-size: 13px;
+        letter-spacing: 0.01em;
+        color: var(--text2);
+    }
+
+    .progress { margin-top: 26px; width: 100%; }
+
+    .track {
+        position: relative;
+        height: 4px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.14);
+    }
+
+    .track-fill {
+        width: 31%;
+        height: 100%;
+        border-radius: 4px;
+        background: var(--lime);
+    }
+
+    .track-knob {
+        position: absolute;
+        left: 31%;
+        top: 50%;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--lime);
+        transform: translate(-50%, -50%);
+        box-shadow: 0 0 14px rgba(215, 255, 95, 0.55);
+    }
+
+    .times {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 9px;
+        font-size: 10.5px;
+        letter-spacing: 0.04em;
+        color: var(--text3);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+        width: 100%;
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .ctrl {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        background: none;
+        color: rgba(255, 255, 255, 0.82);
+        cursor: pointer;
+    }
+
+    .ctrl svg { width: 22px; height: 22px; }
+
+    .ctrl.weak { color: rgba(255, 255, 255, 0.54); }
+
+    .ctrl.weak svg { width: 19px; height: 19px; }
+
+    .play-main {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 0;
+        display: grid;
+        place-items: center;
+        background: var(--lime);
+        color: var(--lime-ink);
+        cursor: pointer;
+        box-shadow: 0 14px 54px rgba(215, 255, 95, 0.24);
+    }
+
+    .play-main svg { width: 22px; height: 22px; }
+
+    .bottom-actions {
+        width: 100%;
+        margin-top: 28px;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 2px;
+    }
+
+    .act {
+        border: 0;
+        background: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        color: var(--text3);
+        font-family: inherit;
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+    }
+
+    .act svg { width: 20px; height: 20px; }
+
+    .act.active { color: var(--lime); }
+
+    .act .wordmark {
+        width: 20px;
+        height: 20px;
+        display: grid;
+        place-items: center;
+        border: 1px solid currentColor;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+
+    /* ---------------- NOTES ---------------- */
+
+    .notes {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 10px 40px 40px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .note {
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.025);
+        border-radius: 16px;
+        padding: 16px 18px;
+    }
+
+    .note b {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text2);
+        margin-bottom: 8px;
+    }
+
+    .note p {
+        font-size: 11.5px;
+        line-height: 1.75;
+        color: var(--text3);
+    }
+
+    .note strong { color: var(--text); font-weight: 600; }
+
+    @keyframes kenburns {
+        from { transform: scale(1.015); }
+        to { transform: scale(1.075); }
+    }
+
+    @keyframes glow {
+        0%, 100% { opacity: 0.42; }
+        50% { opacity: 0.62; }
+    }
+
+    @keyframes eq {
+        0%, 100% { transform: scaleY(0.35); }
+        50% { transform: scaleY(1); }
+    }
+
+    @media (max-width: 920px) {
+        .page-head { padding: 36px 24px 6px; }
+        .notes { grid-template-columns: 1fr; padding: 8px 24px 32px; }
+        .token-row { justify-content: flex-start; }
+    }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">ALmusic · Design Lab</div>
+        <h1>封面电影感</h1>
+        <p>方向 B′ · 首页 + 播放器 · 2026.11.03<br />
+        封面即界面：环境色从唱针落下前的封面里长出来。</p>
+    </div>
+    <div class="token-row">
+        <span class="token"><i style="background:#08080A"></i>底 #08080A</span>
+        <span class="token"><i style="background:#F4F2ED"></i>暖白 #F4F2ED</span>
+        <span class="token"><i style="background:#D7FF5F"></i>lime 只做动作</span>
+        <span class="token"><i style="background:#2F5E81"></i>环境色取自封面</span>
+        <span class="token">1px hairline / 无卡片堆叠</span>
+    </div>
+</div>
+
+<div class="stage">
+
+    <!-- ================= HOME ================= -->
+    <div class="device-wrap">
+        <div class="phone" id="homePhone">
+            <div class="island"></div>
+            <div class="statusbar">
+                <span>9:41</span>
+                <div class="status-icons">
+                    <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg>
+                    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.5 6.5 0 0 1 8 0"/><path d="M6.4 9.7a3 3 0 0 1 3.2 0"/></svg>
+                    <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="20" height="10.8" rx="3" stroke="currentColor" stroke-opacity="0.5"/><rect x="2.4" y="2.4" width="14" height="7.2" rx="1.6" fill="currentColor"/><path d="M22.2 4.2v3.6c1-.3 1.6-1 1.6-1.8s-.6-1.5-1.6-1.8z" fill="currentColor" fill-opacity="0.6"/></svg>
+                </div>
+            </div>
+
+            <div class="home-scroll">
+                <header class="topbar">
+                    <div class="monogram">AL</div>
+                    <div class="greeting">
+                        <b>晚上好</b>
+                        <span>今天想听点什么</span>
+                    </div>
+                    <div class="top-actions">
+                        <button class="icon-btn" aria-label="搜索">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.6-3.6"/></svg>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="hero-head">
+                    <span class="kicker">AI Daily · 第 023 期</span>
+                    <span class="date">11.03 · 周二</span>
+                </div>
+
+                <div class="hero-block">
+                    <div class="hero-glow"></div>
+                    <div class="hero-card">
+                        <img class="hero-img" src="assets/covers/cover1.jpg" alt="SZA - SOS" />
+                        <div class="hero-scrim"></div>
+                        <div class="hero-content">
+                            <span class="hero-tag">今晚为你生成 · 本机推理</span>
+                            <h2 class="hero-title">深夜漫游</h2>
+                            <p class="hero-artists">SZA · Brent Faiyaz · Daniel Caesar</p>
+                            <p class="hero-meta">30 首 · 1 小时 52 分 · 0 流量</p>
+                            <div class="hero-actions">
+                                <button class="btn-play">
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+                                    开始播放
+                                </button>
+                                <button class="btn-ghost">查看歌单</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="section">
+                    <div class="section-head">
+                        <span class="section-title">为你续上</span>
+                        <span class="section-more">全部 →</span>
+                    </div>
+                    <div class="shelf">
+                        <button class="shelf-card" data-cover="assets/covers/cover2.jpg" data-title="God's Plan" data-artist="Drake · Scorpion" data-ambient="#C739AD">
+                            <img class="shelf-cover" src="assets/covers/cover2.jpg" alt="Drake - God's Plan" />
+                            <div class="shelf-title">God's Plan</div>
+                            <div class="shelf-sub">Drake</div>
+                        </button>
+                        <button class="shelf-card" data-cover="assets/covers/cover3.jpg" data-title="Wasting Time" data-artist="Brent Faiyaz · Wasteland" data-ambient="#AD6A6B">
+                            <img class="shelf-cover" src="assets/covers/cover3.jpg" alt="Brent Faiyaz - Wasting Time" />
+                            <div class="shelf-title">Wasting Time</div>
+                            <div class="shelf-sub">Brent Faiyaz</div>
+                        </button>
+                        <button class="shelf-card" data-cover="assets/covers/cover5.jpg" data-title="Get You" data-artist="Daniel Caesar · Freudian" data-ambient="#E1A67A">
+                            <img class="shelf-cover" src="assets/covers/cover5.jpg" alt="Daniel Caesar - Get You" />
+                            <div class="shelf-title">Get You</div>
+                            <div class="shelf-sub">Daniel Caesar</div>
+                        </button>
+                        <button class="shelf-card" data-cover="assets/covers/cover6.jpg" data-title="Pink + White" data-artist="Frank Ocean · Blonde" data-ambient="#D1825A">
+                            <img class="shelf-cover" src="assets/covers/cover6.jpg" alt="Frank Ocean - Blonde" />
+                            <div class="shelf-title">Pink + White</div>
+                            <div class="shelf-sub">Frank Ocean</div>
+                        </button>
+                    </div>
+                    <div class="hint">点一下封面，右侧播放器会换封面取色</div>
+                </section>
+
+                <section class="section">
+                    <div class="section-head">
+                        <span class="section-title">你的歌单</span>
+                        <span class="section-more">管理</span>
+                    </div>
+                    <div class="compact-row">
+                        <a class="compact" href="#">
+                            <img src="assets/covers/cover1.jpg" alt="" />
+                            <div>我喜欢的 · 128</div>
+                        </a>
+                        <a class="compact" href="#">
+                            <img src="assets/covers/cover4.jpg" alt="" />
+                            <div>晚间 R&amp;B · 64</div>
+                        </a>
+                        <a class="compact" href="#">
+                            <img src="assets/covers/cover7.jpg" alt="" />
+                            <div>通勤 · 42</div>
+                        </a>
+                        <a class="compact" href="#">
+                            <img src="assets/covers/cover8.jpg" alt="" />
+                            <div>旧日华语 · 87</div>
+                        </a>
+                    </div>
+                </section>
+            </div>
+
+            <div class="mini">
+                <img class="mini-cover" id="miniCover" src="assets/covers/cover1.jpg" alt="" />
+                <div class="mini-info">
+                    <div class="mini-title" id="miniTitle">Snooze</div>
+                    <div class="mini-sub" id="miniSub">SZA · 来自 AI 日推</div>
+                </div>
+                <div class="eq"><span></span><span></span><span></span><span></span></div>
+                <button class="mini-play" aria-label="播放">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+                </button>
+                <div class="mini-progress"><i></i></div>
+            </div>
+        </div>
+        <div class="frame-label">Home · 首页</div>
+    </div>
+
+    <!-- ================= PLAYER ================= -->
+    <div class="device-wrap">
+        <div class="phone" id="playerPhone">
+            <div class="player-bg" id="playerBg"></div>
+            <div class="player-tint"></div>
+            <div class="player-ambient"></div>
+
+            <div class="island"></div>
+
+            <div class="player-top">
+                <button class="icon-btn" aria-label="收起">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <span class="player-top-label">Now Playing</span>
+                <button class="icon-btn" aria-label="更多">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+                </button>
+            </div>
+
+            <div class="player-body">
+                <div class="player-kicker">From AI Daily · 023</div>
+                <img class="player-cover" id="playerCover" src="assets/covers/cover1.jpg" alt="SZA - SOS" />
+
+                <div class="player-text">
+                    <h2 class="player-title" id="playerTitle">Snooze</h2>
+                    <div class="player-artist" id="playerArtist">SZA · SOS</div>
+
+                    <div class="progress">
+                        <div class="track">
+                            <div class="track-fill"></div>
+                            <div class="track-knob"></div>
+                        </div>
+                        <div class="times">
+                            <span>1:02</span>
+                            <span>-2:19</span>
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <button class="ctrl weak" aria-label="循环模式">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.8 20.2 6 17 9.2"/><path d="M3.8 11V9.6a3.6 3.6 0 0 1 3.6-3.6h12.4"/><path d="M7 21.2 3.8 18 7 14.8"/><path d="M20.2 13v1.4a3.6 3.6 0 0 1-3.6 3.6H4.2"/></svg>
+                        </button>
+                        <button class="ctrl" aria-label="上一首">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="2.4" height="14" rx="1"/><path d="M19 5.8v12.4L9.2 12z"/></svg>
+                        </button>
+                        <button class="play-main" aria-label="播放/暂停">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+                        </button>
+                        <button class="ctrl" aria-label="下一首">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="16.6" y="5" width="2.4" height="14" rx="1"/><path d="M5 5.8v12.4L14.8 12z"/></svg>
+                        </button>
+                        <button class="ctrl weak" aria-label="队列">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h11"/><path d="M4 12h8"/><path d="M4 17h11"/><path d="M18.5 9v8.2"/><circle cx="17" cy="17.6" r="2.1"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="bottom-actions">
+                        <button class="act" aria-label="收藏">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20.4S3.6 15.6 3.6 9.6A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.4 2.7c0 6-8.4 10.8-8.4 10.8z"/></svg>
+                            <span>收藏</span>
+                        </button>
+                        <button class="act active" aria-label="歌词">
+                            <span class="wordmark">词</span>
+                            <span>歌词</span>
+                        </button>
+                        <button class="act" aria-label="音质">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.4"/><rect x="17" y="14" width="4" height="6" rx="1.4"/></svg>
+                            <span>无损</span>
+                        </button>
+                        <button class="act" aria-label="更多">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+                            <span>更多</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="frame-label">Now Playing · 播放器</div>
+    </div>
+</div>
+
+<div class="notes">
+    <div class="note">
+        <b>核心规则</b>
+        <p><strong>封面是唯一的主角。</strong>首页用全出血 3:4 封面做今日主卡，其余内容退为货架；播放器把封面原图与环境色分层，UI chrome 降到 20% 存在感。</p>
+    </div>
+    <div class="note">
+        <b>取色链路</b>
+        <p>已有依赖即可：<strong>react-native-image-colors</strong> 从封面取主色 → <strong>react-native-linear-gradient</strong> 叠 scrim → <strong>Reanimated</strong> 做 Ken Burns 与呼吸光。无新增原生库。</p>
+    </div>
+    <div class="note">
+        <b>与方向 A 的差异</b>
+        <p>A 是平面、冷、无光；B′ 允许 <strong>模糊、渐变、环境光</strong>，但继续用同一套 lime 动作色与 44pt 触控。对比度实测：正文 17.9:1 / 次级 8.3:1 / 三级 5.7:1 / lime CTA 17:1。</p>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const player = document.getElementById('playerPhone');
+        const playerBg = document.getElementById('playerBg');
+        const playerCover = document.getElementById('playerCover');
+        const playerTitle = document.getElementById('playerTitle');
+        const playerArtist = document.getElementById('playerArtist');
+        const miniCover = document.getElementById('miniCover');
+        const miniTitle = document.getElementById('miniTitle');
+        const miniSub = document.getElementById('miniSub');
+
+        document.querySelectorAll('.shelf-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const cover = card.dataset.cover;
+                const title = card.dataset.title;
+                const artist = card.dataset.artist;
+                const ambient = card.dataset.ambient;
+
+                player.style.setProperty('--ambient', ambient);
+                playerBg.style.backgroundImage = 'url("' + cover + '")';
+                playerCover.src = cover;
+                playerCover.alt = title;
+                playerTitle.textContent = title;
+                playerArtist.textContent = artist;
+
+                miniCover.src = cover;
+                miniTitle.textContent = title;
+                miniSub.textContent = artist.split(' · ')[0] + ' · 来自 AI 日推';
+            });
+        });
+    })();
+</script>
+</body>
+</html>

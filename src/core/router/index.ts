@@ -50,6 +50,10 @@ export const ROUTE_PATH = {
     AI_CHAT: "ai-chat",
     /** AI 日推详情 */
     AI_DAILY: "ai-daily",
+    /** 资料库（主题化） */
+    LIBRARY: "library",
+    /** 无限听 */
+    INFINITE: "infinite",
 } as const;
 
 type ValueOf<T> = T[keyof T];
@@ -59,7 +63,7 @@ type RouterParamsBase = Record<RoutePaths, any>;
 /** 路由参数 */
 interface RouterParams extends RouterParamsBase {
     home: undefined;
-    "music-detail": undefined;
+    "music-detail": { open?: "queue" } | undefined;
     "search-page": undefined;
     "local-sheet-detail": {
         id: string;
@@ -108,6 +112,19 @@ interface RouterParams extends RouterParamsBase {
     };
     "ai-chat": undefined;
     "ai-daily": { date?: string; openDeck?: boolean } | undefined;
+    library:
+        | {
+              tab?:
+                  | "recent"
+                  | "sheets"
+                  | "albums"
+                  | "download"
+                  | "all"
+                  | "playlists"
+                  | "local";
+          }
+        | undefined;
+    infinite: undefined;
 }
 
 /** 路由参数Hook */

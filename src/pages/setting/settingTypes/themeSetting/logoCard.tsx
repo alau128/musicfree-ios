@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 import rpx from "@/utils/rpx";
 import useColors from "@/hooks/useColors";
 import ThemeText from "@/components/base/themeText";
+import { SCENE_PRESS_OPACITY } from "@/pages/home/components/sceneHome/palette";
 
 interface ILogoCardProps {
     selected?: boolean;
@@ -19,8 +20,9 @@ export default function LogoCard(props: ILogoCardProps) {
         <View>
             <Pressable
                 onPress={onPress}
-                style={[
+                style={({ pressed }) => [
                     styles.borderContainer,
+                    { borderColor: colors.divider },
                     selected
                         ? {
                             borderWidth: 2,
@@ -28,6 +30,7 @@ export default function LogoCard(props: ILogoCardProps) {
                             borderColor: colors.primary,
                         }
                         : null,
+                    pressed ? styles.pressed : null,
                 ]}>
                 <View style={styles.imageContainer}>
                     <Image style={styles.image} source={logo} />
@@ -49,9 +52,13 @@ const styles = StyleSheet.create({
         width: rpx(160),
         height: rpx(160),
         borderRadius: rpx(22),
+        borderWidth: 1,
         marginRight: rpx(24),
         justifyContent: "center",
         alignItems: "center",
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
     imageContainer: {
         width: rpx(136),

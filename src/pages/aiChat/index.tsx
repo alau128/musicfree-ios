@@ -1,9 +1,9 @@
-import AppBar from "@/components/base/appBar";
 import StatusBar from "@/components/base/statusBar";
 import ThemeText from "@/components/base/themeText";
 import VerticalSafeAreaView from "@/components/base/verticalSafeAreaView";
 import globalStyle from "@/constants/globalStyle";
 import useColors from "@/hooks/useColors";
+import { SCENE_COLORS, SCENE_PRESS_OPACITY } from "@/pages/home/components/sceneHome/palette";
 import getOrCreateMMKV from "@/utils/getOrCreateMMKV";
 import { safeParse, safeStringify } from "@/utils/jsonUtil";
 import rpx from "@/utils/rpx";
@@ -18,11 +18,15 @@ import {
     ScrollView,
     StyleSheet,
     Switch,
+    Text,
     TextInput,
     View,
 } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 import InputBar from "./components/inputBar";
 import MessageBubble, { IChatMessage } from "./components/messageBubble";
+import ChatHeader from "./components/chatHeader";
+import { useChatTheme } from "./chatTheme";
 import { aiReply, IChatTurn, testCloudConnection } from "./aiService";
 import {
     formatStatusLabel,
@@ -37,11 +41,15 @@ import {
 import { useAtomValue } from "jotai";
 
 let tempId = 0;
+/** 跨页面实例的生成锁: 离开聊天页后旧任务仍在跑时, 不让新实例并发启动模型 */
+let chatBusy = false;
 
 const CHAT_STORE = getOrCreateMMKV("ai.Chat");
 const MESSAGES_KEY = "messages";
 const MAX_PERSISTED = 40;
 const MAX_HISTORY_CONTENT = 240;
+/** 本地生成上限: native 卡死时释放 busy, 让用户能重试 */
+const GENERATE_TIMEOUT = 120_000;
 
 const WELCOME: IChatMessage = {
     id: "welcome",
@@ -110,6 +118,8 @@ function buildHistory(messages: IChatMessage[]): IChatTurn[] {
 /** AIChat 页面: 自然语言点歌 (本地模型流式 + 多轮上下文) */
 export default function AiChat() {
     const colors = useColors();
+    const navigation = useNavigation<any>();
+    const { variant, scene } = useChatTheme();
     const modelStatus = useAtomValue(modelStatusAtom);
     const modelReady = modelStatus.setup === "installed";
     const [messages, setMessages] = useState<IChatMessage[]>(loadMessages);
@@ -120,7 +130,19 @@ export default function AiChat() {
         () => getCloudConfig().enabled,
     );
     const runningRef = useRef(false);
+    const mountedRef = useRef(true);
+    const abortRef = useRef<AbortController | null>(null);
     const listRef = useRef<FlatList<IChatMessage>>(null);
+
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+            // 页面离开时停掉本地生成, 释放模型队列
+            abortRef.current?.abort();
+            abortRef.current = null;
+        };
+    }, []);
 
     useEffect(() => {
         if (loading) {
@@ -167,7 +189,7 @@ export default function AiChat() {
     }
 
     async function runReply(text: string, appendUser: boolean) {
-        if (runningRef.current) {
+        if (runningRef.current || chatBusy) {
             return;
         }
         if (!modelReady) {
@@ -176,6 +198,13 @@ export default function AiChat() {
             return;
         }
         runningRef.current = true;
+        chatBusy = true;
+        const controller = new AbortController();
+        abortRef.current = controller;
+        const generateTimer = setTimeout(
+            () => controller.abort(),
+            GENERATE_TIMEOUT,
+        );
         const history = buildHistory(messages);
         const assistantId = nextId("a");
         const newMessages: IChatMessage[] = [];
@@ -193,6 +222,9 @@ export default function AiChat() {
         setLoading(true);
 
         const patch = (updater: (m: IChatMessage) => IChatMessage) => {
+            if (!mountedRef.current) {
+                return;
+            }
             setMessages(prev =>
                 prev.map(m => (m.id === assistantId ? updater(m) : m)),
             );
@@ -201,6 +233,7 @@ export default function AiChat() {
         try {
             const { reply, source } = await aiReply(text, {
                 history,
+                signal: controller.signal,
                 onStatus: status => patch(m => ({ ...m, status })),
                 onToken: token =>
                     patch(m => ({
@@ -210,6 +243,19 @@ export default function AiChat() {
                         status: undefined,
                     })),
             });
+            if (controller.signal.aborted) {
+                if (mountedRef.current) {
+                    patch(m => ({
+                        ...m,
+                        pending: false,
+                        status: undefined,
+                        error: true,
+                        retryInput: text,
+                        text: "本地模型生成超时，请重试",
+                    }));
+                }
+                return;
+            }
             const finalText = reply.text?.trim() ?? "";
             if (!finalText) {
                 patch(m => ({
@@ -231,17 +277,29 @@ export default function AiChat() {
                 }));
             }
         } catch (e: any) {
+            if (!mountedRef.current) {
+                return;
+            }
             patch(m => ({
                 ...m,
                 pending: false,
                 status: undefined,
                 error: true,
                 retryInput: text,
-                text: `出了点问题：${e?.message ?? "未知错误"}`,
+                text: controller.signal.aborted
+                    ? "本地模型生成超时，请重试"
+                    : `出了点问题：${e?.message ?? "未知错误"}`,
             }));
         } finally {
+            clearTimeout(generateTimer);
+            if (abortRef.current === controller) {
+                abortRef.current = null;
+            }
             runningRef.current = false;
-            setLoading(false);
+            chatBusy = false;
+            if (mountedRef.current) {
+                setLoading(false);
+            }
         }
     }
 
@@ -250,6 +308,10 @@ export default function AiChat() {
     }
 
     function onRetry(input: string) {
+        if (runningRef.current || chatBusy) {
+            Toast.warn("正在生成中，请稍候");
+            return;
+        }
         setMessages(prev =>
             prev.filter(m => !(m.error && m.retryInput === input)),
         );
@@ -259,25 +321,19 @@ export default function AiChat() {
     const showQuickPrompts = messages.length <= 1 && !loading;
 
     return (
-        <VerticalSafeAreaView style={globalStyle.fwflex1}>
+        <VerticalSafeAreaView
+            style={[
+                globalStyle.fwflex1,
+                variant === "mono" ? null : { backgroundColor: scene.bg },
+            ]}>
             <StatusBar />
-            <AppBar
-                actions={
-                    messages.length > 1
-                        ? [{ icon: "trash-outline", onPress: clearChat }]
-                        : []
-                }
-                menu={[
-                    {
-                        icon: "cog-8-tooth",
-                        title: cloudEnabled
-                            ? "云端 AI：已开启"
-                            : "云端 AI：未开启",
-                        onPress: openCloudSettings,
-                    },
-                ]}>
-                AI 聊天
-            </AppBar>
+            <ChatHeader
+                onBack={() => navigation.goBack()}
+                onSettings={openCloudSettings}
+                onClear={messages.length > 1 ? clearChat : undefined}
+                canClear={messages.length > 1}
+                cloudEnabled={cloudEnabled}
+            />
             <KeyboardAvoidingView
                 style={globalStyle.flex1}
                 behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -286,7 +342,14 @@ export default function AiChat() {
                         <FlatList
                             ref={listRef}
                             style={globalStyle.flex1}
-                            contentContainerStyle={{ padding: rpx(24) }}
+                            contentContainerStyle={{
+                                paddingHorizontal:
+                                    variant === "paper"
+                                        ? rpx(30)
+                                        : rpx(24),
+                                paddingTop: rpx(24),
+                                paddingBottom: rpx(24),
+                            }}
                             data={messages}
                             keyExtractor={it => it.id}
                             renderItem={({ item }) => (
@@ -302,23 +365,73 @@ export default function AiChat() {
                             }
                         />
                         {showQuickPrompts ? (
-                            <View style={styles.chips}>
+                            <View
+                                style={[
+                                    styles.chips,
+                                    variant === "paper" && styles.chipsPaper,
+                                ]}>
                                 {QUICK_PROMPTS.map(prompt => (
                                     <Pressable
                                         key={prompt}
-                                        style={[
+                                        style={({ pressed }) => [
                                             styles.chip,
+                                            variant === "cupertino" &&
+                                                styles.chipCupertino,
+                                            variant === "orbit" &&
+                                                styles.chipOrbit,
+                                            variant === "cinema" &&
+                                                styles.chipCinema,
+                                            variant === "paper" &&
+                                                styles.chipPaper,
                                             {
                                                 backgroundColor:
-                                                    colors.placeholder,
+                                                    variant === "mono"
+                                                        ? colors.placeholder
+                                                        : variant ===
+                                                            "cupertino"
+                                                            ? scene.surface
+                                                            : variant ===
+                                                                "orbit"
+                                                                ? "transparent"
+                                                                : scene.raised,
+                                                borderColor:
+                                                    variant === "mono"
+                                                        ? "transparent"
+                                                        : variant === "orbit"
+                                                            ? scene.line
+                                                            : variant ===
+                                                                "cinema"
+                                                                ? scene.lineStrong
+                                                                : scene.line,
                                             },
+                                            pressed
+                                                ? styles.pressed
+                                                : null,
                                         ]}
                                         onPress={() => onSend(prompt)}>
-                                        <ThemeText
-                                            fontSize="description"
-                                            fontColor="textSecondary">
+                                        <Text
+                                            style={[
+                                                styles.chipText,
+                                                {
+                                                    color:
+                                                        variant === "mono"
+                                                            ? colors.textSecondary
+                                                            : variant ===
+                                                                "paper"
+                                                                ? scene.text
+                                                                : scene.text2,
+                                                    fontFamily:
+                                                        variant === "orbit" ||
+                                                        variant === "cinema"
+                                                            ? "monospace"
+                                                            : variant ===
+                                                                "paper"
+                                                                ? "NotoSerifSC"
+                                                                : undefined,
+                                                },
+                                            ]}>
                                             {prompt}
-                                        </ThemeText>
+                                        </Text>
                                     </Pressable>
                                 ))}
                             </View>
@@ -329,8 +442,17 @@ export default function AiChat() {
                     <View style={globalStyle.fullCenter}>
                         <ThemeText
                             fontSize="subTitle"
-                            fontColor="textSecondary"
-                            style={styles.gateText}>
+                            color={variant === "mono" ? undefined : scene.text}
+                            fontColor={
+                                variant === "mono" ? "textSecondary" : undefined
+                            }
+                            style={[
+                                styles.gateText,
+                                variant === "paper" ||
+                                variant === "cinema"
+                                    ? { fontFamily: "NotoSerifSC" }
+                                    : null,
+                            ]}>
                             {modelStatus.setup === "downloading" ||
                             modelStatus.setup === "verifying"
                                 ? "正在准备离线模型…"
@@ -340,24 +462,48 @@ export default function AiChat() {
                         </ThemeText>
                         <ThemeText
                             fontSize="description"
-                            fontColor="textSecondary"
-                            style={styles.gateHint}>
+                            color={variant === "mono" ? undefined : scene.text2}
+                            fontColor={
+                                variant === "mono" ? "textSecondary" : undefined
+                            }
+                            style={[
+                                styles.gateHint,
+                                variant === "paper"
+                                    ? { fontFamily: "NotoSerifSC" }
+                                    : null,
+                            ]}>
                             AI
                             聊天依赖本机模型；普通播放、搜索和插件导入不受影响。
                         </ThemeText>
                         <Pressable
-                            style={[
+                            style={({ pressed }) => [
                                 styles.gateButton,
                                 {
                                     backgroundColor:
-                                        colors.primary ?? "#4F8EF7",
+                                        variant === "mono"
+                                            ? colors.primary
+                                            : scene.lime,
                                 },
+                                variant === "orbit" && {
+                                    borderRadius: rpx(2),
+                                },
+                                variant === "cinema" && {
+                                    borderRadius: rpx(6),
+                                },
+                                variant === "paper" && {
+                                    borderRadius: rpx(2),
+                                },
+                                pressed ? styles.pressed : null,
                             ]}
                             onPress={openModelSetup}>
                             <ThemeText
                                 fontSize="content"
                                 fontWeight="semibold"
-                                color={colors.onPrimary ?? "#fff"}>
+                                color={
+                                    variant === "mono"
+                                        ? colors.onPrimary
+                                        : scene.limeInk
+                                }>
                                 去安装
                             </ThemeText>
                         </Pressable>
@@ -375,14 +521,52 @@ export default function AiChat() {
                             styles.modalCard,
                             {
                                 backgroundColor:
-                                    colors.pageBackground ?? colors.background,
+                                    variant === "mono"
+                                        ? colors.pageBackground ??
+                                          colors.background
+                                        : scene.surface,
+                                borderWidth: variant === "mono" ? 0 : 1,
+                                borderColor:
+                                    variant === "cinema"
+                                        ? scene.lineStrong
+                                        : scene.line,
+                                borderRadius:
+                                    variant === "cupertino"
+                                        ? rpx(20)
+                                        : variant === "cinema"
+                                            ? rpx(8)
+                                            : rpx(2),
                             },
                         ]}>
+                        {variant !== "mono" ? (
+                            <Text
+                                style={[
+                                    styles.modalKicker,
+                                    {
+                                        color: scene.lime,
+                                        fontFamily:
+                                            variant === "paper"
+                                                ? "NotoSerifSC"
+                                                : "monospace",
+                                    },
+                                ]}>
+                                {variant === "paper"
+                                    ? "AI COUNTER · SETTINGS"
+                                    : variant === "orbit"
+                                        ? "ORBIT AI · CONFIG"
+                                        : variant === "cinema"
+                                            ? "CONCIERGE · SETTINGS"
+                                            : "AI · SETTINGS"}
+                            </Text>
+                        ) : null}
                         <ScrollView
                             keyboardShouldPersistTaps="handled"
                             showsVerticalScrollIndicator={false}>
                             <Pressable
-                                style={styles.modelRow}
+                                style={({ pressed }) => [
+                                    styles.modelRow,
+                                    pressed ? styles.pressed : null,
+                                ]}
                                 onPress={() => {
                                     setCloudOpen(false);
                                     // 等待当前 Modal 关闭后再打开, 避免 iOS 连续 present
@@ -426,7 +610,7 @@ export default function AiChat() {
                                         return (
                                             <Pressable
                                                 key={value}
-                                                style={[
+                                                style={({ pressed }) => [
                                                     styles.providerChip,
                                                     {
                                                         borderColor: active
@@ -437,6 +621,9 @@ export default function AiChat() {
                                                             ? colors.placeholder
                                                             : "transparent",
                                                     },
+                                                    pressed
+                                                        ? styles.pressed
+                                                        : null,
                                                 ]}
                                                 onPress={() => {
                                                     if (value === "custom") {
@@ -571,9 +758,10 @@ export default function AiChat() {
                             />
                             <View style={styles.modalActions}>
                                 <Pressable
-                                    style={[
+                                    style={({ pressed }) => [
                                         styles.modalButton,
                                         styles.testButton,
+                                        pressed ? styles.pressed : null,
                                     ]}
                                     onPress={testCloud}>
                                     <ThemeText
@@ -583,7 +771,10 @@ export default function AiChat() {
                                     </ThemeText>
                                 </Pressable>
                                 <Pressable
-                                    style={styles.modalButton}
+                                    style={({ pressed }) => [
+                                        styles.modalButton,
+                                        pressed ? styles.pressed : null,
+                                    ]}
                                     onPress={() => setCloudOpen(false)}>
                                     <ThemeText
                                         fontSize="content"
@@ -592,7 +783,10 @@ export default function AiChat() {
                                     </ThemeText>
                                 </Pressable>
                                 <Pressable
-                                    style={styles.modalButton}
+                                    style={({ pressed }) => [
+                                        styles.modalButton,
+                                        pressed ? styles.pressed : null,
+                                    ]}
                                     onPress={saveCloudSettings}>
                                     <ThemeText
                                         fontSize="content"
@@ -616,16 +810,43 @@ const styles = StyleSheet.create({
         paddingHorizontal: rpx(24),
         paddingBottom: rpx(4),
     },
+    chipsPaper: {
+        paddingHorizontal: rpx(30),
+    },
     chip: {
-        borderRadius: rpx(24),
+        borderRadius: rpx(44),
         paddingHorizontal: rpx(20),
-        paddingVertical: rpx(10),
+        paddingVertical: rpx(30),
         marginRight: rpx(12),
         marginBottom: rpx(12),
     },
+    chipCupertino: {
+        borderWidth: 1,
+        paddingVertical: rpx(24),
+    },
+    chipOrbit: {
+        borderWidth: 1,
+        borderRadius: rpx(2),
+        paddingVertical: rpx(20),
+    },
+    chipCinema: {
+        borderWidth: 1,
+        borderRadius: rpx(6),
+        paddingVertical: rpx(22),
+    },
+    chipPaper: {
+        borderWidth: 1,
+        borderStyle: "dashed",
+        borderRadius: rpx(2),
+        paddingVertical: rpx(22),
+    },
+    chipText: {
+        fontSize: rpx(22),
+        includeFontPadding: false,
+    },
     modalMask: {
         flex: 1,
-        backgroundColor: "rgba(0,0,0,0.55)",
+        backgroundColor: SCENE_COLORS.scrim,
         justifyContent: "center",
         alignItems: "center",
     },
@@ -634,6 +855,13 @@ const styles = StyleSheet.create({
         maxHeight: "82%",
         borderRadius: rpx(20),
         padding: rpx(28),
+    },
+    modalKicker: {
+        fontSize: rpx(18),
+        fontWeight: "700",
+        letterSpacing: 1.6,
+        marginBottom: rpx(12),
+        includeFontPadding: false,
     },
     modalHint: {
         marginTop: rpx(10),
@@ -658,7 +886,7 @@ const styles = StyleSheet.create({
     },
     modalButton: {
         paddingHorizontal: rpx(24),
-        paddingVertical: rpx(10),
+        paddingVertical: rpx(26),
     },
     testButton: {
         marginRight: "auto",
@@ -668,10 +896,10 @@ const styles = StyleSheet.create({
         marginTop: rpx(20),
     },
     providerChip: {
-        borderRadius: rpx(18),
+        borderRadius: rpx(44),
         borderWidth: 1,
         paddingHorizontal: rpx(16),
-        paddingVertical: rpx(8),
+        paddingVertical: rpx(30),
         marginRight: rpx(12),
     },
     fieldLabel: {
@@ -704,7 +932,10 @@ const styles = StyleSheet.create({
     gateButton: {
         marginTop: rpx(28),
         paddingHorizontal: rpx(40),
-        paddingVertical: rpx(18),
+        paddingVertical: rpx(26),
         borderRadius: rpx(44),
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
 });

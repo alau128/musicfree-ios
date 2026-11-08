@@ -26,6 +26,12 @@ import { safeParse, safeStringify } from "@/utils/jsonUtil";
 import { getMediaUniqueKey } from "@/utils/mediaUtils";
 import Network from "@/utils/network";
 import { atom, getDefaultStore } from "jotai";
+import {
+    artistNamesOf,
+    normalizeName,
+    shouldSkipCandidate,
+    signatureOf,
+} from "./aiDailyFilters";
 
 const store = getAiDailyStore();
 
@@ -43,7 +49,6 @@ const DEGRADED_HITS = 24;
 const MAX_SEED_ARTISTS = 10;
 const SEED_CANDIDATES = 16;
 const SEED_HITS_PER_ARTIST = 2;
-const MAX_PER_ARTIST = 2;
 const EXPLORATION_KEYWORDS = 4;
 const MAX_EXPLORATION_HITS_PER_KEYWORD = 2;
 const COLD_START_KEYWORDS = 6;
@@ -63,6 +68,9 @@ const SHEET_DETAIL_TIMEOUT = 25_000;
 const SEARCH_TIMEOUT = 12_000;
 const SOURCE_TIMEOUT = 10_000;
 const TOTAL_BUDGET = 180_000;
+/** 本地模型初始化 / 生成上限: 防止 native 调用卡死时 running 永不放行 */
+const MODEL_INIT_TIMEOUT = 90_000;
+const MODEL_GENERATE_TIMEOUT = 120_000;
 const DISLIKE_WINDOW_MS = 60 * 24 * 3600 * 1000;
 
 export type IAiDailyErrorCode =
@@ -142,7 +150,20 @@ export function getRecordByDate(date: string): IAiDailyRecord | null {
 }
 
 export function getLatestRecord(): IAiDailyRecord | null {
-    return getRecords()[0] ?? null;
+    const records = getRecords();
+    const sheets = MusicSheet.backupSheets();
+    if (!sheets.length) {
+        // 存储尚未加载完成时不要提前丢弃记录
+        return records[0] ?? null;
+    }
+    // 歌单被用户删除 / 记录为空时, 旧记录不应继续作为「今日日推」展示
+    return (
+        records.find(
+            record =>
+                record.songCount > 0 &&
+                sheets.some(sheet => sheet.id === record.sheetId),
+        ) ?? null
+    );
 }
 
 function saveRecord(record: IAiDailyRecord) {
@@ -304,60 +325,6 @@ interface ISearchContext {
     dislikedArtists: Set<string>;
     knownSignatures: Set<string>;
     hits: ISearchHit[];
-}
-
-const ARTIST_SPLIT_RE = /[/、,;&]/;
-
-function normalizeName(value?: string | null) {
-    return (value ?? "").toLowerCase().replace(/\s+/g, "");
-}
-
-function artistNamesOf(item: IMusic.IMusicItem): string[] {
-    return (item.artist ?? "")
-        .split(ARTIST_SPLIT_RE)
-        .map(it => it.trim())
-        .filter(Boolean);
-}
-
-function signatureOf(item: IMusic.IMusicItem) {
-    const title = normalizeName(item.title);
-    const artist = normalizeName(item.artist);
-    return title && artist ? `${title}|${artist}` : "";
-}
-
-/** 统一候选过滤: 拉黑歌手 / 已收藏或已播放 / 本批重复 / 单歌手配额 / 关键词同名烂歌 */
-function shouldSkipCandidate(
-    item: IMusic.IMusicItem,
-    ctx: ISearchContext,
-    literalSearchTerm?: string,
-) {
-    const names = artistNamesOf(item);
-    if (!names.length) {
-        return true;
-    }
-    const normalizedNames = names.map(normalizeName);
-    if (normalizedNames.some(name => ctx.dislikedArtists.has(name))) {
-        return true;
-    }
-    const signature = signatureOf(item);
-    if (
-        !signature ||
-        ctx.knownSignatures.has(signature) ||
-        ctx.usedSigs.has(signature)
-    ) {
-        return true;
-    }
-    if (
-        literalSearchTerm &&
-        normalizeName(item.title) === normalizeName(literalSearchTerm)
-    ) {
-        return true;
-    }
-    const artistCount = normalizedNames.reduce(
-        (max, name) => Math.max(max, ctx.artistCounts.get(name) ?? 0),
-        0,
-    );
-    return artistCount >= MAX_PER_ARTIST;
 }
 
 /** 先占位再验源 (并发防重), 验源通过后登记歌手计数 */
@@ -749,13 +716,21 @@ const ERROR_MESSAGES: Record<IAiDailyErrorCode, string> = {
     UNKNOWN: "生成失败，请重试",
 };
 
-async function runPipeline(date: string): Promise<void> {
+async function runPipeline(date: string, force = false): Promise<void> {
     if (running) {
         return;
     }
     running = true;
+    await runPipelineUnderLock(date, force);
+}
+
+/** 调用方已持有 running 锁时直接执行 (regenerate 的删除阶段需要与生成同锁) */
+async function runPipelineUnderLock(
+    date: string,
+    force = false,
+): Promise<void> {
     try {
-        await runPipelineInner(date);
+        await runPipelineInner(date, force);
     } catch (e: any) {
         await fail(
             date,
@@ -827,8 +802,19 @@ async function generateCandidates(
         });
     });
     let ready = false;
+    let initError: string | null = null;
     try {
-        ready = await initLocalLlama();
+        ready = await withTimeout(
+            initLocalLlama(),
+            MODEL_INIT_TIMEOUT,
+        );
+    } catch (e: any) {
+        // 初始化超时或异常: 继续走失败分支, 保证 running 最终释放
+        initError =
+            e?.message === "timeout"
+                ? "本地模型初始化超时，请重试"
+                : `${ERROR_MESSAGES.MODEL_UNAVAILABLE}${e?.message ? `（${e.message}）` : ""}`;
+        ready = false;
     } finally {
         unsubscribe();
     }
@@ -837,19 +823,45 @@ async function generateCandidates(
         return {
             ok: false,
             code: "MODEL_UNAVAILABLE",
-            message: `${ERROR_MESSAGES.MODEL_UNAVAILABLE}${reason ? `（${reason}）` : ""}`,
+            message:
+                initError ??
+                `${ERROR_MESSAGES.MODEL_UNAVAILABLE}${reason ? `（${reason}）` : ""}`,
         };
     }
 
     emit({ state: "generating", stage: "thinking" });
     const { system, user } = buildDailyPrompt(date, moodHint);
-    const { fullText } = await localCompletion(
-        [
-            { role: "system", content: system },
-            { role: "user", content: user },
-        ],
-        { schema: AI_DAILY_SCHEMA, maxTokens: 700, temperature: 0.8 },
+    const controller = new AbortController();
+    const generateTimer = setTimeout(
+        () => controller.abort(),
+        MODEL_GENERATE_TIMEOUT,
     );
+    let fullText = "";
+    try {
+        const result = await localCompletion(
+            [
+                { role: "system", content: system },
+                { role: "user", content: user },
+            ],
+            {
+                schema: AI_DAILY_SCHEMA,
+                maxTokens: 700,
+                temperature: 0.8,
+                signal: controller.signal,
+            },
+        );
+        fullText = result.fullText;
+    } catch (e: any) {
+        return {
+            ok: false,
+            code: "MODEL_UNAVAILABLE",
+            message: controller.signal.aborted
+                ? "本地模型生成超时，请重试"
+                : `${ERROR_MESSAGES.MODEL_UNAVAILABLE}${e?.message ? `（${e.message}）` : ""}`,
+        };
+    } finally {
+        clearTimeout(generateTimer);
+    }
     const parsed = parseFirstJsonObject<IRawDailyJson>(fullText);
     if (
         !parsed ||
@@ -965,10 +977,10 @@ async function generateCandidates(
     };
 }
 
-async function runPipelineInner(date: string): Promise<void> {
-    // 1. 当日残骸恢复
+async function runPipelineInner(date: string, force = false): Promise<void> {
+    // 1. 当日残骸恢复（force 时跳过：重新生成必须重跑模型）
     const title = sheetTitleForDate(date);
-    const existingSheet = findSheetByTitle(title);
+    const existingSheet = force ? undefined : findSheetByTitle(title);
     let reuseSheetId: string | null = null;
     if (existingSheet) {
         const existingList = MusicSheet.getSortedMusicListBySheetId(
@@ -1107,7 +1119,7 @@ export function hydrate() {
     setStatus({ state: "idle" });
 }
 
-/** 每天首次打开自动生成 (autoAttemptDate 防同一天自动重复) */
+/** 每天首次打开自动生成 (完成后才标记 autoAttemptDate, 进程中途被杀可在下次启动重试) */
 export async function autoGenerateIfNeeded(): Promise<void> {
     const date = todayStr();
     const status = getDefaultStore().get(aiDailyStatusAtom);
@@ -1120,8 +1132,9 @@ export async function autoGenerateIfNeeded(): Promise<void> {
     if (store.getString(AUTO_ATTEMPT_KEY) === date) {
         return;
     }
-    store.set(AUTO_ATTEMPT_KEY, date);
     await runPipeline(date);
+    // 只有真正跑完(成功或失败)才记一次; 生成中途进程退出时下次仍会自动补跑
+    store.set(AUTO_ATTEMPT_KEY, date);
 }
 
 /** 手动重试 (失败重试 / 卡片点击生成) */
@@ -1139,28 +1152,47 @@ export async function retry(): Promise<void> {
     await runPipeline(date);
 }
 
-/** 重新生成今日日推：删除旧记录与歌单后重跑 */
+/** 重新生成今日日推：删除旧记录与全部同名歌单后强制重跑 */
 export async function regenerateToday(): Promise<void> {
     if (running) {
         return;
     }
+    // 先占锁再删除: 否则删除期间另一个生成任务可以启动, 旧数据被删后新任务却直接退出
+    running = true;
     const date = todayStr();
-    const record = getRecordByDate(date);
-    if (record) {
-        await MusicSheet.removeSheet(record.sheetId).catch(() => {});
-        store.set(
-            RECORDS_KEY,
-            safeStringify(getRecords().filter(it => it.date !== date)),
+    try {
+        const title = sheetTitleForDate(date);
+        const record = getRecordByDate(date);
+        if (record) {
+            await MusicSheet.removeSheet(record.sheetId).catch(() => {});
+            store.set(
+                RECORDS_KEY,
+                safeStringify(getRecords().filter(it => it.date !== date)),
+            );
+        }
+        // 删除所有同名歌单，避免旧的「AI日推 日期」残骸被恢复逻辑直接复用
+        for (let guard = 0; guard < 8; guard += 1) {
+            const existingSheet = findSheetByTitle(title);
+            if (!existingSheet) {
+                break;
+            }
+            await MusicSheet.removeSheet(existingSheet.id).catch(() => {});
+            if (findSheetByTitle(title)?.id === existingSheet.id) {
+                break;
+            }
+        }
+        store.delete(LAST_GENERATED_KEY);
+        store.set(AUTO_ATTEMPT_KEY, date);
+        setStatus({ state: "idle" });
+        await runPipelineUnderLock(date, true);
+    } catch (e: any) {
+        running = false;
+        await fail(
+            date,
+            "UNKNOWN",
+            `${ERROR_MESSAGES.UNKNOWN}${e?.message ? `（${e.message}）` : ""}`,
         );
     }
-    const existingSheet = findSheetByTitle(sheetTitleForDate(date));
-    if (existingSheet) {
-        await MusicSheet.removeSheet(existingSheet.id).catch(() => {});
-    }
-    store.delete(LAST_GENERATED_KEY);
-    store.set(AUTO_ATTEMPT_KEY, date);
-    setStatus({ state: "idle" });
-    await runPipeline(date);
 }
 
 export class DiscoverBatchError extends Error {

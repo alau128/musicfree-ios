@@ -1,0 +1,284 @@
+{
+  "generated": "2026-11-04",
+  "themes": [
+    {
+      "id": "cupertino-records",
+      "name": "Cupertino Records",
+      "kicker": "iOS · DAYLIGHT",
+      "no": "01",
+      "accent": "#F58A54",
+      "sub": "小组件 / 浮动 Tab / Live Activity",
+      "chips": [
+        "组件仪表盘",
+        "资料库统计",
+        "把手/滑动操作",
+        "动态岛设置"
+      ],
+      "palette": {
+        "ground": "#F3EFE8",
+        "text": "#1C1C1E",
+        "accent": "#FF7A45",
+        "glass": "rgba(255,255,255,.78)",
+        "muted": "#8A8A8F"
+      },
+      "signatures": [
+        "组件网格 + 浮动 Tab",
+        "资料库统计卡 / 本机存储条",
+        "详情页滑动操作 + 播放波形",
+        "设置里的动态岛预览"
+      ],
+      "screens": [
+        {
+          "id": "home",
+          "label": "首页 · 组件仪表盘"
+        },
+        {
+          "id": "ai",
+          "label": "AI 日推 · For You"
+        },
+        {
+          "id": "search",
+          "label": "Spotlight 搜索"
+        },
+        {
+          "id": "player",
+          "label": "播放器 · 正在播放"
+        },
+        {
+          "id": "library",
+          "label": "资料库 · Library"
+        },
+        {
+          "id": "detail",
+          "label": "歌单详情 · 深夜驾车"
+        },
+        {
+          "id": "settings",
+          "label": "设置 · 动态岛 / 本地 AI"
+        }
+      ],
+      "files": {
+        "html": "themes/cupertino-records.html",
+        "preview": "themes/previews/cupertino-records.png",
+        "tokens": "themes/cupertino-records.tokens.json",
+        "splash": "themes/splash.html"
+      },
+      "splash": {
+        "file": "themes/splash.html",
+        "duration": "2.4s",
+        "anchor": "cupertino-records"
+      },
+      "rn": "玻璃卡片用半透明白 + 预模糊封面；动态岛与 Tab 用 Reanimated layout；滑动操作使用 gesture-handler，不引入新原生库。"
+    },
+    {
+      "id": "after-hours-orbit",
+      "name": "After Hours Orbit",
+      "kicker": "iOS · AFTER HOURS",
+      "no": "02",
+      "accent": "#FF5A5F",
+      "sub": "轨道入口 / 空间音频 / 玻璃抽屉",
+      "chips": [
+        "轨道星图",
+        "同频序列",
+        "玻璃抽屉",
+        "系统设置"
+      ],
+      "palette": {
+        "ground": "#08080C",
+        "text": "#F5F5F7",
+        "accent": "#FF453A",
+        "accent-2": "#FF8A84",
+        "glass": "rgba(255,255,255,.06)"
+      },
+      "signatures": [
+        "轨道节点首页",
+        "藏品星图 / 引力排序",
+        "同频序列 + A/B 面",
+        "左侧玻璃抽屉 + 内嵌设置"
+      ],
+      "screens": [
+        {
+          "id": "home",
+          "label": "首页 · 轨道入口"
+        },
+        {
+          "id": "ai",
+          "label": "AI 日推 · 今晚的序列"
+        },
+        {
+          "id": "search",
+          "label": "场域搜索"
+        },
+        {
+          "id": "player",
+          "label": "播放器 · 空间音频"
+        },
+        {
+          "id": "library",
+          "label": "资料库 · 藏品星图"
+        },
+        {
+          "id": "detail",
+          "label": "歌单详情 · 同频序列"
+        },
+        {
+          "id": "settings",
+          "label": "抽屉 + 系统设置"
+        }
+      ],
+      "files": {
+        "html": "themes/after-hours-orbit.html",
+        "preview": "themes/previews/after-hours-orbit.png",
+        "tokens": "themes/after-hours-orbit.tokens.json",
+        "splash": "themes/splash.html"
+      },
+      "splash": {
+        "file": "themes/splash.html",
+        "duration": "2.4s",
+        "anchor": "after-hours-orbit"
+      },
+      "rn": "轨道环与同频波形用 SVG + Reanimated；抽屉从左侧 translateX 进入，背景压暗；玻璃用预模糊封面或半透明层，Android 不依赖实时 blur。"
+    },
+    {
+      "id": "picture-palace",
+      "name": "Picture Palace",
+      "kicker": "CINEMA · 70MM",
+      "no": "03",
+      "accent": "#D89AA0",
+      "sub": "酒红大厅 / 售票口 / 放映间",
+      "chips": [
+        "酒红门厅",
+        "档案卡柜",
+        "节目册",
+        "经理抽屉"
+      ],
+      "palette": {
+        "ground": "#1C0A0E",
+        "panel": "#220D10",
+        "brass": "#C7A45A",
+        "paper": "#F2E5C7",
+        "ink": "#241708",
+        "accent": "#D89AA0",
+        "velvet": "#52151C"
+      },
+      "signatures": [
+        "门厅灯箱 + 场次牌",
+        "档案卡柜 / 拉出抽屉",
+        "节目册 + 演出名单 + 票根",
+        "经理办公室 / 黄铜开关"
+      ],
+      "screens": [
+        {
+          "id": "home",
+          "label": "首页 · 门厅"
+        },
+        {
+          "id": "ai",
+          "label": "AI 日推 · 今晚的节目"
+        },
+        {
+          "id": "search",
+          "label": "售票口搜索"
+        },
+        {
+          "id": "player",
+          "label": "播放器 · 放映间"
+        },
+        {
+          "id": "library",
+          "label": "资料库 · 档案卡柜"
+        },
+        {
+          "id": "detail",
+          "label": "歌单详情 · 节目册"
+        },
+        {
+          "id": "settings",
+          "label": "抽屉 + 经理办公室"
+        }
+      ],
+      "files": {
+        "html": "themes/picture-palace.html",
+        "preview": "themes/previews/picture-palace.png",
+        "tokens": "themes/picture-palace.tokens.json",
+        "splash": "themes/splash.html"
+      },
+      "splash": {
+        "file": "themes/splash.html",
+        "duration": "2.4s",
+        "anchor": "picture-palace"
+      },
+      "rn": "木纹、纸纹、噪点用预生成纹理；抽屉位移与卡柜阴影用 Reanimated；票根撕口用 mask 或伪元素，不依赖新原生库。"
+    },
+    {
+      "id": "imax-deep-field",
+      "name": "IMAX Deep Field",
+      "kicker": "CINEMA · DEEP FIELD",
+      "no": "04",
+      "accent": "#48D8FF",
+      "sub": "驾驶舱 HUD / 信号台 / 深空档案",
+      "chips": [
+        "任务控制台",
+        "扫描场",
+        "深空档案",
+        "信号详情"
+      ],
+      "palette": {
+        "ground": "#05070B",
+        "panel": "rgba(10,20,28,.55)",
+        "accent": "#48D8FF",
+        "accent-2": "#8B7BFF",
+        "text": "#F1F7FB",
+        "muted": "#7EA4B4"
+      },
+      "signatures": [
+        "雷达锁定 AI 日推",
+        "扫描场联系人",
+        "深空档案星图",
+        "系统台 + 能量格"
+      ],
+      "screens": [
+        {
+          "id": "home",
+          "label": "首页 · 驾驶舱"
+        },
+        {
+          "id": "ai",
+          "label": "AI 日推 · 任务控制"
+        },
+        {
+          "id": "search",
+          "label": "扫描场搜索"
+        },
+        {
+          "id": "player",
+          "label": "播放器 · 空间音频"
+        },
+        {
+          "id": "library",
+          "label": "资料库 · 深空档案"
+        },
+        {
+          "id": "detail",
+          "label": "歌单详情 · 信号档案"
+        },
+        {
+          "id": "settings",
+          "label": "系统台 + 本机设置"
+        }
+      ],
+      "files": {
+        "html": "themes/imax-deep-field.html",
+        "preview": "themes/previews/imax-deep-field.png",
+        "tokens": "themes/imax-deep-field.tokens.json",
+        "splash": "themes/splash.html"
+      },
+      "splash": {
+        "file": "themes/splash.html",
+        "duration": "2.4s",
+        "anchor": "imax-deep-field"
+      },
+      "rn": "雷达扫描用 conic-gradient 旋转 + SVG 环；星图节点用绝对定位，连接线用 SVG；HUD 读数用等宽字体；所有动画走 Reanimated 单一共享值。"
+    }
+  ]
+}

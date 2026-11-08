@@ -1,0 +1,496 @@
+
+==================== SCREEN v2-screen noir-home ====================
+<div> .v2-screen.noir-home 
+  <div> .cine-marquee 
+    <span>  | AL CINEMA
+    <b>  | NOW SHOWING
+    <em>  | 70MM · 22:45
+  <div> .noir-layout 
+    <nav> .noir-rail 
+      <button> .on 
+        <svg> .icon 
+        <span>  | TODAY
+        <svg> .icon 
+        <span>  | FEATURES
+        <svg> .icon 
+        <span>  | ARCHIVE
+        <svg> .icon 
+        <span>  | BOX
+        <svg> .icon 
+        <span>  | CLERK
+        <svg> .icon 
+        <span>  | BOOTH
+    <div> .noir-main 
+      <article> .noir-poster 
+        <div> .noir-poster-bg 
+        <div> .noir-poster-shade 
+        <span> .noir-feature | FEATURE PRESENTATION
+        <h1>  | 周末精选
+        <p>  | AI 日推 · 30 首 · 22:00
+        <button> .noir-play | 入场 · 播放 30 首
+        <span> .noir-ticket | NO. 031 · 70MM
+      <div> .noir-showtimes 
+        <span>  | TONIGHT ONLY
+        <b>  | 19:30
+        <b>  | 22:00
+        <b>  | 00:45
+        <em>  | 70MM · SCREEN 1
+      <div> .noir-shelf 
+          <h2>  | COMING ATTRACTIONS
+          <button>  | 全部
+        <div> .noir-stills 
+          <div> .noir-still 
+            <div> .noir-still-bg 
+            <span>  | 01
+            <b>  | 飙升榜
+            <i>  | 652 万
+          <div> .noir-still 
+            <div> .noir-still-bg 
+            <span>  | 02
+            <b>  | 热歌榜
+            <i>  | 128 万
+          <div> .noir-still 
+            <div> .noir-still-bg 
+            <span>  | 03
+            <b>  | 新歌榜
+            <i>  | 96 万
+      <div> .noir-shelf 
+          <h2>  | FROM THE ARCHIVE
+          <button>  | 歌单
+        <div> .noir-archive 
+            <b>  | 我喜欢
+            <span>  | 554 首
+            <b>  | 经常
+            <span>  | 300 首
+            <b>  | 华语雷达
+            <span>  | 60 首
+      <div> .noir-shelf 
+          <h2>  | LATE NIGHT DOUBLE FEATURE
+          <button>  | 换一组
+        <div> .noir-double 
+              <b>  | Blonde
+              <span>  | Frank Ocean · 17 首
+              <b>  | 深夜驾车
+              <span>  | 48 首 · R&B
+  <div> .noir-ticket-player 
+    <div> .ticket-copy 
+      <span>  | NOW PLAYING · REEL 01
+      <b>  | Starboy
+      <i>  | Sonny Alven / The Weeknd
+      <div> .ticket-progress 
+    <button> .ticket-play 
+      <svg> .icon.fill 
+    <button> .ticket-queue 
+      <svg> .icon 
+
+==================== SCREEN v2-screen noir-ai-screen ====================
+<div> .v2-screen.noir-ai-screen 
+  <div> .cine-marquee 
+    <button> .noir-back 
+      <svg> .icon 
+    <span>  | AL CINEMA
+    <b>  | TODAY'S FEATURE
+    <em>  | AI 日推 · 30 首
+  <div> .noir-ai-body 
+    <article> .noir-ai-poster 
+      <div> .noir-poster-bg 
+      <div> .noir-poster-shade 
+      <span> .noir-feature | FEATURE PRESENTATION
+      <h1>  | 周末精选
+      <p>  | AI 日推 · 30 首 · 22:00
+      <button> .noir-play | 入场 · 播放
+    <div> .noir-program 
+        <h2>  | THE PROGRAM
+        <span>  | SIDE A · 01–15
+      <div> .program-row 
+        <em>  | A1
+        <b>  | Starboy
+        <span>  | 3:52
+      <div> .program-row 
+        <em>  | A2
+        <b>  | Snooze
+        <span>  | 3:21
+      <div> .program-row 
+        <em>  | A3
+        <b>  | Get You
+        <span>  | 4:20
+      <div> .program-row 
+        <em>  | A4
+        <b>  | Die For You
+        <span>  | 4:20
+      <button> .program-all | 看完整节目单
+    <div> .noir-clerk-note 
+      <span>  | CLERK'S NOTE
+      <p>  | 今晚这组偏慢，从 SZA 进，落在 Blonde 的钢琴上。
+      <b>  | — 店员 AL
+    <div> .noir-local 
+      <span>  | LOCAL AI
+      <b>  | 本机生成 · 0 流量
+      <i>  | A/B 面 · 30 首
+    <div> .noir-bside 
+      <div> .b-head 
+        <span>  | SIDE B · 15 TRACKS
+        <em>  | REEL 02
+      <div> .b-row 
+        <em>  | B1
+        <b>  | Nikes
+        <span>  | 5:14
+      <div> .b-row 
+        <em>  | B2
+        <b>  | Seigfried
+        <span>  | 5:34
+      <div> .b-row 
+        <em>  | B3
+        <b>  | Pyramids
+        <span>  | 4:50
+  <div> .noir-ticket-player 
+    <div> .ticket-copy 
+      <span>  | NOW PLAYING · REEL 01
+      <b>  | Starboy
+      <i>  | Sonny Alven / The Weeknd
+      <div> .ticket-progress 
+    <button> .ticket-play 
+      <svg> .icon.fill 
+    <button> .ticket-queue 
+      <svg> .icon 
+
+==================== SCREEN v2-screen noir-search-screen ====================
+<div> .v2-screen.noir-search-screen 
+  <div> .cine-marquee 
+    <button> .noir-back 
+      <svg> .icon 
+    <span>  | BOX OFFICE
+    <b>  | FIND A RECORD
+    <em>  | 22:45
+  <div> .noir-search-body 
+    <div> .noir-booth 
+      <span>  | WINDOW 02 · TICKET OFFICE
+      <em>  | OPEN
+    <div> .noir-search-field 
+      <svg> .icon 
+      <span>  | 搜唱片、艺人、歌单
+      <button>  | 出票
+    <div> .noir-search-filters 
+      <button> .on | ALL
+      <button>  | SONGS
+      <button>  | ALBUMS
+      <button>  | ARTISTS
+    <div> .noir-poster-grid 
+      <article> .noir-result 
+        <div> .noir-result-cover 
+        <span>  | SONG · 3:21
+        <b>  | Snooze
+        <i>  | SZA
+      <article> .noir-result 
+        <div> .noir-result-cover 
+        <span>  | ALBUM · 17 TRACKS
+        <b>  | Blonde
+        <i>  | Frank Ocean
+      <article> .noir-result 
+        <div> .noir-result-cover 
+        <span>  | PLAYLIST · 48 TRACKS
+        <b>  | 深夜驾车
+        <i>  | 网易云
+      <article> .noir-result 
+        <div> .noir-result-cover 
+        <span>  | ARTIST · 128 TRACKS
+        <b>  | SZA
+        <i>  | 网易云
+    <div> .noir-suggestion 
+      <span>  | TONIGHT'S SUGGESTION
+        <b>  | 深夜 R&B
+        <i>  | 48 tracks · 网易云
+      <button>  | 查看
+    <div> .noir-schedule 
+        <span>  | TONIGHT AT THE PALACE
+        <em>  | BOX OFFICE · 02
+      <div> .s-row 
+        <b>  | 19:30
+        <span>  | 周末精选 · 30 首
+        <i>  | SCREEN 1
+      <div> .s-row 
+        <b>  | 22:00
+        <span>  | 深夜 R&B · 48 首
+        <i>  | SCREEN 1
+      <div> .s-row 
+        <b>  | 00:45
+        <span>  | Late Night Double Feature
+        <i>  | SCREEN 2
+      <div> .s-foot 
+        <span>  | ADMIT ONE · NO REFUNDS
+        <em>  | AL CINEMA · 70MM
+
+==================== SCREEN v2-screen noir-player ====================
+<div> .v2-screen.noir-player 
+  <header> .noir-player-top 
+      <svg> .icon 
+      <span>  | NOW SHOWING
+      <b>  | REEL 01 · STARBOY
+      <svg> .icon 
+  <div> .noir-screen-area 
+    <div> .noir-screen-frame 
+      <div> .noir-screen-img 
+      <span> .noir-subtitle | — 正在放映 —
+    <span> .reel-badge | REEL 01 · 70MM
+  <div> .noir-player-meta 
+      <h2>  | Starboy
+      <p>  | Sonny Alven / The Weeknd · Starboy
+    <span> .noir-runtime | 4:33
+  <div> .noir-film-progress 
+  <div> .noir-rig 
+    <div> .rig-reel.left 
+    <div> .rig-film 
+    <div> .rig-lens 
+    <div> .rig-reel.right 
+  <div> .noir-console 
+    <div> .noir-console-head 
+      <span>  | PROJECTOR · 24 FPS
+      <em>  | DOLBY STEREO
+    <div> .noir-controls 
+        <svg> .icon 
+        <span>  | 列表
+        <svg> .icon.fill 
+      <button> .noir-play-btn 
+        <svg> .icon.fill 
+        <svg> .icon.fill 
+        <svg> .icon 
+        <span>  | 11
+    <div> .noir-quick 
+      <button> .on 
+        <svg> .icon 
+        <span>  | 已收藏
+        <svg> .icon 
+        <span>  | 极高
+        <svg> .icon 
+        <span>  | 已下载
+        <svg> .icon 
+        <span>  | 1.0x
+        <svg> .icon 
+        <span>  | 歌词
+        <svg> .icon 
+        <span>  | 更多
+    <div> .noir-tabs 
+      <button> .on | 字幕
+      <button>  | 下一卷 · 队列
+      <button>  | 影院信息
+
+==================== SCREEN v2-screen noir-lib-screen ====================
+<div> .v2-screen.noir-lib-screen 
+  <div> .cine-marquee 
+    <button> .noir-back 
+      <svg> .icon 
+    <span>  | AL CINEMA
+    <b>  | THE ARCHIVE
+    <em>  | 128 RECORDS
+  <div> .noir-lib-body 
+    <div> .noir-lib-head 
+        <span>  | 资料库 · 本机收录
+        <h1>  | The Archive
+      <button> .noir-lib-search 
+        <svg> .icon 
+    <div> .noir-lib-tabs 
+      <button> .on | ALL
+      <button>  | PLAYLISTS
+      <button>  | ALBUMS
+      <button>  | LOCAL
+    <section> .noir-catalog 
+        <span>  | CARD CATALOG
+        <em>  | DRAWER A–F
+      <div> .noir-catalog-drawer.open 
+        <div> .noir-catalog-pull 
+        <article> .noir-catalog-card 
+          <em>  | A–01
+            <b>  | 深夜驾车
+            <span>  | 48 首 · PLAYLIST
+            <svg> .icon.fill 
+        <article> .noir-catalog-card 
+          <em>  | A–02
+            <b>  | Blonde
+            <span>  | 17 首 · ALBUM
+            <svg> .icon.fill 
+        <article> .noir-catalog-card 
+          <em>  | A–03
+            <b>  | 夏日公路
+            <span>  | 35 首 · PLAYLIST
+            <svg> .icon.fill 
+      <div> .noir-catalog-drawer 
+        <span>  | B–M · 本地唱片
+        <em>  | 64
+        <button>  | 拉出
+      <div> .noir-catalog-drawer 
+        <span>  | N–Z · 已下载
+        <em>  | 16
+        <button>  | 拉出
+    <div> .noir-lib-shelf 
+        <span>  | NEWLY ACQUIRED
+        <button>  | 全部
+      <div> .noir-lib-stills 
+          <b>  | 周末精选
+          <i>  | 30 首
+          <b>  | Wasteland
+          <i>  | 12 首
+          <b>  | 新歌榜
+          <i>  | 96 万
+    <div> .noir-clerk-note 
+      <span>  | LIBRARIAN'S NOTE
+      <p>  | 按最近入库排序，128 张唱片全部在本机。需要哪一张，拉出抽屉。
+      <b>  | — 资料员 AL
+  <div> .noir-ticket-player 
+    <div> .ticket-copy 
+      <span>  | NOW PLAYING · REEL 01
+      <b>  | Starboy
+      <i>  | Sonny Alven / The Weeknd
+      <div> .ticket-progress 
+    <button> .ticket-play 
+      <svg> .icon.fill 
+    <button> .ticket-queue 
+      <svg> .icon 
+
+==================== SCREEN v2-screen noir-detail-screen ====================
+<div> .v2-screen.noir-detail-screen 
+  <div> .cine-marquee 
+    <button> .noir-back 
+      <svg> .icon 
+    <span>  | FEATURE 02
+    <b>  | THE PROGRAM
+    <em>  | 48 TRACKS · 70MM
+  <div> .noir-detail-body 
+    <article> .noir-playbill 
+        <span>  | AL CINEMA PRESENTS
+        <em>  | HELD OVER
+      <div> .noir-playbill-main 
+        <div> .noir-playbill-art 
+          <span>  | 48
+          <em>  | TRACKS
+        <div> .noir-playbill-copy 
+          <span>  | A FEATURE PLAYLIST
+          <h1>  | 深夜驾车
+          <p>  | 3H 12M · 网易云
+          <div> .noir-playbill-tags 
+            <i>  | R&B
+            <i>  | NIGHT DRIVE
+            <i>  | 空间音频
+      <p> .noir-playbill-quote | “给夜路留一盏灯。”
+        <b>  | — 店员 AL
+      <div> .noir-playbill-actions 
+        <button> .noir-playbill-play | 入场 · 播放
+          <svg> .icon.fill 
+        <button>  | 预定
+        <button>  | 下载
+    <section> .noir-cast 
+        <span>  | STARRING
+        <em>  | THE PLAYERS
+      <div> .noir-cast-row 
+        <span>  | +9
+    <div> .noir-program 
+        <h2>  | THE PROGRAM
+        <span>  | SIDE A · 01–24
+      <div> .program-row 
+        <em>  | A1
+        <b>  | Snooze
+        <span>  | 3:21
+      <div> .program-row 
+        <em>  | A2
+        <b>  | Nikes
+        <span>  | 5:14
+      <div> .program-row 
+        <em>  | A3
+        <b>  | Get You
+        <span>  | 4:20
+      <div> .program-row 
+        <em>  | A4
+        <b>  | Die For You
+        <span>  | 4:20
+      <button> .program-all | 看完整节目单
+    <div> .noir-clerk-note 
+      <span>  | CLERK'S NOTE
+      <p>  | 这张适合深夜。从 A1 开始，别跳过 Seigfried 的尾奏。
+      <b>  | — 店员 AL
+    <div> .noir-detail-side 
+      <span>  | SIDE B
+      <b>  | 24 TRACKS · 00:45
+      <button>  | 翻面
+    <div> .noir-detail-ticket 
+      <span>  | ADMIT ONE
+        <b>  | 深夜驾车 · SIDE A
+        <i>  | 48 TRACKS · 3H 12M · LOCAL
+      <button>  | 下载
+  <div> .noir-ticket-player 
+    <div> .ticket-copy 
+      <span>  | NOW PLAYING · REEL 01
+      <b>  | Starboy
+      <i>  | Sonny Alven / The Weeknd
+      <div> .ticket-progress 
+    <button> .ticket-play 
+      <svg> .icon.fill 
+    <button> .ticket-queue 
+      <svg> .icon 
+
+==================== SCREEN v2-screen noir-office-screen ====================
+<div> .v2-screen.noir-office-screen 
+  <div> .cine-marquee 
+    <span>  | AL CINEMA
+    <b>  | MANAGER'S OFFICE
+    <em>  | STAFF ONLY · 02
+  <div> .noir-office-bg 
+    <div> .noir-office-light 
+    <div> .noir-office-cover 
+    <span>  | STAFF
+  <aside> .noir-office-drawer 
+    <div> .noir-office-handle 
+    <div> .noir-office-profile 
+      <span> .noir-avatar | AL
+        <b>  | 值班经理
+        <span>  | 本机 · 0 流量
+      <em>  | ON
+    <nav> .noir-office-menu 
+      <button>  | TODAY
+      <button>  | FEATURES
+      <button>  | ARCHIVE
+      <button>  | BOX
+      <button>  | CLERK
+      <button> .on | BOOTH
+    <div> .noir-office-section 
+      <span>  | HOUSE SETTINGS
+      <div> .noir-office-row 
+          <b>  | 门厅灯光
+          <span>  | 亮度 · 放映后调暗
+        <button> .noir-office-switch.on 
+      <div> .noir-office-row 
+          <b>  | 放映速度
+          <span>  | 24 FPS · 70MM
+        <button> .noir-office-key | 24
+      <div> .noir-office-row 
+          <b>  | 本地 AI
+          <span>  | 0 流量 · 本机
+        <button> .noir-office-switch.on 
+    <div> .noir-office-card 
+      <span>  | LOCAL MODEL
+      <b>  | 2.4 GB / 8 GB
+      <div> .noir-office-bar 
+      <p>  | 本机模型 · 无需联网 · 已授权
+    <div> .noir-office-note 
+      <span>  | TONIGHT
+      <b>  | 19:30 · 22:00 · 00:45
+      <i>  | SCREEN 1 · 70MM
+    <div> .noir-office-section.noir-office-log 
+      <span>  | PROJECTION LOG
+      <div> .noir-office-log-row 
+        <em>  | 22:45
+        <b>  | REEL 01 · STARBOY
+        <i>  | OK
+      <div> .noir-office-log-row 
+        <em>  | 22:51
+        <b>  | GATE · 70MM
+        <i>  | OK
+      <div> .noir-office-log-row 
+        <em>  | 23:03
+        <b>  | LOCAL AI · 0 KB
+        <i>  | OK
+    <div> .noir-office-reel 
+    <div> .noir-office-stamp | APPROVED
+    <div> .noir-office-foot 
+      <span>  | BUILD 0.7.9
+      <span>  | 经理办公室 · LOCAL
+  <div> .noir-office-hint 
+    <span>  | 点击空白关闭

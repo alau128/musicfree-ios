@@ -12,6 +12,7 @@ import Icon from "@/components/base/icon.tsx";
 import MusicSheet, { useSheetIsStarred } from "@/core/musicSheet";
 import { MusicRepeatMode } from "@/constants/repeatModeConst";
 import { useI18N } from "@/core/i18n";
+import { SCENE_PRESS_OPACITY } from "@/pages/home/components/sceneHome/palette";
 
 interface IProps {
     musicList: IMusic.IMusicItem[] | null;
@@ -33,9 +34,10 @@ export default function (props: IProps) {
     return (
         <View style={style.topWrapper}>
             <Pressable
-                style={[
+                style={({ pressed }) => [
                     style.playAll,
                     { backgroundColor: colors.primary },
+                    pressed ? style.pressed : null,
                 ]}
                 onPress={() => {
                     if (musicList) {
@@ -125,9 +127,12 @@ const style = StyleSheet.create({
     playAll: {
         flexDirection: "row",
         alignItems: "center",
-        height: rpx(64),
+        height: rpx(88),
         paddingHorizontal: rpx(20),
-        borderRadius: rpx(32),
+        borderRadius: rpx(44),
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
     playAllIcon: {
         marginRight: rpx(8),

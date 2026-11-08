@@ -110,7 +110,7 @@ export default function useSearchLrc() {
                     produce(draft => {
                         const prevMediaResult = draft.data;
 
-                        const prevPluginResult: any = prevMediaResult[
+                        const previousResult: any = prevMediaResult[
                             _hash
                         ] ?? {
                             data: [],
@@ -126,7 +126,7 @@ export default function useSearchLrc() {
                             page,
                             data: newSearch
                                 ? currResult
-                                : (prevPluginResult.data ?? []).concat(
+                                : (previousResult.data ?? []).concat(
                                     currResult,
                                 ),
                         };
@@ -149,11 +149,11 @@ export default function useSearchLrc() {
                 searchResultStore.setValue(
                     produce(draft => {
                         const prevMediaResult = draft.data;
-                        const prevPluginResult = prevMediaResult[_hash] ?? {
+                        const previousResult = prevMediaResult[_hash] ?? {
                             data: [],
                         };
 
-                        prevPluginResult.state = RequestStateCode.FINISHED;
+                        previousResult.state = RequestStateCode.FINISHED;
                         return draft;
                     }),
                 );

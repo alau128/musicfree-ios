@@ -14,8 +14,15 @@ module.exports = {
                 "object-curly-spacing": ["error", "always"],
                 "indent": ["error", 4],
                 "semi": ["error", "always"],
-                "comma-dangle": ["error", "always-multiline"], 
-                "brace-style": ["error", "1tbs"], 
+                "comma-dangle": ["error", "always-multiline"],
+                "brace-style": ["error", "1tbs"],
+            },
+        },
+        {
+            // 图标文件由 generate-assets.mjs 生成，使用新版 JSX runtime
+            files: ['src/components/base/icon.tsx'],
+            rules: {
+                'react/react-in-jsx-scope': 'off',
             },
         },
     ],

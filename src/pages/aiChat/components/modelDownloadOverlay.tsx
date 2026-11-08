@@ -16,6 +16,7 @@ import ThemeText from "@/components/base/themeText";
 import Toast from "@/utils/toast";
 import Network from "@/utils/network";
 import useColors from "@/hooks/useColors";
+import { SCENE_COLORS, SCENE_PRESS_OPACITY } from "@/pages/home/components/sceneHome/palette";
 import rpx from "@/utils/rpx";
 import {
     detectDeviceCapability,
@@ -323,7 +324,10 @@ export default function ModelSetupOverlay() {
                     → 本地模型」安装。
                 </ThemeText>
                 <View style={styles.actions}>
-                    <Pressable style={styles.button} onPress={confirmSkip}>
+                    <Pressable style={({ pressed }) => [
+                        styles.button,
+                        pressed ? styles.pressed : null,
+                    ]} onPress={confirmSkip}>
                         <ThemeText
                             fontSize="content"
                             fontColor="textSecondary">
@@ -331,7 +335,10 @@ export default function ModelSetupOverlay() {
                         </ThemeText>
                     </Pressable>
                     <Pressable
-                        style={styles.button}
+                        style={({ pressed }) => [
+                            styles.button,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={() =>
                             setView(isModelInstalled() ? "main" : "picker")
                         }>
@@ -398,7 +405,10 @@ export default function ModelSetupOverlay() {
                 {status.cancelable ? (
                     <View style={styles.actions}>
                         <Pressable
-                            style={styles.button}
+                            style={({ pressed }) => [
+                                styles.button,
+                                pressed ? styles.pressed : null,
+                            ]}
                             onPress={() => {
                                 cancelModelDownload()
                                     .then(() =>
@@ -431,7 +441,10 @@ export default function ModelSetupOverlay() {
                 </ThemeText>
                 <View style={styles.actionsWrap}>
                     <Pressable
-                        style={styles.linkButton}
+                        style={({ pressed }) => [
+                            styles.linkButton,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={() => onVerify().catch(() => {})}>
                         <ThemeText
                             fontSize="content"
@@ -440,7 +453,10 @@ export default function ModelSetupOverlay() {
                         </ThemeText>
                     </Pressable>
                     <Pressable
-                        style={styles.linkButton}
+                        style={({ pressed }) => [
+                            styles.linkButton,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={() => {
                             setSelectedId(
                                 recommendation?.model.id ??
@@ -455,7 +471,10 @@ export default function ModelSetupOverlay() {
                         </ThemeText>
                     </Pressable>
                     <Pressable
-                        style={styles.linkButton}
+                        style={({ pressed }) => [
+                            styles.linkButton,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={() => openLicense(activeModel)}>
                         <ThemeText
                             fontSize="content"
@@ -464,7 +483,10 @@ export default function ModelSetupOverlay() {
                         </ThemeText>
                     </Pressable>
                     <Pressable
-                        style={styles.linkButton}
+                        style={({ pressed }) => [
+                            styles.linkButton,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={onDelete}>
                         <ThemeText
                             fontSize="content"
@@ -474,7 +496,10 @@ export default function ModelSetupOverlay() {
                     </Pressable>
                 </View>
                 <View style={styles.actions}>
-                    <Pressable style={styles.button} onPress={closeModelSetup}>
+                    <Pressable style={({ pressed }) => [
+                        styles.button,
+                        pressed ? styles.pressed : null,
+                    ]} onPress={closeModelSetup}>
                         <ThemeText
                             fontSize="content"
                             fontColor="textHighlight">
@@ -498,7 +523,10 @@ export default function ModelSetupOverlay() {
                 </ThemeText>
                 <View style={styles.actions}>
                     <Pressable
-                        style={styles.button}
+                        style={({ pressed }) => [
+                            styles.button,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={closeModelSetup}>
                         <ThemeText
                             fontSize="content"
@@ -507,7 +535,10 @@ export default function ModelSetupOverlay() {
                         </ThemeText>
                     </Pressable>
                     <Pressable
-                        style={styles.button}
+                        style={({ pressed }) => [
+                            styles.button,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={() => setView("skipConfirm")}>
                         <ThemeText
                             fontSize="content"
@@ -516,7 +547,10 @@ export default function ModelSetupOverlay() {
                         </ThemeText>
                     </Pressable>
                     <Pressable
-                        style={styles.button}
+                        style={({ pressed }) => [
+                            styles.button,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={() => beginInstall()}>
                         <ThemeText
                             fontSize="content"
@@ -598,7 +632,7 @@ export default function ModelSetupOverlay() {
                         return (
                             <Pressable
                                 key={model.id}
-                                style={[
+                                style={({ pressed }) => [
                                     styles.modelCard,
                                     {
                                         borderColor: isSelected
@@ -608,6 +642,7 @@ export default function ModelSetupOverlay() {
                                             ? colors.placeholder
                                             : "transparent",
                                     },
+                                    pressed ? styles.pressed : null,
                                 ]}
                                 onPress={() => setSelectedId(model.id)}>
                                 <View style={styles.modelTitleRow}>
@@ -665,19 +700,20 @@ export default function ModelSetupOverlay() {
                 </ThemeText>
                 <Pressable
                     accessibilityRole="button"
-                    style={[
+                    style={({ pressed }) => [
                         styles.primaryButton,
                         {
                             backgroundColor: highlight,
                             opacity: canInstall ? 1 : 0.5,
                         },
+                        pressed ? styles.pressed : null,
                     ]}
                     disabled={!canInstall}
                     onPress={() => beginInstall()}>
                     <ThemeText
                         fontSize="content"
                         fontWeight="semibold"
-                        color={colors.onPrimary ?? "#fff"}>
+                        color={colors.onPrimary}>
                         {switching
                             ? "下载并更换模型"
                             : "下载并启用离线 AI"}
@@ -685,7 +721,10 @@ export default function ModelSetupOverlay() {
                 </Pressable>
                 {switching ? (
                     <Pressable
-                        style={styles.skipButton}
+                        style={({ pressed }) => [
+                            styles.skipButton,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={() => setView("main")}>
                         <ThemeText
                             fontSize="description"
@@ -695,7 +734,10 @@ export default function ModelSetupOverlay() {
                     </Pressable>
                 ) : (
                     <Pressable
-                        style={styles.skipButton}
+                        style={({ pressed }) => [
+                            styles.skipButton,
+                            pressed ? styles.pressed : null,
+                        ]}
                         onPress={() => setView("skipConfirm")}>
                         <ThemeText
                             fontSize="description"
@@ -704,7 +746,12 @@ export default function ModelSetupOverlay() {
                         </ThemeText>
                     </Pressable>
                 )}
-                <Pressable onPress={() => openLicense(selectedModel)}>
+                <Pressable
+                    style={({ pressed }) => [
+                        styles.licenseButton,
+                        pressed ? styles.pressed : null,
+                    ]}
+                    onPress={() => openLicense(selectedModel)}>
                     <ThemeText
                         fontSize="tag"
                         fontColor="textSecondary"
@@ -737,7 +784,7 @@ export default function ModelSetupOverlay() {
 const styles = StyleSheet.create({
     mask: {
         flex: 1,
-        backgroundColor: "rgba(0,0,0,0.55)",
+        backgroundColor: SCENE_COLORS.scrim,
         justifyContent: "center",
         alignItems: "center",
     },
@@ -763,26 +810,29 @@ const styles = StyleSheet.create({
     },
     button: {
         paddingHorizontal: rpx(24),
-        paddingVertical: rpx(10),
+        paddingVertical: rpx(26),
     },
     linkButton: {
-        paddingVertical: rpx(10),
+        paddingVertical: rpx(26),
         paddingRight: rpx(32),
     },
     primaryButton: {
         marginTop: rpx(24),
         borderRadius: rpx(44),
         alignItems: "center",
-        paddingVertical: rpx(20),
+        paddingVertical: rpx(26),
     },
     skipButton: {
         marginTop: rpx(16),
         alignItems: "center",
-        paddingVertical: rpx(8),
+        paddingVertical: rpx(30),
     },
     license: {
         marginTop: rpx(8),
         textAlign: "center",
+    },
+    licenseButton: {
+        paddingVertical: rpx(28),
     },
     progressTrack: {
         height: rpx(8),
@@ -819,5 +869,8 @@ const styles = StyleSheet.create({
         marginTop: rpx(4),
         marginBottom: rpx(4),
         lineHeight: rpx(32),
+    },
+    pressed: {
+        opacity: SCENE_PRESS_OPACITY,
     },
 });

@@ -16,6 +16,9 @@ import HorizontalSafeAreaView from "@/components/base/horizontalSafeAreaView.tsx
 import { showDialog } from "@/components/dialogs/useDialog";
 import { showPanel } from "@/components/panels/usePanel";
 import AppBar from "@/components/base/appBar";
+import { variantOf } from "@/components/panels/base/panelChrome";
+import Theme from "@/core/theme";
+import SettingsSubHeader from "@/pages/themes/shared/SettingsSubHeader";
 import Fab from "@/components/base/fab";
 import PluginItem from "../components/pluginItem";
 import { IIconName } from "@/components/base/icon.tsx";
@@ -31,6 +34,8 @@ interface IOption {
 export default function PluginList() {
     const plugins = useSortedPlugins();
     const { t } = useI18N();
+    const theme = Theme.useTheme();
+    const themeVariant = variantOf(theme.id);
 
     const [loading, setLoading] = useState(false);
 
@@ -216,15 +221,15 @@ export default function PluginList() {
     }
 
     async function onUpdateAllClick() {
-        const plugins = PluginManager.getEnabledPlugins();
+        const enabledPlugins = PluginManager.getEnabledPlugins();
         setLoading(true);
 
         const successResults: IInstallPluginResult[] = [];
         const failResults: IInstallPluginResult[] = [];
 
         try {
-            for (let i = 0; i < plugins.length; ++i) {
-                const srcUrl = plugins[i].instance.srcUrl;
+            for (let i = 0; i < enabledPlugins.length; ++i) {
+                const srcUrl = enabledPlugins[i].instance.srcUrl;
                 if (srcUrl) {
                     const result = await installPluginFromUrl(srcUrl);
                     if (result[0]) {
@@ -266,7 +271,20 @@ export default function PluginList() {
 
     return (
         <>
-            <AppBar menu={menuOptions}>{t("sidebar.pluginManagement")}</AppBar>
+            {themeVariant === "mono" ? (
+                <AppBar menu={menuOptions}>
+                    {t("sidebar.pluginManagement")}
+                </AppBar>
+            ) : (
+                <SettingsSubHeader
+                    title={t("sidebar.pluginManagement")}
+                    actions={menuOptions.map(option => ({
+                        icon: option.icon,
+                        label: option.title,
+                        onPress: option.onPress,
+                    }))}
+                />
+            )}
             <HorizontalSafeAreaView style={style.wrapper}>
                 <>
                     {loading ? (

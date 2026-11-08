@@ -6,7 +6,7 @@ import PlayControl from "./playControl";
 import QuickActions from "./quickActions";
 import ThemeText from "@/components/base/themeText";
 import { useCurrentMusic } from "@/core/trackPlayer";
-import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
+import { SCENE_COLORS, SCENE_RADIUS, SCENE_TYPE } from "@/pages/home/components/sceneHome/palette";
 
 interface IBottomProps {
     onLyricsPress: () => void;
@@ -45,18 +45,13 @@ const styles = StyleSheet.create({
     wrapper: {
         width: "100%",
         borderTopWidth: 1,
-        borderTopColor: "rgba(255,255,255,0.10)",
-        borderTopLeftRadius: htmlPx(28),
-        borderTopRightRadius: htmlPx(28),
+        borderTopColor: SCENE_COLORS.line,
+        borderTopLeftRadius: htmlPx(SCENE_RADIUS.md),
+        borderTopRightRadius: htmlPx(SCENE_RADIUS.md),
         paddingTop: htmlPx(14),
         paddingBottom: htmlPx(8),
         paddingHorizontal: htmlPx(18),
-        backgroundColor: "rgba(16,16,19,0.6)",
-        elevation: 18,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: -8 },
-        shadowOpacity: 0.28,
-        shadowRadius: 24,
+        backgroundColor: SCENE_COLORS.surface,
     },
     grabber: {
         width: htmlPx(34),
@@ -64,7 +59,7 @@ const styles = StyleSheet.create({
         borderRadius: htmlPx(2),
         alignSelf: "center",
         marginBottom: htmlPx(13),
-        backgroundColor: "rgba(255,255,255,0.16)",
+        backgroundColor: SCENE_COLORS.lineStrong,
     },
     meta: {
         paddingHorizontal: htmlPx(6),
@@ -76,6 +71,6 @@ const styles = StyleSheet.create({
     },
     artist: {
         marginTop: htmlPx(4),
-        fontSize: htmlPx(10.5),
+        fontSize: htmlPx(SCENE_TYPE.caption),
     },
 });

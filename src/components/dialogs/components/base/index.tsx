@@ -17,11 +17,13 @@ import Animated, {
 } from "react-native-reanimated";
 import { timingConfig } from "@/constants/commonConst";
 import useColors from "@/hooks/useColors";
+import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
 import ThemeText from "@/components/base/themeText";
 import Divider from "@/components/base/divider";
 import { fontSizeConst } from "@/constants/uiConst";
 import { ScrollView } from "react-native-gesture-handler";
 import useOrientation from "@/hooks/useOrientation.ts";
+import { ELEVATION, Z_INDEX } from "@/constants/layers";
 
 interface IDialogProps {
     onDismiss?: () => void;
@@ -34,6 +36,8 @@ function Dialog(props: IDialogProps) {
     const sharedShowValue = useSharedValue(0);
     const colors = useColors();
     const backHandlerRef = useRef<NativeEventSubscription>();
+    const onDismissRef = useRef(onDismiss);
+    onDismissRef.current = onDismiss;
     const orientation = useOrientation();
 
     // 对话框宽度
@@ -55,7 +59,7 @@ function Dialog(props: IDialogProps) {
         backHandlerRef.current = BackHandler.addEventListener(
             "hardwareBackPress",
             () => {
-                onDismiss?.();
+                onDismissRef.current?.();
                 return true;
             },
         );
@@ -67,7 +71,7 @@ function Dialog(props: IDialogProps) {
                 backHandlerRef.current = undefined;
             }
         };
-    }, []);
+    }, [sharedShowValue]);
 
     const containerStyle = useAnimatedStyle(() => {
         return {
@@ -276,7 +280,9 @@ const styles = StyleSheet.create({
     },
     backContainer: {
         position: "absolute",
-        zIndex: 16299,
+        zIndex: Z_INDEX.dialogMask,
+        // 高于纸本播放器宿主 elevation:40，避免对话框点击穿透到 WebView
+        elevation: ELEVATION.dialog,
         width: "100%",
         height: "100%",
         left: 0,
@@ -285,29 +291,27 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     container: {
-        zIndex: 16300,
+        zIndex: Z_INDEX.dialogBackdrop,
         position: "absolute",
         width: "100%",
         height: "100%",
         left: 0,
         top: 0,
-        backgroundColor: "rgba(0, 0, 0, 0.5)",
+        backgroundColor: SCENE_COLORS.scrim,
     },
     dialogContainer: {
         position: "absolute",
         width: "80%",
-        zIndex: 16310,
+        zIndex: Z_INDEX.dialog,
         borderRadius: rpx(28),
         borderWidth: 1,
-        backgroundColor: "red",
         shadowOffset: {
             width: 0,
             height: 12,
         },
         shadowOpacity: 0.35,
         shadowRadius: 28,
-
-        elevation: 12,
+        elevation: ELEVATION.dialogSurface,
     },
 
     defaultFontStyle: {
