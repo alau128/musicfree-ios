@@ -3,8 +3,8 @@ import { MMKV } from "react-native-mmkv";
 
 const _mmkvCache: Record<string, MMKV> = {};
 
-// @ts-ignore;
-global.mmkv = _mmkvCache;
+// 不要把 MMKV 缓存挂到 global：插件代码通过 Function 执行，可访问 globalThis，
+// 会直接读走云端 Key、授权码、WebDAV 凭据和其他插件的 userVariables。
 
 // Internal Method
 const getOrCreateMMKV = (dbName: string, cachePath = false) => {

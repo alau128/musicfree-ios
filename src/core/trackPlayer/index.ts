@@ -8,6 +8,7 @@ import { MusicRepeatMode } from "@/constants/repeatModeConst";
 import delay from "@/utils/delay";
 import getUrlExt from "@/utils/getUrlExt";
 import { errorLog, trace } from "@/utils/log";
+import Toast from "@/utils/toast";
 import { createMediaIndexMap } from "@/utils/mediaIndexMap";
 import {
     getLocalPath,
@@ -65,6 +66,13 @@ class TrackPlayer extends EventEmitter<{
     private currentIndex = -1;
     // 音乐播放器服务是否启动
     private serviceInited = false;
+    // 播放中 403/网络错误的同曲音源重试状态
+    private sourceRetry: {
+        key: string;
+        triedQualities: Set<IMusic.IQualityKey>;
+        triedUrls: Set<string>;
+    } | null = null;
+    private retryingSource = false;
     // 播放队列索引map
     private playListIndexMap = createMediaIndexMap([] as IMusic.IMusicItem[]);
 
@@ -156,28 +164,43 @@ class TrackPlayer extends EventEmitter<{
             if (!this.configService.getConfig("basic.autoPlayWhenAppStart")) {
                 track.isInit = true;
             }
-
-            // 异步
-            this.pluginManagerService.getByMedia(track)
-                ?.methods.getMediaSource(track, quality)
-                .then(async newSource => {
-                    track.url = newSource?.url || track.url;
-                    track.headers = newSource?.headers || track.headers;
-
-                    if (isSameMediaItem(this.currentMusic, track)) {
-                        await this.setTrackSource(track as Track, false);
-                        if (progress) {
-                            // 异步
-                            this.seekTo(progress);
-                        }
-                    }
-                });
             this.setCurrentMusic(track);
 
-            if (progress) {
-                // 异步
-                this.seekTo(progress);
-            }
+            // 异步恢复音源；所有异常都必须在这里吃掉，不能留下未处理的 Promise。
+            // 进度只在 queue/source 就绪后 seek 一次，避免在空队列上提前 seek。
+            const restoreSource = async () => {
+                try {
+                    const plugin = this.pluginManagerService.getByMedia(track);
+                    const newSource = plugin
+                        ? await plugin.methods
+                            .getMediaSource(track, quality)
+                            .catch(() => null)
+                        : null;
+                    if (newSource?.url) {
+                        track.url = newSource.url;
+                        track.headers = newSource.headers || track.headers;
+                    }
+                    if (!track.url) {
+                        errorLog("恢复播放失败：缺少音源", track);
+                        return;
+                    }
+                    if (!isSameMediaItem(this.currentMusic, track)) {
+                        return;
+                    }
+                    await this.setTrackSource(track as Track, false);
+                    if (progress) {
+                        await this.seekTo(progress);
+                    }
+                } catch (e: any) {
+                    errorLog("恢复播放失败", {
+                        message: e?.message ?? String(e),
+                        stack: e?.stack,
+                    });
+                }
+            };
+            restoreSource().catch(e => {
+                errorLog("恢复播放失败（未捕获）", e?.message ?? String(e));
+            });
         }
 
         if (!this.serviceInited) {
@@ -242,7 +265,10 @@ class TrackPlayer extends EventEmitter<{
                             code: e.code,
                         });
 
-                        this.handlePlayFail();
+                        const retried = await this.retryCurrentSource();
+                        if (!retried) {
+                            await this.handlePlayFail();
+                        }
                     }
                 },
             );
@@ -405,6 +431,8 @@ class TrackPlayer extends EventEmitter<{
         forcePlay?: boolean,
     ): Promise<void> {
         try {
+            // 手动播放/切歌时重置同曲音源重试状态
+            this.sourceRetry = null;
             // 如果不传参，默认是播放当前音乐
             if (!musicItem) {
                 musicItem = this.currentMusic;
@@ -607,6 +635,12 @@ class TrackPlayer extends EventEmitter<{
             }
         } catch (e: any) {
             const message = e?.message;
+            if (message !== PlayFailReason.PLAY_LIST_IS_EMPTY) {
+                errorLog("播放失败", {
+                    message,
+                    stack: e?.stack,
+                });
+            }
             if (
                 message ===
                 "The player is not initialized. Call setupPlayer first."
@@ -626,6 +660,8 @@ class TrackPlayer extends EventEmitter<{
                 await this.handlePlayFail();
             } else if (message === PlayFailReason.PLAY_LIST_IS_EMPTY) {
                 // 队列是空的，不应该出现这种情况
+            } else {
+                Toast.warn("播放失败，请稍后重试");
             }
         }
     }
@@ -1039,8 +1075,109 @@ class TrackPlayer extends EventEmitter<{
     }
 
 
+    /**
+     * 播放中遇到 403/网络错误时，按音质顺序重试同一首歌的其它音源。
+     * 只在 tryChangeSourceWhenPlayFail 开启时执行；尝试过的音质/URL 会去重，
+     * 避免同一 URL 反复 403 造成死循环。
+     */
+    private async retryCurrentSource(): Promise<boolean> {
+        if (this.retryingSource) {
+            return false;
+        }
+        const musicItem = this.currentMusic;
+        if (!musicItem) {
+            return false;
+        }
+        if (!this.configService.getConfig("basic.tryChangeSourceWhenPlayFail")) {
+            return false;
+        }
+        const key = `${musicItem.platform}@${musicItem.id}`;
+        const existing = this.sourceRetry;
+        const state =
+            existing && existing.key === key
+                ? existing
+                : {
+                    key,
+                    triedQualities: new Set<IMusic.IQualityKey>(),
+                    triedUrls: new Set<string>(),
+                };
+        this.sourceRetry = state;
+        state.triedQualities.add(this.quality);
+        try {
+            const activeTrack = await ReactNativeTrackPlayer.getActiveTrack();
+            if (activeTrack?.url) {
+                state.triedUrls.add(activeTrack.url);
+            }
+        } catch {}
+
+        const plugin = this.pluginManagerService.getByMedia(musicItem);
+        if (!plugin) {
+            return false;
+        }
+        const qualityOrder = getQualityOrder(
+            this.configService.getConfig("basic.defaultPlayQuality") ?? "standard",
+            this.configService.getConfig("basic.playQualityOrder") ?? "asc",
+        );
+
+        this.retryingSource = true;
+        try {
+            for (const quality of qualityOrder) {
+                if (state.triedQualities.has(quality)) {
+                    continue;
+                }
+                state.triedQualities.add(quality);
+                let source: IPlugin.IMediaSourceResult | null = null;
+                try {
+                    source =
+                        (await plugin.methods.getMediaSource(
+                            musicItem,
+                            quality,
+                        )) ?? null;
+                } catch (e: any) {
+                    errorLog("重试音源失败", {
+                        quality,
+                        message: e?.message ?? String(e),
+                    });
+                    continue;
+                }
+                if (!source?.url || state.triedUrls.has(source.url)) {
+                    continue;
+                }
+                state.triedUrls.add(source.url);
+                if (!this.isCurrentMusic(musicItem)) {
+                    return false;
+                }
+
+                let position = 0;
+                try {
+                    position =
+                        (await ReactNativeTrackPlayer.getProgress())?.position ??
+                        0;
+                } catch {}
+                this.setQuality(quality);
+                const track = this.mergeTrackSource(
+                    musicItem,
+                    source,
+                ) as IMusic.IMusicItem;
+                await this.setTrackSource(track as Track, false);
+                if (position > 0) {
+                    await this.seekTo(position);
+                }
+                await ReactNativeTrackPlayer.play();
+                trace("播放失败，已切换音源重试", { quality });
+                return true;
+            }
+            return false;
+        } catch (e: any) {
+            errorLog("切换音源重试失败", e?.message ?? String(e));
+            return false;
+        } finally {
+            this.retryingSource = false;
+        }
+    }
+
     private async handlePlayFail() {
-        // 如果自动跳转下一曲, 500s后自动跳转
+        // 如果自动跳转下一曲, 500ms 后自动跳转
         if (!this.configService.getConfig("basic.autoStopWhenError")) {
             await delay(500);
             await this.skipToNext();

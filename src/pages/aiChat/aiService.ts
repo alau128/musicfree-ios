@@ -115,8 +115,12 @@ async function finalizeReply(
                 aiComment: s.aiComment,
             })),
             keywords ?? [],
-        ).catch(() => []);
-        songs = resolved;
+        ).catch(() => null);
+        // 核验失败/没有可播音源时保留模型原始推荐；
+        // songCard 会在点播时再解析（platform === "MusicAI"）。
+        if (resolved?.length) {
+            songs = resolved;
+        }
     }
     opts.onStatus?.(undefined);
     return { reply: { ...reply, songs }, source, keywords };

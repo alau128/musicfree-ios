@@ -1,10 +1,10 @@
 # ALmusic 项目全景与进度文档
 
-> 文档日期：2026-11-08　|　工程：`C:\MusicFree`（Windows 11）
-> 当前版本：**0.8.7 / versionCode 400031**
+> 文档日期：2026-11-08（2026-12-02 更新至 0.8.9）　|　工程：`C:\MusicFree`（Windows 11）
+> 当前版本：**0.8.9 / versionCode 400033**
 > 最新 APK：`android/app/build/outputs/apk/release/app-arm64-v8a-release.apk`
-> 　49,609,925 字节　sha256 `0CE98A5434E4FBAA4F6FDB141C712CF0831ED010B0380F2DC40739072A8EBE00`（2026-11-08 15:03，包含本次代码整理）
-> GitHub 最后提交：`ff16326`（0.7.8，2026-11-01）；**Phase 17.2→18.15 的全部改动仍在工作区，未提交**
+> 　49,630,869 字节　sha256 `A07789E5CCB06744B661CF58FA23FF02610032F6E70A7DAF0E3A688D1534D9A6`（2026-12-01 00:50，P2 播放修复版）
+> GitHub 最后提交：`94b74f4`（0.8.7，2026-11-08）；0.8.8/0.8.9 改动已提交（见最新 commit）
 > 本文件用途：把项目完整交接给桌面端 Claude Code（CC），使其无需翻阅历史会话即可继续开发。
 
 ---
@@ -18,11 +18,11 @@
 1. **本地 AI**：Qwen2.5-3B（QLoRA 微调）以 GGUF 形式跑在手机端（llama.rn），聊天点歌、AI 日推、无限听、歌单导语全部可离线、0 流量（音频流本身除外）。
 2. **四套完整独家主题**：Cupertino Records / After Hours Orbit / AL Cinema（原 Picture Palace）/ 纸本唱片店。每套不是换色，而是 7 个主页面 + 二级页的独立布局。
 3. **国产网络可用**：模型/更新走 ModelScope 直连，插件用自建网易云源，不依赖 VPN。
-4. **离线授权**：HMAC-SHA256 设备绑定，一次性激活，未激活整 App 锁定。
+4. **离线授权**：Ed25519 设备绑定，一次性激活，未激活整 App 锁定。
 
 ### 0.2 现在做到哪了
 
-- Android 端功能完整；0.8.6 曾在 OPPO Find X9 Pro / PLG110 上通过多轮真机冒烟；0.8.7 已构建，但本次代码整理后的构建与真机回归未做。
+- Android 端功能完整；0.8.6 曾在 OPPO Find X9 Pro / PLG110 上通过多轮真机冒烟；0.8.7 已构建；0.8.8（2026-12-01）为安全修复版并已覆盖安装 PLG110：插件沙箱移除 `global.mmkv`、授权码改 Ed25519（旧 12 位码仅对已激活设备兼容）。**0.8.9（2026-12-02）为 P2 播放修复版**：403 音源换源重试、AI 歌曲核验失败保留原始推荐、启动恢复 async 化；已装 PHB110 并真机验证三项通过。
 - 四套主题全部落地；IMAX Deep Field 已在 Phase 18.9 删除，不再维护。
 - 纸本播放器（WebView）已完成预加载秒开、封面飞入、无黑边、状态栏适配。
 - **P0 纸本浮层点击穿透已于 2026-11-08 修复**（§8.1）：浮层 elevation 提到 41/42，并收口到 `src/constants/layers.ts`。41/42 版本曾在 OnePlus PHB110 真机验证；本次层级常量整理后尚未重新真机回归。
@@ -38,9 +38,9 @@
 按优先级：
 
 1. §8.1 的纸本浮层点击穿透已修复；下一步按 §8.2 补主题化。
-2. 版本号已 bump 到 0.8.7 / 400031 并完成构建；真机回归待做。
+2. 版本号已 bump 到 0.8.9 / 400033 并完成构建；0.8.9 已装 PHB110，P2 三项真机验证通过。
 3. 继续 §8.2 的 P1/P2（设置子页主题化、panels 主题化、AI 链路边界）。
-4. 不要把线上更新清单误当成最新版：线上仍是 0.7.8，本地是 0.8.7。
+4. 不要把线上更新清单误当成最新版：线上仍是 0.7.8，本地是 0.8.9。
 
 ### 0.5 解压后的路径与首次启动
 
@@ -82,12 +82,12 @@
 |---|---|
 | App 名称 | ALmusic（`app.json` name 仍为 `MusicFree`，原生注册名不能改） |
 | 包名 | `fun.upup.musicfree` |
-| 版本 | 0.8.7 / versionCode **400031** |
+| 版本 | 0.8.9 / versionCode **400033** |
 | 构建类型 | Release，arm64-v8a 单 ABI（`splits` + `reactNativeArchitectures=arm64-v8a`） |
 | 签名 | 本地无 `keystore.properties` 时回退 `debug.keystore`；证书 SHA-256 前缀 `fac61745…` |
-| 最新 APK | 49,610,537 B；sha256 `0E16B91749BE84A4E0976AB37A5DF3F36ABA75158634DF8CD3C7536A812D753A`（0.8.7，2026-11-08 16:32） |
+| 最新 APK | 49,630,869 B；sha256 `A07789E5CCB06744B661CF58FA23FF02610032F6E70A7DAF0E3A688D1534D9A6`（0.8.9，2026-12-01 00:50） |
 | 真机 | OPPO Find X9 Pro（PLG110），adb serial `3B162B001DD00000`；另有 OnePlus PHB110 验证记录 |
-| 装机状态 | 0.8.7（16:32 最终包）已覆盖安装 OnePlus PHB110（Android 17）；四主题、纸本播放器、AI 日推与聊天回归通过，logcat 无 FATAL |
+| 装机状态 | 0.8.9（2026-12-01 构建）已覆盖安装 OnePlus PHB110（Android 17）并完成 P2 真机验证（启动恢复/AI 回退/受控 403 换源）；0.8.8 曾覆盖安装 OPPO PLG110；生成器 APK `fun.upup.licensegen` 已安装 |
 | 测试基线 | 2026-11-08 本次检查：tsc 0 error；eslint 0 error / 143 warning；Jest 9 suites / 74 tests 通过 |
 
 ### 2.2 功能状态矩阵
@@ -104,10 +104,10 @@
 | 四套主题 | ✅ | 7 主屏 + 二级页；Mono 作为兜底 |
 | 纸本播放器 | ✅ | 常驻预加载 WebView、封面飞入、歌词面板、无黑边；浮层穿透已修（§8.1） |
 | 共享歌词面板 | ✅ | Cupertino/Orbit/AL Cinema 共用；翻译/字号/自动校准/偏移/高亮 |
-| 离线授权 | ✅ | v2 12 位短码；0.7.8 真机激活验证通过 |
-| 应用内更新 | ⚠️ | 客户端逻辑完整；线上清单停留在 0.7.8，不要用它验证 0.8.7 |
+| 离线授权 | ✅ | v2 Ed25519 `AL2-` 长码；旧 12 位码仅对已激活设备兼容；生成器 APK 已装 PLG110 |
+| 应用内更新 | ⚠️ | 客户端逻辑完整；线上清单停留在 0.7.8，不要用它验证 0.8.9 |
 | iOS | ⏸️ | Phase 9 出过 unsigned IPA；Phase 12 后未再构建，0.8.x 主题未移植 |
-| 阿里云网盘 | ⚠️ | 根目录有 0.8.6 早期包（40.7MB）；0.8.7 未上传 |
+| 阿里云网盘 | ⚠️ | 根目录有 0.8.9 包（49,630,869 B，file_id `6b0daa49…`）；线上清单未更新 |
 
 ### 2.3 关键路径
 
@@ -286,14 +286,15 @@ IMAX Deep Field 已在 Phase 18.9 删除；设计稿 `design/themes/imax-deep-fi
 
 ### 4.9 授权 / 更新 / 分发
 
-**离线授权（Phase 17/17.1）**
+**离线授权（Phase 17/17.1，2026-12-01 改为 Ed25519）**
 
 - 设备码：`DeviceInfo.getUniqueIdSync()` 大写，每 4 位加 `-`（如 `B0D4-3A08-74A4-394E`）。
-- 授权码：`HMAC-SHA256("v2|" + 设备码大写, secret)[:12]` 大写，展示为 `XXXX-XXXX-XXXX`，永久有效。
-- 密钥 32 字节 hex 拆奇偶位存 `SK_A/SK_B`，运行时拼回；`src/core/license/license.ts`。
+- 新版授权码：`AL2-` + Ed25519 签名（hex），签名内容 `v2|<设备码去分隔符大写>`，永久有效。
+- App 只内置公钥（`src/core/license/verify.ts`）；私钥只在 `.ai-train/license/ed25519_private.hex`，绝不进包。
+- 旧版 12 位 HMAC 码：仅对已激活设备（本地已保存）继续有效；新设备/清除数据后不再接受。
 - 未激活：`src/entry/index.tsx` 只渲染 `LicenseGate`，整 App 锁定。
-- 生成器：`.ai-train/license/gen_license.py <设备码>`；另有 HTML 单文件生成器（内嵌密钥，**不随源码包分发**）。
-- **源码包包含 `src/core/license/`**（否则无法编译），但**不包含** `license_secret.txt` 与 `gen_license.html`。
+- 生成器：`node .ai-train/license/gen_license_v2.mjs <设备码>`；旧的 `gen_license.py` / `gen_license.html` 仅生成旧码，不要再用于新设备。
+- `.ai-train/license/` 仍为私密目录；`src/core/license/` 现在只有公钥与校验逻辑。
 
 **应用内更新（Phase 12）**
 
@@ -355,7 +356,7 @@ C:\MusicFree\
 │   │   ├── ggml-hexagon\                  # llama.rn Hexagon 资源
 │   │   └── models\                        # 空（模型在线下载）
 │   ├── app\src\main\java\fun\upup\musicfree\  # MainActivity/ApkInstaller/...
-│   └── app\build.gradle                   # versionCode 400031 / splits arm64
+│   └── app\build.gradle                   # versionCode 400033 / splits arm64
 ├── ios\                                   # RN iOS 工程（Phase 9 适配）
 ├── patches\
 │   ├── react-native-track-player+4.1.1.patch
@@ -547,7 +548,7 @@ C:\MusicFree\
 
 ### Phase 17（2026-11-01）— 离线许可系统 + 0.7.6
 
-- HMAC-SHA256 设备绑定；`license.ts` / `LicenseGate.tsx`；未激活完全锁定。
+- 最初为 HMAC-SHA256 设备绑定；2026-12-01 升级为 Ed25519（见 §4.9）。
 - 0.7.6 / 400020；APK 40,104,497 B；三渠道发布。
 - 用户反馈 39 位码手输报错 → 0.7.7 简化为 12 位十六进制 `XXXX-XXXX-XXXX`。
 
@@ -782,18 +783,18 @@ C:\MusicFree\
 ### 8.3 P2：产品/工程债
 
 - 版本号已 bump 到 0.8.7/400031；0.8.7 尚未上传任何渠道。
-- 线上更新清单仍是 0.7.8；0.8.7 的改动未上传任何渠道（阿里云盘只有 18.6 早期包 40,747,565B）。
+- 线上更新清单仍是 0.7.8；阿里云盘有 0.8.9 包（2026-12-01 上传），ModelScope/GitHub 清单未更新。
 - iOS 自 Phase 9 后未重建；0.8.x 主题/共享歌词/AL Cinema 均未移植；iOS 26.x 真机兼容未验证。
 - 3B 模型仍有歌名幻觉（聊天接地兜底；日推用歌手搜索不受影响）。
 - 关键词搜索可能命中「标题=关键词」的烂歌（已过滤大部分）。
 - 音源 403 是插件生态常态；播放前验源 + Toast。
 - 阿里云盘分享链接 API 固定 403，只能 App 内手动分享。
-- `git status` 有 293 项未提交；`src/core/license/` 被 gitignore；最后提交 `ff16326` 停在 0.7.8。
+- 0.8.8/0.8.9 改动已提交（此前基线 `94b74f4` = 0.8.7）；`src/core/license/` 被 gitignore；工作区未跟踪的截图/杂物不要入库。
 - 应用内更新清单下载源里的 gh-proxy/ghproxy.net 可能失效，需要时改用 ModelScope 直链。
 
 ### 8.4 已验证/未验证清单
 
-**已真机验证**：0.7.8 授权、0.8.3 播放器/卡组、0.8.4 崩溃补丁、0.8.5 无限听/设置返回/店员推荐、0.8.6 修复版 Orbit/Palace/在线歌单、18.7 纸本预加载/插件歌单/九 tab、18.8 纸本二级页/搜索拖动/常驻迷你条、18.10 Palace/Orbit 还原/拖动 seek/纸本状态栏、18.11 纸本黑边/卡顿/飞入/入口、18.12 AL Cinema/共享歌词/自动校准、2026-11-08 0.8.7 纸本浮层/音质/倍速/更多/队列/歌词/WebView 拖拽 seek/四主题切换、16:32 最终包 0.8.7 四主题重启切换、AI 日推生成/重新生成/首页即时刷新、AI 聊天本地回复与真实歌曲接地（PHB110 内屏）。
+**已真机验证**：0.7.8 授权、0.8.3 播放器/卡组、0.8.4 崩溃补丁、0.8.5 无限听/设置返回/店员推荐、0.8.6 修复版 Orbit/Palace/在线歌单、18.7 纸本预加载/插件歌单/九 tab、18.8 纸本二级页/搜索拖动/常驻迷你条、18.10 Palace/Orbit 还原/拖动 seek/纸本状态栏、18.11 纸本黑边/卡顿/飞入/入口、18.12 AL Cinema/共享歌词/自动校准、2026-11-08 0.8.7 纸本浮层/音质/倍速/更多/队列/歌词/WebView 拖拽 seek/四主题切换、16:32 最终包 0.8.7 四主题重启切换、AI 日推生成/重新生成/首页即时刷新、AI 聊天本地回复与真实歌曲接地（PHB110 内屏）、2026-12-02 0.8.9 P2 三项（启动恢复 / AI 推荐回退 / 受控 403 换源重试，PHB110）。
 
 **未验证**：0.7.9 真机（用户取消）、0.8.0/0.8.1/0.8.2（无设备）、IMAX 其余页与纸本部分页（主题已删/用户自验）、iOS 0.8.x、线上更新 0.6.3→0.8.x 全链路。
 
@@ -819,7 +820,7 @@ Set-Location C:\MusicFree\android
 - 产物：`android/app/build/outputs/apk/release/app-arm64-v8a-release.apk`
 - 首次编译 llama.cpp 需 15–40 分钟；增量约 2–3 分钟。
 - 模型不内置；`android/app/src/main/assets/models/` 应为空。
-- `android/app/build.gradle` 的 `versionCode` 是硬编码 `400031`；`versionName` 读 `package.json` 的 `version`。改版本要同时改两处。
+- `android/app/build.gradle` 的 `versionCode` 是硬编码 `400033`；`versionName` 读 `package.json` 的 `version`。改版本要同时改两处。
 - `splits` 只出 arm64；`universalApk false`。
 - Release 签名回退 `debug.keystore`（`fac61745…`）；可覆盖安装旧包并保留数据。
 
@@ -859,15 +860,16 @@ adb logcat -d | Select-String "FATAL|JavascriptException|ErrorBoundary"
 - 保真度截图：`tmp/fidelity/capture_device.ps1`、`ui_dump.ps1`；设备 1272×2772，390px 设计稿宽 = 1272/3.2615≈390。
 - 对比脚本：`compare.py`（差异板）、`bands.py`（横向条带）、`offset.py`（偏移）、`crop.py`（裁剪放大）。源码包内放在 `tools/fidelity/`（不含截图）。
 
-### 9.6 授权码生成（仅本机，密钥不进包）
+### 9.6 授权码生成（仅本机，私钥不进包）
 
 ```powershell
-python C:\MusicFree\.ai-train\license\gen_license.py <设备码>
+node C:\MusicFree\.ai-train\license\gen_license_v2.mjs <设备码>
 ```
 
-- 设备码形如 `B0D4-3A08-74A4-394E`；输出 `XXXX-XXXX-XXXX`。
-- `--new-secret` 轮换密钥（需同步改 `license.ts` 的 SK_A/SK_B）。
-- `license_secret.txt` 与 `gen_license.html` **不在源码包内**，不要从别处补进包。
+- 设备码形如 `B0D4-3A08-74A4-394E`；输出 `AL2-<128 位 hex 签名>`。
+- 私钥：`.ai-train/license/ed25519_private.hex`；丢失后无法补发新码。
+- 轮换密钥需要重新生成 Ed25519 密钥对、替换 `verify.ts` 公钥并发布新版 App；旧码会全部失效。
+- `license_secret.txt` 与 `gen_license.html` 是旧版 HMAC 遗产，别再用于新设备。
 
 ### 9.7 iOS（暂停）
 
@@ -894,7 +896,7 @@ python C:\MusicFree\.ai-train\license\gen_license.py <设备码>
 **分发注意**：
 - 阿里云盘分享链接 API 固定 403（「请升级至最新版本使用此功能」），只能 App 内手动分享。
 - 旧包 `ALmusic-0.7.0` 是崩溃包、`0.7.6/0.7.7` 已作废，不要再用。
-- 若要发 0.8.8：先 bump version/versionCode，再构建、校验、上传 ModelScope（APK + version.json）和阿里云盘。0.8.7 尚未上传任何渠道。
+- 若要发新版本：先 bump version/versionCode，再构建、校验、上传 ModelScope（APK + version.json）和阿里云盘。0.8.9 仅上传了阿里云盘，线上清单未动。
 
 ---
 
@@ -930,7 +932,7 @@ MusicFree-src-2026-11-07/
 │   ├── design/                   # 设计稿文本版（HTML/tokens/covers/refs；不含大预览图/zip）
 │   └── 根配置文件                  # package.json/lock、app.json、babel/metro/tsconfig/jest 等
 ├── ai-train/                     # 训练工程（脚本/配置/数据/eval/插件）
-│   └── license/gen_license.py    # 生成器脚本（不含密钥文件/HTML）
+│   └── license/gen_license_v2.mjs  # Ed25519 生成器（gen_license.py 为旧版）
 ├── phase1/                       # Phase 1 Feed 桥接验证
 ├── build-notes/                  # llama.rn 修改后的 gradle.properties 原件
 ├── docs/                         # iOS 安装说明
@@ -948,14 +950,16 @@ MusicFree-src-2026-11-07/
 - `tmp/` 全部（含 SSH 私钥、APK、截图、日志）；仅保留 `fidelity`/`ops` 脚本副本到 `tools/`
 - `design/themes/previews/`、`design/themes/*.zip`、`design/themes/*.png`、`design/*.png`（大预览图）
 - 根目录 `截图/`、`捕获*.PNG`
-- 所有密钥/token/登录态：`.ai-train/api_key.txt`、`ms_token.txt`、`license/license_secret.txt`、`license/gen_license.html`、`~/.aligo/aligo.json`、`tmp/gh_ed25519`
-- `.git/`（工作区才是最新状态；Git 提交止于 0.7.8，见 `GIT_STATE.md`）
+- 所有密钥/token/登录态：`.ai-train/api_key.txt`、`ms_token.txt`、`license/ed25519_private.hex`、`license/license_secret.txt`（旧版）、`license/gen_license.html`（旧版）、`~/.aligo/aligo.json`、`tmp/gh_ed25519`
+- `.git/`（Git 提交已含 0.8.9，见最新 commit）
 
 ### 12.3 关于 `src/core/license/`
 
-- 源码包**包含** `src/core/license/license.ts` 与 `LicenseGate.tsx`，否则工程无法通过编译（`src/entry/index.tsx` 直接 import）。
-- 其中 `SK_A/SK_B` 是混淆后的 HMAC 密钥，**属于机密**：不要把该目录推到公开仓库，不要把源码包公开分享。
-- 原始密钥文件 `license_secret.txt` 与内嵌密钥的 `gen_license.html` 均未包含。
+- 源码包**包含** `src/core/license/license.ts`、`verify.ts` 与 `LicenseGate.tsx`，否则工程无法通过编译（`src/entry/index.tsx` 直接 import）。
+- 2026-12-01 起已移除 `SK_A/SK_B`；`src/core/license/` 只含 Ed25519 公钥与校验逻辑，不含任何签名私钥，可以随源码公开。
+- `.gitignore` 目前仍排除 `src/core/license/`；若要公开发布源码，可自行移除该规则。
+- 私钥在 `.ai-train/license/ed25519_private.hex`，**属于机密**，不进源码包、不进公开仓库。
+- 旧的 `license_secret.txt` 与内嵌密钥的 `gen_license.html` 仅用于旧 12 位码，不建议继续使用。
 
 ### 12.4 压缩包校验
 
