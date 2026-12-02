@@ -23,6 +23,7 @@ const QUALITY_LABEL: Record<string, string> = {
     standard: "标准",
     high: "高",
     super: "超高",
+    master: "母带",
 };
 
 interface IQuickActionProps {

@@ -52,6 +52,7 @@ const QUALITY_OPTIONS: Array<[IMusic.IQualityKey, string]> = [
     ["standard", "标准"],
     ["high", "高"],
     ["super", "超高"],
+    ["master", "母带"],
 ];
 const SORT_OPTIONS = [
     SortType.Title,

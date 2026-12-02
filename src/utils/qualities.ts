@@ -7,6 +7,7 @@ export const qualityKeys: IMusic.IQualityKey[] = [
     "standard",
     "high",
     "super",
+    "master",
 ];
 
 export const qualityText = {
@@ -14,6 +15,7 @@ export const qualityText = {
     standard: "标准音质",
     high: "高音质",
     super: "超高音质",
+    master: "母带音质",
 };
 
 /** 获取音质顺序 */

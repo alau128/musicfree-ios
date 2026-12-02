@@ -395,6 +395,7 @@ export interface ILanguageData {
     "musicQuality.standard": string; // 标准音质
     "musicQuality.high": string; // 高音质
     "musicQuality.super": string; // 超高音质
+    "musicQuality.master": string; // 母带音质
 
     // 播放全部栏相关
     "playAllBar.title": string; // 播放全部

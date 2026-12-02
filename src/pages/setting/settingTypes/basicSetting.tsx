@@ -326,6 +326,7 @@ export default function BasicSetting() {
                         standard: t("musicQuality.standard"),
                         high: t("musicQuality.high"),
                         super: t("musicQuality.super"),
+                        master: t("musicQuality.master"),
                     },
                 ),
                 createRadio(
@@ -392,6 +393,7 @@ export default function BasicSetting() {
                         standard: t("musicQuality.standard"),
                         high: t("musicQuality.high"),
                         super: t("musicQuality.super"),
+                        master: t("musicQuality.master"),
                     },
                 ),
                 createRadio(

@@ -325,6 +325,7 @@
     "musicQuality.standard": "标准音质",
     "musicQuality.high": "高音质",
     "musicQuality.super": "超高音质",
+    "musicQuality.master": "母带音质",
     "common.emptyList": "什么都没有呀~",
     "common.loading": "加载中...",
     "common.error": "出错啦...",

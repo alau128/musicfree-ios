@@ -32,7 +32,7 @@ export default function MusicQuality(props: IMusicQualityProps) {
 
     return (
         <PanelBase
-            height={rpx(520)}
+            height={rpx(620)}
             renderBody={() => (
                 <>
                     <PanelHeader

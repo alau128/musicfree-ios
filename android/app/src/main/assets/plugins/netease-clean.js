@@ -176,7 +176,7 @@ function parseSheetId(input) {
 
 module.exports = {
     platform: PLATFORM,
-    version: "1.3.0",
+    version: "1.4.0",
     author: "local",
     cacheControl: "no-cache",
     supportedSearchType: ["music", "sheet", "artist", "album"],
@@ -417,38 +417,79 @@ module.exports = {
 
     async getMediaSource(musicItem, quality) {
         const id = String(musicItem.id);
-        const br =
-            quality === "high" || quality === "exhigh" || quality === "320k"
-                ? 320000
-                : quality === "super" ||
-                  quality === "lossless" ||
-                  quality === "flac"
-                ? 999000
-                : 128000;
+        const isMaster = quality === "master" || quality === "jymaster";
+        const isLossless =
+            quality === "super" ||
+            quality === "lossless" ||
+            quality === "flac";
+        const isHigh =
+            quality === "high" ||
+            quality === "exhigh" ||
+            quality === "320k";
+        const br = isLossless ? 999000 : isHigh ? 320000 : 128000;
 
-        try {
-            const res = await axios.get(OFFICIAL + "/api/song/enhance/player/url", {
-                params: { ids: "[" + id + "]", br },
-                headers: HEADERS,
-                timeout: 12000,
-            });
-            const data = res.data && res.data.data && res.data.data[0];
-            if (data && data.url && !data.freeTrialInfo) {
-                return { url: data.url, headers: { Referer: OFFICIAL + "/" } };
-            }
-        } catch (e) {}
+        // 母带（24bit/192kHz）只有第三方 relay 提供，官方匿名接口不支持
+        if (!isMaster) {
+            try {
+                const res = await axios.get(
+                    OFFICIAL + "/api/song/enhance/player/url",
+                    {
+                        params: { ids: "[" + id + "]", br },
+                        headers: HEADERS,
+                        timeout: 12000,
+                    },
+                );
+                const data = res.data && res.data.data && res.data.data[0];
+                const actualBr = Number((data && data.br) || 0);
+                // 官方匿名接口会把 999000 静默降级成 320k，必须校验实际码率
+                const brEnough = isLossless
+                    ? actualBr >= 999000 || data.level === "lossless"
+                    : isHigh
+                        ? actualBr >= 320000
+                        : true;
+                if (data && data.url && !data.freeTrialInfo && brEnough) {
+                    return {
+                        url: data.url,
+                        headers: { Referer: OFFICIAL + "/" },
+                    };
+                }
+            } catch (e) {}
+        }
 
-        const level = br >= 999000 ? "lossless" : br >= 320000 ? "exhigh" : "standard";
+        const level = isMaster
+            ? "jymaster"
+            : isLossless
+                ? "lossless"
+                : isHigh
+                    ? "exhigh"
+                    : "standard";
         const relay = await axios.get(RELAY, {
             params: { type: "json", level, id },
             headers: { "User-Agent": USER_AGENT },
             timeout: 20000,
         });
         const payload = relay.data && relay.data.data;
-        if (relay.data && relay.data.code === 200 && payload && payload.url) {
+        // relay 可能把不可用的音质降级返回；母带/无损必须核对返回的档位描述
+        const relayQuality = String((payload && payload.quality) || "");
+        const relayQualityOk = isMaster
+            ? /母带|master/i.test(relayQuality)
+            : isLossless
+                ? /无损|hi-?res|flac/i.test(relayQuality)
+                : true;
+        if (
+            relay.data &&
+            relay.data.code === 200 &&
+            payload &&
+            payload.url &&
+            relayQualityOk
+        ) {
             return { url: payload.url, headers: { "User-Agent": USER_AGENT } };
         }
-        throw new Error("网易云取链失败（可能无版权或需 VIP）");
+        throw new Error(
+            isMaster
+                ? "网易云母带取链失败（该曲可能无母带版本）"
+                : "网易云取链失败（可能无版权或需 VIP）",
+        );
     },
 
     async getLyric(musicItem) {

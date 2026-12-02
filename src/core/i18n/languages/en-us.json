@@ -325,6 +325,7 @@
     "musicQuality.standard": "Standard Quality",
     "musicQuality.high": "High Quality",
     "musicQuality.super": "Super High Quality",
+    "musicQuality.master": "Master Quality",
     "common.emptyList": "Nothing here~",
     "common.loading": "Loading...",
     "common.error": "Error...",
