@@ -40,6 +40,7 @@ import minDistance from "@/utils/minDistance";
 import { IPluginManager } from "@/types/core/pluginManager";
 import { ImgAsset } from "@/constants/assetsConst";
 import { resolveImportedAssetOrPath } from "@/utils/fileUtils";
+import { recordSkip } from "@/core/aiSkip";
 
 
 
@@ -440,6 +441,15 @@ class TrackPlayer extends EventEmitter<{
             if (!musicItem) {
                 throw new Error(PlayFailReason.PLAY_LIST_IS_EMPTY);
             }
+
+            // 切走当前歌曲时，若播放不足 30 秒，记一次 AI 负反馈
+            if (
+                this.currentMusic &&
+                !this.isCurrentMusic(musicItem)
+            ) {
+                this.recordEarlySkip().catch(() => {});
+            }
+
             // 1. 移动网络禁止播放
             const localPath = getLocalPath(musicItem);
             if (
@@ -668,6 +678,38 @@ class TrackPlayer extends EventEmitter<{
 
     async pause(): Promise<void> {
         await ReactNativeTrackPlayer.pause();
+    }
+
+    /** 用户在当前曲目播放不足 30 秒时切走 → 记一次 skip */
+    private async recordEarlySkip() {
+        const current = this.currentMusic;
+        if (!current) {
+            return;
+        }
+        try {
+            const activeIndex =
+                await ReactNativeTrackPlayer.getActiveTrackIndex();
+            // 自然播完后底层已切到 fake next（index 1），此时 progress 是 0，不能算 skip
+            if (activeIndex !== 0) {
+                return;
+            }
+            const progress = await ReactNativeTrackPlayer.getProgress();
+            const position = Number(progress?.position ?? 0);
+            const duration = Number(
+                progress?.duration ?? current.duration ?? 0,
+            );
+            if (!Number.isFinite(position) || position < 0) {
+                return;
+            }
+            // 自然播完触发的切歌不算 skip
+            if (duration > 0 && position > duration - 3) {
+                return;
+            }
+            if (position >= 30) {
+                return;
+            }
+            recordSkip(current);
+        } catch {}
     }
 
     toggleRepeatMode(): void {

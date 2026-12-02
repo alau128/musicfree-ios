@@ -28,6 +28,7 @@ import MessageBubble, { IChatMessage } from "./components/messageBubble";
 import ChatHeader from "./components/chatHeader";
 import { useChatTheme } from "./chatTheme";
 import { aiReply, IChatTurn, testCloudConnection } from "./aiService";
+import { detectToolCalls } from "./toolRouter";
 import {
     formatStatusLabel,
     modelStatusAtom,
@@ -193,9 +194,17 @@ export default function AiChat() {
             return;
         }
         if (!modelReady) {
-            Toast.warn("需先安装离线模型");
-            openModelSetup();
-            return;
+            const command = detectToolCalls(text);
+            const needsModel =
+                !command ||
+                command.some(
+                    call => call.tool === "play" || call.tool === "search",
+                );
+            if (needsModel) {
+                Toast.warn("需先安装离线模型");
+                openModelSetup();
+                return;
+            }
         }
         runningRef.current = true;
         chatBusy = true;

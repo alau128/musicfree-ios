@@ -29,6 +29,7 @@ import { atom, getDefaultStore } from "jotai";
 import {
     artistNamesOf,
     normalizeName,
+    scoreCandidate,
     shouldSkipCandidate,
     signatureOf,
 } from "./aiDailyFilters";
@@ -314,6 +315,8 @@ async function runWithConcurrency<T>(
 interface ISearchHit {
     item: IMusic.IMusicItem;
     plan: IAiDailySearchPlan;
+    /** 推荐 v2 统一打分 */
+    score: number;
 }
 
 interface ISearchContext {
@@ -324,6 +327,9 @@ interface ISearchContext {
     artistCounts: Map<string, number>;
     dislikedArtists: Set<string>;
     knownSignatures: Set<string>;
+    artistScores: Map<string, number>;
+    skippedArtists: Set<string>;
+    skippedSignatures: Set<string>;
     hits: ISearchHit[];
 }
 
@@ -412,7 +418,11 @@ async function searchSeedArtist(
                 aiDailyDate: ctx.date,
                 aiDailyReason: reason,
             };
-            ctx.hits.push({ item: tagged, plan: { keyword: artist, reason } });
+            ctx.hits.push({
+                item: tagged,
+                plan: { keyword: artist, reason },
+                score: scoreCandidate(candidate, 2, ctx),
+            });
         }
     }
 }
@@ -624,7 +634,15 @@ async function searchSheetCooccurrence(
             aiDailyDate: ctx.date,
             aiDailyReason: reason,
         };
-        ctx.hits.push({ item: tagged, plan: { keyword: seed, reason } });
+        ctx.hits.push({
+            item: tagged,
+            plan: { keyword: seed, reason },
+            score: scoreCandidate(
+                candidate.item,
+                2 + candidate.score * 0.5,
+                ctx,
+            ),
+        });
     }
 }
 
@@ -683,7 +701,11 @@ async function searchExplorationKeyword(
                 aiDailyKeyword: plan.keyword,
                 aiDailyReason: plan.reason,
             };
-            ctx.hits.push({ item: tagged, plan });
+            ctx.hits.push({
+                item: tagged,
+                plan,
+                score: scoreCandidate(candidate, 1.2, ctx),
+            });
         }
     }
 }
@@ -907,6 +929,9 @@ async function generateCandidates(
         artistCounts: new Map<string, number>(),
         dislikedArtists: new Set(seeds.dislikedArtists.map(normalizeName)),
         knownSignatures,
+        artistScores: seeds.artistScores,
+        skippedArtists: seeds.skippedArtists,
+        skippedSignatures: seeds.skippedSignatures,
         hits: [],
     };
     let completed = 0;
@@ -966,6 +991,10 @@ async function generateCandidates(
             message: ERROR_MESSAGES.SEARCH_EMPTY,
         };
     }
+
+    // 推荐 v2: 按统一分数排序（常听亲和 + 共现 - skip/疲劳），同分保持原搜索顺序
+    ctx.hits.sort((a, b) => b.score - a.score);
+
     return {
         ok: true,
         data: {

@@ -4,6 +4,11 @@
  */
 import musicHistory from "@/core/musicHistory";
 import MusicSheet from "@/core/musicSheet";
+import {
+    getSkipStats,
+    getSkipSummary,
+    normalizeSkipName,
+} from "@/core/aiSkip";
 import getOrCreateMMKV from "@/utils/getOrCreateMMKV";
 import { safeParse, safeStringify } from "@/utils/jsonUtil";
 
@@ -170,6 +175,10 @@ export function buildProfileSummary(): string {
     if (dislikedArtists.length) {
         parts.push(`回避歌手：${dislikedArtists.join("、")}`);
     }
+    const skippedArtists = getSkipSummary(4);
+    if (skippedArtists.length) {
+        parts.push(`近期跳过：${skippedArtists.join("、")}`);
+    }
     const likedKeywords = topNames(keywordScores, 6);
     if (likedKeywords.length) {
         parts.push(`偏好关键词：${likedKeywords.join("、")}`);
@@ -205,6 +214,12 @@ export interface IProfileSeeds {
     likedArtists: string[];
     dislikedArtists: string[];
     knownSignatures: Set<string>;
+    /** 规范化歌手名 → 收藏/历史/反馈综合分 */
+    artistScores: Map<string, number>;
+    /** 30 天内被提前跳过的规范化歌手名（用于打分惩罚） */
+    skippedArtists: Set<string>;
+    /** 30 天内被提前跳过的歌曲签名（避免再次推荐同一首） */
+    skippedSignatures: Set<string>;
 }
 
 function normalizeSignature(title?: string | null, artist?: string | null) {
@@ -221,6 +236,7 @@ function normalizeSignature(title?: string | null, artist?: string | null) {
  */
 export function buildProfileSeeds(): IProfileSeeds {
     const { artistScores } = collectProfileSignals();
+    const skipStats = getSkipStats();
 
     const knownSignatures = new Set<string>();
     const addSignature = (title?: string | null, artist?: string | null) => {
@@ -234,14 +250,44 @@ export function buildProfileSeeds(): IProfileSeeds {
     ).musicList.forEach(it => addSignature(it.title, it.artist));
     musicHistory.history.forEach(it => addSignature(it.title, it.artist));
     getFeedbackEntries().forEach(it => addSignature(it.title, it.artist));
+    skipStats.bySignature.forEach(signature => knownSignatures.add(signature));
+
+    const normalizedArtistScores = new Map<string, number>();
+    artistScores.forEach((score, name) => {
+        const key = normalizeSkipName(name);
+        normalizedArtistScores.set(
+            key,
+            (normalizedArtistScores.get(key) ?? 0) + score,
+        );
+    });
+
+    const skippedArtists = new Set(skipStats.byArtist.keys());
+    const heavySkipped = new Set(
+        [...skipStats.byArtist.entries()]
+            .filter(([, count]) => count >= 2)
+            .map(([name]) => name),
+    );
+    const skippedLabels = [...skipStats.byArtist.entries()]
+        .filter(([, count]) => count >= 3)
+        .map(([name]) => skipStats.artistLabels.get(name) ?? name);
+
+    const dislikedArtists = Array.from(
+        new Set([
+            ...topNames(artistScores, 6, true).map(it =>
+                it.replace(/\(\d+\)$/, ""),
+            ),
+            ...skippedLabels,
+        ]),
+    ).slice(0, 6);
 
     return {
-        likedArtists: topNames(artistScores, 8).map(it =>
-            it.replace(/\(\d+\)$/, ""),
-        ),
-        dislikedArtists: topNames(artistScores, 6, true).map(it =>
-            it.replace(/\(\d+\)$/, ""),
-        ),
+        likedArtists: topNames(artistScores, 8)
+            .map(it => it.replace(/\(\d+\)$/, ""))
+            .filter(name => !heavySkipped.has(normalizeSkipName(name))),
+        dislikedArtists,
         knownSignatures,
+        artistScores: normalizedArtistScores,
+        skippedArtists,
+        skippedSignatures: skipStats.bySignature,
     };
 }

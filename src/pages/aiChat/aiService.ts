@@ -9,6 +9,7 @@ import { IAiReply, mockAiReply } from "./mock";
 import { resolveRealSongs } from "./songResolve";
 import { getCloudConfig } from "./cloudConfig";
 import type { ICloudConfig } from "./cloudConfig";
+import { executeLocalCommand } from "./toolService";
 import { extractStreamingText, parseFirstJsonObject } from "@/utils/aiJsonParse";
 import { errorLog } from "@/utils/log";
 import Network from "@/utils/network";
@@ -22,7 +23,7 @@ const AI_MODEL = "qwen2.5-3b-instruct";
 const CLOUD_TIMEOUT = 45_000;
 const DEV_HTTP_TIMEOUT = 8_000;
 
-export type AiSource = "cloud" | "local" | "http" | "mock";
+export type AiSource = "cloud" | "local" | "http" | "mock" | "tool";
 
 const SYSTEM_PROMPT =
     "你是一个懂音乐的点歌助手。根据用户的心情和需求，先回复一段温暖简短的话（80字以内），再推荐 3 首合适的歌，并给出 2-3 个用于搜索同类歌曲的关键词（关键词里不要包含歌手名）。";
@@ -347,6 +348,19 @@ export async function aiReply(
     input: string,
     opts: IAiReplyOptions = {},
 ): Promise<IAiReplyResult> {
+    // 高频短指令先在本地执行（播放/暂停/下一首/定时等），不经过模型
+    const command = await executeLocalCommand(input).catch(() => null);
+    if (command) {
+        opts.onStatus?.(undefined);
+        return {
+            reply: {
+                text: command.text,
+                songs: command.songs ?? [],
+            },
+            source: "tool",
+        };
+    }
+
     const cloud = getCloudConfig();
     if (
         cloud.enabled &&

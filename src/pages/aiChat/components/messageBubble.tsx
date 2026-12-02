@@ -37,6 +37,7 @@ const SOURCE_LABELS: Record<AiSource, string> = {
     local: "本地 AI",
     http: "电脑 AI",
     mock: "离线兜底",
+    tool: "本机指令",
 };
 
 function songSignature(song: IMusic.IMusicItem) {
