@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AL Records · 播放器三方案</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--paper:#EDE4D1;--ink:#191309;--shop:#C24A2B;--cream:#FFF6E7;--serif:Georgia,"Noto Serif SC",serif;--sans:"Segoe UI Variable Text","Segoe UI","Noto Sans SC",sans-serif}
+body{background:#0c0906;color:#e9e4da;font-family:var(--sans);padding:30px 36px 44px}
+.top h1{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.02em}
+.top p{color:#8f8577;font-size:12px;margin-top:6px;letter-spacing:.04em}
+.board{display:flex;gap:30px;justify-content:center;margin-top:24px}
+.variant{width:404px}
+.vcap{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;padding-left:2px}
+.vcap b{font-size:14px;color:#f0ece3}
+.vcap span{font-size:10px;color:#8f8577;letter-spacing:.06em}
+.panel{position:relative;width:404px;height:692px;border-radius:18px;overflow:hidden}
+
+/* ---------- 01 metal ---------- */
+.metal .panel{background:radial-gradient(460px 380px at 50% 8%,#25282a,#0b0c0d 74%);padding:16px;display:flex;flex-direction:column;gap:10px}
+.metal-deck{flex:none;height:370px;border-radius:16px;padding:16px 18px 12px;position:relative;
+background:repeating-linear-gradient(92deg,rgba(255,255,255,.10) 0 1px,transparent 1px 3px),linear-gradient(145deg,#d7d8d2,#a7a8a2 38%,#8f908a 58%,#c9cac4 100%);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -3px 10px rgba(0,0,0,.35),0 22px 40px rgba(0,0,0,.55)}
+.metal-top{display:flex;justify-content:space-between;align-items:center;color:#3c3d3a;font-size:9px;letter-spacing:.24em;font-weight:700}
+.metal-led{width:8px;height:8px;border-radius:50%;background:#ff5a3c;box-shadow:0 0 10px rgba(255,90,60,.8)}
+.metal-platter{width:310px;height:310px;margin:2px auto 0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1c1e1f,#0a0b0c 72%);box-shadow:inset 0 2px 10px rgba(0,0,0,.9),0 0 0 6px rgba(30,31,32,.9),0 0 0 7px rgba(255,255,255,.18);position:relative;display:flex;align-items:center;justify-content:center}
+.metal-vinyl{width:296px;height:296px;border-radius:50%;background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.08),transparent 40%),repeating-radial-gradient(circle at 50% 50%,#0b0c0d 0 1.6px,#16181a 1.6px 2.2px,#0b0c0d 2.2px 3px);display:flex;align-items:center;justify-content:center;position:relative}
+.metal-vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg,rgba(255,255,255,.09),transparent 24%,transparent 58%,rgba(255,255,255,.06) 70%,transparent 84%)}
+.metal-label{width:120px;height:120px;border-radius:50%;background:#f2efe7;color:#17181a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;border:1px solid #b9b6ac;position:relative;z-index:1}
+.metal-label b{font-family:var(--serif);font-size:14px}
+.metal-label span{font-size:8px;color:#6d6a62;letter-spacing:.12em}
+.metal-arm{position:absolute;right:-36px;top:-6px;width:220px;height:250px;transform-origin:176px 44px;transform:rotate(22deg)}
+.metal-arm i{position:absolute;left:172px;top:48px;width:5px;height:140px;background:linear-gradient(90deg,#f2f2ee,#8b8c87 60%,#4d4e4a);border-radius:3px}
+.metal-arm::before{content:"";position:absolute;left:160px;top:30px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5f5f0,#8f908a 65%,#3d3e3b);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.metal-arm::after{content:"";position:absolute;left:164px;top:182px;width:22px;height:30px;background:linear-gradient(180deg,#4d4e4a,#222);border-radius:2px}
+.metal-controls{position:absolute;left:20px;right:20px;bottom:12px;display:flex;align-items:center;gap:10px;color:#3c3d3a;font-size:8px;letter-spacing:.14em;font-weight:700}
+.metal-controls .dot{width:3px;height:3px;border-radius:50%;background:#6d6e69}
+.metal-model{margin-left:auto;opacity:.65}
+.metal-info{flex:1;background:rgba(8,9,10,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:18px;display:flex;flex-direction:column;color:#f3f1eb}
+.kicker{font-size:9px;letter-spacing:.22em;color:#9aa1a8;font-weight:700}
+.kicker em{font-style:normal;color:#e8e6df;border:1px solid rgba(255,255,255,.35);padding:1px 4px;border-radius:2px;margin-left:5px;font-size:7px}
+.metal-info h2{font-family:var(--sans);font-size:27px;font-weight:600;letter-spacing:-.01em;margin-top:10px}
+.metal-info p{font-size:11px;color:#9aa1a8;margin-top:4px}
+.bar{height:4px;background:rgba(255,255,255,.14);margin-top:22px;border-radius:99px;overflow:hidden}
+.bar i{display:block;width:38%;height:100%;background:#f2f2ee}
+.times{display:flex;justify-content:space-between;font-size:9.5px;color:#8b9199;margin-top:6px}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:16px}
+.ctrl span{min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.16);border-radius:3px;font-size:12px;color:#e9e7e1}
+.ctrl .play{width:48px;background:#f2f2ee;color:#101112;border-color:#f2f2ee;font-size:15px}
+.ctrl .spacer{flex:1;border:none;min-width:0}
+.util{display:flex;gap:14px;margin-top:auto;font-size:10px;color:#8b9199}
+.util b{color:#cfd2d6;font-weight:500}
+
+/* ---------- 02 wood ---------- */
+.wood .panel{background:radial-gradient(480px 420px at 50% 6%,#2b1c11,#0c0805 74%);padding:16px;display:flex;flex-direction:column;gap:10px}
+.wood-deck{height:380px;border-radius:14px;padding:16px 16px 12px;position:relative;border:1px solid rgba(228,200,150,.14);
+background:repeating-linear-gradient(92deg,rgba(255,230,200,.03) 0 1px,transparent 1px 5px),repeating-linear-gradient(88deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(150deg,#4a2e1a,#2a190d 55%,#150c06);
+box-shadow:inset 0 1px 0 rgba(255,230,200,.22),inset 0 -4px 10px rgba(0,0,0,.6),0 22px 44px rgba(0,0,0,.55)}
+.wood-deck::before,.wood-deck::after{content:"";position:absolute;top:8px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0d9a8,#a87c3f 70%,#4a3218)}
+.wood-deck::before{left:8px}
+.wood-deck::after{right:8px}
+.wood-brand{font-family:var(--serif);font-size:16px;color:#e8d7b4;letter-spacing:.06em}
+.wood-brand span{font-family:var(--sans);font-size:7px;letter-spacing:.22em;color:#a88f68;margin-left:8px}
+.wood-platter{width:296px;height:296px;margin:4px auto 0;border-radius:50%;background:#17100a;box-shadow:inset 0 2px 8px rgba(0,0,0,.8),0 0 0 5px #3a2414,0 0 0 6px rgba(210,170,110,.25);position:relative;display:flex;align-items:center;justify-content:center}
+.wood-vinyl{width:282px;height:282px;border-radius:50%;background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.07),transparent 40%),repeating-radial-gradient(circle at 50% 50%,#0d0906 0 1.6px,#1a130d 1.6px 2.2px,#0d0906 2.2px 3px);display:flex;align-items:center;justify-content:center;position:relative}
+.wood-vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 200deg,rgba(255,240,214,.08),transparent 25%,transparent 60%,rgba(255,240,214,.05) 72%,transparent 86%)}
+.wood-label{width:114px;height:114px;border-radius:50%;background:#efe2c8;border:1px solid #8a6a45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;z-index:1;color:#241a10}
+.wood-label b{font-family:var(--serif);font-size:14px}
+.wood-label span{font-family:var(--sans);font-size:7px;letter-spacing:.16em;color:#6b5436}
+.wood-bottom{position:absolute;left:16px;right:16px;bottom:10px;display:flex;align-items:flex-end;gap:12px}
+.vu{width:94px;background:#e9dcc0;border:2px solid #8a6a45;border-radius:4px;padding:5px 6px 3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.vu-face{position:relative;height:34px;background:linear-gradient(180deg,#f6ecd4,#ddcba6);border-radius:2px;overflow:hidden}
+.vu-face::before{content:"";position:absolute;left:8px;right:8px;top:4px;height:24px;border-bottom:1px solid #8a6a45;border-radius:50% 50% 0 0/100% 100% 0 0}
+.vu-needle{position:absolute;left:50%;bottom:0;width:1px;height:28px;background:#b23a2a;transform-origin:bottom center;transform:rotate(-18deg)}
+.vu span{display:block;text-align:center;font-size:6px;letter-spacing:.18em;color:#6b5436;font-weight:700;margin-top:2px}
+.wood-switches{margin-left:auto;display:flex;align-items:center;gap:6px}
+.wood-switches .sw{border:1px solid #8a6a45;background:#1c1109;color:#d9c49a;font-size:8px;padding:4px 7px;font-weight:700}
+.wood-switches .sw.on{background:#d9c49a;color:#1c1109}
+.wood-start{border:2px solid #d9c49a;background:#7a2a1c;color:#f4e6c8;font-size:8px;letter-spacing:.14em;padding:6px 10px;border-radius:3px;box-shadow:0 2px 0 #3a1a10;font-weight:700}
+.wood-info{flex:1;background:#f2ecdc;color:#241a10;border-radius:3px;padding:16px 18px;display:flex;flex-direction:column;box-shadow:3px 5px 0 rgba(0,0,0,.35)}
+.wood-info .kicker{color:#8a6a45}
+.wood-info .kicker em{color:#8a2f1c;border-color:#8a2f1c}
+.wood-info h2{font-family:var(--serif);font-size:27px;margin-top:10px;letter-spacing:.01em}
+.wood-info p{font-size:11px;color:#6b5a44;margin-top:4px}
+.wood-info .bar{background:rgba(36,26,16,.18)}
+.wood-info .bar i{background:#C24A2B}
+.wood-info .times{color:#7c6a52}
+.wood-info .ctrl span{border-color:rgba(36,26,16,.28);color:#241a10}
+.wood-info .ctrl .play{background:#C24A2B;color:#FFF6E7;border-color:#8a2f1c}
+.wood-info .util{color:#7c6a52}
+.wood-info .util b{color:#241a10}
+
+/* ---------- 03 modern ---------- */
+.modern .panel{background:radial-gradient(520px 480px at 50% 16%,#1b2027,#0a0c0f 74%);padding:22px;display:flex;flex-direction:column}
+.cover-wrap{position:relative;width:300px;height:300px;margin:4px auto 0}
+.cover-wrap img{width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;box-shadow:0 30px 60px rgba(0,0,0,.65)}
+.cover-wrap::after{content:"";position:absolute;left:10%;right:10%;bottom:-16px;height:34px;background:linear-gradient(90deg,rgba(194,74,43,.55),rgba(201,162,39,.55));filter:blur(26px);z-index:-1}
+.modern .kicker{margin-top:26px;color:#c9a227}
+.modern .kicker em{color:#f0d99a;border-color:rgba(240,217,154,.5)}
+.modern h2{font-family:var(--serif);font-size:32px;margin-top:8px;color:#f4f1ea;letter-spacing:.01em}
+.modern p{font-size:12px;color:#9aa0a8;margin-top:4px}
+.m-bar{height:5px;background:rgba(255,255,255,.14);border-radius:99px;margin-top:22px;overflow:hidden}
+.m-bar i{display:block;width:38%;height:100%;background:linear-gradient(90deg,#c24a2b,#c9a227)}
+.m-times{display:flex;justify-content:space-between;font-size:10px;color:#8b9098;margin-top:6px}
+.m-ctrl{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:22px}
+.m-ctrl span{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);color:#d9dde3;font-size:14px}
+.m-ctrl .m-play{width:62px;height:62px;background:#f4f1ea;color:#0d0f12;font-size:20px;border:none;box-shadow:0 12px 30px rgba(244,241,234,.18)}
+.m-glass{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px);font-size:11px;color:#c5c9cf}
+.m-glass span{letter-spacing:.04em}
+.m-glass b{color:#f0ece3;font-weight:600}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>AL Records · 播放器三方案</h1>
+  <p>同一块 404×692 面板的三种方向：全金属 Hi-Fi / 实木复古唱机 / 现代大封面。选定后我落进主界面。</p>
+</div>
+<div class="board">
+
+  <section class="variant metal">
+    <div class="vcap"><b>01 · 全金属极简唱盘</b><span>Brushed aluminum · black platter · thin controls</span></div>
+    <div class="panel">
+      <div class="metal-deck">
+        <div class="metal-top"><span>AL-1200</span><span class="metal-led"></span></div>
+        <div class="metal-platter">
+          <div class="metal-vinyl">
+            <div class="metal-label"><b>夜航西飞</b><span>林二汶 · SIDE A</span></div>
+          </div>
+          <div class="metal-arm"><i></i></div>
+        </div>
+        <div class="metal-controls"><span>33⅓</span><i class="dot"></i><span>45</span><span class="metal-model">DIRECT DRIVE · QUARTZ</span></div>
+      </div>
+      <div class="metal-info">
+        <div class="kicker">NOW PLAYING<em>母带</em></div>
+        <h2>夜航西飞</h2>
+        <p>林二汶 · 电影原声</p>
+        <div class="bar"><i></i></div>
+        <div class="times"><span>1:38</span><span>4:12</span></div>
+        <div class="ctrl"><span>♥</span><span>⏮</span><span class="play">⏸</span><span>⏭</span><span class="spacer"></span><span>≡</span></div>
+        <div class="util"><span>沉浸</span><b>歌词</b><span>队列 3</span><span>音量</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="variant wood">
+    <div class="vcap"><b>02 · 实木复古唱机</b><span>Walnut · brass · VU meter · warm light</span></div>
+    <div class="panel">
+      <div class="wood-deck">
+        <div class="wood-brand">AL RECORDS<span>MODEL 33</span></div>
+        <div class="wood-platter">
+          <div class="wood-vinyl">
+            <div class="wood-label"><b>夜航西飞</b><span>林二汶 · SIDE A</span></div>
+          </div>
+        </div>
+        <div class="wood-bottom">
+          <div class="vu"><div class="vu-face"><i class="vu-needle"></i></div><span>VU</span></div>
+          <div class="wood-switches"><span class="sw on">33</span><span class="sw">45</span><span class="wood-start">START</span></div>
+        </div>
+      </div>
+      <div class="wood-info">
+        <div class="kicker">NOW PLAYING<em>母带</em></div>
+        <h2>夜航西飞</h2>
+        <p>林二汶 · 电影原声</p>
+        <div class="bar"><i></i></div>
+        <div class="times"><span>1:38</span><span>4:12</span></div>
+        <div class="ctrl"><span>♥</span><span>⏮</span><span class="play">⏸</span><span>⏭</span><span class="spacer"></span><span>≡</span></div>
+        <div class="util"><span>沉浸</span><b>歌词</b><span>队列 3</span><span>音量</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="variant modern">
+    <div class="vcap"><b>03 · 现代播放器</b><span>Big cover · glass bar · no turntable</span></div>
+    <div class="panel">
+      <div class="cover-wrap"><img src="assets/covers/cover1.jpg" alt=""></div>
+      <div class="kicker">NOW PLAYING<em>母带</em></div>
+      <h2>夜航西飞</h2>
+      <p>林二汶 · 电影原声</p>
+      <div class="m-bar"><i></i></div>
+      <div class="m-times"><span>1:38</span><span>4:12</span></div>
+      <div class="m-ctrl"><span>♥</span><span>⏮</span><span class="m-play">⏸</span><span>⏭</span><span>≡</span></div>
+      <div class="m-glass"><span>沉浸</span><span>歌词</span><b>队列 3</b><span>音量</span><span>B 面</span></div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

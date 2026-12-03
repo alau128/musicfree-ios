@@ -1,0 +1,15 @@
+node_modules/
+tmp/
+portable/
+dist/
+target/
+gen/
+src-tauri/node/
+src-tauri/server/
+src-tauri/target/
+server/.data/
+server/.data*/
+license-admin/electron-profile/
+license-admin/node_modules/
+license-admin/*.exe
+*.log

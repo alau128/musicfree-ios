@@ -1,0 +1,19 @@
+{
+  "name": "al-records",
+  "productName": "AL Records",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AL Records — desktop record store music player",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron --no-sandbox .",
+    "prepare:tauri": "powershell -NoProfile -ExecutionPolicy Bypass -File prepare-tauri.ps1",
+    "tauri": "tauri",
+    "tauri:dev": "powershell -NoProfile -ExecutionPolicy Bypass -File build-tauri.ps1 -Action dev",
+    "tauri:build": "powershell -NoProfile -ExecutionPolicy Bypass -File build-tauri.ps1 -Action build-nobundle"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "electron": "^33.4.11"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AL License Desk",
+  "version": "1.0.0",
+  "identifier": "com.alrecords.licensedesk",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "AL 激活码生成器",
+        "url": "index.html",
+        "width": 920,
+        "height": 860,
+        "minWidth": 720,
+        "minHeight": 640,
+        "resizable": true,
+        "center": true,
+        "visible": true,
+        "useHttpsScheme": false,
+        "dataDirectory": "D:\\ALRecords-Dev\\license-desk-webview",
+        "backgroundColor": "#17130d"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.ico"]
+  }
+}
