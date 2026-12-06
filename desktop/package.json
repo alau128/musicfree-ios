@@ -1,7 +1,7 @@
 {
   "name": "al-records",
   "productName": "AL Music",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "private": true,
   "description": "AL Music — desktop record store music player",
   "main": "main.js",
