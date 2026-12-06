@@ -84,6 +84,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log("AL Records License Desk listening on http://" + HOST + ":" + PORT);
+  console.log("AL Music License Desk listening on http://" + HOST + ":" + PORT);
   console.log("Private key:", KEY, fs.existsSync(KEY) ? "(loaded)" : "(missing)");
 });

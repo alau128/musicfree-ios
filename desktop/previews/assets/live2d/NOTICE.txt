@@ -1,0 +1,27 @@
+AL Music desktop pet — Live2D assets
+====================================
+
+Model: 小肥鱼 (Xiao Fei Yu) Live2D
+Author: 狐宫静 (Kitsunemiya Shizuka)
+Source: Alps-Link free Live2D model collection
+License: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/
+  - Attribution required.
+  - Non-commercial use only.
+  - Derivatives must be shared under the same license.
+
+Local adaptation (AL Music desktop pet):
+  - Texture-only reskin (2026-12): blue palette remapped to the app's
+    walnut / rust / vermilion / cream palette, and a vinyl-record motif
+    painted over the apron whale. No geometry, rig or motion was changed.
+  - This adaptation is distributed under the same CC BY-NC-SA 4.0 license.
+  - Original textures are kept at
+    desktop/tmp/pet-style/backup-orig/small.2048/ (not shipped).
+  - The original texture atlas contained meme photographs of real people.
+    Those areas have been erased from the shipped textures (transparent fill);
+    the unmodified originals are not distributed.
+
+Runtime:
+  - Live2D Cubism Core (live2dcubismcore.min.js) is proprietary software by
+    Live2D Inc., redistributed under the Live2D Cubism SDK release license.
+    See https://www.live2d.com/en/sdk/license/
+  - pixi.js (MIT), pixi-live2d-display (MIT).

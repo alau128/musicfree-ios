@@ -12,7 +12,7 @@ function has(name) {
   return process.argv.includes("--" + name);
 }
 function usage() {
-  console.error(`AL Records license admin
+  console.error(`AL Music license admin
 
   node license-admin.js keygen [--key <private.pem>] [--pub <public.pem>] [--force]
   node license-admin.js issue --device <DEVICE-CODE> [--days 30] [--plan personal]

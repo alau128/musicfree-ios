@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "al-records"
-version = "1.0.0"
+version = "1.0.5"
 dependencies = [
  "tauri",
  "tauri-build",

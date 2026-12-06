@@ -14,7 +14,7 @@ app.on("child-process-gone", (e, d) => log("child-process-gone " + JSON.stringif
 
 // NOTE: Electron on this machine aborts (0x80000003) unless --no-sandbox is
 // passed on the command line. Appending it here is too late for startup.
-// The Desktop shortcut runs AL Records Launcher.ps1, which passes both
+// The Desktop shortcut runs AL Music Launcher.ps1, which passes both
 // --no-sandbox and a dedicated --user-data-dir.
 app.commandLine.appendSwitch("no-sandbox");
 
@@ -56,7 +56,7 @@ function createWindow() {
     minHeight: 840,
     useContentSize: true,
     backgroundColor: "#17130d",
-    title: "AL Records",
+    title: "AL Music",
     icon: path.join(__dirname, "assets", "app.ico"),
     autoHideMenuBar: true,
     webPreferences: {

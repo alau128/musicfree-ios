@@ -1,4 +1,44 @@
-# ALmusic Desktop · 领域模型
+# AL Music Desktop · 领域模型
+
+> 2026-12-04：产品更名 **AL Music**（1.0 正式版），安装目录 `D:\AL Music`；Tauri identifier 仍为 `com.alrecords.desktop` 以保留许可证与用户数据。
+
+## 1.0.0 正式版（2026-12-04）
+
+- **产品名**：界面、窗口标题、托盘、安装包与 License Desk 统一为 AL Music；减少装饰性 `AL` 重复（STAFF PICK、店主签名、目录号显示去掉 `AL-` 前缀），内部 cat / identifier 不变。
+- **扫码登录风控**：网易云在扫码确认后可能返回 `8821`（需要行为验证）。服务端解析 `data.verifyId/verifyType/verifyToken/params`，用 weapi 加密调用 `/weapi/frontrisk/verify/getqrcode` 生成第二张验证二维码；客户端在登录弹窗内提示「再扫一次完成安全验证」，继续轮询原 key，验证后返回 803 自动登录。轮询改为 3–4 秒并带退避。
+- **扫码通道升级（2026-12-04 晚）**：weapi `type=1` 已被网易云风控（8821「请切换其他登录方式或升级新版本再试」且无 verify 数据）。主流程改为 **eapi + PC 客户端身份 + `type=3`**（`interfacepc.music.163.com/eapi/login/qrcode/*`，AES-ECB/eapi 加密，device-id 持久化），weapi 仅作创建失败回退；8821 无验证数据时停止轮询并自动展开「手动粘贴 Cookie 登录」，不再无限重试。Cookie 登录 `POST /api/netease/cookie` 会合并 MUSIC_U/__csrf、拉取账号，失败回滚旧会话。
+- **首页换榜**：货架头部新增 热歌 / 新歌 / 飙升 / 原创 切换，榜单列表来自 `/api/netease/charts`（网易云 toplist），曲目走 `/api/netease/playlist?id=`；选择持久化到 `state.chartId/chartName` 与货架缓存，失败时保留原榜单。
+- **搜索扩展**：`/api/search/all` 并行返回单曲、专辑、歌手；搜索页新增「网易云歌手」「网易云专辑」分区，卡片直接打开对应详情页。
+- **搜索布局 v2（2026-12-04 晚）**：新增 综合 / 单曲 / 专辑 / 歌手 分类 tabs；综合页按「单曲 → 专辑横向一行 → 歌手横向一行」排列，专辑/歌手在综合页只展示前 8 个并可横向滑动，点 tab 查看完整分类与数量。
+- **拖拽入队修复 / 禁止选中**：`attachDrag` 的 pointerup 先计算 deck / drop-queue 命中，再移除 `body.dragging`（此前先隐藏 46px 的队列投放区，导致命中永远失败）；全站 `user-select:none`、图片禁用原生拖拽，仅 input/textarea/许可证设备码允许选中文本。
+- **歌手页**：头像、别名/译名、作品数/专辑数/粉丝、简介（可展开）、热门歌曲（最多 50 首）、近期专辑网格；专辑卡片可继续进入专辑页。
+- **专辑页**：封面、专辑名、歌手（可跳转歌手页）、发行日期、公司、版本类型、简介、完整曲目与播放全部。
+- **手机联动**：设置页新增「手机联动」组，说明与手机端 AL Music 共用 `{ musicSheets, plugins }` 备份格式，并提供导出/导入入口。
+- **B 面修复**：翻面后只有当前朝向的一面接收点击（`pointer-events`），修复正面音量条拦截「翻回正在播放」按钮的问题。
+- **B 面可读性 / 拖动进度（2026-12-04）**：B 面曲目字号提升到 12.5px（时长 10.5px、栏目标题 11px、翻回按钮 10px）；唱机、沉浸、歌词进度条支持鼠标/触控拖动实时预览，松手提交 `currentTime`，拖动时关闭进度过渡；支持键盘 ←/→ 每次 5 秒与 `aria-valuenow`。
+- **构建**：`package-release.ps1` 一条龙构建、暂存、Inno 安装包、便携 zip 与 SHA-256；安装包 `D:\ALRecords-Dev\dist\ALMusic-Setup-1.0.0.exe`，默认安装到 `D:\AL Music`（同一 AppId 升级，不保留旧目录）。
+- **1.0 正式版收尾（2026-12-04 晚）**：版本统一 1.0.0；详情页返回栈（最多 10 层、恢复滚动、Esc/Backspace 逐层退）；歌词翻译（服务端 translation 已在用，默认开、可关、持久化）；搜索最近 8 条 + 分类分页加载更多 + 5 分钟结果缓存 + tab 方向键；迷你播放器缩为 360×116，进度可拖、静音、悬停时间；Cookie 一键化（打开网页版、剪贴板粘贴、清理 `Cookie:` 前缀、失效非阻塞提示）；窗口大小/位置/最大化持久化，关闭到托盘首次提示，托盘增加播放/暂停/上一首/下一首；全站图片加载失败回退本地封面；详情页/搜索页/迷你窗/设置页排版对比度与 hover/focus/pressed 统一。
+
+## 1.0.1 歌单元数据修复（2026-12-05）
+
+- **问题**：登录网易云后导入歌单，大歌单大量曲目显示「未知歌曲/未知歌手」。根因是 `/api/netease/playlist` 的补全路径双重转换：`fetchSongsByIds()` 内部已把原始曲目转成 `{title, artist, ...}`，拼回 `pl.tracks` 后又统一 `songToItem()` 一次；第二次转换读不到 `song.name` / `song.ar`，全部落到未知兜底。
+- **触发条件**：`v6/playlist/detail` 对非本人收藏的歌单只返回前 20 首完整曲目，其余走 `fetchSongsByIds()` 补全，所以订阅的大歌单几乎整单变未知；本人歌单超过 1000 首的缺口同样受影响。
+- **修复**：`fetchSongsByIds()` 改为返回网易云原始 song 对象，只在 `/api/netease/playlist` 出口统一 `songToItem()` 一次。
+- **验证**：358 首歌单未知 338 → 0；100 首歌单未知 80 → 0；103 首歌单未知 83 → 0。少数网易云自身 `ar[0].name = null` 的曲目（如 `Purple Bikini`）仍按真实情况显示未知歌手，不属于此 bug。
+- **旧数据**：修复前已导入的曲目仍存在 localStorage，需在网易云账号弹窗重新点「导入所选歌单」覆盖（同名歌单会合并，不会重复创建）。
+- **产物（2026-12-05）**：版本升至 1.0.1；`D:\ALRecords-Dev\dist\ALMusic-Setup-1.0.1.exe` SHA-256 `0F70A13771BDDCD30F981C849DC3D0BC09F7FAABC57063C920FDF4276990A945`，`ALMusic-Portable-1.0.1.zip` SHA-256 `54B5533C3EBE000F9B0D2ABDBC4F58A680624472D79905957C26879455F98A5C`。安装包内 `AL Music.exe` 文件/产品版本均为 1.0.1，`server/server.js` 与源码 SHA-256 一致。
+
+## 1.0.2 在线更新（2026-12-05）
+
+- **更新源**：ModelScope `again121212/almusic-desktop-builds` 的 `version.json` 与 `ALMusic-Setup-<version>.exe`，格式沿用手机端：`version` / `changeLog[]` / `download[]` / `sha256` / `sizeBytes` / `publishedAt`。
+- **服务端**：`server.js` 新增 `/api/update/status|check|download|cancel|install`。下载到 `%TEMP%\ALMusic-update`，校验大小与 SHA-256 后，用 `/SILENT /CLOSEAPPLICATIONS /NORESTART /UPDATE=1` 启动 Inno 安装包；安装器通过 `IsUpdateInstall` 在静默更新后自动重启。更新接口不占许可证限制，过期许可证也可更新。
+- **版本来源**：Rust 启动 sidecar 时传 `ALRECORDS_APP_VERSION=env!("CARGO_PKG_VERSION")`；独立运行 server 时回退读 `server/package.json`。
+- **前端**：设置页新增「更新」组：当前版本、自动检查开关、检查、更新日志、大小、下载进度、取消、安装并重启。启动 4 秒后静默检查，发现新版本 toast 一次；用户点「下载并安装」后自动完成下载→校验→安装→退出重启。
+- **安装器**：`ALMusic.iss` 增加 `[Code] IsUpdateInstall` 与静默更新 `[Run]`；`UsePreviousAppDir=yes`，自定义安装目录也能就地更新。版本号统一 1.0.2。
+- **兼容**：1.0.0/1.0.1 没有更新器，需要手动安装 1.0.2 一次；之后版本可应用内自动更新。旧版本数据在 `%APPDATA%\com.alrecords.desktop`，升级不丢。
+- **产物（2026-12-05）**：`D:\ALRecords-Dev\dist\ALMusic-Setup-1.0.2.exe` SHA-256 `1B6817A077749C3CA9D44D0637D4E92B6441662DA49E31F45B685BF153C63F9C`；`ALMusic-Portable-1.0.2.zip` SHA-256 `CE739385C285E9CDE708FB1D031F7F6DF2F182C162F4BA38468498FF96B77EE7`；`dist\version.json` 已生成。ModelScope 仓库 `https://modelscope.cn/models/again121212/almusic-desktop-builds`，清单 `.../resolve/master/version.json`，安装包 `.../resolve/master/ALMusic-Setup-1.0.2.exe`。
+- **更新链路自测（2026-12-05）**：线上临时发布 1.0.3 测试清单指向 1.0.2 安装包；已安装的 1.0.2 在设置页发现 1.0.3 → 下载 26,382,812 B → SHA-256 校验 → 静默安装 → 自动重启，应用回到 1.0.2；随后恢复线上清单为 1.0.2，检查结果为“已是最新”。安装版 `D:\AL Music` 已更新，`AL Music.exe` 文件/产品版本 1.0.2，`server/server.js` 与源码 SHA-256 一致（`801A3BF1…`）。
+- **后续发版**：`tools/make-update-manifest.ps1 -Version 1.0.3 -ChangeLog @(...)` 生成 `dist\version.json`；把新 Setup 与 version.json 上传到同一个 ModelScope 仓库即可。上传脚本模板 `C:\MusicFree\tmp\ms_upload_desktop_update.py`（token 在 `.ai-train`，不进仓库）。
 
 > 自 2026-12-03 起。定位与决策记录见 `../docs/adr/`。
 

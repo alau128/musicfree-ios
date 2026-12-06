@@ -1,19 +1,22 @@
-#define MyAppName "AL Records"
-#define MyAppVersion "1.0.0"
-#define MyAppPublisher "AL Records"
-#define MyAppExeName "AL Records.exe"
+#define MyAppName "AL Music"
+#define MyAppVersion "1.0.5"
+#define MyAppPublisher "AL Music"
+#define MyAppExeName "AL Music.exe"
 
 [Setup]
 AppId={{EBCC9E36-B0CA-419A-B809-8B57705B1F0E}
 AppName={#MyAppName}
+AppVerName={#MyAppName} {#MyAppVersion} 正式版
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName=D:\AL Records
+DefaultDirName=D:\AL Music
+UsePreviousAppDir=yes
+UsePreviousGroup=no
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
-OutputDir=D:\ALRecords-Dev\installer
-OutputBaseFilename=ALRecords-Setup-1.0.0
+OutputDir=D:\ALRecords-Dev\dist
+OutputBaseFilename=ALMusic-Setup-{#MyAppVersion}
 SetupIconFile=C:\MusicFree\desktop\assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
@@ -29,7 +32,7 @@ MinVersion=10.0
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "D:\AL Records\*"; DestDir: "{app}"; Excludes: "unins*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "D:\ALRecords-Dev\stage\ALMusic\*"; DestDir: "{app}"; Excludes: "unins*"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"
@@ -37,3 +40,10 @@ Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingD
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: IsUpdateInstall
+
+[Code]
+function IsUpdateInstall(): Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:UPDATE|0}') = '1');
+end;

@@ -1,10 +1,10 @@
 param(
-    [string]$OutDir = "D:\AL Records"
+    [string]$OutDir = "D:\AL Music"
 )
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$exe = "D:\ALRecords-Dev\target\release\al-records.exe"
+$exe = "D:\ALRecords-Dev\target-104\release\al-records.exe"
 $server = Join-Path $root "src-tauri\server"
 $node = Join-Path $root "src-tauri\node"
 
@@ -13,7 +13,7 @@ if (-not (Test-Path $server)) { throw "Prepared server not found. Run prepare-ta
 if (-not (Test-Path (Join-Path $node "node.exe"))) { throw "Bundled node.exe not found." }
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
-Copy-Item $exe (Join-Path $OutDir "AL Records.exe") -Force
+Copy-Item $exe (Join-Path $OutDir "AL Music.exe") -Force
 New-Item -ItemType Directory -Force (Join-Path $OutDir "server"), (Join-Path $OutDir "node") | Out-Null
 Get-ChildItem $server -Force | ForEach-Object { Copy-Item $_.FullName -Destination (Join-Path $OutDir "server") -Recurse -Force }
 Copy-Item (Join-Path $node "node.exe") (Join-Path $OutDir "node\node.exe") -Force

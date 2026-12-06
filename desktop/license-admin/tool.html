@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AL Records · 激活码生成器</title>
+<title>AL Music · 激活码生成器</title>
 <style>
   :root{--paper:#EDE4D1;--raised:#FCF7EB;--ink:#191309;--text2:#574B3B;--text3:#746753;--shop:#C24A2B;--cream:#FFF6E7;--serif:Georgia,"Noto Serif SC","Songti SC",SimSun,serif;--sans:"Microsoft YaHei UI","Segoe UI",sans-serif}
   *{box-sizing:border-box}
@@ -41,7 +41,7 @@
 <body>
 <div class="shell">
   <header>
-    <b>AL RECORDS</b><span>LICENSE DESK · 激活码生成器</span>
+    <b>AL MUSIC</b><span>LICENSE DESK · 激活码生成器</span>
     <div class="key-state" id="keyState">检查私钥…</div>
   </header>
 
@@ -88,7 +88,7 @@
     <div class="status" id="inspectStatus"></div>
   </section>
 
-  <footer>AL RECORDS · ADMIN TOOL · PRIVATE KEY STAYS ON THIS MACHINE</footer>
+  <footer>AL MUSIC · ADMIN TOOL · PRIVATE KEY STAYS ON THIS MACHINE</footer>
 </div>
 
 <script>
@@ -168,7 +168,7 @@ function downloadLicense() {
   const blob = new Blob([JSON.stringify(lastLicense, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "AL-Records-" + lastPayload.device + "-" + new Date(lastPayload.expires_at * 1000).toISOString().slice(0, 10) + ".json";
+  a.download = "AL-Music-" + lastPayload.device + "-" + new Date(lastPayload.expires_at * 1000).toISOString().slice(0, 10) + ".json";
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

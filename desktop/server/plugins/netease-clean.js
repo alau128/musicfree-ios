@@ -14,16 +14,19 @@ const RELAY = "https://musicapi.haitangw.net/music/wy_song_kw.php";
 
 function toItem(song) {
     const album = song.al || song.album || {};
+    const artists = song.ar || song.artists || [];
     return {
         id: String(song.id),
         platform: PLATFORM,
         title: song.name || "未知歌曲",
         artist:
-            (song.ar || song.artists || [])
+            artists
                 .map(a => a && a.name)
                 .filter(Boolean)
                 .join("/") || "未知歌手",
+        artistId: String((artists[0] && artists[0].id) || ""),
         album: album.name || "",
+        albumId: String(album.id || ""),
         artwork: album.picUrl || "",
         duration: Math.floor(Number(song.dt || song.duration || 0) / 1000),
     };
@@ -36,13 +39,17 @@ function toAlbumItem(album) {
     if (!artistList.length && album.artist && album.artist.name) {
         artistList.push(album.artist.name);
     }
+    const primaryArtist = (album.artists || [])[0] || album.artist || {};
     return {
         id: String(album.id),
         platform: PLATFORM,
         title: album.name || "未知专辑",
         artist: artistList.join("/") || "未知歌手",
+        artistId: String(primaryArtist.id || ""),
         artwork: album.picUrl || album.blurPicUrl || "",
         description: album.description || album.briefDesc || "",
+        company: album.company || "",
+        subType: album.subType || "",
         worksNum: Number(album.size || 0),
         date: album.publishTime
             ? new Date(album.publishTime).toISOString().slice(0, 10)
@@ -58,6 +65,8 @@ function toArtistItem(artist) {
         avatar: artist.picUrl || artist.img1v1Url || "",
         description: artist.briefDesc || (artist.alias || []).join(" / "),
         worksNum: Number(artist.musicSize || artist.albumSize || 0),
+        musicSize: Number(artist.musicSize || 0),
+        albumSize: Number(artist.albumSize || 0),
         fans: Number(artist.fansSize || 0) || undefined,
     };
 }

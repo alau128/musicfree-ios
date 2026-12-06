@@ -1,9 +1,9 @@
 {
   "name": "al-records",
-  "productName": "AL Records",
-  "version": "1.0.0",
+  "productName": "AL Music",
+  "version": "1.0.5",
   "private": true,
-  "description": "AL Records — desktop record store music player",
+  "description": "AL Music — desktop record store music player",
   "main": "main.js",
   "scripts": {
     "start": "electron --no-sandbox .",

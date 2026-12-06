@@ -2,14 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>AL Records</title>
+<title>AL Music</title>
 <link rel="stylesheet" href="record-store.css">
 <link rel="stylesheet" href="record-store-extras.css">
 <link rel="stylesheet" href="record-store-shell.css">
+<link rel="stylesheet" href="record-store-playlists.css">
 </head>
 <body class="license-locked booting">
 <div class="boot-splash" id="bootSplash">
-  <div class="boot-brand">AL RECORDS</div>
+  <div class="boot-brand">AL MUSIC</div>
   <div class="boot-sub">正在整理唱片…</div>
   <div class="boot-track"><i></i></div>
 </div>
@@ -30,7 +31,7 @@
 </div>
 <div class="store">
   <header class="band" data-tauri-drag-region>
-    <div class="sign" data-tauri-drag-region><span class="logo" data-tauri-drag-region>AL RECORDS</span><span class="est" data-tauri-drag-region>EST. 2026 · 纸本唱片店</span></div>
+    <div class="sign" data-tauri-drag-region><span class="logo" data-tauri-drag-region>AL MUSIC</span><span class="est" data-tauri-drag-region>EST. 2026 · 纸本唱片店</span></div>
     <nav role="tablist" aria-label="主导航">
       <b class="tab on" data-view="shelf" role="tab" tabindex="0" aria-selected="true">货架</b>
       <span class="tab" data-view="crate">待播箱</span>
@@ -47,28 +48,43 @@
   <main class="floor">
     <section class="shelves">
       <div class="view view-shelf active">
-        <div class="shelf-head"><h2>MY RECORDS</h2><span id="shelfMeta">正在载入热歌榜…</span></div>
+        <div class="shelf-head"><h2>MY RECORDS</h2><div class="chart-picker" id="chartPicker" role="group" aria-label="切换榜单"></div><span id="shelfMeta">正在载入热歌榜…</span></div>
+        <div class="daily-strip" id="dailyStrip" hidden></div>
         <div class="wall" id="wall"></div>
-        <div class="store-foot"><span class="stamp-pick">AL PICK</span><span id="shelfFootNote">本周热歌榜 · 真实音源</span><span class="sig-small">—— AL</span></div>
+        <div class="store-foot"><span class="stamp-pick">STAFF PICK</span><span id="shelfFootNote">本周热歌榜 · 真实音源</span><span class="sig-small">—— 店主</span></div>
       </div>
       <div class="view view-crate">
-        <div class="shelf-head"><h2>待播箱</h2><span>队列里的唱片 · 滚轮 / ← → 翻箱 · 抽出上唱机</span></div>
-        <div class="crate-stage" id="crateStage">
-          <button class="crate-arrow left" id="prevBtn">‹</button>
-          <div class="crate">
-            <div class="crate-back"></div>
-            <div class="crate-records" id="crateRecords"></div>
-            <div class="crate-front"></div>
+        <div class="shelf-head"><h2>待播箱</h2><span>队列里的唱片 · 滚轮 / ← → 翻箱 · 拖动清单排序</span></div>
+        <div class="crate-work">
+          <div class="crate-left">
+            <div class="crate-stage" id="crateStage">
+              <button class="crate-arrow left" id="prevBtn">‹</button>
+              <div class="crate">
+                <div class="crate-back"></div>
+                <div class="crate-records" id="crateRecords"></div>
+                <div class="crate-front"></div>
+              </div>
+              <button class="crate-arrow right" id="nextBtn">›</button>
+            </div>
+            <div class="crate-meta"><b id="crateTitle">夜航西飞</b><span id="crateArtist">林二汶 · 电影原声</span><em id="crateCat">0001</em></div>
+            <div class="crate-actions">
+              <button class="pull-btn" id="pullBtn">抽出播放</button>
+              <button class="mini-btn" id="nextPlayBtn">置顶</button>
+              <button class="mini-btn" id="queueAddBtn">移出待播箱</button>
+              <button class="mini-btn" id="crateListBtn">定位清单</button>
+              <span class="note">也可以直接拖到唱机</span>
+            </div>
           </div>
-          <button class="crate-arrow right" id="nextBtn">›</button>
-        </div>
-        <div class="crate-meta"><b id="crateTitle">夜航西飞</b><span id="crateArtist">林二汶 · 电影原声</span><em id="crateCat">AL-0001</em></div>
-        <div class="crate-actions">
-          <button class="pull-btn" id="pullBtn">抽出播放</button>
-          <button class="mini-btn" id="nextPlayBtn">置顶</button>
-          <button class="mini-btn" id="queueAddBtn">移出待播箱</button>
-          <button class="mini-btn" id="crateListBtn">列表排序</button>
-          <span class="note">也可以直接拖到唱机</span>
+          <aside class="crate-queue">
+            <div class="crate-queue-head"><b>待播清单</b><span id="cqCount">0 首</span><span class="spacer"></span><button id="cqClear" class="mini-btn">清空</button></div>
+            <div class="crate-modes">
+              <button class="mode-btn" id="cqShuffle" type="button" aria-pressed="false">随机播放</button>
+              <button class="mode-btn" id="cqRepeat" type="button" aria-pressed="false">单曲循环</button>
+              <span class="crate-mode-hint" id="cqModeHint">顺序播放</span>
+            </div>
+            <div class="crate-queue-list" id="crateQueueList"></div>
+            <p class="crate-queue-note">拖动 ⠿ 排序 · 单击选中 · 点 ▶ 播放</p>
+          </aside>
         </div>
       </div>
       <div class="view view-search">
@@ -77,6 +93,12 @@
           <h2>在唱片箱里翻找</h2>
           <div class="search-box"><svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="searchInput" placeholder="歌名、歌手或专辑…"><kbd>/</kbd><button class="search-clear" id="searchClear" type="button" title="清空搜索" aria-label="清空搜索" hidden>×</button></div>
           <div class="search-meta-row"><span id="searchMeta">输入关键词搜索本地货架与网易云</span><span class="search-hint">Enter 搜网易云 · 本地货架即时过滤</span></div>
+          <div class="search-tabs" id="searchTabs" role="tablist" aria-label="搜索结果分类" hidden>
+            <button type="button" class="search-tab on" data-search-tab="all" role="tab" aria-selected="true">综合</button>
+            <button type="button" class="search-tab" data-search-tab="songs" role="tab" aria-selected="false">单曲<i id="stSongs">0</i></button>
+            <button type="button" class="search-tab" data-search-tab="albums" role="tab" aria-selected="false">专辑<i id="stAlbums">0</i></button>
+            <button type="button" class="search-tab" data-search-tab="artists" role="tab" aria-selected="false">歌手<i id="stArtists">0</i></button>
+          </div>
         </div>
         <div class="search-results" id="searchResults"></div>
       </div>
@@ -94,19 +116,19 @@
       </div>
       <div class="drop-queue">松手加入队列</div>
       <div class="detail-sheet" id="detailSheet">
-        <div class="ds-head"><span class="ds-kicker" id="dsKicker">ARTIST</span><h2 id="dsTitle"></h2><span class="count" id="dsCount"></span><span class="spacer"></span><button class="pbtn primary" id="dsPlay">播放全部</button><button class="ds-close" id="dsClose">×</button></div>
-        <div class="list" id="dsList"></div>
+        <div class="ds-head"><button class="ds-back" id="dsBack" type="button" hidden>← 返回</button><span class="ds-kicker" id="dsKicker">ARTIST</span><h2 id="dsTitle"></h2><span class="count" id="dsCount"></span><span class="spacer"></span><button class="pbtn primary" id="dsPlay">播放全部</button><button class="ds-close" id="dsClose">×</button></div>
+        <div class="ds-body" id="dsBody"></div>
       </div>
     </section>
     <aside class="deck-wrap">
       <div class="deck">
         <div class="plinth" id="plinth">
-          <div class="brand"><b>AL RECORDS</b><span>MODEL 33</span></div>
+          <div class="brand"><b>AL MUSIC</b><span>MODEL 33</span></div>
           <div class="platter" id="platter" title="点击进入沉浸模式">
             <div class="strobe"></div>
             <div class="vinyl" id="vinyl">
               <div class="center-label">
-                <span class="cl-top">AL RECORDS</span>
+                <span class="cl-top">NOW SPINNING</span>
                 <b id="deckTitle">夜航西飞</b>
                 <span id="deckArtist">林二汶</span>
                 <span class="cl-side">33⅓ RPM · SIDE A</span>
@@ -127,7 +149,7 @@
         <div class="paper-label" id="paperLabel">
           <div class="label-card">
             <div class="face front">
-              <div class="pl-top"><span>NOW SPINNING</span><span class="pl-top-r"><i class="quality-badge" id="qualityBadge">无音源</i><span id="nowCat">AL-0001</span></span></div>
+              <div class="pl-top"><span>NOW SPINNING</span><span class="pl-top-r"><i class="quality-badge" id="qualityBadge">无音源</i><span id="nowCat">0001</span></span></div>
               <b id="nowTitle">夜航西飞</b>
               <span id="nowArtist">林二汶 · 电影原声</span>
               <div class="pl-bar" id="seekBar"><i id="progressFill"></i></div>
@@ -145,10 +167,15 @@
                 <button class="util-btn" id="immOpen">沉浸</button><i>·</i>
                 <button class="util-btn" id="floatLyricsBtn">歌词</button><i>·</i>
                 <button class="util-btn" id="miniToggle">迷你</button><i>·</i>
+                <button class="util-btn" id="petToggle">人偶</button><i>·</i>
+                <button class="util-btn" id="qualityBtn" title="切换音质">音质</button><i>·</i>
                 <button class="util-btn" id="flipBtn">B 面</button>
               </div>
               <div class="label-queue" id="labelQueue"></div>
               <div class="vol-row"><span>音量</span><input type="range" id="volume" min="0" max="100" value="72"><b id="volVal">72</b></div>
+              <div class="quality-pop" id="qualityPop" hidden>
+                <button data-q="auto">自动</button><button data-q="master">母带</button><button data-q="super">无损</button><button data-q="high">320K</button><button data-q="standard">128K</button>
+              </div>
             </div>
             <div class="face back">
               <div class="pl-top"><span>STORE MIX / 本周歌单</span><span>10 TRACKS</span></div>
@@ -163,6 +190,7 @@
         <div class="lyrics-head">
           <button class="lyrics-back" id="lyricsClose" title="返回唱机">← 唱机</button>
           <span class="lyrics-kicker">LYRICS</span>
+          <button class="lyrics-float" id="lyricsTrans" title="显示 / 隐藏歌词翻译">译</button>
           <button class="lyrics-float" id="lyricsFloat" title="显示 / 隐藏悬浮歌词">悬浮</button>
         </div>
         <div class="lyrics-song">
@@ -185,24 +213,16 @@
       </section>
       </aside>
   </main>
-  <div class="queue-panel" id="queuePanel">
-    <div class="qp-head">
-      <b>队列列表</b><span id="qpCount">0 首待播</span>
-      <button class="mode-btn" id="shuffleBtn">随机</button>
-      <button class="mode-btn" id="repeatBtn">循环</button>
-      <button class="qp-close" id="qpClose">×</button>
-    </div>
-    <div class="qp-list" id="qpList"></div>
-    <div class="qp-foot"><button id="qpClear">清空队列</button><span>拖动 ⠿ 排序 · 点条目播放 · × 移除</span></div>
-  </div>
   <div class="mini-bar" id="miniBar" data-tauri-drag-region>
     <img id="miniCover" alt="" title="进入沉浸模式">
     <div class="mini-main"><b id="miniTitle"></b><em id="miniArtist"></em></div>
     <div class="mini-prog"><i id="miniFill"></i></div>
+    <div class="mini-seek-tip" id="miniSeekTip" hidden></div>
     <div class="mini-ctrl">
       <button id="miniPrev" title="上一首" aria-label="上一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h2v14H7zM19 6.2v11.6L10 12z"/></svg></button>
       <button class="play-toggle" id="miniPlay" title="播放/暂停" aria-label="播放"><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg><svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
       <button id="miniNext" title="下一首" aria-label="下一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5h-2v14h2zM5 6.2v11.6L14 12z"/></svg></button>
+      <button id="miniMute" title="静音" aria-label="静音"><svg class="ico-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="ico-vol-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
       <button id="miniQueue" title="队列" aria-label="队列"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h11M4 12h11M4 17h7"/><circle cx="18" cy="17" r="2.4"/><path d="M20.4 17V9.2l-3 1"/></svg></button>
       <button id="miniLike" title="收藏" aria-label="收藏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.4S4.8 15.9 4.8 10.6A4.3 4.3 0 0 1 12 7.9a4.3 4.3 0 0 1 7.2 2.7c0 5.3-7.2 9.8-7.2 9.8z"/></svg></button>
       <button id="miniExpand" title="展开唱机" aria-label="展开唱机"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button>
@@ -211,7 +231,7 @@
   </div>
   <div class="float-lyrics" id="floatLyrics">
     <button class="fl-close" id="flClose">×</button>
-    <div class="fl-kicker">LYRICS · <span id="flCat">AL-0001</span></div>
+    <div class="fl-kicker">LYRICS · <span id="flCat">0001</span></div>
     <div class="fl-lines" id="flLines"></div>
     <div class="fl-controls"><button id="flMinus" title="减小字号">A−</button><span id="flSize">16</span><button id="flPlus" title="增大字号">A+</button></div>
   </div>
@@ -219,7 +239,7 @@
 
 <div class="license-mask" id="licenseMask" data-tauri-drag-region>
   <div class="license-card">
-    <div class="license-brand">AL RECORDS</div>
+    <div class="license-brand">AL MUSIC</div>
     <h1>激活这台设备</h1>
     <p class="license-copy">把设备码发给管理员，收到 <code>license.json</code> 后粘贴到下方。许可证离线校验，只保存在本机。</p>
     <div class="license-device"><span>设备码</span><b id="licenseDevice">读取中…</b><button id="licenseCopy" type="button">复制</button></div>
@@ -246,6 +266,7 @@
       <div><kbd>L</kbd><span>喜欢当前唱片</span></div>
       <div><kbd>Q</kbd><span>待播箱 / 队列列表</span></div>
       <div><kbd>M</kbd><span>迷你播放器</span></div>
+      <div><kbd>P</kbd><span>桌面人偶</span></div>
       <div><kbd>Y</kbd><span>悬浮歌词</span></div>
       <div><kbd>/</kbd><span>搜索唱片</span></div>
       <div><kbd>?</kbd><span>这张操作手册</span></div>
@@ -259,9 +280,16 @@
     <button class="help-close" id="neClose">×</button>
     <h3>网易云账号</h3>
     <div id="neLoggedOut">
+      <div class="ne-expired" id="neExpired" hidden>网易云登录已失效，请重新登录。<button type="button" id="neExpiredBtn">重新登录</button></div>
       <p class="ne-hint" id="neHint">扫码登录后，可一键导入你的网易云歌单；登录 Cookie 只保存在本机 desktop/server/.data。</p>
       <button class="pbtn primary" id="neLoginBtn">生成登录二维码</button>
       <div class="ne-qr-wrap" id="neQrWrap" hidden><img id="neQr" alt="登录二维码" hidden><div class="ne-qr-loading" id="neQrLoading">正在生成二维码…</div><div id="neQrStatus">请用网易云音乐 App 扫码</div></div>
+      <details class="ne-cookie" id="neCookieBox">
+        <summary>扫码被风控？手动粘贴 Cookie 登录</summary>
+        <p>在浏览器打开 <b>music.163.com</b> 并登录，按 F12 → Application（应用）→ Storage → Cookies → <b>https://music.163.com</b>，复制 <code>MUSIC_U</code> 的值（可连同 <code>__csrf</code>），按 <code>MUSIC_U=xxxx; __csrf=yyyy</code> 粘贴到下面。</p>
+        <textarea id="neCookieInput" rows="3" placeholder="MUSIC_U=...; __csrf=..." spellcheck="false"></textarea>
+        <div class="row"><button class="pbtn" id="neOpenWeb">打开网易云网页版</button><button class="pbtn" id="nePasteCookie">从剪贴板粘贴</button><button class="pbtn primary" id="neCookieBtn">使用 Cookie 登录</button></div>
+      </details>
     </div>
     <div id="neLoggedIn" hidden>
       <div class="ne-user"><img id="neAvatar" alt=""><div><b id="neName"></b><span id="neUid"></span></div><button class="pbtn" id="neLogout">退出登录</button></div>
@@ -277,11 +305,23 @@
     <div class="row"><button class="pbtn" id="modalCancel">取消</button><button class="pbtn primary" id="modalOk">确定</button></div>
   </div>
 </div>
+<div class="close-mask" id="closeMask" hidden>
+  <div class="close-card" role="dialog" aria-modal="true" aria-labelledby="closeTitle" aria-describedby="closeDesc">
+    <h2 id="closeTitle">要关闭 AL Music 吗？</h2>
+    <p id="closeDesc">关闭后音乐继续在托盘播放，随时可以从托盘恢复。</p>
+    <label class="close-remember"><input type="checkbox" id="closeRemember"><span>记住我的选择</span></label>
+    <div class="close-actions">
+      <button type="button" class="pbtn" id="closeCancel">取消</button>
+      <button type="button" class="pbtn close-exit" id="closeExit">退出程序</button>
+      <button type="button" class="pbtn primary" id="closeTray">最小化到托盘</button>
+    </div>
+  </div>
+</div>
 <div class="immersive" id="immersive">
   <button class="imm-close" id="immClose">×</button>
   <div class="imm-wrap">
     <div class="imm-record"><div class="imm-vinyl" id="immVinyl">
-      <div class="imm-label"><span>AL RECORDS</span><b id="immLabelTitle">夜航西飞</b><em id="immLabelArtist">林二汶</em><span>33⅓ RPM · SIDE A</span></div>
+      <div class="imm-label"><span>AL MUSIC</span><b id="immLabelTitle">夜航西飞</b><em id="immLabelArtist">林二汶</em><span>33⅓ RPM · SIDE A</span></div>
     </div></div>
     <div class="imm-right">
       <div class="imm-kicker">NOW SPINNING · SIDE A</div>
@@ -299,6 +339,7 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<script src="pet-lyric.js"></script>
 <script src="record-store.js"></script>
 </body>
 </html>

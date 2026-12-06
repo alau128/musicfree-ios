@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL Music · 桌面人偶</title>
+<style>
+  *{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none}
+  html,body{width:100%;height:100%;background:transparent;overflow:hidden;font-family:"Microsoft YaHei UI","Segoe UI",sans-serif}
+  body{cursor:default}
+  canvas{display:block;outline:none}
+
+  .stage{position:absolute;inset:0}
+
+  /* soft contact shadow, keeps the character grounded without a panel */
+  .pet-shadow{position:absolute;left:50%;bottom:60px;width:150px;height:18px;transform:translateX(-50%);
+    background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.38),rgba(0,0,0,.10) 55%,transparent 74%);
+    filter:blur(3px);pointer-events:none;z-index:1}
+
+  .aura{position:absolute;left:50%;bottom:54px;width:190px;height:52px;transform:translateX(-50%);
+    background:radial-gradient(ellipse at 50% 50%,rgba(90,167,232,.40),rgba(90,167,232,.10) 55%,transparent 72%);
+    opacity:0;transition:opacity .4s ease;pointer-events:none;filter:blur(6px);z-index:1}
+  .stage.playing .aura{opacity:1;animation:auraPulse 3s ease-in-out infinite}
+  @keyframes auraPulse{0%,100%{transform:translateX(-50%) scaleX(.92);opacity:.7}50%{transform:translateX(-50%) scaleX(1.06);opacity:1}}
+
+  .notes{position:absolute;left:50%;bottom:190px;width:1px;height:1px;pointer-events:none;z-index:2;opacity:0;transition:opacity .3s}
+  .stage.playing .notes{opacity:1}
+  .note{position:absolute;font-family:Georgia,serif;color:rgba(150,205,255,.85);font-size:15px;
+    animation:noteUp 3.4s linear infinite;text-shadow:0 0 8px rgba(90,167,232,.5)}
+  .note:nth-child(1){left:-62px;animation-delay:0s}
+  .note:nth-child(2){left:-18px;font-size:12px;animation-delay:1.1s}
+  .note:nth-child(3){left:38px;font-size:17px;animation-delay:2.2s}
+  @keyframes noteUp{0%{transform:translate(0,0) rotate(-8deg);opacity:0}18%{opacity:1}100%{transform:translate(18px,-120px) rotate(10deg);opacity:0}}
+
+  /* track bubble */
+  .now{
+    position:absolute;left:50%;top:10px;transform:translate(-50%,-6px);
+    max-width:300px;background:rgba(12,15,25,.68);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:6px 13px;
+    color:#f1ecff;white-space:nowrap;text-align:center;
+    opacity:0;transition:opacity .22s ease,transform .22s ease;pointer-events:none;z-index:6;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .stage:hover .now,.stage.show-ui .now{opacity:1;transform:translate(-50%,0)}
+  .now b{display:block;font-family:Georgia,"Noto Serif SC",serif;font-size:11.5px;letter-spacing:.03em;
+    overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 48px)}
+  .now em{display:block;font-style:normal;font-size:8.5px;color:rgba(220,228,255,.64);margin-top:1px;
+    overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 48px)}
+  .now::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;width:8px;height:8px;
+    background:rgba(12,15,25,.68);border-right:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);transform:rotate(45deg)}
+
+  .say{
+    position:absolute;left:50%;top:8px;transform:translate(-50%,-4px);
+    max-width:min(320px, calc(100% - 24px));background:rgba(255,249,238,.95);color:#3b2c1d;
+    border:1px solid rgba(120,90,60,.18);border-radius:10px;padding:6px 12px;
+    font-size:11px;line-height:1.4;white-space:normal;word-break:break-word;text-align:center;
+    box-shadow:0 8px 22px rgba(0,0,0,.28);opacity:0;pointer-events:none;z-index:7;
+    transition:opacity .16s ease,transform .16s ease;
+  }
+  .stage.saying .now{opacity:0}
+  .say.on{opacity:1;transform:translate(-50%,0)}
+  .say::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;width:8px;height:8px;
+    background:rgba(255,249,238,.95);border-right:1px solid rgba(120,90,60,.18);border-bottom:1px solid rgba(120,90,60,.18);transform:rotate(45deg)}
+
+  @keyframes hop{0%{transform:translateY(0)}28%{transform:translateY(-16px)}60%{transform:translateY(0)}76%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+  .stage.poked #pet{animation:hop .55s cubic-bezier(.3,1.25,.5,1)}
+
+  /* hover control capsule: prev / play / next / like / expand / hide */
+  .ctrl{
+    position:absolute;left:50%;bottom:10px;transform:translate(-50%,10px);
+    display:flex;align-items:center;gap:3px;padding:5px 7px;z-index:6;
+    background:rgba(12,15,25,.60);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;
+    box-shadow:0 12px 32px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);
+    opacity:0;transition:opacity .22s ease,transform .22s ease;
+  }
+  .stage:hover .ctrl,.stage.show-ui .ctrl{opacity:1;transform:translate(-50%,0)}
+  .ctrl button{
+    border:none;background:transparent;color:#e7ecff;cursor:pointer;
+    width:28px;height:28px;border-radius:50%;display:grid;place-items:center;padding:0;flex:none;
+    transition:background .14s ease,transform .12s ease,color .14s ease;
+  }
+  .ctrl button:hover{background:rgba(255,255,255,.14)}
+  .ctrl button:active{transform:scale(.93)}
+  .ctrl svg{width:14px;height:14px;fill:currentColor;pointer-events:none}
+  .ctrl .heart svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .ctrl .heart.liked{color:#ff7d92}
+  .ctrl .heart.liked svg{fill:currentColor}
+  .ctrl .play{
+    width:38px;height:38px;margin:0 1px;background:linear-gradient(160deg,#75BDF3,#2F6FD0);
+    color:#fff;box-shadow:0 4px 14px rgba(60,130,230,.55),inset 0 1px 0 rgba(255,255,255,.35);
+    position:relative;
+  }
+  .ctrl .play:hover{background:linear-gradient(160deg,#86c8f8,#3a7be0)}
+  .stage.playing .ctrl .play::after{
+    content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(120,190,255,.55);
+    animation:ring 2.4s ease-out infinite;pointer-events:none;
+  }
+  @keyframes ring{0%{transform:scale(.9);opacity:.8}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+  .ctrl .play svg{width:16px;height:16px}
+  .ctrl .play .pause{display:none}
+  .stage.playing .ctrl .play .triangle{display:none}
+  .stage.playing .ctrl .play .pause{display:block}
+  .ctrl .divider{width:1px;height:18px;background:rgba(255,255,255,.16);margin:0 1px;flex:none}
+  .ctrl .expand,.ctrl .close{color:rgba(231,236,255,.78)}
+  .ctrl .expand:hover,.ctrl .close:hover{color:#fff}
+  .ctrl .close:hover{background:rgba(255,110,120,.22)}
+  @media (max-width:300px){
+    .ctrl{gap:1px;padding:4px 5px}
+    .ctrl button{width:24px;height:24px}
+    .ctrl .play{width:34px;height:34px;margin:0}
+    .ctrl svg{width:12px;height:12px}
+    .ctrl .play svg{width:14px;height:14px}
+  }
+  @media (max-width:240px){
+    .ctrl{gap:0;padding:3px 4px;bottom:6px}
+    .ctrl button{width:20px;height:20px}
+    .ctrl .play{width:30px;height:30px}
+    .ctrl svg{width:10px;height:10px}
+    .ctrl .play svg{width:12px;height:12px}
+    .ctrl .divider{margin:0}
+    .say{top:6px;font-size:10px;padding:4px 9px}
+  }
+
+  .hearts{position:absolute;left:50%;bottom:236px;width:1px;height:1px;z-index:5;pointer-events:none}
+  .hearts span{position:absolute;color:#ff7d92;opacity:0;font-size:16px;text-shadow:0 0 8px rgba(255,100,130,.6)}
+  .stage.loved .hearts span{animation:heartUp 1.5s ease-out forwards}
+  .hearts span:nth-child(1){left:-34px;animation-delay:0s}
+  .hearts span:nth-child(2){left:6px;font-size:20px;animation-delay:.12s}
+  .hearts span:nth-child(3){left:40px;font-size:14px;animation-delay:.24s}
+  @keyframes heartUp{0%{transform:translateY(0) scale(.6);opacity:0}18%{opacity:1}100%{transform:translateY(-86px) scale(1.1);opacity:0}}
+
+  </style></head>
+<body>
+<div class="stage show-ui" id="stage">
+  <div class="pet-shadow"></div>
+  <div class="aura"></div>
+  <div class="notes"><span class="note">♪</span><span class="note">♫</span><span class="note">♪</span></div>
+  <div class="hearts"><span>♥</span><span>♥</span><span>♥</span></div>
+  <div id="pet" style="position:absolute;inset:0;z-index:3"></div>
+  <div class="now"><b id="nowTitle">AL Music</b><em id="nowArtist">桌面人偶</em></div>
+  <div class="say" id="say"></div>
+  <div class="ctrl">
+    <button class="prev" title="上一首" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M7 5h2v14H7zM19 6.2v11.6L10 12z"/></svg></button>
+    <button class="play" title="播放/暂停" aria-label="播放"><svg class="triangle" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg><svg class="pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button class="next" title="下一首" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M17 5h-2v14h2zM5 6.2v11.6L14 12z"/></svg></button>
+    <span class="divider"></span>
+    <button class="heart" title="喜欢" aria-label="喜欢"><svg viewBox="0 0 24 24"><path d="M12 20.4S4.8 15.9 4.8 10.6A4.3 4.3 0 0 1 12 7.9a4.3 4.3 0 0 1 7.2 2.7c0 5.3-7.2 9.8-7.2 9.8z"/></svg></button>
+    <span class="divider"></span>
+    <button class="size" title="调整大小" aria-label="调整大小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></button>
+    <button class="expand" title="回到完整窗口" aria-label="回到完整窗口"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
+    <button class="close" title="收起人偶" aria-label="收起人偶"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+
+<script src="assets/live2d/vendor/pixi.min.js"></script>
+<script src="assets/live2d/vendor/live2dcubismcore.min.js"></script>
+<script src="assets/live2d/vendor/cubism4.min.js"></script>
+<script src="pet-behavior.js"></script>
+<script src="pet-dialogue.js"></script>
+<script>
+(() => {
+  const MODEL = 'assets/live2d/small/model/small.model3.json';
+  let W = window.innerWidth || 340, H = window.innerHeight || 470;
+  const STAGE = document.getElementById('stage');
+  const NOW_TITLE = document.getElementById('nowTitle');
+  const NOW_ARTIST = document.getElementById('nowArtist');
+  const SAY = document.getElementById('say');
+  const q = new URLSearchParams(location.search);
+  const DEMO = !(window.__TAURI__ && window.__TAURI__.core);
+  const TAURI_EV = window.__TAURI__ && window.__TAURI__.event;
+  const ta = window.__TAURI__ || {};
+  const invoke = (cmd, args) => ta.core ? ta.core.invoke(cmd, args) : Promise.resolve();
+  const emit = (name, payload) => TAURI_EV ? TAURI_EV.emit(name, payload) : Promise.resolve();
+
+  let pet = null;
+  let mind = null;
+  let dialogue = null;
+  let lastState = null;
+  let lastLiked = false;
+  let demoTrack = { title: '深海电台', artist: '鲸鱼娘 · 今日推荐', playing: q.get('state') === 'playing', liked: false };
+  if (DEMO) {
+    demoTrack.title = q.get('title') || '深海电台';
+    demoTrack.artist = q.get('artist') || '鲸鱼娘 · 今日推荐';
+  }
+  let heard = false;
+
+  function setBubble(title, artist) {
+    NOW_TITLE.textContent = title || 'AL Music';
+    NOW_ARTIST.textContent = artist || '';
+  }
+
+  function setPlaying(on) {
+    const next = !!on;
+    STAGE.classList.toggle('playing', next);
+    if (mind) mind.setPlaying(next);
+    if (!pet || pet.groove === next) return;
+    pet.groove = next;
+    if (next) {
+      try { pet.model.internalModel.motionManager.stopAllMotions(); } catch (e) {}
+    } else {
+      try { pet.model.motion('Idle'); } catch (e) {}
+    }
+  }
+
+  function setLiked(on, animate) {
+    const heart = document.querySelector('.ctrl .heart');
+    heart.classList.toggle('liked', !!on);
+    heart.title = on ? '取消喜欢' : '喜欢';
+    heart.setAttribute('aria-label', heart.title);
+    if (on && animate && !lastLiked && pet) {
+      if (mind) mind.interact('like');
+      STAGE.classList.add('loved');
+      try { pet.model.expression('love_eyes'); } catch (e) {}
+      setTimeout(() => {
+        STAGE.classList.remove('loved');
+        try { pet.model.expression('reset_all'); } catch (e) {}
+      }, 1600);
+    }
+    lastLiked = !!on;
+  }
+
+  function applyState(s) {
+    if (!s) return;
+    lastState = s;
+    if (dialogue) dialogue.onState(s);
+    const title = s.title || 'AL Music';
+    const artist = [s.artist, s.album].filter(Boolean).join(' · ');
+    setBubble(title, artist);
+    setPlaying(!!s.playing);
+    setLiked(!!s.liked, heard);
+    heard = true;
+  }
+
+  async function boot() {
+    const app = new PIXI.Application({
+      width: W, height: H, backgroundAlpha: 0, antialias: true,
+      resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true
+    });
+    app.view.style.position = 'absolute';
+    app.view.style.inset = '0';
+    app.view.style.zIndex = '3';
+    document.getElementById('pet').appendChild(app.view);
+
+    const model = await PIXI.live2d.Live2DModel.from(MODEL, { autoInteract: true, autoUpdate: true });
+    app.stage.addChild(model);
+
+    const bw = model.width, bh = model.height;
+    model.anchor.set(0.5, 1);
+
+    const core = model.internalModel.coreModel;
+    const set = (id, v) => { try { core.setParameterValueById(id, v); } catch (e) {} };
+    pet = { app, model, core, bw, bh, baseX: W / 2, baseY: H - 36, groove: false };
+    window.__pet = pet;
+
+    const layout = () => {
+      W = window.innerWidth || W;
+      H = window.innerHeight || H;
+      if (!pet) return;
+      pet.app.renderer.resize(W, H);
+      const s = Math.min(W / pet.bw, H * 0.82 / pet.bh);
+      pet.model.scale.set(s);
+      pet.baseX = W / 2;
+      pet.baseY = H - 36;
+      if (!pet.groove) { pet.model.x = pet.baseX; pet.model.y = pet.baseY; }
+    };
+    layout();
+    window.addEventListener('resize', layout);
+
+    try { model.motion('Idle'); } catch (e) {}
+
+    /* ---------- behaviour core (model-agnostic) -------------------------
+       Only this adapter knows the placeholder model's parameter IDs. */
+    const PARAM = {
+      headX: 'ParamAngleX2', headY: 'ParamAngleY2', headZ: 'ParamAngleZ2',
+      bodyX: 'ParamBodyAngleX', bodyRoll: 'ParamBodyAngleXX', bodyZ: 'ParamBodyAngleZ',
+      hairX: 'ParamAngleX4', hairZ: 'ParamAngleZ4',
+      hair2X: 'ParamAngleX5', hair2Z: 'ParamAngleZ5',
+      breath: 'ParamBreath',
+      eyeX: 'ParamEyeBallX', eyeY: 'ParamEyeBallY',
+      mouthForm: 'ParamMouthForm', mouthOpen: 'ParamMouthOpenY'
+    };
+    mind = window.PetBehavior.create({
+      write(name, v) {
+        if (name === 'eyeOpen') { set('ParamEyeLOpen', v); set('ParamEyeROpen', v); return; }
+        const id = PARAM[name];
+        if (id) set(id, v);
+      },
+      offset(dx, dy) {
+        if (!pet) return;
+        pet.model.x = pet.baseX + dx;
+        pet.model.y = pet.baseY - dy;
+      },
+      onMood(name) { STAGE.dataset.mood = name; },
+      storageKey: 'al-pet-memory'
+    });
+    window.__petMind = mind;
+    if (pet.groove) mind.setPlaying(true);
+
+    app.ticker.add(() => mind.update(performance.now()), PIXI.UPDATE_PRIORITY.LOW);
+
+    /* In the app the cursor is polled globally from Rust; in a plain browser
+       the pointer position over the stage stands in for it. */
+    if (!DEMO) {
+      const pollGaze = async () => {
+        if (document.hidden) return;
+        try {
+          const g = await invoke('pet_gaze');
+          if (Array.isArray(g) && g.length >= 4) mind.setGaze(g[0], g[1], !!g[2], g[3]);
+        } catch (e) {}
+      };
+      setInterval(pollGaze, 90);
+      pollGaze();
+    } else {
+      STAGE.addEventListener('pointermove', e => {
+        const r = STAGE.getBoundingClientRect();
+        const nx = (e.clientX - r.left - r.width * 0.5) / (r.width * 0.55);
+        const ny = (e.clientY - r.top - r.height * 0.28) / (r.height * 0.45);
+        mind.setGaze(Math.max(-1, Math.min(1, nx)), Math.max(-1, Math.min(1, ny)), true, 0);
+      });
+      STAGE.addEventListener('pointerleave', () => mind.setGaze(0, 0, false, 9999));
+    }
+
+    if (TAURI_EV) {
+      TAURI_EV.listen('pet-state', e => applyState(e && e.payload)).catch(() => {});
+      TAURI_EV.listen('pet-event', e => {
+        if (dialogue) dialogue.onEvent(e && e.payload);
+      }).catch(() => {});
+      TAURI_EV.listen('pet-memory', e => {
+        if (dialogue && e && e.payload && e.payload.clear) dialogue.clearMemory();
+      }).catch(() => {});
+    }
+    if (dialogue) dialogue.greet();
+    if (DEMO) {
+      applyState(demoTrack);
+    } else {
+      await emit('pet-control', 'request-state');
+      try { await invoke('pet_ready'); } catch (e) {}
+    }
+
+    setTimeout(() => STAGE.classList.remove('show-ui'), 3200);
+    document.title = 'READY';
+  }
+
+  /* ---------- interactions: drag, tap head, tap body ---------- */
+  let sayTimer = null;
+  function say(text, ms = 1800) {
+    SAY.textContent = text;
+    SAY.classList.add('on');
+    STAGE.classList.add('saying');
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(() => {
+      SAY.classList.remove('on');
+      STAGE.classList.remove('saying');
+    }, ms);
+  }
+  const BODY_LINES = ['在呢～', '这首歌真好听', '今天也要开心', '别戳啦，痒…', '陪你听一会儿', '要不要换一首？', '嗯…我在听', '转盘还在转'];
+  const HEAD_LINES = ['嘿嘿…', '再摸一下', '喜欢这首', '耳朵会痒啦', '头发要乱啦'];
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  dialogue = window.PetDialogue.create({
+    speak(text, ms) {
+      say(text, ms);
+      if (mind) mind.setTalking(ms);
+    },
+    getState() { return lastState || {}; },
+    storageKey: 'al-pet-dialogue'
+  });
+  window.__petDialogue = dialogue;
+
+  function react(kind) {
+    if (!pet) return;
+    if (mind) mind.interact(kind === 'head' ? 'head' : 'poke');
+    if (kind === 'head') {
+      say(pick(HEAD_LINES));
+      STAGE.classList.add('loved');
+      try { pet.model.expression('love_eyes'); } catch (e) {}
+      setTimeout(() => {
+        STAGE.classList.remove('loved');
+        try { pet.model.expression('reset_all'); } catch (e) {}
+      }, 1500);
+    } else {
+      say(pick(BODY_LINES));
+      STAGE.classList.add('poked');
+      setTimeout(() => STAGE.classList.remove('poked'), 600);
+      try { pet.model.expression('star_eyes'); } catch (e) {}
+      setTimeout(() => { try { pet.model.expression('reset_all'); } catch (e) {} }, 1500);
+    }
+  }
+
+  const PET = document.getElementById('pet');
+  let downX = 0, downY = 0, downAt = 0, dragging = false;
+  PET.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    downX = e.clientX; downY = e.clientY; downAt = Date.now(); dragging = false;
+  }, true);
+  window.addEventListener('pointermove', e => {
+    if (!downAt) return;
+    const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+    if (!dragging && dist > 6) {
+      const win = window.__TAURI__ && window.__TAURI__.window && window.__TAURI__.window.getCurrentWindow();
+      if (win && win.startDragging) {
+        dragging = true;
+        downAt = 0;
+        if (mind) mind.interact('drag');
+        try { win.startDragging().catch(() => {}); } catch (err) {}
+      }
+    }
+  }, true);
+  window.addEventListener('pointerup', e => {
+    if (!downAt) return;
+    const quick = Date.now() - downAt < 520;
+    const wasDrag = dragging;
+    downAt = 0; dragging = false;
+    if (wasDrag || !quick) return;
+    react(e.clientY < window.innerHeight * 0.42 ? 'head' : 'body');
+  }, true);
+
+  const act = async action => {
+    if (DEMO) {
+      if (action === 'play_pause') { demoTrack.playing = !demoTrack.playing; applyState(demoTrack); }
+      if (action === 'like') {
+        demoTrack.liked = !demoTrack.liked;
+        applyState(demoTrack);
+        if (dialogue) dialogue.onEvent({ type: 'like', on: demoTrack.liked, title: demoTrack.title, artist: demoTrack.artist });
+      }
+      if (action === 'next') {
+        demoTrack.title = '下一首 · ' + (Math.floor(Math.random() * 90) + 10);
+        applyState(demoTrack);
+        if (dialogue) dialogue.onEvent({ type: 'track', reason: 'next', title: demoTrack.title, artist: demoTrack.artist });
+      }
+      if (action === 'prev') {
+        demoTrack.title = '上一首 · ' + (Math.floor(Math.random() * 90) + 10);
+        applyState(demoTrack);
+        if (dialogue) dialogue.onEvent({ type: 'track', reason: 'prev', title: demoTrack.title, artist: demoTrack.artist });
+      }
+      return;
+    }
+    await emit('pet-control', action);
+  };
+  document.querySelector('.ctrl .prev').addEventListener('click', () => act('prev'));
+  document.querySelector('.ctrl .play').addEventListener('click', () => act('play_pause'));
+  document.querySelector('.ctrl .next').addEventListener('click', () => act('next'));
+  document.querySelector('.ctrl .heart').addEventListener('click', () => act('like'));
+  document.querySelector('.ctrl .size').addEventListener('click', () => act('size'));
+
+  async function hideSelf(expand) {
+    await emit('pet-control', 'hidden');
+    try { await invoke(expand ? 'pet_expand' : 'pet_close'); } catch (e) {}
+  }
+  document.querySelector('.ctrl .expand').addEventListener('click', () => hideSelf(true));
+  document.querySelector('.ctrl .close').addEventListener('click', () => hideSelf(false));
+
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('dragstart', e => e.preventDefault());
+
+  boot().catch(e => {
+    console.error(e);
+    document.title = 'ERR ' + e.message;
+    if (!DEMO) { try { invoke('pet_ready'); } catch (err) {} }
+  });
+})();
+</script>
+</body></html>

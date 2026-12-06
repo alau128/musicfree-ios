@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const os = require("os");
-const { execFileSync } = require("child_process");
+const { execFileSync, spawn } = require("child_process");
 const axios = require("axios");
 const QRCode = require("qrcode");
 
@@ -20,6 +20,13 @@ const SESSION_FILE = path.join(DATA_DIR, "netease.json");
 const LICENSE_FILE = path.join(DATA_DIR, "license.json");
 const INSTALL_ID_FILE = path.join(DATA_DIR, "install-id");
 const PLUGIN_FILE = path.join(__dirname, "plugins", "netease-clean.js");
+const APP_VERSION = process.env.ALRECORDS_APP_VERSION || require("./package.json").version || "0.0.0";
+const UPDATE_MANIFEST_URLS = [
+  process.env.ALRECORDS_UPDATE_MANIFEST,
+  "https://modelscope.cn/models/again121212/almusic-desktop-builds/resolve/master/version.json"
+].filter(Boolean);
+const UPDATE_HEADERS = { "User-Agent": USER_AGENT };
+const UPDATE_DIR = path.join(os.tmpdir(), "ALMusic-update");
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -108,10 +115,327 @@ function licenseStatus() {
 function requiresLicense(p) {
   return p.startsWith("/api/netease/") ||
     p === "/api/search" ||
+    p === "/api/search/all" ||
+    p === "/api/album" ||
+    p === "/api/artist" ||
     p === "/api/resolve" ||
     p === "/api/lyric" ||
     p.startsWith("/api/audio/");
 }
+
+/* ---------- online update (ModelScope) ---------- */
+const UPDATE_VERSION_RE = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
+const UPDATE_SHA256_RE = /^[a-f0-9]{64}$/i;
+
+function parseUpdateManifest(raw) {
+  let value = raw;
+  if (typeof value === "string") {
+    try { value = JSON.parse(value); }
+    catch (e) { return { ok: false, error: "更新清单不是有效 JSON" }; }
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { ok: false, error: "更新清单格式错误" };
+  }
+  const version = String(value.version || "").trim();
+  if (!UPDATE_VERSION_RE.test(version)) {
+    return { ok: false, error: "更新清单版本号无效" };
+  }
+  const changeLog = Array.isArray(value.changeLog)
+    ? value.changeLog.filter(it => typeof it === "string")
+    : [];
+  const download = Array.isArray(value.download)
+    ? value.download.filter(it => typeof it === "string" && /^https?:\/\//i.test(it))
+    : [];
+  if (!download.length) {
+    return { ok: false, error: "更新清单下载地址无效" };
+  }
+  const sha256 = String(value.sha256 || "").trim().toLowerCase();
+  if (!UPDATE_SHA256_RE.test(sha256)) {
+    return { ok: false, error: "更新清单 SHA-256 无效" };
+  }
+  const sizeBytes = Number(value.sizeBytes);
+  if (!Number.isInteger(sizeBytes) || sizeBytes <= 0 || sizeBytes > 1024 * 1024 * 1024) {
+    return { ok: false, error: "更新清单文件大小无效" };
+  }
+  return {
+    ok: true,
+    manifest: {
+      version,
+      changeLog,
+      download,
+      sha256,
+      sizeBytes,
+      publishedAt: typeof value.publishedAt === "string" ? value.publishedAt : ""
+    }
+  };
+}
+
+function versionParts(v) {
+  const m = /^(\d+)\.(\d+)\.(\d+)(?:[-+](.+))?$/.exec(String(v || ""));
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] || ""] : null;
+}
+function isNewerVersion(remote, current) {
+  const a = versionParts(remote);
+  const b = versionParts(current);
+  if (!a || !b) return String(remote) !== String(current);
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) return a[i] > b[i];
+  }
+  if (a[3] === b[3]) return false;
+  if (!a[3]) return true;
+  if (!b[3]) return false;
+  return a[3] > b[3];
+}
+
+let updateState = {
+  state: "idle",
+  manifest: null,
+  checkedAt: 0,
+  bytesWritten: 0,
+  totalBytes: 0,
+  error: "",
+  file: ""
+};
+let updateDownloading = false;
+let updateCanceled = false;
+
+function updateStatusPayload() {
+  const m = updateState.manifest;
+  return {
+    currentVersion: APP_VERSION,
+    state: updateState.state,
+    checkedAt: updateState.checkedAt,
+    bytesWritten: updateState.bytesWritten,
+    totalBytes: updateState.totalBytes,
+    error: updateState.error || "",
+    downloaded: !!(updateState.file && fs.existsSync(updateState.file)),
+    manifest: m ? {
+      version: m.version,
+      changeLog: m.changeLog,
+      sizeBytes: m.sizeBytes,
+      publishedAt: m.publishedAt
+    } : null
+  };
+}
+
+function sha256File(file) {
+  return new Promise((resolve, reject) => {
+    const hash = crypto.createHash("sha256");
+    const stream = fs.createReadStream(file);
+    stream.on("data", chunk => hash.update(chunk));
+    stream.on("error", reject);
+    stream.on("end", () => resolve(hash.digest("hex")));
+  });
+}
+
+async function checkForUpdate() {
+  if (updateDownloading) return updateStatusPayload();
+  updateState.state = "checking";
+  updateState.error = "";
+  let lastError = "检查更新失败，请稍后重试";
+  for (const url of UPDATE_MANIFEST_URLS) {
+    try {
+      const res = await axios.get(url, {
+        params: { t: Date.now() },
+        headers: UPDATE_HEADERS,
+        timeout: 12000,
+        validateStatus: () => true
+      });
+      if (res.status !== 200) {
+        lastError = "更新源不可用（HTTP " + res.status + "）";
+        continue;
+      }
+      const parsed = parseUpdateManifest(res.data);
+      if (!parsed.ok) {
+        lastError = parsed.error;
+        continue;
+      }
+      updateState.checkedAt = Date.now();
+      if (isNewerVersion(parsed.manifest.version, APP_VERSION)) {
+        updateState.state = "available";
+        updateState.manifest = parsed.manifest;
+        updateState.bytesWritten = 0;
+        updateState.totalBytes = parsed.manifest.sizeBytes;
+        updateState.file = "";
+      } else {
+        updateState.state = "latest";
+        updateState.manifest = null;
+        updateState.bytesWritten = 0;
+        updateState.totalBytes = 0;
+      }
+      return updateStatusPayload();
+    } catch (e) {
+      lastError = "检查更新失败：" + (e && e.message ? e.message : "网络错误");
+    }
+  }
+  updateState.state = "error";
+  updateState.error = lastError;
+  return updateStatusPayload();
+}
+
+function downloadUpdateFile(url, dest, manifest) {
+  return new Promise((resolve, reject) => {
+    let stream = null;
+    let ws = null;
+    let settled = false;
+    const fail = err => {
+      if (settled) return;
+      settled = true;
+      try { if (stream) stream.destroy(); } catch (e) {}
+      try { if (ws) ws.destroy(); } catch (e) {}
+      reject(err);
+    };
+    axios.get(url, {
+      responseType: "stream",
+      headers: Object.assign({}, UPDATE_HEADERS, { "Accept-Encoding": "identity" }),
+      timeout: 30000,
+      maxRedirects: 10,
+      validateStatus: s => s >= 200 && s < 300
+    }).then(res => {
+      if (res.status >= 400) return fail(new Error("下载失败（HTTP " + res.status + "）"));
+      if (updateCanceled) {
+        try { res.data.destroy(); } catch (e) {}
+        return fail(new Error("已取消下载"));
+      }
+      stream = res.data;
+      const total = Number(res.headers["content-length"]) || manifest.sizeBytes;
+      updateState.totalBytes = total;
+      ws = fs.createWriteStream(dest);
+      let written = 0;
+      stream.on("data", chunk => {
+        if (updateCanceled) {
+          try { stream.destroy(); } catch (e) {}
+          try { ws.destroy(); } catch (e) {}
+          return fail(new Error("已取消下载"));
+        }
+        written += chunk.length;
+        updateState.bytesWritten = written;
+        if (written > manifest.sizeBytes + 1024 * 1024) {
+          try { stream.destroy(); } catch (e) {}
+          try { ws.destroy(); } catch (e) {}
+          fail(new Error("安装包大小异常"));
+        }
+      });
+      stream.on("error", fail);
+      ws.on("error", fail);
+      ws.on("finish", () => {
+        if (settled) return;
+        settled = true;
+        resolve(written);
+      });
+      stream.pipe(ws);
+    }).catch(fail);
+  });
+}
+
+async function startUpdateDownload() {
+  if (updateDownloading) return updateStatusPayload();
+  const manifest = updateState.manifest;
+  if (!manifest) throw new Error("请先检查更新");
+  updateDownloading = true;
+  updateCanceled = false;
+  updateState.state = "downloading";
+  updateState.error = "";
+  updateState.bytesWritten = 0;
+  updateState.totalBytes = manifest.sizeBytes;
+  updateState.file = "";
+  fs.mkdirSync(UPDATE_DIR, { recursive: true });
+  const finalPath = path.join(UPDATE_DIR, "ALMusic-Setup-" + manifest.version + ".exe");
+  const partPath = finalPath + ".part";
+  try { fs.unlinkSync(partPath); } catch (e) {}
+  let lastError = "下载失败，请检查网络后重试";
+  try {
+    for (const url of manifest.download) {
+      if (updateCanceled) break;
+      try {
+        await downloadUpdateFile(url, partPath, manifest);
+        if (updateCanceled) break;
+        updateState.state = "verifying";
+        const stat = fs.statSync(partPath);
+        if (stat.size !== manifest.sizeBytes) {
+          throw new Error("安装包大小校验失败（" + stat.size + " / " + manifest.sizeBytes + "）");
+        }
+        const digest = await sha256File(partPath);
+        if (String(digest).toLowerCase() !== manifest.sha256) {
+          throw new Error("安装包 SHA-256 校验失败");
+        }
+        try { fs.unlinkSync(finalPath); } catch (e) {}
+        fs.renameSync(partPath, finalPath);
+        updateState.file = finalPath;
+        updateState.state = "ready";
+        updateState.bytesWritten = manifest.sizeBytes;
+        updateState.totalBytes = manifest.sizeBytes;
+        return updateStatusPayload();
+      } catch (e) {
+        lastError = e && e.message ? e.message : "下载失败";
+        try { fs.unlinkSync(partPath); } catch (err) {}
+        if (updateCanceled) break;
+      }
+    }
+  } finally {
+    updateDownloading = false;
+  }
+  if (updateCanceled) {
+    updateState.state = "idle";
+    updateState.error = "";
+    updateState.bytesWritten = 0;
+    updateState.file = "";
+  } else {
+    updateState.state = "error";
+    updateState.error = lastError;
+  }
+  return updateStatusPayload();
+}
+
+function cancelUpdateDownload() {
+  if (updateDownloading) {
+    updateCanceled = true;
+    updateState.state = "idle";
+    updateState.error = "";
+    updateState.bytesWritten = 0;
+    updateState.file = "";
+  }
+  return updateStatusPayload();
+}
+
+function installUpdate() {
+  const manifest = updateState.manifest;
+  if (!manifest) throw new Error("没有可安装的更新");
+  const file = updateState.file;
+  if (!file || !fs.existsSync(file)) throw new Error("安装包不存在，请重新下载");
+  // 延迟 2 秒再启动安装器：先让应用完全退出，避免 exe 被占用。
+  // cmd 以 detached 方式运行，父进程（本服务）随应用退出也不会中断更新。
+  const quoted = file.replace(/"/g, '""');
+  const command = `ping -n 3 127.0.0.1 >nul & start "" "${quoted}" /SILENT /CLOSEAPPLICATIONS /NORESTART /UPDATE=1`;
+  try {
+    const child = spawn(process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", command], {
+      detached: true,
+      stdio: "ignore",
+      windowsHide: true,
+      windowsVerbatimArguments: true
+    });
+    child.unref();
+  } catch (e) {
+    updateState.state = "error";
+    updateState.error = "安装器启动失败：" + e.message;
+    throw new Error(updateState.error);
+  }
+  updateState.state = "installing";
+  updateState.error = "";
+  return updateStatusPayload();
+}
+
+function cleanupUpdateTemp() {
+  try {
+    fs.mkdirSync(UPDATE_DIR, { recursive: true });
+    for (const name of fs.readdirSync(UPDATE_DIR)) {
+      if (name.endsWith(".part")) {
+        try { fs.unlinkSync(path.join(UPDATE_DIR, name)); } catch (e) {}
+      }
+    }
+  } catch (e) {}
+}
+cleanupUpdateTemp();
 function readJsonBody(req, limit) {
   const max = limit || 1024 * 1024;
   return new Promise((resolve, reject) => {
@@ -157,6 +481,145 @@ async function ncmPost(url, body) {
   absorbCookies(res.headers["set-cookie"]);
   return res;
 }
+const EAPI_KEY = "e82ckenh8dichen8";
+const EAPI_HOST = "https://interfacepc.music.163.com";
+const EAPI_UA = "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Safari/537.36 Chrome/91.0.4472.164 NeteaseMusicDesktop/3.1.29.205117";
+const EAPI_DEVICE_FILE = path.join(DATA_DIR, "device-id");
+let eapiDeviceId = "";
+try {
+  eapiDeviceId = fs.readFileSync(EAPI_DEVICE_FILE, "utf8").trim();
+} catch (e) {}
+if (!eapiDeviceId) {
+  eapiDeviceId = crypto.randomBytes(26).toString("hex").toUpperCase();
+  try { fs.writeFileSync(EAPI_DEVICE_FILE, eapiDeviceId); } catch (e) {}
+}
+function eapiHeader() {
+  return {
+    osver: "Microsoft-Windows-10-Professional-build-19045-64bit",
+    deviceId: eapiDeviceId,
+    os: "pc",
+    appver: "3.1.17.204416",
+    versioncode: "140",
+    mobilename: "",
+    buildver: String(Date.now()).slice(0, 10),
+    resolution: "1920x1080",
+    __csrf: (session.cookie && session.cookie.__csrf) || "",
+    channel: "netease",
+    requestId: `${Date.now()}_${String(crypto.randomInt(1000)).padStart(4, "0")}`
+  };
+}
+function aesEcbHex(text, key) {
+  const cipher = crypto.createCipheriv("aes-128-ecb", Buffer.from(key, "utf8"), null);
+  return Buffer.concat([cipher.update(text, "utf8"), cipher.final()]).toString("hex").toUpperCase();
+}
+async function eapiPost(uri, data) {
+  const header = eapiHeader();
+  const text = JSON.stringify(Object.assign({}, data, { e_r: false, header }));
+  const digest = crypto.createHash("md5").update(`nobody${uri}use${text}md5forencrypt`).digest("hex");
+  const params = aesEcbHex(`${uri}-36cd479b6b5-${text}-36cd479b6b5-${digest}`, EAPI_KEY);
+  const cookieParts = Object.entries(header).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
+  Object.entries(session.cookie || {}).forEach(([k, v]) => cookieParts.push(`${k}=${v}`));
+  const res = await axios.post(EAPI_HOST + "/eapi/" + uri.slice(5), new URLSearchParams({ params }).toString(), {
+    headers: {
+      "User-Agent": EAPI_UA,
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Cookie": cookieParts.join("; ")
+    },
+    timeout: 20000,
+    validateStatus: () => true
+  });
+  absorbCookies(res.headers["set-cookie"]);
+  return res;
+}
+
+const WEAPI_PRESET_KEY = "0CoJUm6Qyw8W8jud";
+const WEAPI_IV = "0102030405060708";
+const WEAPI_BASE62 = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const WEAPI_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
+MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDgtQn2JZ34ZC28NWYpAUd98iZ37BUrX/aKzmFbt7clFSs6sXqHauqKWqdtLkF2KexO40H1YTX8z2lSgBBOAxLsvaklV8k4cBFK9snQXE9/DDaFt6Rr7iVZMldczhC0JNgTz+SHXT6CBHuX3e9SdB1Ua44oncaTWz7OBGLbCiK45wIDAQAB
+-----END PUBLIC KEY-----`;
+
+function aes128Cbc(text, key) {
+  const cipher = crypto.createCipheriv("aes-128-cbc", Buffer.from(key, "utf8"), Buffer.from(WEAPI_IV, "utf8"));
+  return Buffer.concat([cipher.update(text, "utf8"), cipher.final()]).toString("base64");
+}
+function weapiEncrypt(payload) {
+  const text = JSON.stringify(payload);
+  let secretKey = "";
+  for (let i = 0; i < 16; i++) secretKey += WEAPI_BASE62.charAt(Math.floor(Math.random() * WEAPI_BASE62.length));
+  const params = aes128Cbc(aes128Cbc(text, WEAPI_PRESET_KEY), secretKey);
+  const reversed = Buffer.from(secretKey.split("").reverse().join(""), "utf8");
+  const padded = Buffer.concat([Buffer.alloc(128 - reversed.length), reversed]);
+  const encSecKey = crypto.publicEncrypt(
+    { key: WEAPI_PUBLIC_KEY, padding: crypto.constants.RSA_NO_PADDING },
+    padded
+  ).toString("hex");
+  return { params, encSecKey };
+}
+async function ncmWeapi(path, payload) {
+  const cookie = cookieHeader();
+  const csrf = (cookie.match(/_csrf=([^;]+)/) || [])[1] || "";
+  const body = weapiEncrypt(Object.assign({}, payload, { csrf_token: csrf }));
+  const headers = Object.assign({}, HEADERS, { "Content-Type": "application/x-www-form-urlencoded" });
+  if (cookie) headers.Cookie = cookie;
+  const res = await axios.post(OFFICIAL + path, new URLSearchParams(body).toString(), {
+    headers,
+    timeout: 20000,
+    validateStatus: () => true
+  });
+  absorbCookies(res.headers["set-cookie"]);
+  return res;
+}
+
+const qrFlow = new Map();
+const qrVerifyCache = new Map();
+async function qrVerificationFor(key, body) {
+  const cached = qrVerifyCache.get(key);
+  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached;
+  const data = body && body.data;
+  if (!data) return null;
+  let params = data.params;
+  if (typeof params === "string") {
+    try { params = JSON.parse(params); } catch (e) { params = null; }
+  }
+  if (!params || typeof params !== "object") return null;
+  const vid = data.verifyId, type = data.verifyType, token = data.verifyToken;
+  const evid = params.event_id, sign = params.sign;
+  if (vid == null || type == null || !token || !evid || !sign) return null;
+  const paramsJson = JSON.stringify({ event_id: evid, sign });
+  try {
+    const r = await ncmWeapi("/weapi/frontrisk/verify/getqrcode", {
+      verifyConfigId: String(vid),
+      verifyType: String(type),
+      token: String(token),
+      params: paramsJson,
+      size: 150
+    });
+    const qrCode = r.data && r.data.data && r.data.data.qrCode;
+    if (!qrCode) {
+      console.log("netease verify qrcode failed:", JSON.stringify({ code: r.data && r.data.code, message: r.data && r.data.message }));
+      return null;
+    }
+    const url = "https://st.music.163.com/encrypt-pages?qrCode=" + encodeURIComponent(qrCode) +
+      "&verifyToken=" + encodeURIComponent(token) +
+      "&verifyId=" + encodeURIComponent(String(vid)) +
+      "&verifyType=" + encodeURIComponent(String(type)) +
+      "&params=" + encodeURIComponent(paramsJson);
+    const qr = await QRCode.toDataURL(url, { margin: 1, width: 280, color: { dark: "#191309", light: "#FCF7EB" } });
+    const out = { qr, url, at: Date.now() };
+    qrVerifyCache.set(key, out);
+    if (qrVerifyCache.size > 20) {
+      const oldest = [...qrVerifyCache.entries()].sort((a, b) => a[1].at - b[1].at)[0];
+      if (oldest) qrVerifyCache.delete(oldest[0]);
+    }
+    console.log("netease verify qrcode ready");
+    return out;
+  } catch (e) {
+    console.log("netease verify qrcode error:", e.message);
+    return null;
+  }
+}
+
 async function fetchAccount() {
   const acc = await ncmGet(OFFICIAL + "/api/nuser/account/get", {});
   const data = acc.data || {};
@@ -172,6 +635,13 @@ async function fetchAccount() {
   return session.account;
 }
 
+function localDateKey() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+let dailyCache = { key: "", at: 0, items: [] };
+const DAILY_TTL = 10 * 60 * 1000;
+
 function songToItem(song) {
   const album = song.al || song.album || {};
   const artists = song.ar || song.artists || [];
@@ -179,19 +649,38 @@ function songToItem(song) {
     id: String(song.id),
     title: song.name || "未知歌曲",
     artist: artists.map(a => a && a.name).filter(Boolean).join("/") || "未知歌手",
+    artistId: String((artists[0] && artists[0].id) || ""),
     album: album.name || "",
+    albumId: String(album.id || ""),
     artwork: album.picUrl || "",
     duration: Math.floor(Number(song.dt || song.duration || 0) / 1000),
     platform: plugin.platform
   };
 }
+function artistToItem(artist) {
+  return {
+    id: String(artist.id),
+    name: artist.name || "未知艺人",
+    avatar: artist.picUrl || artist.img1v1Url || "",
+    alias: (artist.alias || []).filter(Boolean).join(" / "),
+    trans: artist.trans || "",
+    description: artist.briefDesc || artist.description || "",
+    albumSize: Number(artist.albumSize || 0),
+    musicSize: Number(artist.musicSize || 0),
+    fans: Number(artist.fansSize || 0),
+    platform: plugin.platform
+  };
+}
+// 返回网易云原始 song 对象（name/ar/al/dt），由调用方统一走 songToItem 转换一次。
+// 注意不要在循环里转换：/api/netease/playlist 会对拼好的 songs 再 map 一次，
+// 双重转换会丢掉 name/ar，导致补全的曲目全部显示“未知歌曲/未知歌手”。
 async function fetchSongsByIds(ids) {
   const out = [];
   for (let i = 0; i < ids.length; i += 100) {
     const chunk = ids.slice(i, i + 100);
     const body = "c=" + encodeURIComponent(JSON.stringify(chunk.map(id => ({ id }))));
     const res = await ncmPost(OFFICIAL + "/api/v3/song/detail", body);
-    ((res.data && res.data.songs) || []).forEach(s => out.push(songToItem(s)));
+    ((res.data && res.data.songs) || []).forEach(s => out.push(s));
   }
   return out;
 }
@@ -367,6 +856,35 @@ async function handle(req, res) {
 
   if (p === "/api/health") return json(res, 200, { ok: true, plugin: plugin.platform, version: plugin.version, loggedIn: !!session.account });
 
+  if (p === "/api/update/status") {
+    return json(res, 200, updateStatusPayload());
+  }
+  if (p === "/api/update/check") {
+    return json(res, 200, await checkForUpdate());
+  }
+  if (p === "/api/update/download") {
+    if (req.method !== "POST") return json(res, 405, { error: "POST required" });
+    if (updateDownloading) return json(res, 202, updateStatusPayload());
+    startUpdateDownload().catch(e => {
+      updateDownloading = false;
+      updateState.state = "error";
+      updateState.error = (e && e.message) || "下载失败";
+    });
+    return json(res, 202, updateStatusPayload());
+  }
+  if (p === "/api/update/cancel") {
+    if (req.method !== "POST") return json(res, 405, { error: "POST required" });
+    return json(res, 200, cancelUpdateDownload());
+  }
+  if (p === "/api/update/install") {
+    if (req.method !== "POST") return json(res, 405, { error: "POST required" });
+    try {
+      return json(res, 200, await installUpdate());
+    } catch (e) {
+      return json(res, 500, { ...updateStatusPayload(), error: e.message });
+    }
+  }
+
   if (p === "/api/license/status") {
     return json(res, 200, licenseStatus());
   }
@@ -388,7 +906,7 @@ async function handle(req, res) {
   }
 
   if (requiresLicense(p) && !licenseStatus().valid) {
-    return json(res, 403, { error: "需要激活 AL Records", code: "license_required", device: deviceCode() });
+    return json(res, 403, { error: "需要激活 AL Music", code: "license_required", device: deviceCode() });
   }
 
   if (p === "/api/search") {
@@ -396,6 +914,108 @@ async function handle(req, res) {
     if (!q.trim()) return json(res, 200, { items: [] });
     const result = await plugin.search(q, 1, "music");
     return json(res, 200, { items: result.data || [] });
+  }
+
+  if (p === "/api/search/all") {
+    const q = (url.searchParams.get("q") || "").trim();
+    if (!q) return json(res, 200, { items: [], albums: [], artists: [], page: 1, ends: { songs: true, albums: true, artists: true } });
+    const page = Math.max(1, Math.floor(Number(url.searchParams.get("page")) || 1));
+    const [songs, albums, artists] = await Promise.allSettled([
+      plugin.search(q, page, "music"),
+      plugin.search(q, page, "album"),
+      plugin.search(q, page, "artist")
+    ]);
+    const pick = r => r.status === "fulfilled" ? (r.value.data || []) : [];
+    const ended = r => r.status === "fulfilled" ? !!r.value.isEnd : true;
+    return json(res, 200, {
+      page,
+      items: pick(songs),
+      albums: pick(albums),
+      artists: pick(artists),
+      ends: { songs: ended(songs), albums: ended(albums), artists: ended(artists) }
+    });
+  }
+
+  if (p === "/api/album") {
+    const id = url.searchParams.get("id");
+    if (!id) return json(res, 400, { error: "id required" });
+    try {
+      const d = await plugin.getAlbumInfo({ id }, 1);
+      return json(res, 200, { album: d.albumItem, items: d.musicList || [], isEnd: !!d.isEnd });
+    } catch (e) {
+      return json(res, 502, { error: e.message || "专辑读取失败" });
+    }
+  }
+
+  if (p === "/api/artist") {
+    const id = url.searchParams.get("id");
+    if (!id) return json(res, 400, { error: "id required" });
+    const [infoRes, albumRes, songRes] = await Promise.allSettled([
+      ncmGet(OFFICIAL + "/api/v1/artist/" + encodeURIComponent(id)),
+      plugin.getArtistWorks({ id }, 1, "album"),
+      plugin.getArtistWorks({ id }, 1, "music")
+    ]);
+    let artist = null;
+    let songs = [];
+    if (infoRes.status === "fulfilled") {
+      const data = infoRes.value.data || {};
+      if (data.artist) artist = artistToItem(data.artist);
+      songs = (data.hotSongs || []).map(songToItem);
+    }
+    if (!songs.length && songRes.status === "fulfilled") {
+      songs = (songRes.value.data || []);
+    }
+    const albums = albumRes.status === "fulfilled" ? (albumRes.value.data || []) : [];
+    if (!artist) {
+      artist = {
+        id: String(id),
+        name: (albums[0] && albums[0].artist) || "未知艺人",
+        avatar: (albums[0] && albums[0].artwork) || "",
+        alias: "",
+        trans: "",
+        description: "",
+        albumSize: albums.length,
+        musicSize: songs.length,
+        fans: 0,
+        platform: plugin.platform
+      };
+    }
+    return json(res, 200, {
+      artist,
+      songs: songs.slice(0, 50),
+      albums: albums.slice(0, 30),
+      albumsMore: albumRes.status === "fulfilled" ? !albumRes.value.isEnd : false,
+      songsMore: songs.length >= 50
+    });
+  }
+
+  if (p === "/api/netease/charts") {
+    const order = ["热歌榜", "新歌榜", "飙升榜", "原创榜"];
+    try {
+      const r = await ncmGet(OFFICIAL + "/api/toplist", {});
+      const list = ((r.data && r.data.list) || [])
+        .filter(x => order.includes(x.name))
+        .map(x => ({
+          id: String(x.id),
+          name: x.name,
+          cover: x.coverImgUrl || "",
+          trackCount: Number(x.trackCount || 0),
+          updateFrequency: x.updateFrequency || "",
+          updateTime: Number(x.updateTime || 0)
+        }))
+        .sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+      if (list.length) return json(res, 200, { charts: list });
+    } catch (e) {
+      console.log("charts fetch failed:", e.message);
+    }
+    return json(res, 200, {
+      charts: [
+        { id: "3778678", name: "热歌榜" },
+        { id: "3779629", name: "新歌榜" },
+        { id: "19723756", name: "飙升榜" },
+        { id: "2884035", name: "原创榜" }
+      ]
+    });
   }
 
   if (p === "/api/lyric") {
@@ -458,21 +1078,47 @@ async function handle(req, res) {
   }
 
   if (p === "/api/netease/qr/new") {
-    const r = await ncmGet(OFFICIAL + "/api/login/qrcode/unikey", { type: 1 });
-    if (!r.data || r.data.code !== 200 || !r.data.unikey) return json(res, 502, { error: "无法创建登录二维码", raw: r.data });
-    const key = r.data.unikey;
+    let key = "";
+    let flow = "eapi";
+    let last = null;
+    try {
+      const r = await eapiPost("/api/login/qrcode/unikey", { type: 3 });
+      last = r.data;
+      if (r.data && r.data.code === 200 && r.data.unikey) key = r.data.unikey;
+      else throw new Error((r.data && (r.data.message || r.data.msg)) || "eapi unikey failed");
+    } catch (e) {
+      console.log("eapi qr unikey failed, fallback to web:", e.message);
+      try {
+        const r = await ncmGet(OFFICIAL + "/api/login/qrcode/unikey", { type: 1 });
+        last = r.data;
+        if (r.data && r.data.code === 200 && r.data.unikey) {
+          key = r.data.unikey;
+          flow = "weapi";
+        }
+      } catch (e2) {
+        last = { error: e2.message };
+      }
+    }
+    if (!key) return json(res, 502, { error: "无法创建登录二维码", raw: last });
+    qrFlow.set(key, flow);
     const content = OFFICIAL + "/login?codekey=" + key;
     const qr = await QRCode.toDataURL(content, { margin: 1, width: 280, color: { dark: "#191309", light: "#FCF7EB" } });
-    return json(res, 200, { key, qr, url: content });
+    console.log("netease qrcode created via", flow);
+    return json(res, 200, { key, qr, url: content, flow });
   }
 
   if (p === "/api/netease/qr/poll") {
     const key = url.searchParams.get("key");
     if (!key) return json(res, 400, { error: "key required" });
     try {
-      const r = await ncmGet(OFFICIAL + "/api/login/qrcode/client/login", { key, type: 1 });
+      const flow = qrFlow.get(key) || "eapi";
+      const r = flow === "eapi"
+        ? await eapiPost("/api/login/qrcode/client/login", { key, type: 3 })
+        : await ncmGet(OFFICIAL + "/api/login/qrcode/client/login", { key, type: 1 });
       const code = r.data && r.data.code;
       if (code === 803) {
+        qrFlow.delete(key);
+        qrVerifyCache.delete(key);
         try {
           await fetchAccount();
         } catch (e) {
@@ -481,6 +1127,22 @@ async function handle(req, res) {
           console.log("qrcode login account fetch failed:", e.message);
         }
         console.log("netease qrcode login ok:", JSON.stringify(session.account));
+      } else if (code === 8821) {
+        const verify = await qrVerificationFor(key, r.data);
+        console.log("netease qrcode risk 8821:", verify ? "verification qr ready" : JSON.stringify({
+          message: r.data && r.data.message,
+          dataKeys: r.data && r.data.data ? Object.keys(r.data.data) : []
+        }));
+        return json(res, 200, {
+          code,
+          message: (r.data && r.data.message) || "需要行为验证码验证",
+          verify: verify ? { qr: verify.qr, url: verify.url } : null,
+          account: session.account
+        });
+      } else if (code === 800) {
+        qrFlow.delete(key);
+        qrVerifyCache.delete(key);
+        console.log("netease qrcode poll code:", code);
       } else if (code !== 801) {
         console.log("netease qrcode poll code:", code);
       }
@@ -491,11 +1153,104 @@ async function handle(req, res) {
     }
   }
 
+  if (p === "/api/netease/cookie") {
+    if (req.method !== "POST") return json(res, 405, { error: "POST required" });
+    try {
+      const body = await readJsonBody(req);
+      const raw = String(body.cookie || "").trim()
+        .replace(/^cookie\s*:\s*/i, "")
+        .replace(/^["']|["']$/g, "")
+        .trim();
+      if (!raw) return json(res, 400, { error: "请粘贴 Cookie" });
+      const previous = {
+        cookie: Object.assign({}, session.cookie),
+        account: session.account ? Object.assign({}, session.account) : null
+      };
+      let count = 0;
+      raw.split(/[;\n\r]+/).forEach(pair => {
+        const s = pair.trim();
+        const i = s.indexOf("=");
+        if (i <= 0) return;
+        const k = s.slice(0, i).trim();
+        const v = s.slice(i + 1).trim();
+        if (k) { session.cookie[k] = v; count++; }
+      });
+      if (!count) return json(res, 400, { error: "Cookie 格式无法识别" });
+      if (!session.cookie.MUSIC_U && !session.cookie.MUSIC_A) {
+        session = previous;
+        saveSession();
+        return json(res, 400, { error: "Cookie 里没有 MUSIC_U，请确认复制的是已登录网页版的 Cookie" });
+      }
+      session.account = null;
+      try {
+        const acc = await fetchAccount();
+        if (!acc || !acc.uid) throw new Error("Cookie 无效或已过期");
+        saveSession();
+        console.log("netease cookie login ok:", JSON.stringify(acc));
+        return json(res, 200, { ok: true, account: acc });
+      } catch (e) {
+        session = previous;
+        saveSession();
+        return json(res, 400, { error: "Cookie 登录失败：" + (e.message || "无法读取账号") });
+      }
+    } catch (e) {
+      return json(res, 400, { error: e.message || "Cookie 解析失败" });
+    }
+  }
+
   if (p === "/api/netease/me") {
-    if (session.account && !session.account.uid) {
+    if (session.account && session.account.uid) {
+      try {
+        const r = await ncmGet(OFFICIAL + "/api/nuser/account/get", {});
+        const data = r.data || {};
+        if (!data.account && !data.profile) {
+          session.account = null;
+          saveSession();
+          return json(res, 200, { account: null, expired: true });
+        }
+      } catch (e) {}
+    } else if (session.account && !session.account.uid) {
       try { await fetchAccount(); } catch (e) {}
     }
     return json(res, 200, { account: session.account });
+  }
+
+  if (p === "/api/netease/daily") {
+    if (!session.account || !session.account.uid) {
+      try { await fetchAccount(); } catch (e) {}
+    }
+    if (!session.account || !session.account.uid) {
+      return json(res, 401, { error: "未登录或账号信息读取失败", code: "netease_login_required" });
+    }
+    const today = localDateKey();
+    const key = today + ":" + session.account.uid;
+    if (dailyCache.key === key && Date.now() - dailyCache.at < DAILY_TTL) {
+      return json(res, 200, { items: dailyCache.items, date: today, cached: true, stale: false });
+    }
+    try {
+      const r = await ncmWeapi("/weapi/v3/discovery/recommend/songs", {
+        limit: 30, offset: 0, total: true, n: 1000
+      });
+      const data = r.data || {};
+      if (data.code === 301 || data.code === 302) {
+        return json(res, 401, { error: "登录已失效，请重新登录", code: "netease_login_required" });
+      }
+      const songs = data.data && Array.isArray(data.data.dailySongs) ? data.data.dailySongs : null;
+      if (data.code !== 200 || !songs) {
+        const message = data.message || data.msg || "每日推荐读取失败";
+        throw new Error(message + (data.code ? "（" + data.code + "）" : ""));
+      }
+      const items = songs.map(songToItem);
+      dailyCache = { key, at: Date.now(), items };
+      console.log("netease daily:", items.length, "tracks for", today);
+      return json(res, 200, { items, date: today, cached: false, stale: false });
+    } catch (e) {
+      if (dailyCache.key === key && dailyCache.items.length) {
+        return json(res, 200, { items: dailyCache.items, date: today, cached: true, stale: true });
+      }
+      console.log("netease daily failed:", e.message);
+      return json(res, 502, { error: "每日推荐读取失败：" + e.message });
+    }
   }
 
   if (p === "/api/netease/logout") {
@@ -508,7 +1263,7 @@ async function handle(req, res) {
     if (!session.account || !session.account.uid) {
       try { await fetchAccount(); } catch (e) {}
     }
-    if (!session.account || !session.account.uid) return json(res, 401, { error: "未登录或账号信息读取失败" });
+    if (!session.account || !session.account.uid) return json(res, 401, { error: "未登录或账号信息读取失败", code: "netease_login_required" });
     const r = await ncmGet(OFFICIAL + "/api/user/playlist", { uid: session.account.uid, limit: 1000, offset: 0 });
     const list = ((r.data && r.data.playlist) || []).map(x => ({
       id: String(x.id),
@@ -546,6 +1301,6 @@ const server = http.createServer((req, res) => {
   });
 });
 server.listen(PORT, HOST, () => {
-  console.log("AL Records source server listening on http://" + HOST + ":" + PORT);
+  console.log("AL Music source server listening on http://" + HOST + ":" + PORT);
   console.log("plugin:", plugin.platform, plugin.version, "| logged in:", !!session.account);
 });

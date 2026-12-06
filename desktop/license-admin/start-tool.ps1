@@ -6,7 +6,7 @@ if (-not (Test-Path $node)) {
 }
 if (-not $node -or -not (Test-Path $node)) {
     Add-Type -AssemblyName PresentationFramework
-    [System.Windows.MessageBox]::Show("未找到 Node.js，无法启动激活码工具。", "AL Records") | Out-Null
+    [System.Windows.MessageBox]::Show("未找到 Node.js，无法启动激活码工具。", "AL Music") | Out-Null
     exit 1
 }
 

@@ -19,7 +19,7 @@ foreach ($line in $envLines) {
 
 $env:CARGO_HOME = "D:\Rust\cargo"
 $env:RUSTUP_HOME = "D:\Rust\rustup"
-$env:CARGO_TARGET_DIR = "D:\ALRecords-Dev\target"
+$env:CARGO_TARGET_DIR = "D:\ALRecords-Dev\target-104"
 $env:RUST_BACKTRACE = "1"
 $env:PATH = "D:\Rust\cargo\bin;" + $env:PATH
 

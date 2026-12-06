@@ -1,8 +1,8 @@
 {
   "name": "almusic-desktop-server",
-  "version": "0.1.0",
+  "version": "1.0.5",
   "private": true,
-  "description": "Local plugin host and NetEase account bridge for the AL Records desktop demo",
+  "description": "Local plugin host and NetEase account bridge for the AL Music desktop app",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

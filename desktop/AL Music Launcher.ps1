@@ -21,7 +21,7 @@ if (-not $healthy) {
     }
 }
 
-$existing = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq "AL Records" } | Select-Object -First 1
+$existing = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq "AL Music" } | Select-Object -First 1
 if ($existing) {
     $shell = New-Object -ComObject WScript.Shell
     [void]$shell.AppActivate($existing.Id)
