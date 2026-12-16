@@ -185,7 +185,7 @@ function parseSheetId(input) {
 
 module.exports = {
     platform: PLATFORM,
-    version: "1.4.0",
+    version: "1.5.1",
     author: "local",
     cacheControl: "no-cache",
     supportedSearchType: ["music", "sheet", "artist", "album"],
@@ -465,6 +465,8 @@ module.exports = {
             } catch (e) {}
         }
 
+        // 官方匿名接口没取到（VIP 曲 / 无版权 / 码率不足）时走 relay 兜底
+        // 取链与登录态解耦：不读取账号 Cookie，结果与是否登录、是否会员无关
         const level = isMaster
             ? "jymaster"
             : isLossless
@@ -472,12 +474,17 @@ module.exports = {
                 : isHigh
                     ? "exhigh"
                     : "standard";
-        const relay = await axios.get(RELAY, {
-            params: { type: "json", level, id },
-            headers: { "User-Agent": USER_AGENT },
-            timeout: 20000,
-        });
-        const payload = relay.data && relay.data.data;
+        let relay = null;
+        try {
+            relay = await axios.get(RELAY, {
+                params: { type: "json", level, id },
+                headers: { "User-Agent": USER_AGENT },
+                timeout: 15000,
+            });
+        } catch (e) {
+            relay = null;
+        }
+        const payload = relay && relay.data && relay.data.data;
         // relay 可能把不可用的音质降级返回；母带/无损必须核对返回的档位描述
         const relayQuality = String((payload && payload.quality) || "");
         const relayQualityOk = isMaster
@@ -486,6 +493,7 @@ module.exports = {
                 ? /无损|hi-?res|flac/i.test(relayQuality)
                 : true;
         if (
+            relay &&
             relay.data &&
             relay.data.code === 200 &&
             payload &&
