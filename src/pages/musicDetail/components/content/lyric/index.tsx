@@ -1,21 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LayoutRectangle, StyleSheet, Text, View } from "react-native";
+import { LayoutRectangle, ScrollView, StyleSheet, Text, View } from "react-native";
 import rpx from "@/utils/rpx";
 import useDelayFalsy from "@/hooks/useDelayFalsy";
-import { FlatList, Gesture, GestureDetector, TapGestureHandler } from "react-native-gesture-handler";
+import { Gesture, GestureDetector, TapGestureHandler } from "react-native-gesture-handler";
 import { fontSizeConst } from "@/constants/uiConst";
 import Loading from "@/components/base/loading";
 import globalStyle from "@/constants/globalStyle";
 import { showPanel } from "@/components/panels/usePanel";
 import TrackPlayer, { useCurrentMusic, useMusicState } from "@/core/trackPlayer";
 import { musicIsPaused } from "@/utils/trackUtils";
-import delay from "@/utils/delay";
 import DraggingTime from "./draggingTime";
 import LyricItemComponent from "./lyricItem";
 import LyricTrackHeader from "./lyricTrackHeader";
 import PersistStatus from "@/utils/persistStatus";
 import LyricOperations from "./lyricOperations";
-import { IParsedLrcItem } from "@/utils/lrcParser";
 import { IconButtonWithGesture } from "@/components/base/iconButton.tsx";
 import { getMediaExtraProperty } from "@/utils/mediaExtra";
 import { SCENE_COLORS } from "@/pages/home/components/sceneHome/palette";
@@ -65,7 +63,8 @@ export default function Lyric(props: IProps) {
 
     const [layout, setLayout] = useState<LayoutRectangle>();
 
-    const listRef = useRef<FlatList<IParsedLrcItem> | null>();
+    const scrollRef = useRef<ScrollView | null>(null);
+    const layoutRef = useRef<LayoutRectangle>();
 
     const currentMusicItem = useCurrentMusic();
     const associateMusicItem = getMediaExtraProperty(currentMusicItem, "associatedLrc");
@@ -92,32 +91,70 @@ export default function Lyric(props: IProps) {
         );
     }, []);
 
-    const handleLyricItemLayout = useCallback(
-        (index: number, height: number) => {
-            itemHeightsRef.current[index] = height;
+    // 按已测量的真实行高计算第 targetIndex 行居中时的滚动偏移；
+    // 含翻译/折行时行高不一致，不能按固定行高估算
+    const getScrollOffsetByIndex = useCallback(
+        (targetIndex: number) => {
+            const heights = itemHeightsRef.current;
+            const blankHeight = heights.blankHeight ?? 0;
+            let offset = 0;
+            let measuredTotal = 0;
+            let measuredCount = 0;
+            let missingCount = 0;
+            for (let i = 0; i < targetIndex; ++i) {
+                const h = heights[i];
+                if (typeof h === "number") {
+                    offset += h;
+                    measuredTotal += h;
+                    measuredCount += 1;
+                } else {
+                    missingCount += 1;
+                }
+            }
+            const fallbackHeight =
+                measuredCount > 0
+                    ? measuredTotal / measuredCount
+                    : fontSizeStyle.fontSize * 1.5 + rpx(48);
+            offset += missingCount * fallbackHeight;
+            const currentHeight = heights[targetIndex];
+            offset +=
+                (typeof currentHeight === "number"
+                    ? currentHeight
+                    : fallbackHeight) / 2;
+            const viewportHeight = layoutRef.current?.height ?? 0;
+            return Math.max(0, blankHeight + offset - viewportHeight / 2);
         },
-        [],
+        [fontSizeStyle.fontSize],
+    );
+
+    const scrollToIndex = useCallback(
+        (rawIndex: number) => {
+            if (!scrollRef.current) {
+                return;
+            }
+            const currentLyrics = lyricManager.lyricState?.lyrics ?? [];
+            const maxIndex = Math.max(0, currentLyrics.length - 1);
+            const targetIndex = Math.min(Math.max(rawIndex, 0), maxIndex);
+            scrollRef.current.scrollTo({
+                y: getScrollOffsetByIndex(targetIndex),
+                animated: true,
+            });
+        },
+        [getScrollOffsetByIndex],
     );
 
     // 滚到当前item
     const scrollToCurrentLrcItem = useCallback(() => {
-        if (!listRef.current) {
-            return;
-        }
         const currentLyricItem = lyricManager.currentLyricItem;
-        const currentLyrics = lyricManager.lyricState?.lyrics;
-        if (currentLyricItem?.index === -1 || !currentLyricItem) {
-            listRef.current?.scrollToIndex({
-                index: 0,
-                viewPosition: 0.5,
-            });
-        } else {
-            listRef.current?.scrollToIndex({
-                index: Math.min(currentLyricItem.index ?? 0, currentLyrics.length - 1),
-                viewPosition: 0.5,
-            });
-        }
-    }, []);
+        scrollToIndex(
+            currentLyricItem?.index === -1 || !currentLyricItem
+                ? 0
+                : currentLyricItem.index ?? 0,
+        );
+    }, [scrollToIndex]);
+
+    const scrollToCurrentRef = useRef(scrollToCurrentLrcItem);
+    scrollToCurrentRef.current = scrollToCurrentLrcItem;
 
     const delayedScrollToCurrentLrcItem = useMemo(() => {
         let sto: number;
@@ -128,11 +165,36 @@ export default function Lyric(props: IProps) {
             }
             sto = setTimeout(() => {
                 if (isMountedRef.current) {
-                    scrollToCurrentLrcItem();
+                    scrollToCurrentRef.current();
                 }
             }, 200) as any;
         };
     }, []);
+
+    const handleLyricItemLayout = useCallback(
+        (index: number, height: number) => {
+            const prev = itemHeightsRef.current[index];
+            itemHeightsRef.current[index] = height;
+            // 当前高亮行高度变化（切换翻译、字号、折行）后重新对齐
+            if (
+                lyricManager.currentLyricItem?.index === index &&
+                typeof prev === "number" &&
+                Math.abs(prev - height) > 0.5 &&
+                !dragShownRef.current
+            ) {
+                delayedScrollToCurrentLrcItem();
+            }
+        },
+        [delayedScrollToCurrentLrcItem],
+    );
+
+    useEffect(() => {
+        // 歌词切换后清掉旧行高，等新行布局测量完成再对齐
+        const blankHeight = itemHeightsRef.current.blankHeight;
+        itemHeightsRef.current =
+            blankHeight !== undefined ? { blankHeight } : {};
+        delayedScrollToCurrentLrcItem();
+    }, [lyrics, delayedScrollToCurrentLrcItem]);
 
     useEffect(() => {
         // 暂停且拖拽才返回
@@ -144,25 +206,27 @@ export default function Lyric(props: IProps) {
         ) {
             return;
         }
-        if (currentLrcItem?.index === -1 || !currentLrcItem) {
-            listRef.current?.scrollToIndex({
-                index: 0,
-                viewPosition: 0.5,
-            });
-        } else {
-            listRef.current?.scrollToIndex({
-                index: Math.min(currentLrcItem.index ?? 0, lyrics.length - 1),
-                viewPosition: 0.5,
-            });
-        }
+        scrollToIndex(
+            currentLrcItem?.index === -1 || !currentLrcItem
+                ? 0
+                : currentLrcItem.index ?? 0,
+        );
         // 音乐暂停状态不应该影响到滑动，所以不放在依赖里，但是这样写不好。。
-    }, [currentLrcItem, lyrics, draggingIndex]);
+    }, [currentLrcItem, lyrics, draggingIndex, scrollToIndex]);
 
     useEffect(() => {
-        scrollToCurrentLrcItem();
+        // 翻译/字号切换后行高变化，等布局完成再对齐当前行
+        delayedScrollToCurrentLrcItem();
+    }, [showTranslation, fontSizeKey, delayedScrollToCurrentLrcItem]);
+
+    useEffect(() => {
         return () => {
             isMountedRef.current = false;
         };
+    }, []);
+
+    useEffect(() => {
+        scrollToCurrentRef.current();
     }, []);
 
     // 开始滚动时拖拽生效
@@ -232,74 +296,54 @@ export default function Lyric(props: IProps) {
                     {loading ? (
                         <Loading color={SCENE_COLORS.text} />
                     ) : lyrics?.length ? (
-                        <FlatList
-                            ref={_ => {
-                                listRef.current = _;
-                            }}
+                        <ScrollView
+                            ref={scrollRef}
                             onLayout={e => {
+                                layoutRef.current = e.nativeEvent.layout;
                                 setLayout(e.nativeEvent.layout);
-                            }}
-                            viewabilityConfig={{
-                                itemVisiblePercentThreshold: 100,
-                            }}
-                            onScrollToIndexFailed={({ index }) => {
-                                delay(120).then(() => {
-                                    listRef.current?.scrollToIndex({
-                                        index: Math.min(
-                                            index ?? 0,
-                                            lyrics.length - 1,
-                                        ),
-                                        viewPosition: 0.5,
-                                    });
-                                });
+                                // 行高测量完成后再对齐一次当前行
+                                delayedScrollToCurrentLrcItem();
                             }}
                             fadingEdgeLength={120}
-                            ListHeaderComponent={
-                                <>
-                                    {blankComponent}
-                                    <View style={styles.lyricMeta}>
-                                        {associateMusicItem ? (
-                                            <>
-                                                <Text
-                                                    style={[
-                                                        styles.lyricMetaText,
-                                                        fontSizeStyle,
-                                                    ]}
-                                                    ellipsizeMode="middle"
-                                                    numberOfLines={1}>
-                                                    {t("lyric.lyricLinkedFrom", {
-                                                        platform: associateMusicItem.platform,
-                                                        title: associateMusicItem.title || "",
-                                                    })}
-
-                                                </Text>
-
-                                                <GestureDetector
-                                                    gesture={unlinkTapGesture}>
-                                                    <Text
-                                                        style={[
-                                                            styles.linkText,
-                                                            fontSizeStyle,
-                                                        ]}>
-                                                        {t("lyric.unlinkLyric")}
-                                                    </Text>
-                                                </GestureDetector>
-                                            </>
-                                        ) : null}
-                                    </View>
-                                </>
-                            }
-                            ListFooterComponent={blankComponent}
                             onScrollBeginDrag={onScrollBeginDrag}
                             onMomentumScrollEnd={onScrollEndDrag}
                             onScroll={onScroll}
                             scrollEventThrottle={32}
+                            showsVerticalScrollIndicator={false}
                             style={styles.wrapper}
-                            data={lyrics}
-                            initialNumToRender={30}
-                            overScrollMode="never"
-                            extraData={currentLrcItem}
-                            renderItem={({ item, index }) => {
+                            overScrollMode="never">
+                            {blankComponent}
+                            <View style={styles.lyricMeta}>
+                                {associateMusicItem ? (
+                                    <>
+                                        <Text
+                                            style={[
+                                                styles.lyricMetaText,
+                                                fontSizeStyle,
+                                            ]}
+                                            ellipsizeMode="middle"
+                                            numberOfLines={1}>
+                                            {t("lyric.lyricLinkedFrom", {
+                                                platform: associateMusicItem.platform,
+                                                title: associateMusicItem.title || "",
+                                            })}
+
+                                        </Text>
+
+                                        <GestureDetector
+                                            gesture={unlinkTapGesture}>
+                                            <Text
+                                                style={[
+                                                    styles.linkText,
+                                                    fontSizeStyle,
+                                                ]}>
+                                                {t("lyric.unlinkLyric")}
+                                            </Text>
+                                        </GestureDetector>
+                                    </>
+                                ) : null}
+                            </View>
+                            {lyrics.map((item, index) => {
                                 let text = item.lrc;
                                 if (showTranslation && hasTranslation) {
                                     text += `\n${item?.translation ?? ""}`;
@@ -307,6 +351,7 @@ export default function Lyric(props: IProps) {
 
                                 return (
                                     <LyricItemComponent
+                                        key={`${item.time}-${index}`}
                                         index={index}
                                         text={text}
                                         fontSize={fontSizeStyle.fontSize}
@@ -317,8 +362,9 @@ export default function Lyric(props: IProps) {
                                         }
                                     />
                                 );
-                            }}
-                        />
+                            })}
+                            {blankComponent}
+                        </ScrollView>
                     ) : (
                         <View style={globalStyle.fullCenter}>
                             <Text style={[styles.white, fontSizeStyle]}>

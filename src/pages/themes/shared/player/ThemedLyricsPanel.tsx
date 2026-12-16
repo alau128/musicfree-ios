@@ -130,6 +130,41 @@ export default function ThemedLyricsPanel({
     };
 
     const lineHeight = LINE_HEIGHTS[fontStep];
+    // 记录每一行歌词的实际布局位置与高度：含翻译或折行时行高不一致，
+    // 不能再按固定行高 * index 估算滚动位置，否则会越滚越跟不上
+    const lineLayoutsRef = useRef<
+        Record<number, { y: number; height: number }>
+    >({});
+    const activeIndexRef = useRef(activeIndex);
+    activeIndexRef.current = activeIndex;
+    const userScrollingRef = useRef(userScrolling);
+    userScrollingRef.current = userScrolling;
+    const dragPositionRef = useRef(dragPosition);
+    dragPositionRef.current = dragPosition;
+
+    useEffect(() => {
+        lineLayoutsRef.current = {};
+    }, [lines]);
+
+    const scrollToActive = React.useCallback(
+        (index: number) => {
+            if (index < 0 || viewport <= 0) {
+                return;
+            }
+            const layout = lineLayoutsRef.current[index];
+            // ScrollView 内容顶部有 viewport/2 padding：
+            // 居中真实行 = 行中心位置 - 视口高度的一半
+            const y = layout
+                ? layout.y + layout.height / 2 - viewport / 2
+                : index * lineHeight + lineHeight / 2;
+            scrollRef.current?.scrollTo({
+                y: Math.max(0, y),
+                animated: true,
+            });
+        },
+        [lineHeight, viewport],
+    );
+
     useEffect(() => {
         if (
             activeIndex < 0 ||
@@ -139,12 +174,15 @@ export default function ThemedLyricsPanel({
         ) {
             return;
         }
-        scrollRef.current?.scrollTo({
-            // 内容顶部已有 viewport/2 padding，行居中只需 activeIndex*lineHeight
-            y: Math.max(0, activeIndex * lineHeight + lineHeight / 2),
-            animated: true,
-        });
-    }, [activeIndex, lineHeight, viewport, userScrolling, dragPosition]);
+        scrollToActive(activeIndex);
+    }, [
+        activeIndex,
+        lineHeight,
+        viewport,
+        userScrolling,
+        dragPosition,
+        scrollToActive,
+    ]);
 
     const shownPercent =
         dragPosition !== null && duration > 0
@@ -438,6 +476,34 @@ export default function ThemedLyricsPanel({
                                         return (
                                             <Pressable
                                                 key={`${line.time}-${index}`}
+                                                onLayout={event => {
+                                                    const { y, height } =
+                                                        event.nativeEvent.layout;
+                                                    const prev =
+                                                        lineLayoutsRef.current[
+                                                            index
+                                                        ];
+                                                    lineLayoutsRef.current[
+                                                        index
+                                                    ] = { y, height };
+                                                    // 当前高亮行位置/高度变化（切换翻译、字号、折行）后重新对齐
+                                                    if (
+                                                        activeIndexRef.current ===
+                                                            index &&
+                                                        !userScrollingRef.current &&
+                                                        dragPositionRef.current ===
+                                                            null &&
+                                                        (!prev ||
+                                                            Math.abs(prev.y - y) >
+                                                                0.5 ||
+                                                            Math.abs(
+                                                                prev.height -
+                                                                    height,
+                                                            ) > 0.5)
+                                                    ) {
+                                                        scrollToActive(index);
+                                                    }
+                                                }}
                                                 onPress={() => {
                                                     setUserScrolling(false);
                                                     seekLine(line.time);
