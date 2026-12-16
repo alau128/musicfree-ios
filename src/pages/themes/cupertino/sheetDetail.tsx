@@ -8,6 +8,10 @@ import Icon from "@/components/base/icon";
 import { showPanel } from "@/components/panels/usePanel";
 import { ROUTE_PATH, useParams } from "@/core/router";
 import { useSheetItem } from "@/core/musicSheet";
+import {
+    isNeteaseDailySheetId,
+    isNeteaseSheetId,
+} from "@/core/netease/cloud";
 import { useSheetNote } from "./useSheetNote";
 import TrackPlayer, {
     useCurrentMusic,
@@ -144,6 +148,8 @@ export default function CupertinoSheetDetail() {
 
     const musicList = sheet.musicList ?? [];
     const cover = sheet.coverImg || sheet.artwork || musicList[0]?.artwork;
+    const isNetease = isNeteaseSheetId(id);
+    const isNeteaseDaily = isNeteaseDailySheetId(id);
 
     const playAll = () => {
         if (!musicList.length) {
@@ -167,7 +173,9 @@ export default function CupertinoSheetDetail() {
     const listHeader = (
         <View>
             <Header
-                kicker={`PLAYLIST · ${sheet.platform || "本机"}`}
+                kicker={`PLAYLIST · ${
+                    isNetease ? "网易云" : sheet.platform || "本机"
+                }`}
                 title={sheet.title || "歌单"}
                 leading="arrow-left"
                 onLeading={() => navigation.goBack()}
@@ -185,20 +193,39 @@ export default function CupertinoSheetDetail() {
             <View style={styles.hero}>
                 <Cover uri={cover} size={118} radius={20} />
                 <View style={styles.heroCopy}>
-                    <Text style={styles.heroKicker}>FOR YOU · COLLECTION</Text>
+                    <Text style={styles.heroKicker}>
+                        {isNetease
+                            ? isNeteaseDaily
+                                ? "NETEASE · DAILY"
+                                : "NETEASE · PLAYLIST"
+                            : "FOR YOU · COLLECTION"}
+                    </Text>
                     <Text numberOfLines={2} style={styles.heroTitle}>
                         {sheet.title || "未命名歌单"}
                     </Text>
                     <Text style={styles.heroSub}>
                         {musicList.length} 首 ·{" "}
-                        {sheet.description || "本机歌单"}
+                        {sheet.description ||
+                            (isNetease
+                                ? isNeteaseDaily
+                                    ? "网易云每日推荐"
+                                    : "网易云歌单"
+                                : "本机歌单")}
                     </Text>
                     <View style={styles.tags}>
                         <View style={styles.tag}>
-                            <Text style={styles.tagText}>本地</Text>
+                            <Text style={styles.tagText}>
+                                {isNetease ? "网易云" : "本地"}
+                            </Text>
                         </View>
                         <View style={styles.tag}>
-                            <Text style={styles.tagText}>0 流量</Text>
+                            <Text style={styles.tagText}>
+                                {isNetease
+                                    ? isNeteaseDaily
+                                        ? "每日推荐"
+                                        : "云端同步"
+                                    : "0 流量"}
+                            </Text>
                         </View>
                     </View>
                 </View>
@@ -356,13 +383,28 @@ export default function CupertinoSheetDetail() {
                 }
                 ListEmptyComponent={
                     segment === "tracks" ? (
-                        <Text style={styles.emptyText}>
-                            {sheet.$cloudLoading
-                                ? "正在从网易云同步歌单…"
-                                : sheet.$cloudError
-                                    ? `同步失败：${sheet.$cloudError}`
-                                    : "这个歌单还没有歌曲"}
-                        </Text>
+                        sheet.$cloudLoading ? (
+                            <Text style={styles.emptyText}>
+                                正在从网易云同步歌单…
+                            </Text>
+                        ) : sheet.$cloudError ? (
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel="重新从网易云同步歌单"
+                                onPress={() => sheet.$cloudReload?.()}
+                                style={({ pressed }) => [
+                                    styles.retryBtn,
+                                    pressed && PRESSED,
+                                ]}>
+                                <Text style={styles.retryBtnText}>
+                                    {`同步失败：${sheet.$cloudError} · 点击重试`}
+                                </Text>
+                            </Pressable>
+                        ) : (
+                            <Text style={styles.emptyText}>
+                                这个歌单还没有歌曲
+                            </Text>
+                        )
                     ) : null
                 }
                 showsVerticalScrollIndicator={false}
@@ -596,6 +638,22 @@ const styles = StyleSheet.create({
         fontSize: 10.5,
         textAlign: "center",
         paddingVertical: 30,
+    },
+    retryBtn: {
+        alignSelf: "center",
+        marginVertical: 24,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+        borderRadius: 18,
+        backgroundColor: C.card,
+        borderWidth: 1,
+        borderColor: C.line,
+    },
+    retryBtnText: {
+        color: C.accent,
+        fontSize: 10.5,
+        fontWeight: "600",
+        textAlign: "center",
     },
     footerWrap: {
         marginTop: 16,

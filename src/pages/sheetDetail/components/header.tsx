@@ -8,7 +8,7 @@ import { useParams } from "@/core/router";
 import useColors from "@/hooks/useColors";
 import rpx from "@/utils/rpx";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 export default function Header() {
     const { id = "favorite" } = useParams<"local-sheet-detail">();
@@ -50,6 +50,22 @@ export default function Header() {
                             count: sheet?.musicList?.length ?? 0,
                         })}
                     </ThemeText>
+                    {sheet?.$cloudLoading && !sheet?.musicList?.length ? (
+                        <ThemeText fontColor="textSecondary" fontSize="tag">
+                            正在从网易云同步歌单…
+                        </ThemeText>
+                    ) : sheet?.$cloudError ? (
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel="重新同步网易云歌单"
+                            onPress={() => sheet?.$cloudReload?.()}>
+                            <ThemeText fontColor="primary" fontSize="tag">
+                                {sheet.$cloudStale
+                                    ? "已展示缓存 · 点此刷新"
+                                    : `同步失败：${sheet.$cloudError} · 点击重试`}
+                            </ThemeText>
+                        </Pressable>
+                    ) : null}
                 </View>
             </View>
             <PlayAllBar musicList={sheet?.musicList} musicSheet={sheet} />

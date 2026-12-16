@@ -9,6 +9,10 @@ import { showPanel } from "@/components/panels/usePanel";
 import { RequestStateCode } from "@/constants/commonConst";
 import { useParams } from "@/core/router";
 import { useSheetItem } from "@/core/musicSheet";
+import {
+    isNeteaseDailySheetId,
+    isNeteaseSheetId,
+} from "@/core/netease/cloud";
 import TrackPlayer, { useCurrentMusic } from "@/core/trackPlayer";
 import { useSheetNote } from "@/pages/themes/cupertino/useSheetNote";
 import usePluginSheetMusicList from "@/pages/pluginSheetDetail/hooks/usePluginSheetMusicList";
@@ -73,6 +77,8 @@ function PaperSheetView({
 
     const cover =
         sheet?.coverImg || sheet?.artwork || musicList[0]?.artwork;
+    const isNetease = isNeteaseSheetId(sheet?.id);
+    const isNeteaseDaily = isNeteaseDailySheetId(sheet?.id);
     const loading =
         requestState === RequestStateCode.PENDING_FIRST_PAGE ||
         requestState === RequestStateCode.PENDING_REST_PAGE;
@@ -104,7 +110,8 @@ function PaperSheetView({
                     <Text style={styles.topTitle}>唱片详情</Text>
                 </View>
                 <Text style={styles.topRight}>
-                    AL-{`${sheet?.id ?? ""}`.slice(-3).toUpperCase()}
+                    {isNetease ? "WY" : "AL"}-
+                    {`${sheet?.id ?? ""}`.slice(-3).toUpperCase()}
                 </Text>
             </View>
 
@@ -122,7 +129,13 @@ function PaperSheetView({
                 </View>
                 <View style={styles.recordMeta}>
                     <Text style={styles.recordKind}>
-                        歌单 · {sheet?.platform || "本机"} · 33⅓ RPM
+                        歌单 ·{" "}
+                        {isNetease
+                            ? isNeteaseDaily
+                                ? "网易云每日推荐"
+                                : "网易云歌单"
+                            : sheet?.platform || "本机"}{" "}
+                        · 33⅓ RPM
                     </Text>
                     <Text numberOfLines={2} style={styles.recordTitle}>
                         {sheet?.title || "未命名歌单"}
@@ -133,7 +146,9 @@ function PaperSheetView({
                     <View style={styles.tags}>
                         <Text style={styles.tag}>SIDE A/B</Text>
                         <Text style={styles.tag}>12 INCH</Text>
-                        <Text style={styles.tag}>LOCAL</Text>
+                        <Text style={styles.tag}>
+                            {isNetease ? "NETEASE" : "LOCAL"}
+                        </Text>
                     </View>
                 </View>
             </View>
@@ -181,16 +196,33 @@ function PaperSheetView({
                 </Text>
             </View>
             {!musicList.length && (loading || cloudLoading || cloudError) ? (
-                <Text style={styles.loadingText}>
-                    {loading || cloudLoading
-                        ? "正在翻箱…"
-                        : `同步失败：${cloudError}`}
-                </Text>
+                loading || cloudLoading ? (
+                    <Text style={styles.loadingText}>正在翻箱…</Text>
+                ) : (
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="重新从网易云同步歌单"
+                        onPress={() => sheet?.$cloudReload?.()}
+                        style={({ pressed }) => [
+                            styles.retry,
+                            pressed && PRESSED,
+                        ]}>
+                        <Text style={styles.retryText}>
+                            {`同步失败：${cloudError} · 点击重试`}
+                        </Text>
+                    </Pressable>
+                )
             ) : null}
             {cloudStale && cloudError ? (
-                <Text style={styles.loadingText}>
-                    {`离线缓存 · ${cloudError}`}
-                </Text>
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="刷新网易云歌单缓存"
+                    onPress={() => sheet?.$cloudReload?.()}
+                    style={({ pressed }) => pressed && PRESSED}>
+                    <Text style={styles.loadingText}>
+                        {`离线缓存 · 点此刷新（${cloudError}）`}
+                    </Text>
+                </Pressable>
             ) : null}
         </View>
     );
@@ -310,8 +342,10 @@ function PaperSheetView({
                                 <Text style={styles.stubSub}>
                                     {musicList.length} 首 ·{" "}
                                     {formatDuration(total)} ·{" "}
-                                    {sheet?.platform?.toUpperCase() ||
-                                        "LOCAL"}
+                                    {isNetease
+                                        ? "NETEASE"
+                                        : sheet?.platform?.toUpperCase() ||
+                                          "LOCAL"}
                                 </Text>
                             </View>
                         </View>

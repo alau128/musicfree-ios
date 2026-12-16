@@ -436,7 +436,7 @@ export default function NeteaseAccount() {
                                 <ThemeText
                                     color={SCENE_COLORS.text3}
                                     style={styles.primarySub}>
-                                    每天 30 首，可一键播放或存为本地歌单
+                                    每天 30 首，已并入「我的歌单」，可直接播放
                                 </ThemeText>
                             </View>
                             <Icon
@@ -452,6 +452,11 @@ export default function NeteaseAccount() {
                                 fontWeight="semibold"
                                 style={styles.sectionTitle}>
                                 我的网易云歌单
+                            </ThemeText>
+                            <ThemeText
+                                color={SCENE_COLORS.text3}
+                                style={styles.sectionCount}>
+                                已并入「我的歌单」
                             </ThemeText>
                             <Pressable
                                 accessibilityRole="button"
@@ -836,6 +841,11 @@ const styles = StyleSheet.create({
     },
     sectionTitle: {
         fontSize: htmlPx(15),
+    },
+    sectionCount: {
+        marginLeft: htmlPx(8),
+        fontSize: htmlPx(SCENE_TYPE.caption),
+        flex: 1,
     },
     refreshBtn: {
         flexDirection: "row",

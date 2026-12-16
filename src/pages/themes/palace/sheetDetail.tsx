@@ -8,6 +8,10 @@ import Icon from "@/components/base/icon";
 import { showPanel } from "@/components/panels/usePanel";
 import { ROUTE_PATH, useParams } from "@/core/router";
 import { useSheetItem } from "@/core/musicSheet";
+import {
+    isNeteaseDailySheetId,
+    isNeteaseSheetId,
+} from "@/core/netease/cloud";
 import TrackPlayer, { useCurrentMusic } from "@/core/trackPlayer";
 import { useSheetNote } from "@/pages/themes/cupertino/useSheetNote";
 import {
@@ -34,6 +38,8 @@ export default function PalaceSheetDetail() {
         (acc, item) => acc + (item.duration ?? 0),
         0,
     );
+    const isNetease = isNeteaseSheetId(id);
+    const isNeteaseDaily = isNeteaseDailySheetId(id);
 
     const header = (
         <View>
@@ -75,7 +81,11 @@ export default function PalaceSheetDetail() {
                         <Text style={styles.playbillSub}>
                             {Math.floor(total / 3600)}H{" "}
                             {Math.floor((total % 3600) / 60)}M ·{" "}
-                            {sheet.platform || "本机"}
+                            {isNetease
+                                ? isNeteaseDaily
+                                    ? "网易云每日推荐"
+                                    : "网易云歌单"
+                                : sheet.platform || "本机"}
                         </Text>
                         <View style={styles.playbillTags}>
                             {["全景声", "4K 激光", "1 号厅"].map(tag => (
@@ -255,7 +265,8 @@ export default function PalaceSheetDetail() {
                                 </Text>
                                 <Text style={styles.ticketSub}>
                                     {musicList.length} 首 ·{" "}
-                                    {formatDuration(total)} · LOCAL
+                                    {formatDuration(total)} ·{" "}
+                                    {isNetease ? "NETEASE" : "LOCAL"}
                                 </Text>
                             </View>
                             <Pressable
@@ -278,13 +289,28 @@ export default function PalaceSheetDetail() {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.listContent}
                 ListEmptyComponent={
-                    <Text style={styles.emptyText}>
-                        {sheet.$cloudLoading
-                            ? "正在从网易云同步歌单…"
-                            : sheet.$cloudError
-                                ? `同步失败：${sheet.$cloudError}`
-                                : "这个歌单还没有歌曲"}
-                    </Text>
+                    sheet.$cloudLoading ? (
+                        <Text style={styles.emptyText}>
+                            正在从网易云同步歌单…
+                        </Text>
+                    ) : sheet.$cloudError ? (
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel="重新从网易云同步歌单"
+                            onPress={() => sheet.$cloudReload?.()}
+                            style={({ pressed }) => [
+                                styles.retryBtn,
+                                pressed && PRESSED,
+                            ]}>
+                            <Text style={styles.retryBtnText}>
+                                {`同步失败：${sheet.$cloudError} · 点击重试`}
+                            </Text>
+                        </Pressable>
+                    ) : (
+                        <Text style={styles.emptyText}>
+                            这个歌单还没有歌曲
+                        </Text>
+                    )
                 }
             />
             <TicketPlayer />
@@ -298,6 +324,21 @@ const styles = StyleSheet.create({
         fontSize: 12,
         textAlign: "center",
         paddingVertical: 28,
+    },
+    retryBtn: {
+        alignSelf: "center",
+        marginVertical: 22,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+        borderWidth: 1,
+        borderColor: P.brassDim,
+        backgroundColor: P.panel2,
+    },
+    retryBtnText: {
+        color: P.brass,
+        fontSize: 11,
+        fontWeight: "600",
+        textAlign: "center",
     },
     root: {
         flex: 1,

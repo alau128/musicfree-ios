@@ -6,6 +6,7 @@ import { IAppConfig } from "@/types/core/config";
 import { IInjectable } from "@/types/infra";
 import { isSameMediaItem } from "@/utils/mediaUtils";
 import {
+    isNeteaseDailySheetId,
     isNeteaseSheetId,
     useNeteaseCloudSheets,
     useNeteaseSheetData,
@@ -513,20 +514,24 @@ function useSheetsBase() {
         if (!cloudSheets.length) {
             return localSheets;
         }
-        const favoriteIndex = localSheets.findIndex(
-            it => it.id === _defaultSheet.id,
+        // 对齐桌面端「歌单」页：我喜欢 / 每日推荐常驻置顶，
+        // 自建歌单保持原有顺序在前，网易云歌单追加在后面，避免有限位置被云端歌单挤占。
+        const dailyCloudSheets = cloudSheets.filter(it =>
+            isNeteaseDailySheetId(it.id),
         );
-        if (favoriteIndex === 0) {
-            return [localSheets[0], ...cloudSheets, ...localSheets.slice(1)];
-        }
-        if (favoriteIndex > 0) {
-            return [
-                localSheets[favoriteIndex],
-                ...cloudSheets,
-                ...localSheets.filter((_, index) => index !== favoriteIndex),
-            ];
-        }
-        return [...cloudSheets, ...localSheets];
+        const playlistCloudSheets = cloudSheets.filter(
+            it => !isNeteaseDailySheetId(it.id),
+        );
+        const favorite = localSheets.find(it => it.id === _defaultSheet.id);
+        const otherLocalSheets = localSheets.filter(
+            it => it.id !== _defaultSheet.id,
+        );
+        return [
+            ...(favorite ? [favorite] : []),
+            ...dailyCloudSheets,
+            ...otherLocalSheets,
+            ...playlistCloudSheets,
+        ];
     }, [localSheets, cloudSheets]);
 }
 

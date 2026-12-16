@@ -669,6 +669,9 @@ export function useNeteaseSheetData(
                 $cloudLoading: loading,
                 $cloudError: error,
                 $cloudStale: !!dailyStatus.stale,
+                $cloudReload: () => {
+                    loadNeteaseDaily(true).catch(() => {});
+                },
             } as IMusic.IMusicSheetItem;
             return {
                 sheet,
@@ -700,6 +703,9 @@ export function useNeteaseSheetData(
             $cloudLoading: loading,
             $cloudError: error,
             $cloudStale: !!record?.stale,
+            $cloudReload: () => {
+                loadNeteasePlaylistTracks(playlistId, true).catch(() => {});
+            },
         } as IMusic.IMusicSheetItem;
         return {
             sheet,

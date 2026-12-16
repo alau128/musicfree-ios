@@ -153,6 +153,20 @@ export default function SceneHome() {
         () => allSheets.filter(sheet => isNeteaseSheetId(sheet.id)),
         [allSheets],
     );
+    const neteaseDailySheet = useMemo(
+        () => neteaseSheets.find(sheet => sheet.neteaseKind === "daily"),
+        [neteaseSheets],
+    );
+    const neteasePlaylistSheets = useMemo(
+        () =>
+            neteaseSheets
+                .filter(sheet => sheet.neteaseKind !== "daily")
+                .slice(0, 5),
+        [neteaseSheets],
+    );
+    const neteasePlaylistTotal = neteaseSheets.filter(
+        sheet => sheet.neteaseKind !== "daily",
+    ).length;
 
     let dailySubtitle = "点我生成今日歌单";
     let dailyBadge = "AI";
@@ -358,29 +372,60 @@ export default function SceneHome() {
                         artBg={SCENE_COLORS.rail.daily}
                         onPress={onDailyPress}
                     />
-                    {neteaseSheets.length ? (
-                        neteaseSheets.map(sheet => (
+                    {neteaseDailySheet ? (
+                        <>
                             <RailCard
-                                key={sheet.id}
-                                title={sheet.title || "网易云歌单"}
-                                subtitle={`${sheet.worksNum ?? 0} 首 · ${
-                                    sheet.neteaseKind === "daily"
-                                        ? "网易云每日推荐"
-                                        : sheet.subscribed
-                                            ? "网易云收藏"
-                                            : "网易云歌单"
-                                }`}
-                                badge={`${sheet.worksNum ?? 0} 首`}
-                                uri={sheet.coverImg || sheet.artwork}
+                                key={neteaseDailySheet.id}
+                                title="每日推荐"
+                                subtitle={`${neteaseDailySheet.worksNum ?? 0} 首 · 今日`}
+                                badge={`${neteaseDailySheet.worksNum ?? 0} 首`}
+                                uri={
+                                    neteaseDailySheet.coverImg ||
+                                    neteaseDailySheet.artwork
+                                }
                                 icon="user"
                                 artBg={SCENE_COLORS.rail.netease}
                                 onPress={() =>
                                     navigate(ROUTE_PATH.LOCAL_SHEET_DETAIL, {
-                                        id: sheet.id,
+                                        id: neteaseDailySheet.id,
                                     })
                                 }
                             />
-                        ))
+                            {neteasePlaylistSheets.map(sheet => (
+                                <RailCard
+                                    key={sheet.id}
+                                    title={sheet.title || "网易云歌单"}
+                                    subtitle={`${sheet.worksNum ?? 0} 首 · ${
+                                        sheet.subscribed
+                                            ? "网易云收藏"
+                                            : "网易云歌单"
+                                    }`}
+                                    badge={`${sheet.worksNum ?? 0} 首`}
+                                    uri={sheet.coverImg || sheet.artwork}
+                                    icon="user"
+                                    artBg={SCENE_COLORS.rail.netease}
+                                    onPress={() =>
+                                        navigate(
+                                            ROUTE_PATH.LOCAL_SHEET_DETAIL,
+                                            {
+                                                id: sheet.id,
+                                            },
+                                        )
+                                    }
+                                />
+                            ))}
+                            {neteasePlaylistTotal >
+                            neteasePlaylistSheets.length ? (
+                                    <RailCard
+                                        title="更多网易云歌单"
+                                        subtitle={`共 ${neteasePlaylistTotal} 个`}
+                                        badge="全部"
+                                        icon="user"
+                                        artBg={SCENE_COLORS.rail.netease}
+                                        onPress={openDrawer}
+                                    />
+                                ) : null}
+                        </>
                     ) : (
                         <RailCard
                             title="网易云音乐"
