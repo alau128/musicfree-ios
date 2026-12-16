@@ -1,5 +1,5 @@
 #define MyAppName "AL Music"
-#define MyAppVersion "1.0.6"
+#define MyAppVersion "1.0.7"
 #define MyAppPublisher "AL Music"
 #define MyAppExeName "AL Music.exe"
 
