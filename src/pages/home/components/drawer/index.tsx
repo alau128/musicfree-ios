@@ -38,7 +38,10 @@ import {
     SCENE_TYPE,
 } from "../sceneHome/palette";
 import { neteaseAccountAtom } from "@/core/netease/session";
-import { neteaseDailyAtom } from "@/core/netease/state";
+import {
+    isNeteaseDailySheetId,
+    isNeteaseSheetId,
+} from "@/core/netease/cloud";
 
 function greeting() {
     const hour = new Date().getHours();
@@ -211,7 +214,6 @@ function HomeDrawer(props: any) {
     const starredSheets = useStarredSheets();
     const modelStatus = useAtomValue(modelStatusAtom);
     const neteaseAccount = useAtomValue(neteaseAccountAtom);
-    const neteaseDaily = useAtomValue(neteaseDailyAtom);
     const countDown = useScheduleCloseCountDown();
     const safeAreaInsets = useSafeAreaInsets();
     const version = DeviceInfo.getVersion();
@@ -234,9 +236,9 @@ function HomeDrawer(props: any) {
     };
 
     const openSheet = (sheet: IMusic.IMusicSheetItemBase) => {
-        const isLocalSheet = !(
-            sheet.platform && sheet.platform !== localPluginPlatform
-        );
+        const isLocalSheet =
+            isNeteaseSheetId(sheet.id) ||
+            !(sheet.platform && sheet.platform !== localPluginPlatform);
         if (isLocalSheet) {
             go(ROUTE_PATH.LOCAL_SHEET_DETAIL, { id: sheet.id });
         } else {
@@ -271,13 +273,9 @@ function HomeDrawer(props: any) {
         });
     };
 
-    const neteaseDailyLabel = !neteaseAccount
-        ? "未登录"
-        : neteaseDaily.state === "loading"
-            ? "读取中"
-            : neteaseDaily.state === "done" && neteaseDaily.songs.length
-                ? `${neteaseDaily.songs.length} 首`
-                : "今日推荐";
+    const neteaseSheetCount = allSheets.filter(sheet =>
+        isNeteaseSheetId(sheet.id),
+    ).length;
 
     const modelLabel =
         modelStatus.setup === "installed"
@@ -387,24 +385,36 @@ function HomeDrawer(props: any) {
                     const isFavorite =
                         sheet.id === MusicSheet.defaultSheet.id;
                     const isDailySheet = isAiDailySheetTitle(sheet.title);
+                    const isCloudSheet = isNeteaseSheetId(sheet.id);
+                    const isCloudDaily = isNeteaseDailySheetId(sheet.id);
                     const isLocalSheet = !(
                         sheet.platform &&
                         sheet.platform !== localPluginPlatform
                     );
                     const kindLabel = isFavorite
                         ? "我喜欢"
-                        : isDailySheet
-                            ? "AI 日推"
-                            : isLocalSheet
-                                ? "自建"
-                                : "收藏";
+                        : isCloudDaily
+                            ? "网易云每日推荐"
+                            : isCloudSheet
+                                ? sheet.subscribed
+                                    ? "网易云收藏"
+                                    : "网易云创建"
+                                : isDailySheet
+                                    ? "AI 日推"
+                                    : isLocalSheet
+                                        ? "自建"
+                                        : "收藏";
                     const badgeLabel = isFavorite
                         ? "喜欢"
-                        : isDailySheet
-                            ? "AI"
-                            : isLocalSheet
-                                ? "自建"
-                                : "收藏";
+                        : isCloudSheet
+                            ? isCloudDaily
+                                ? "日推"
+                                : "网易云"
+                            : isDailySheet
+                                ? "AI"
+                                : isLocalSheet
+                                    ? "自建"
+                                    : "收藏";
                     return (
                         <PlaylistRow
                             key={`local-${sheet.id}`}
@@ -440,14 +450,12 @@ function HomeDrawer(props: any) {
                 <DrawerRow
                     icon="user"
                     title="网易云账号"
-                    value={neteaseAccount?.nickname || "未登录"}
+                    value={
+                        neteaseAccount
+                            ? `${neteaseAccount.nickname} · ${neteaseSheetCount} 个歌单`
+                            : "未登录"
+                    }
                     onPress={() => go(ROUTE_PATH.NETEASE_ACCOUNT)}
-                />
-                <DrawerRow
-                    icon="musical-note"
-                    title="每日推荐"
-                    value={neteaseDailyLabel}
-                    onPress={() => go(ROUTE_PATH.NETEASE_DAILY)}
                 />
             </View>
 

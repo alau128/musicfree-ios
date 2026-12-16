@@ -28,6 +28,9 @@ import TrackPlayer, {
 } from "@/core/trackPlayer";
 import { musicIsPaused } from "@/utils/trackUtils";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
+import { useAtomValue } from "jotai";
+import { neteaseAccountAtom } from "@/core/netease/session";
+import { NETEASE_DAILY_SHEET_ID } from "@/core/netease/cloud";
 
 export const P = {
     bg: "#050608",
@@ -356,6 +359,7 @@ export function Rail({
     active?: "今日" | "日推" | "网易云" | "资料库" | "搜索" | "AI 聊天" | "设置";
 }) {
     const navigate = useNavigate();
+    const neteaseAccount = useAtomValue(neteaseAccountAtom);
     const items: Array<{
         key: string;
         label: string;
@@ -378,7 +382,15 @@ export function Rail({
             key: "网易云",
             label: "网易云",
             icon: "user",
-            onPress: () => navigate(ROUTE_PATH.NETEASE_DAILY),
+            onPress: () =>
+                navigate(
+                    neteaseAccount
+                        ? ROUTE_PATH.LOCAL_SHEET_DETAIL
+                        : ROUTE_PATH.NETEASE_ACCOUNT,
+                    neteaseAccount
+                        ? { id: NETEASE_DAILY_SHEET_ID }
+                        : undefined,
+                ),
         },
         {
             key: "资料库",

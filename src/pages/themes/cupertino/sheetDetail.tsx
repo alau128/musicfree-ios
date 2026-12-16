@@ -357,7 +357,11 @@ export default function CupertinoSheetDetail() {
                 ListEmptyComponent={
                     segment === "tracks" ? (
                         <Text style={styles.emptyText}>
-                            这个歌单还没有歌曲
+                            {sheet.$cloudLoading
+                                ? "正在从网易云同步歌单…"
+                                : sheet.$cloudError
+                                    ? `同步失败：${sheet.$cloudError}`
+                                    : "这个歌单还没有歌曲"}
                         </Text>
                     ) : null
                 }

@@ -21,6 +21,7 @@ import { useInfiniteAutoExtend } from "@/pages/aiDaily/infiniteService";
 import { useOnlineSheets } from "@/hooks/useOnlineSheets";
 import { neteaseAccountAtom } from "@/core/netease/session";
 import { neteaseDailyAtom } from "@/core/netease/state";
+import { NETEASE_DAILY_SHEET_ID } from "@/core/netease/cloud";
 import {
     Cover,
     O,
@@ -275,7 +276,16 @@ export default function OrbitHome() {
             <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="打开网易云每日推荐"
-                onPress={() => navigate(ROUTE_PATH.NETEASE_DAILY)}
+                onPress={() =>
+                    navigate(
+                        neteaseAccount
+                            ? ROUTE_PATH.LOCAL_SHEET_DETAIL
+                            : ROUTE_PATH.NETEASE_ACCOUNT,
+                        neteaseAccount
+                            ? { id: NETEASE_DAILY_SHEET_ID }
+                            : undefined,
+                    )
+                }
                 style={({ pressed }) => [
                     styles.netease,
                     pressed && PRESSED,

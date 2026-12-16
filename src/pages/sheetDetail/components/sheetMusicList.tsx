@@ -20,7 +20,11 @@ export default function SheetMusicList() {
                 musicList={musicSheet?.musicList}
                 musicSheet={musicSheet}
                 showIndex
-                state={RequestStateCode.IDLE}
+                state={
+                    musicSheet?.$cloudLoading
+                        ? RequestStateCode.PENDING_FIRST_PAGE
+                        : RequestStateCode.IDLE
+                }
                 highlightMusicItem={currentMusic}
 
             />

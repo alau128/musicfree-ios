@@ -11,6 +11,7 @@ import { FlatList } from "react-native-gesture-handler";
 import { hidePanel, showPanel } from "../usePanel";
 import PanelHeader from "../base/panelHeader";
 import MusicSheet, { useSheetsBase } from "@/core/musicSheet";
+import { isNeteaseSheetId } from "@/core/netease/cloud";
 import { useI18N } from "@/core/i18n";
 
 interface IAddToMusicSheetProps {
@@ -20,7 +21,9 @@ interface IAddToMusicSheetProps {
 }
 
 export default function AddToMusicSheet(props: IAddToMusicSheetProps) {
-    const sheets = useSheetsBase();
+    const localSheets = useSheetsBase();
+    // 网易云云端歌单只读，不作为「添加到歌单」的目标
+    const sheets = localSheets.filter(sheet => !isNeteaseSheetId(sheet.id));
 
     const { musicItem = [], newSheetDefaultName } = props ?? {};
     const safeAreaInsets = useSafeAreaInsets();

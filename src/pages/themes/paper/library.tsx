@@ -16,6 +16,7 @@ import {
 import { formatModelBytes } from "@/core/model/modelCatalog";
 import PluginManager from "@/core/pluginManager";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
+import { isNeteaseDailySheetId, isNeteaseSheetId } from "@/core/netease/cloud";
 import { checkUpdateAndShowResult } from "@/hooks/useCheckUpdate";
 import { aiDailyStatusAtom, getLatestRecord } from "@/pages/aiDaily/aiDailyService";
 import {
@@ -137,7 +138,13 @@ export default function PaperLibrary() {
                             </Text>
                             <Text style={styles.sheetSub}>
                                 {sheet.worksNum ?? 0} 首 ·{" "}
-                                {index === 0 ? "我喜欢" : "自建"}
+                                {index === 0
+                                    ? "我喜欢"
+                                    : isNeteaseSheetId(sheet.id)
+                                        ? isNeteaseDailySheetId(sheet.id)
+                                            ? "网易云每日推荐"
+                                            : "网易云"
+                                        : "自建"}
                             </Text>
                         </View>
                         <Text
@@ -145,7 +152,13 @@ export default function PaperLibrary() {
                                 styles.badge,
                                 sheet.id === "favorite" && styles.badgeLike,
                             ]}>
-                            {sheet.id === "favorite" ? "喜欢" : "自建"}
+                            {sheet.id === "favorite"
+                                ? "喜欢"
+                                : isNeteaseSheetId(sheet.id)
+                                    ? isNeteaseDailySheetId(sheet.id)
+                                        ? "日推"
+                                        : "网易云"
+                                    : "自建"}
                         </Text>
                     </Pressable>
                 ))}

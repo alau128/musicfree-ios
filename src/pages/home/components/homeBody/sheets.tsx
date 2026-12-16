@@ -8,6 +8,7 @@ import { ImgAsset } from "@/constants/assetsConst";
 import { localPluginPlatform } from "@/constants/commonConst";
 import { useI18N } from "@/core/i18n";
 import MusicSheet, { useSheetsBase, useStarredSheets } from "@/core/musicSheet";
+import { isNeteaseSheetId } from "@/core/netease/cloud";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
 import useColors from "@/hooks/useColors";
 import rpx from "@/utils/rpx";
@@ -119,9 +120,12 @@ export default function Sheets() {
                 data={(index === 0 ? allSheets : staredSheets) ?? []}
                 estimatedItemSize={ListItem.Size.big}
                 renderItem={({ item: sheet }) => {
-                    const isLocalSheet = !(
-                        sheet.platform && sheet.platform !== localPluginPlatform
-                    );
+                    const isLocalSheet =
+                        isNeteaseSheetId(sheet.id) ||
+                        !(
+                            sheet.platform &&
+                            sheet.platform !== localPluginPlatform
+                        );
 
 
                     return (
@@ -157,33 +161,34 @@ export default function Sheets() {
                                         : `${sheet.artist ?? ""}`
                                 }
                             />
-                            {sheet.id !== MusicSheet.defaultSheet.id ? (
-                                <ListItem.ListItemIcon
-                                    position="right"
-                                    icon="trash-outline"
-                                    onPress={() => {
-                                        showDialog("SimpleDialog", {
-                                            title: t("dialog.deleteSheetTitle"),
-                                            content: t("dialog.deleteSheetContent", {
-                                                name: sheet.title,
-                                            }),
-                                            onOk: async () => {
-                                                if (isLocalSheet) {
-                                                    await MusicSheet.removeSheet(
-                                                        sheet.id,
-                                                    );
-                                                    Toast.success(t("toast.deleteSuccess"));
-                                                } else {
-                                                    await MusicSheet.unstarMusicSheet(
-                                                        sheet,
-                                                    );
-                                                    Toast.success(t("toast.hasUnstarred"));
-                                                }
-                                            },
-                                        });
-                                    }}
-                                />
-                            ) : null}
+                            {sheet.id !== MusicSheet.defaultSheet.id &&
+                            !isNeteaseSheetId(sheet.id) ? (
+                                    <ListItem.ListItemIcon
+                                        position="right"
+                                        icon="trash-outline"
+                                        onPress={() => {
+                                            showDialog("SimpleDialog", {
+                                                title: t("dialog.deleteSheetTitle"),
+                                                content: t("dialog.deleteSheetContent", {
+                                                    name: sheet.title,
+                                                }),
+                                                onOk: async () => {
+                                                    if (isLocalSheet) {
+                                                        await MusicSheet.removeSheet(
+                                                            sheet.id,
+                                                        );
+                                                        Toast.success(t("toast.deleteSuccess"));
+                                                    } else {
+                                                        await MusicSheet.unstarMusicSheet(
+                                                            sheet,
+                                                        );
+                                                        Toast.success(t("toast.hasUnstarred"));
+                                                    }
+                                                },
+                                            });
+                                        }}
+                                    />
+                                ) : null}
                         </ListItem>
                     );
                 }}

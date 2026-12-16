@@ -21,7 +21,7 @@ import {
 } from "@/pages/aiDaily/aiDailyService";
 import { confirmRegenerateToday } from "@/pages/aiDaily/regenerate";
 import { neteaseAccountAtom } from "@/core/netease/session";
-import { neteaseDailyAtom } from "@/core/netease/state";
+import { isNeteaseSheetId } from "@/core/netease/cloud";
 import htmlPx from "@/utils/htmlPx";
 import HomePluginSections from "./pluginSections";
 import {
@@ -133,7 +133,6 @@ export default function SceneHome() {
     const dailyStatus = useAtomValue(aiDailyStatusAtom);
     const modelStatus = useAtomValue(modelStatusAtom);
     const neteaseAccount = useAtomValue(neteaseAccountAtom);
-    const neteaseDaily = useAtomValue(neteaseDailyAtom);
 
     const modelReady = modelStatus.setup === "installed";
     const latestRecord = getLatestRecord();
@@ -145,8 +144,13 @@ export default function SceneHome() {
             allSheets.filter(
                 sheet =>
                     sheet.id !== MusicSheet.defaultSheet.id &&
-                    !isAiDailySheetTitle(sheet.title),
+                    !isAiDailySheetTitle(sheet.title) &&
+                    !isNeteaseSheetId(sheet.id),
             ),
+        [allSheets],
+    );
+    const neteaseSheets = useMemo(
+        () => allSheets.filter(sheet => isNeteaseSheetId(sheet.id)),
         [allSheets],
     );
 
@@ -166,27 +170,6 @@ export default function SceneHome() {
     } else if (dailyStatus.state === "failed") {
         dailySubtitle = "生成失败，点我重试";
         dailyBadge = "重试";
-    }
-
-    let neteaseSubtitle = "登录后看每日推荐";
-    let neteaseBadge = "未登录";
-    if (neteaseAccount) {
-        if (neteaseDaily.state === "loading") {
-            neteaseSubtitle = "正在读取今日推荐…";
-            neteaseBadge = "读取中";
-        } else if (
-            neteaseDaily.state === "done" &&
-            neteaseDaily.songs.length
-        ) {
-            neteaseSubtitle = `${neteaseDaily.songs.length} 首 · ${neteaseDaily.date}`;
-            neteaseBadge = `${neteaseDaily.songs.length} 首`;
-        } else if (neteaseDaily.state === "error") {
-            neteaseSubtitle = "加载失败，点我重试";
-            neteaseBadge = "重试";
-        } else {
-            neteaseSubtitle = "每天 30 首 · 按账号生成";
-            neteaseBadge = "日推";
-        }
     }
 
     const openDrawer = () => {
@@ -375,14 +358,45 @@ export default function SceneHome() {
                         artBg={SCENE_COLORS.rail.daily}
                         onPress={onDailyPress}
                     />
-                    <RailCard
-                        title="网易云日推"
-                        subtitle={neteaseSubtitle}
-                        badge={neteaseBadge}
-                        icon="user"
-                        artBg={SCENE_COLORS.rail.netease}
-                        onPress={() => navigate(ROUTE_PATH.NETEASE_DAILY)}
-                    />
+                    {neteaseSheets.length ? (
+                        neteaseSheets.map(sheet => (
+                            <RailCard
+                                key={sheet.id}
+                                title={sheet.title || "网易云歌单"}
+                                subtitle={`${sheet.worksNum ?? 0} 首 · ${
+                                    sheet.neteaseKind === "daily"
+                                        ? "网易云每日推荐"
+                                        : sheet.subscribed
+                                            ? "网易云收藏"
+                                            : "网易云歌单"
+                                }`}
+                                badge={`${sheet.worksNum ?? 0} 首`}
+                                uri={sheet.coverImg || sheet.artwork}
+                                icon="user"
+                                artBg={SCENE_COLORS.rail.netease}
+                                onPress={() =>
+                                    navigate(ROUTE_PATH.LOCAL_SHEET_DETAIL, {
+                                        id: sheet.id,
+                                    })
+                                }
+                            />
+                        ))
+                    ) : (
+                        <RailCard
+                            title="网易云音乐"
+                            subtitle={
+                                neteaseAccount
+                                    ? "正在同步每日推荐与歌单…"
+                                    : "登录同步每日推荐与歌单"
+                            }
+                            badge={neteaseAccount ? "同步中" : "未登录"}
+                            icon="user"
+                            artBg={SCENE_COLORS.rail.netease}
+                            onPress={() =>
+                                navigate(ROUTE_PATH.NETEASE_ACCOUNT)
+                            }
+                        />
+                    )}
                 </ScrollView>
 
                 <View style={styles.sectionHead}>

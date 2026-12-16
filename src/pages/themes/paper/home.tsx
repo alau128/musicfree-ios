@@ -27,6 +27,7 @@ import Deck from "@/pages/aiDaily/components/deck";
 import { useOnlineSheets } from "@/hooks/useOnlineSheets";
 import { neteaseAccountAtom } from "@/core/netease/session";
 import { neteaseDailyAtom } from "@/core/netease/state";
+import { NETEASE_DAILY_SHEET_ID, isNeteaseSheetId } from "@/core/netease/cloud";
 import {
     Cover,
     PRESSED,
@@ -78,7 +79,9 @@ export default function PaperHome() {
         dailyList[0]?.artwork;
     const displaySheets = sheets.filter(
         sheet =>
-            sheet.id !== "favorite" && !sheet.title?.startsWith("AI日推 "),
+            sheet.id !== "favorite" &&
+            !sheet.title?.startsWith("AI日推 ") &&
+            !isNeteaseSheetId(sheet.id),
     );
     const favoriteCount = favorite.musicList?.length ?? 0;
     const dailyCount = dailyList.length;
@@ -171,7 +174,15 @@ export default function PaperHome() {
             badge: neteaseBadge,
             title: "网易云日推",
             sub: neteaseSub,
-            onPress: () => navigate(ROUTE_PATH.NETEASE_DAILY),
+            onPress: () =>
+                navigate(
+                    neteaseAccount
+                        ? ROUTE_PATH.LOCAL_SHEET_DETAIL
+                        : ROUTE_PATH.NETEASE_ACCOUNT,
+                    neteaseAccount
+                        ? { id: NETEASE_DAILY_SHEET_ID }
+                        : undefined,
+                ),
         },
     ];
 

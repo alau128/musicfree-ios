@@ -83,6 +83,22 @@ export async function ncmWeapi(
     return res;
 }
 
+async function ncmPost(
+    path: string,
+    body: string,
+    timeout = TIMEOUT,
+): Promise<AxiosResponse> {
+    const headers = baseHeaders();
+    headers["Content-Type"] = "application/x-www-form-urlencoded";
+    const res = await axios.post(OFFICIAL + path, body, {
+        headers,
+        timeout,
+        validateStatus: () => true,
+    });
+    absorb(res);
+    return res;
+}
+
 export async function eapiPost(
     uri: string,
     data: Record<string, any>,
@@ -408,6 +424,10 @@ export async function fetchNeteaseUserPlaylists(): Promise<INeteaseUserPlaylist[
         limit: 1000,
         offset: 0,
     });
+    const data = r.data || {};
+    if (data.code === 301 || data.code === 302) {
+        throw new NeteaseAuthError("登录已失效，请重新登录");
+    }
     const list = (r.data && r.data.playlist) || [];
     return list.map((x: any) => ({
         id: String(x.id),
@@ -418,4 +438,63 @@ export async function fetchNeteaseUserPlaylists(): Promise<INeteaseUserPlaylist[
         subscribed: !!x.subscribed,
         description: x.description || "",
     }));
+}
+
+async function fetchNeteaseSongDetails(ids: string[]): Promise<any[]> {
+    const out: any[] = [];
+    for (let i = 0; i < ids.length; i += 100) {
+        const chunk = ids.slice(i, i + 100);
+        const body =
+            "c=" +
+            encodeURIComponent(JSON.stringify(chunk.map(id => ({ id }))));
+        const r = await ncmPost("/api/v3/song/detail", body);
+        const songs = (r.data && r.data.songs) || [];
+        songs.forEach((song: any) => out.push(song));
+    }
+    return out;
+}
+
+/** 读取网易云歌单全部曲目（带登录 Cookie，可读私密/收藏歌单） */
+export async function fetchNeteasePlaylistTracks(
+    playlistId: string,
+): Promise<IMusic.IMusicItem[]> {
+    const r = await ncmGet("/api/v6/playlist/detail", {
+        id: playlistId,
+        n: 1000,
+    });
+    const data = r.data || {};
+    if (data.code === 301 || data.code === 302) {
+        throw new NeteaseAuthError("登录已失效，请重新登录");
+    }
+    const pl = data.playlist;
+    if (!pl) {
+        throw new Error("歌单不可见或不存在");
+    }
+    let rawSongs: any[] = Array.isArray(pl.tracks) ? pl.tracks.slice() : [];
+    const trackIds: string[] = (pl.trackIds || [])
+        .map((t: any) => (t && t.id != null ? String(t.id) : ""))
+        .filter(Boolean);
+    const have = new Set(rawSongs.map((s: any) => String(s && s.id)));
+    const missing = trackIds.filter(id => !have.has(id));
+    if (missing.length) {
+        const extra = await fetchNeteaseSongDetails(missing);
+        rawSongs = rawSongs.concat(extra);
+    }
+    if (trackIds.length) {
+        const byId = new Map<string, any>();
+        rawSongs.forEach(s => {
+            if (s && s.id != null) {
+                byId.set(String(s.id), s);
+            }
+        });
+        const ordered = trackIds
+            .map(id => byId.get(id))
+            .filter(Boolean) as any[];
+        if (ordered.length) {
+            rawSongs = ordered;
+        }
+    }
+    return rawSongs
+        .filter(s => s && s.id != null)
+        .map(songToMusicItem);
 }

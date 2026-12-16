@@ -283,12 +283,27 @@ export default function OrbitSheetDetail() {
                 }
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.listContent}
+                ListEmptyComponent={
+                    <Text style={styles.emptyText}>
+                        {sheet.$cloudLoading
+                            ? "正在从网易云同步歌单…"
+                            : sheet.$cloudError
+                                ? `同步失败：${sheet.$cloudError}`
+                                : "这个歌单还没有歌曲"}
+                    </Text>
+                }
             />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
+    emptyText: {
+        color: O.text3,
+        fontSize: 12,
+        textAlign: "center",
+        paddingVertical: 28,
+    },
     root: {
         flex: 1,
         backgroundColor: O.bg,

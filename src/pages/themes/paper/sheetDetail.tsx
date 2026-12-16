@@ -76,6 +76,9 @@ function PaperSheetView({
     const loading =
         requestState === RequestStateCode.PENDING_FIRST_PAGE ||
         requestState === RequestStateCode.PENDING_REST_PAGE;
+    const cloudLoading = !!sheet?.$cloudLoading;
+    const cloudError = String(sheet?.$cloudError || "");
+    const cloudStale = !!sheet?.$cloudStale;
     const total = musicList.reduce(
         (acc, item) => acc + (item.duration ?? 0),
         0,
@@ -177,8 +180,17 @@ function PaperSheetView({
                     A 面 · 01–{Math.min(SIDE_SIZE, musicList.length)}
                 </Text>
             </View>
-            {loading && !musicList.length ? (
-                <Text style={styles.loadingText}>正在翻箱…</Text>
+            {!musicList.length && (loading || cloudLoading || cloudError) ? (
+                <Text style={styles.loadingText}>
+                    {loading || cloudLoading
+                        ? "正在翻箱…"
+                        : `同步失败：${cloudError}`}
+                </Text>
+            ) : null}
+            {cloudStale && cloudError ? (
+                <Text style={styles.loadingText}>
+                    {`离线缓存 · ${cloudError}`}
+                </Text>
             ) : null}
         </View>
     );

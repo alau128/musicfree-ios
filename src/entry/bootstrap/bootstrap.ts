@@ -10,6 +10,7 @@ import LocalMusicSheet from "@/core/localMusicSheet";
 import lyricManager from "@/core/lyricManager";
 import musicHistory from "@/core/musicHistory";
 import MusicSheet from "@/core/musicSheet";
+import { loadNeteaseCloud } from "@/core/netease/cloud";
 import PluginManager from "@/core/pluginManager";
 import Theme from "@/core/theme";
 import TrackPlayer from "@/core/trackPlayer";
@@ -124,6 +125,11 @@ async function bootstrapImpl() {
     await LocalMusicSheet.setup();
     trace("本地音乐初始化完成");
     logger.mark("本地音乐初始化完成");
+
+    // 已登录网易云时后台同步每日推荐与歌单（不阻塞启动）
+    loadNeteaseCloud().catch(e =>
+        errorLog("网易云歌单同步失败", e?.message ?? e),
+    );
 
     Theme.setup();
     trace("主题初始化完成");

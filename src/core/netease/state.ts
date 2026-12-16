@@ -1,83 +1,28 @@
 /**
- * 网易云每日推荐状态与缓存。
- * Cookie 仅用于账号功能（每日推荐 / 我的歌单）；取链在插件内匿名完成，与此处无关。
+ * 网易云每日推荐 / 账号状态门面。
+ * 每日推荐与云端歌单的缓存、请求逻辑在 ./cloud 中实现；
+ * 这里保留原有导出名，并处理退出登录与「日推存为本地歌单」。
  */
 import MusicSheet from "@/core/musicSheet";
 import { getMediaUniqueKey } from "@/utils/mediaUtils";
 import getOrCreateMMKV from "@/utils/getOrCreateMMKV";
 import { safeParse, safeStringify } from "@/utils/jsonUtil";
-import { atom, getDefaultStore } from "jotai";
-import {
-    fetchNeteaseDailySongs,
-    localDateKey,
-    NeteaseAuthError,
-} from "./api";
+import { localDateKey } from "./api";
 import * as session from "./session";
+import { logoutNeteaseCloud } from "./cloud";
 
-export type NeteaseDailyState =
-    | "idle"
-    | "loading"
-    | "done"
-    | "need-login"
-    | "error";
-
-export interface INeteaseDailyStatus {
-    state: NeteaseDailyState;
-    date: string;
-    uid: string;
-    songs: IMusic.IMusicItem[];
-    fetchedAt: number;
-    /** 本次展示的是过期缓存（网络失败时兜底） */
-    stale?: boolean;
-    error?: string;
-}
-
-interface ICacheEntry {
-    date: string;
-    uid: string;
-    songs: IMusic.IMusicItem[];
-    fetchedAt: number;
-}
+export {
+    loadNeteaseDaily,
+    neteaseDailyAtom,
+    resetNeteaseDailyState,
+} from "./cloud";
+export type {
+    INeteaseDailyStatus,
+    NeteaseDailyState,
+} from "./cloud";
 
 const store = getOrCreateMMKV("netease.daily");
-const CACHE_KEY = "dailyCache";
 const SAVED_KEY = "savedSheets";
-/** 10 分钟内不重复请求 */
-const CACHE_TTL = 10 * 60 * 1000;
-
-export const neteaseDailyAtom = atom<INeteaseDailyStatus>({
-    state: "idle",
-    date: localDateKey(),
-    uid: "",
-    songs: [],
-    fetchedAt: 0,
-});
-
-function setStatus(next: INeteaseDailyStatus) {
-    getDefaultStore().set(neteaseDailyAtom, next);
-}
-
-function readCache(): ICacheEntry | null {
-    try {
-        const entry = safeParse(store.getString(CACHE_KEY)) as ICacheEntry;
-        if (
-            entry &&
-            typeof entry.date === "string" &&
-            typeof entry.uid === "string" &&
-            Array.isArray(entry.songs) &&
-            typeof entry.fetchedAt === "number"
-        ) {
-            return entry;
-        }
-    } catch {}
-    return null;
-}
-
-function writeCache(entry: ICacheEntry) {
-    try {
-        store.set(CACHE_KEY, safeStringify(entry));
-    } catch {}
-}
 
 function readSavedMap(): Record<string, string> {
     try {
@@ -94,144 +39,11 @@ function writeSavedMap(map: Record<string, string>) {
     } catch {}
 }
 
-let pendingLoad: Promise<void> | null = null;
-
-/**
- * 加载今日网易云推荐。
- * force=true 时忽略 10 分钟缓存强制刷新；网络失败时若存在当日缓存则展示过期缓存。
- */
-export function loadNeteaseDaily(force = false): Promise<void> {
-    if (pendingLoad) {
-        return pendingLoad;
-    }
-    pendingLoad = (async () => {
-        const date = localDateKey();
-        const uid = session.getNeteaseAccount()?.uid || "";
-        if (!session.hasNeteaseCookie()) {
-            setStatus({
-                state: "need-login",
-                date,
-                uid,
-                songs: [],
-                fetchedAt: 0,
-            });
-            return;
-        }
-        const current = getDefaultStore().get(neteaseDailyAtom);
-        const cached = readCache();
-        const cacheValid =
-            !!cached && cached.date === date && cached.uid === uid;
-        const now = Date.now();
-
-        if (
-            !force &&
-            current.state === "done" &&
-            current.date === date &&
-            current.uid === uid &&
-            current.songs.length > 0 &&
-            now - current.fetchedAt < CACHE_TTL
-        ) {
-            return;
-        }
-        if (
-            !force &&
-            cacheValid &&
-            now - cached!.fetchedAt < CACHE_TTL
-        ) {
-            setStatus({
-                state: "done",
-                date,
-                uid,
-                songs: cached!.songs,
-                fetchedAt: cached!.fetchedAt,
-            });
-            return;
-        }
-
-        setStatus({
-            state: "loading",
-            date,
-            uid,
-            songs: cacheValid ? cached!.songs : [],
-            fetchedAt: cacheValid ? cached!.fetchedAt : 0,
-        });
-
-        try {
-            const songs = await fetchNeteaseDailySongs();
-            if (!songs.length) {
-                throw new Error("今日推荐为空");
-            }
-            const entry: ICacheEntry = {
-                date,
-                uid,
-                songs,
-                fetchedAt: Date.now(),
-            };
-            writeCache(entry);
-            setStatus({ state: "done", ...entry });
-        } catch (e: any) {
-            if (e instanceof NeteaseAuthError) {
-                setStatus({
-                    state: "need-login",
-                    date,
-                    uid,
-                    songs: [],
-                    fetchedAt: 0,
-                    error: e.message,
-                });
-                return;
-            }
-            const message = e?.message || "每日推荐加载失败";
-            if (cacheValid) {
-                setStatus({
-                    state: "done",
-                    date,
-                    uid,
-                    songs: cached!.songs,
-                    fetchedAt: cached!.fetchedAt,
-                    stale: true,
-                    error: message,
-                });
-                return;
-            }
-            setStatus({
-                state: "error",
-                date,
-                uid,
-                songs: [],
-                fetchedAt: 0,
-                error: message,
-            });
-        }
-    })().finally(() => {
-        pendingLoad = null;
-    });
-    return pendingLoad;
-}
-
-/** 退出网易云账号：清 Cookie / 账号信息 / 日推缓存与状态 */
+/** 退出网易云账号：清 Cookie / 账号信息 / 云歌单缓存与状态 */
 export function logoutNetease() {
     session.clearNeteaseSession();
-    store.delete(CACHE_KEY);
+    logoutNeteaseCloud();
     store.delete(SAVED_KEY);
-    setStatus({
-        state: "idle",
-        date: localDateKey(),
-        uid: "",
-        songs: [],
-        fetchedAt: 0,
-    });
-}
-
-/** 账号登录后重置日推状态，等页面重新加载 */
-export function resetNeteaseDailyState() {
-    setStatus({
-        state: "idle",
-        date: localDateKey(),
-        uid: session.getNeteaseAccount()?.uid || "",
-        songs: [],
-        fetchedAt: 0,
-    });
 }
 
 /** 网易云日推存为本地歌单「网易云日推 YYYY-MM-DD」，同日重复保存时复用歌单只补新歌 */

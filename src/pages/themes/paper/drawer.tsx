@@ -23,7 +23,10 @@ import { checkUpdateAndShowResult } from "@/hooks/useCheckUpdate";
 import { isModelInstalled, openModelSetup } from "@/core/model/modelManager";
 import { aiDailyStatusAtom, getLatestRecord } from "@/pages/aiDaily/aiDailyService";
 import { neteaseAccountAtom } from "@/core/netease/session";
-import { neteaseDailyAtom } from "@/core/netease/state";
+import {
+    isNeteaseDailySheetId,
+    isNeteaseSheetId,
+} from "@/core/netease/cloud";
 import { Cover, PRESSED, R } from "./components";
 import { ELEVATION, Z_INDEX } from "@/constants/layers";
 
@@ -137,16 +140,9 @@ export default function PaperDrawer({
     const version = DeviceInfo.getVersion();
     const dailyStatus = useAtomValue(aiDailyStatusAtom);
     const neteaseAccount = useAtomValue(neteaseAccountAtom);
-    const neteaseDaily = useAtomValue(neteaseDailyAtom);
-    const neteaseDailySub = !neteaseAccount
-        ? "需登录"
-        : neteaseDaily.state === "loading"
-            ? "读取中…"
-            : neteaseDaily.state === "done" && neteaseDaily.songs.length
-                ? `今日 ${neteaseDaily.songs.length} 首`
-                : neteaseDaily.state === "error"
-                    ? "加载失败"
-                    : "今日推荐";
+    const neteaseSheetCount = sheets.filter(sheet =>
+        isNeteaseSheetId(sheet.id),
+    ).length;
     const latestRecord = getLatestRecord();
     const dailySub =
         dailyStatus.state === "done"
@@ -196,7 +192,7 @@ export default function PaperDrawer({
         setTimeout(callback, 120);
     };
 
-    const playlistRows = sheets.slice(0, 4);
+    const playlistRows = sheets.slice(0, 6);
 
     return (
         <View style={styles.root}>
@@ -329,7 +325,13 @@ export default function PaperDrawer({
                                         {sheet.worksNum ?? 0} 首 ·{" "}
                                         {sheet.id === "favorite"
                                             ? "我喜欢"
-                                            : "自建"}
+                                            : isNeteaseSheetId(sheet.id)
+                                                ? isNeteaseDailySheetId(
+                                                    sheet.id,
+                                                )
+                                                    ? "网易云每日推荐"
+                                                    : "网易云"
+                                                : "自建"}
                                     </Text>
                                 </View>
                                 <Text
@@ -340,7 +342,11 @@ export default function PaperDrawer({
                                     ]}>
                                     {sheet.id === "favorite"
                                         ? "喜欢"
-                                        : "自建"}
+                                        : isNeteaseSheetId(sheet.id)
+                                            ? isNeteaseDailySheetId(sheet.id)
+                                                ? "日推"
+                                                : "网易云"
+                                            : "自建"}
                                 </Text>
                             </Pressable>
                         ))}
@@ -352,19 +358,15 @@ export default function PaperDrawer({
                         <DrawerRow
                             icon="user"
                             title="网易云账号"
-                            value={neteaseAccount?.nickname || "未登录"}
+                            value={
+                                neteaseAccount
+                                    ? `${neteaseAccount.nickname} · ${neteaseSheetCount} 个歌单`
+                                    : "未登录 · 登录同步歌单"
+                            }
                             onPress={() =>
                                 go(() =>
                                     navigate(ROUTE_PATH.NETEASE_ACCOUNT),
                                 )
-                            }
-                        />
-                        <DrawerRow
-                            icon="musical-note"
-                            title="每日推荐"
-                            value={neteaseDailySub}
-                            onPress={() =>
-                                go(() => navigate(ROUTE_PATH.NETEASE_DAILY))
                             }
                         />
                     </DrawerSection>

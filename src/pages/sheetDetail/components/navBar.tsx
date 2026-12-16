@@ -5,6 +5,7 @@ import { SortType } from "@/constants/commonConst.ts";
 import { useI18N } from "@/core/i18n";
 import MusicSheet, { useSheetItem } from "@/core/musicSheet";
 import { ROUTE_PATH, useParams } from "@/core/router";
+import { isNeteaseSheetId } from "@/core/netease/cloud";
 import { default as Toast, default as toast } from "@/utils/toast";
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
@@ -13,6 +14,7 @@ export default function () {
     const navigation = useNavigation<any>();
     const { id = "favorite" } = useParams<"local-sheet-detail">();
     const musicSheet = useSheetItem(id);
+    const isCloudSheet = isNeteaseSheetId(id);
     const { t } = useI18N();
 
     return (
@@ -22,6 +24,7 @@ export default function () {
                     {
                         icon: "pencil-outline",
                         title: t("sheetDetail.editSheetInfo"),
+                        show: !isCloudSheet,
                         onPress() {
                             showPanel("EditMusicSheetInfo", {
                                 musicSheet: musicSheet,
@@ -31,6 +34,7 @@ export default function () {
                     {
                         icon: "pencil-square",
                         title: t("sheetDetail.batchEditMusic"),
+                        show: !isCloudSheet,
                         onPress() {
                             navigation.navigate(ROUTE_PATH.MUSIC_LIST_EDITOR, {
                                 musicList: musicSheet.musicList,
@@ -41,6 +45,7 @@ export default function () {
                     {
                         icon: "sort-outline",
                         title: t("sheetDetail.sortMusic"),
+                        show: !isCloudSheet,
                         onPress() {
                             showDialog("RadioDialog", {
                                 content: [
@@ -82,7 +87,7 @@ export default function () {
                     {
                         icon: "trash-outline",
                         title: t("sheetDetail.deleteSheet"),
-                        show: id !== "favorite",
+                        show: id !== "favorite" && !isCloudSheet,
                         onPress() {
                             showDialog("SimpleDialog", {
                                 title: t("sheetDetail.deleteSheet"),

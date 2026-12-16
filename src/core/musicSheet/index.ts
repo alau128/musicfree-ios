@@ -5,6 +5,11 @@ import { ResumeMode, SortType, localPluginPlatform } from "@/constants/commonCon
 import { IAppConfig } from "@/types/core/config";
 import { IInjectable } from "@/types/infra";
 import { isSameMediaItem } from "@/utils/mediaUtils";
+import {
+    isNeteaseSheetId,
+    useNeteaseCloudSheets,
+    useNeteaseSheetData,
+} from "@/core/netease/cloud";
 import EventEmitter from "eventemitter3";
 import { Immer } from "immer";
 import { atom, getDefaultStore, useAtomValue } from "jotai";
@@ -284,8 +289,8 @@ class MusicSheetClazz implements IInjectable {
      * @param sheetId 歌单id
      */
     async removeSheet(sheetId: string) {
-        // 只能删除非默认歌单
-        if (sheetId === _defaultSheet.id) {
+        // 只能删除非默认歌单；网易云云端歌单不可删除
+        if (sheetId === _defaultSheet.id || isNeteaseSheetId(sheetId)) {
             return;
         }
         const musicSheets = getDefaultStore().get(musicSheetsBaseAtom);
@@ -502,11 +507,32 @@ export default MusicSheet;
 
 
 function useSheetsBase() {
-    return useAtomValue(musicSheetsBaseAtom);
+    const localSheets = useAtomValue(musicSheetsBaseAtom);
+    const cloudSheets = useNeteaseCloudSheets();
+    return useMemo(() => {
+        if (!cloudSheets.length) {
+            return localSheets;
+        }
+        const favoriteIndex = localSheets.findIndex(
+            it => it.id === _defaultSheet.id,
+        );
+        if (favoriteIndex === 0) {
+            return [localSheets[0], ...cloudSheets, ...localSheets.slice(1)];
+        }
+        if (favoriteIndex > 0) {
+            return [
+                localSheets[favoriteIndex],
+                ...cloudSheets,
+                ...localSheets.filter((_, index) => index !== favoriteIndex),
+            ];
+        }
+        return [...cloudSheets, ...localSheets];
+    }, [localSheets, cloudSheets]);
 }
 
 // sheetId should not change
 function useSheetItem(sheetId: string) {
+    const cloudSheet = useNeteaseSheetData(sheetId);
     const sheetsBase = useAtomValue(musicSheetsBaseAtom);
 
     const [sheetItem, setSheetItem] = useState<IMusic.IMusicSheetItem>({
@@ -556,6 +582,10 @@ function useSheetItem(sheetId: string) {
             ee.off("UpdateSheetBasic", onUpdateSheetBasic);
         };
     }, []);
+
+    if (cloudSheet) {
+        return cloudSheet.sheet;
+    }
 
     return sheetItem;
 }

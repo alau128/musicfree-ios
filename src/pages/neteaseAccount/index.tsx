@@ -8,7 +8,7 @@ import {
     TextInput,
     View,
 } from "react-native";
-import { useAtomValue } from "jotai";
+import { getDefaultStore, useAtomValue } from "jotai";
 import { useNavigation } from "@react-navigation/native";
 import qrcode from "qrcode-generator";
 import Svg, { Path, Rect } from "react-native-svg";
@@ -24,11 +24,9 @@ import { ImgAsset } from "@/constants/assetsConst";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
 import {
     createNeteaseQrKey,
-    fetchNeteaseUserPlaylists,
     INeteaseUserPlaylist,
     IQrLoginStart,
     loginWithNeteaseCookie,
-    NETEASE_PLATFORM,
     pollNeteaseQr,
 } from "@/core/netease/api";
 import {
@@ -36,7 +34,13 @@ import {
     neteaseAccountAtom,
 } from "@/core/netease/session";
 import {
-    loadNeteaseDaily,
+    NETEASE_DAILY_SHEET_ID,
+    neteasePlaylistSheetId,
+    loadNeteaseCloud,
+    clearNeteaseTracksCache,
+    neteaseCloudListAtom,
+} from "@/core/netease/cloud";
+import {
     logoutNetease,
     resetNeteaseDailyState,
 } from "@/core/netease/state";
@@ -174,7 +178,7 @@ export default function NeteaseAccount() {
         setQrMessage("");
         setVerifyUrl("");
         resetNeteaseDailyState();
-        loadNeteaseDaily().catch(() => {});
+        loadNeteaseCloud(true).catch(() => {});
     }, [stopPolling]);
 
     const startQr = useCallback(async () => {
@@ -250,13 +254,19 @@ export default function NeteaseAccount() {
         }
         setPlState("loading");
         setPlMessage("");
-        try {
-            const list = await fetchNeteaseUserPlaylists();
-            setPlaylists(list);
-            setPlState("done");
-        } catch (e: any) {
+        // 刷新时清掉已打开歌单的曲目缓存，并同步首页/歌单列表的云端歌单
+        clearNeteaseTracksCache();
+        await loadNeteaseCloud(true);
+        const status = getDefaultStore().get(neteaseCloudListAtom);
+        setPlaylists(status.playlists);
+        if (
+            !status.playlists.length &&
+            (status.state === "error" || status.state === "need-login")
+        ) {
             setPlState("error");
-            setPlMessage(e?.message || "歌单加载失败");
+            setPlMessage(status.error || "歌单加载失败");
+        } else {
+            setPlState("done");
         }
     }, []);
 
@@ -321,16 +331,9 @@ export default function NeteaseAccount() {
     };
 
     const openPlaylist = (item: INeteaseUserPlaylist) => {
-        const sheetInfo: IMusic.IMusicSheetItemBase = {
-            id: item.id,
-            platform: NETEASE_PLATFORM,
-            title: item.title,
-            artwork: item.coverImg,
-            worksNum: item.worksNum,
-            artist: item.creator,
-            description: item.description,
-        };
-        navigate(ROUTE_PATH.PLUGIN_SHEET_DETAIL, { sheetInfo });
+        navigate(ROUTE_PATH.LOCAL_SHEET_DETAIL, {
+            id: neteasePlaylistSheetId(item.id),
+        });
     };
 
     return (
@@ -401,13 +404,17 @@ export default function NeteaseAccount() {
                         <ThemeText
                             color={SCENE_COLORS.text3}
                             style={styles.sectionNote}>
-                            登录仅用于同步账号数据（每日推荐、我的歌单）；播放取链与是否登录无关，非会员同样走匿名官方 + 备源。
+                            登录仅用于同步账号数据；每日推荐和我的网易云歌单会自动出现在首页与「我的歌单」里，和本地歌单一样直接打开播放。取链与是否登录无关，非会员同样走匿名官方 + 备源。
                         </ThemeText>
 
                         <Pressable
                             accessibilityRole="button"
                             accessibilityLabel="打开网易云每日推荐"
-                            onPress={() => navigate(ROUTE_PATH.NETEASE_DAILY)}
+                            onPress={() =>
+                                navigate(ROUTE_PATH.LOCAL_SHEET_DETAIL, {
+                                    id: NETEASE_DAILY_SHEET_ID,
+                                })
+                            }
                             style={({ pressed }) => [
                                 styles.primaryCard,
                                 pressed && styles.pressed,
