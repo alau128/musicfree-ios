@@ -37,6 +37,8 @@ import {
     SCENE_RADIUS,
     SCENE_TYPE,
 } from "../sceneHome/palette";
+import { neteaseAccountAtom } from "@/core/netease/session";
+import { neteaseDailyAtom } from "@/core/netease/state";
 
 function greeting() {
     const hour = new Date().getHours();
@@ -208,6 +210,8 @@ function HomeDrawer(props: any) {
     const allSheets = useSheetsBase();
     const starredSheets = useStarredSheets();
     const modelStatus = useAtomValue(modelStatusAtom);
+    const neteaseAccount = useAtomValue(neteaseAccountAtom);
+    const neteaseDaily = useAtomValue(neteaseDailyAtom);
     const countDown = useScheduleCloseCountDown();
     const safeAreaInsets = useSafeAreaInsets();
     const version = DeviceInfo.getVersion();
@@ -266,6 +270,14 @@ function HomeDrawer(props: any) {
             });
         });
     };
+
+    const neteaseDailyLabel = !neteaseAccount
+        ? "未登录"
+        : neteaseDaily.state === "loading"
+            ? "读取中"
+            : neteaseDaily.state === "done" && neteaseDaily.songs.length
+                ? `${neteaseDaily.songs.length} 首`
+                : "今日推荐";
 
     const modelLabel =
         modelStatus.setup === "installed"
@@ -414,6 +426,29 @@ function HomeDrawer(props: any) {
                         onPress={() => openSheet(sheet)}
                     />
                 ))}
+            </View>
+
+            <View style={styles.section}>
+                <View style={styles.sectionHead}>
+                    <ThemeText
+                        fontSize="content"
+                        fontWeight="bold"
+                        color={SCENE_COLORS.text}>
+                        网易云音乐
+                    </ThemeText>
+                </View>
+                <DrawerRow
+                    icon="user"
+                    title="网易云账号"
+                    value={neteaseAccount?.nickname || "未登录"}
+                    onPress={() => go(ROUTE_PATH.NETEASE_ACCOUNT)}
+                />
+                <DrawerRow
+                    icon="musical-note"
+                    title="每日推荐"
+                    value={neteaseDailyLabel}
+                    onPress={() => go(ROUTE_PATH.NETEASE_DAILY)}
+                />
             </View>
 
             <View style={styles.section}>

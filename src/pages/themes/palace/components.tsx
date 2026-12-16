@@ -353,7 +353,7 @@ export function PaperCard({
 export function Rail({
     active = "今日",
 }: {
-    active?: "今日" | "日推" | "资料库" | "搜索" | "AI 聊天" | "设置";
+    active?: "今日" | "日推" | "网易云" | "资料库" | "搜索" | "AI 聊天" | "设置";
 }) {
     const navigate = useNavigate();
     const items: Array<{
@@ -373,6 +373,12 @@ export function Rail({
             label: "日推",
             icon: "motion-play",
             onPress: () => navigate(ROUTE_PATH.AI_DAILY),
+        },
+        {
+            key: "网易云",
+            label: "网易云",
+            icon: "user",
+            onPress: () => navigate(ROUTE_PATH.NETEASE_DAILY),
         },
         {
             key: "资料库",

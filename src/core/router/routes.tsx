@@ -21,6 +21,8 @@ import AiChat from "@/pages/aiChat";
 import AiDaily from "@/pages/aiDaily";
 import Library from "@/pages/library";
 import Infinite from "@/pages/themes/cupertino/infinite";
+import NeteaseAccount from "@/pages/neteaseAccount";
+import NeteaseDaily from "@/pages/neteaseDaily";
 import { ROUTE_PATH } from "@/core/router/index.ts";
 
 type ValueOf<T> = T[keyof T];
@@ -129,5 +131,13 @@ export const routes: Array<IRoutes> = [
     {
         path: ROUTE_PATH.INFINITE,
         component: Infinite,
+    },
+    {
+        path: ROUTE_PATH.NETEASE_ACCOUNT,
+        component: NeteaseAccount,
+    },
+    {
+        path: ROUTE_PATH.NETEASE_DAILY,
+        component: NeteaseDaily,
     },
 ];

@@ -12,18 +12,43 @@ const HEADERS = {
 };
 const RELAY = "https://musicapi.haitangw.net/music/wy_song_kw.php";
 
+// 登录态 Cookie：优先用插件自定义变量里的 cookie，其次由 App 注入当前网易云账号
+// （见 plugin.ts 的 env.getNeteaseCookie）。取链与登录态彻底解耦：
+// 仅读取歌单相关接口（fetchPlaylistDetail / fetchSongsByIds）带 Cookie，
+// 用于读取自己账号的私密/订阅歌单；取链、搜索、专辑、榜单、歌词一律匿名。
+function accountCookie() {
+    try {
+        const uv = env && env.userVariables;
+        if (uv && uv.cookie) {
+            return String(uv.cookie).trim();
+        }
+        if (env && typeof env.getNeteaseCookie === "function") {
+            return String(env.getNeteaseCookie() || "").trim();
+        }
+    } catch (e) {}
+    return "";
+}
+
+function authHeaders() {
+    const cookie = accountCookie();
+    return cookie ? Object.assign({}, HEADERS, { Cookie: cookie }) : HEADERS;
+}
+
 function toItem(song) {
     const album = song.al || song.album || {};
+    const artists = song.ar || song.artists || [];
     return {
         id: String(song.id),
         platform: PLATFORM,
         title: song.name || "未知歌曲",
         artist:
-            (song.ar || song.artists || [])
+            artists
                 .map(a => a && a.name)
                 .filter(Boolean)
                 .join("/") || "未知歌手",
+        artistId: String((artists[0] && artists[0].id) || ""),
         album: album.name || "",
+        albumId: String(album.id || ""),
         artwork: album.picUrl || "",
         duration: Math.floor(Number(song.dt || song.duration || 0) / 1000),
     };
@@ -36,13 +61,17 @@ function toAlbumItem(album) {
     if (!artistList.length && album.artist && album.artist.name) {
         artistList.push(album.artist.name);
     }
+    const primaryArtist = (album.artists || [])[0] || album.artist || {};
     return {
         id: String(album.id),
         platform: PLATFORM,
         title: album.name || "未知专辑",
         artist: artistList.join("/") || "未知歌手",
+        artistId: String(primaryArtist.id || ""),
         artwork: album.picUrl || album.blurPicUrl || "",
         description: album.description || album.briefDesc || "",
+        company: album.company || "",
+        subType: album.subType || "",
         worksNum: Number(album.size || 0),
         date: album.publishTime
             ? new Date(album.publishTime).toISOString().slice(0, 10)
@@ -58,6 +87,8 @@ function toArtistItem(artist) {
         avatar: artist.picUrl || artist.img1v1Url || "",
         description: artist.briefDesc || (artist.alias || []).join(" / "),
         worksNum: Number(artist.musicSize || artist.albumSize || 0),
+        musicSize: Number(artist.musicSize || 0),
+        albumSize: Number(artist.albumSize || 0),
         fans: Number(artist.fansSize || 0) || undefined,
     };
 }
@@ -128,7 +159,7 @@ const RECOMMEND_TAG_GROUPS = [
 async function fetchPlaylistDetail(sheetId) {
     const res = await axios.get(OFFICIAL + "/api/v6/playlist/detail", {
         params: { id: sheetId, n: 1000 },
-        headers: HEADERS,
+        headers: authHeaders(),
         timeout: 20000,
     });
     const playlist = res.data && res.data.playlist;
@@ -147,7 +178,7 @@ async function fetchSongsByIds(ids) {
             encodeURIComponent(JSON.stringify(chunk.map(id => ({ id }))));
         const res = await axios.post(OFFICIAL + "/api/v3/song/detail", body, {
             headers: {
-                ...HEADERS,
+                ...authHeaders(),
                 "Content-Type": "application/x-www-form-urlencoded",
             },
             timeout: 20000,
@@ -176,7 +207,7 @@ function parseSheetId(input) {
 
 module.exports = {
     platform: PLATFORM,
-    version: "1.4.0",
+    version: "1.5.1",
     author: "local",
     cacheControl: "no-cache",
     supportedSearchType: ["music", "sheet", "artist", "album"],
@@ -456,6 +487,8 @@ module.exports = {
             } catch (e) {}
         }
 
+        // 官方匿名接口没取到（VIP 曲 / 无版权 / 码率不足）时走 relay 兜底
+        // （与是否登录、是否会员无关）
         const level = isMaster
             ? "jymaster"
             : isLossless
@@ -463,12 +496,17 @@ module.exports = {
                 : isHigh
                     ? "exhigh"
                     : "standard";
-        const relay = await axios.get(RELAY, {
-            params: { type: "json", level, id },
-            headers: { "User-Agent": USER_AGENT },
-            timeout: 20000,
-        });
-        const payload = relay.data && relay.data.data;
+        let relay = null;
+        try {
+            relay = await axios.get(RELAY, {
+                params: { type: "json", level, id },
+                headers: { "User-Agent": USER_AGENT },
+                timeout: 15000,
+            });
+        } catch (e) {
+            relay = null;
+        }
+        const payload = relay && relay.data && relay.data.data;
         // relay 可能把不可用的音质降级返回；母带/无损必须核对返回的档位描述
         const relayQuality = String((payload && payload.quality) || "");
         const relayQualityOk = isMaster
@@ -477,6 +515,7 @@ module.exports = {
                 ? /无损|hi-?res|flac/i.test(relayQuality)
                 : true;
         if (
+            relay &&
             relay.data &&
             relay.data.code === 200 &&
             payload &&

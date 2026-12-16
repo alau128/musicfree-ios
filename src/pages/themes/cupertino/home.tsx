@@ -21,6 +21,8 @@ import { modelStatusAtom } from "@/core/model/modelManager";
 import useAiDailyAutoTrigger from "@/pages/aiDaily/useAiDailyAutoTrigger";
 import { useInfiniteAutoExtend } from "@/pages/aiDaily/infiniteService";
 import { useOnlineSheets } from "@/hooks/useOnlineSheets";
+import { neteaseAccountAtom } from "@/core/netease/session";
+import { neteaseDailyAtom } from "@/core/netease/state";
 import {
     C,
     Cover,
@@ -82,7 +84,25 @@ export default function CupertinoHome() {
     const latestRecord = getLatestRecord();
     const dailyStatus = useAtomValue(aiDailyStatusAtom);
     const modelStatus = useAtomValue(modelStatusAtom);
+    const neteaseAccount = useAtomValue(neteaseAccountAtom);
+    const neteaseDaily = useAtomValue(neteaseDailyAtom);
     const dailySheet = useSheetItem(latestRecord?.sheetId ?? "__no_daily__");
+
+    let neteaseSubtitle = "登录后同步每日推荐与我的歌单";
+    if (neteaseAccount) {
+        if (neteaseDaily.state === "loading") {
+            neteaseSubtitle = "正在读取今日推荐…";
+        } else if (
+            neteaseDaily.state === "done" &&
+            neteaseDaily.songs.length
+        ) {
+            neteaseSubtitle = `${neteaseDaily.songs.length} 首 · ${neteaseDaily.date}`;
+        } else if (neteaseDaily.state === "error") {
+            neteaseSubtitle = "加载失败，点开重试";
+        } else {
+            neteaseSubtitle = `已登录 · ${neteaseAccount.nickname} · 每日 30 首`;
+        }
+    }
 
     const paused = musicIsPaused(state);
 
@@ -329,6 +349,35 @@ export default function CupertinoHome() {
                 </View>
             </View>
 
+            <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="打开网易云每日推荐"
+                onPress={() => navigate(ROUTE_PATH.NETEASE_DAILY)}
+                style={({ pressed }) => [
+                    styles.neteaseWidget,
+                    pressed && PRESSED,
+                ]}>
+                <View style={styles.neteaseIcon}>
+                    <Icon name="user" size={16} color="#FFFFFF" />
+                </View>
+                <View style={styles.neteaseCopy}>
+                    <Text style={styles.widgetKicker}>网易云音乐</Text>
+                    <Text numberOfLines={1} style={styles.neteaseTitle}>
+                        {neteaseAccount
+                            ? `每日推荐 · ${neteaseAccount.nickname}`
+                            : "登录网易云账号"}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.neteaseSub}>
+                        {neteaseSubtitle}
+                    </Text>
+                </View>
+                <Icon
+                    name="arrow-right-end-on-rectangle"
+                    size={14}
+                    color={C.faint}
+                />
+            </Pressable>
+
             <SectionHead
                 title="为你推荐"
                 action="全部推荐"
@@ -495,6 +544,41 @@ const styles = StyleSheet.create({
     widgetRow: {
         flexDirection: "row",
         gap: 10,
+    },
+    neteaseWidget: {
+        marginTop: 10,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        padding: 12,
+        borderRadius: 22,
+        backgroundColor: C.card,
+        borderWidth: 1,
+        borderColor: C.line,
+    },
+    neteaseIcon: {
+        width: 40,
+        height: 40,
+        borderRadius: 13,
+        backgroundColor: "#C62F2F",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    neteaseCopy: {
+        flex: 1,
+        minWidth: 0,
+    },
+    neteaseTitle: {
+        marginTop: 5,
+        color: C.ink,
+        fontSize: 14,
+        fontWeight: "700",
+        letterSpacing: -0.4,
+    },
+    neteaseSub: {
+        marginTop: 2,
+        color: C.faint,
+        fontSize: 9.5,
     },
     nowWidget: {
         width: "100%",

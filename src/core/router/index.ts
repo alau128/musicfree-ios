@@ -54,6 +54,10 @@ export const ROUTE_PATH = {
     LIBRARY: "library",
     /** 无限听 */
     INFINITE: "infinite",
+    /** 网易云账号 */
+    NETEASE_ACCOUNT: "netease-account",
+    /** 网易云每日推荐 */
+    NETEASE_DAILY: "netease-daily",
 } as const;
 
 type ValueOf<T> = T[keyof T];
@@ -125,6 +129,8 @@ interface RouterParams extends RouterParamsBase {
           }
         | undefined;
     infinite: undefined;
+    "netease-account": undefined;
+    "netease-daily": undefined;
 }
 
 /** 路由参数Hook */

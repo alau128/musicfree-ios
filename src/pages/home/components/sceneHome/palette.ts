@@ -30,6 +30,7 @@ export interface IScenePalette {
         created: string;
         history: string;
         daily: string;
+        netease: string;
     };
     onRail: string;
 }
@@ -63,6 +64,7 @@ const monoDarkScene: IScenePalette = {
         created: "#4A5A1A",
         history: "#2F628D",
         daily: "#4C3A8A",
+        netease: "#B3261E",
     },
     onRail: "#FFFFFF",
 };

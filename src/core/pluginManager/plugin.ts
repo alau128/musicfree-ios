@@ -31,6 +31,7 @@ import Network from "../../utils/network";
 import MediaCache from "../mediaCache";
 import _internalPluginMeta from "./meta";
 import { IPluginManager } from "@/types/core/pluginManager";
+import { getNeteaseCookieHeader } from "@/core/netease/session";
 
 
 axios.defaults.timeout = 2000;
@@ -921,6 +922,8 @@ export class Plugin {
                     get userVariables() {
                         return this.getUserVariables() ?? {};
                     },
+                    // 插件读取当前网易云账号 Cookie（仅歌单读取类接口使用）
+                    getNeteaseCookie: () => getNeteaseCookieHeader(),
                     appVersion,
                     os: "android",
                     lang: "zh-CN",

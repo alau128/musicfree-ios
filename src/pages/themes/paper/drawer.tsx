@@ -22,6 +22,8 @@ import { ROUTE_PATH, useNavigate } from "@/core/router";
 import { checkUpdateAndShowResult } from "@/hooks/useCheckUpdate";
 import { isModelInstalled, openModelSetup } from "@/core/model/modelManager";
 import { aiDailyStatusAtom, getLatestRecord } from "@/pages/aiDaily/aiDailyService";
+import { neteaseAccountAtom } from "@/core/netease/session";
+import { neteaseDailyAtom } from "@/core/netease/state";
 import { Cover, PRESSED, R } from "./components";
 import { ELEVATION, Z_INDEX } from "@/constants/layers";
 
@@ -134,6 +136,17 @@ export default function PaperDrawer({
     const [mounted, setMounted] = useState(visible);
     const version = DeviceInfo.getVersion();
     const dailyStatus = useAtomValue(aiDailyStatusAtom);
+    const neteaseAccount = useAtomValue(neteaseAccountAtom);
+    const neteaseDaily = useAtomValue(neteaseDailyAtom);
+    const neteaseDailySub = !neteaseAccount
+        ? "需登录"
+        : neteaseDaily.state === "loading"
+            ? "读取中…"
+            : neteaseDaily.state === "done" && neteaseDaily.songs.length
+                ? `今日 ${neteaseDaily.songs.length} 首`
+                : neteaseDaily.state === "error"
+                    ? "加载失败"
+                    : "今日推荐";
     const latestRecord = getLatestRecord();
     const dailySub =
         dailyStatus.state === "done"
@@ -334,7 +347,30 @@ export default function PaperDrawer({
                     </DrawerSection>
 
                     <DrawerSection
-                        kicker="LIBRARY · 02"
+                        kicker="NETEASE · 02"
+                        title="网易云音乐">
+                        <DrawerRow
+                            icon="user"
+                            title="网易云账号"
+                            value={neteaseAccount?.nickname || "未登录"}
+                            onPress={() =>
+                                go(() =>
+                                    navigate(ROUTE_PATH.NETEASE_ACCOUNT),
+                                )
+                            }
+                        />
+                        <DrawerRow
+                            icon="musical-note"
+                            title="每日推荐"
+                            value={neteaseDailySub}
+                            onPress={() =>
+                                go(() => navigate(ROUTE_PATH.NETEASE_DAILY))
+                            }
+                        />
+                    </DrawerSection>
+
+                    <DrawerSection
+                        kicker="LIBRARY · 03"
                         title="音乐库">
                         <DrawerRow
                             icon="musical-note"
@@ -355,7 +391,7 @@ export default function PaperDrawer({
                     </DrawerSection>
 
                     <DrawerSection
-                        kicker="AI COUNTER · 03"
+                        kicker="AI COUNTER · 04"
                         title="AI / 特色">
                         <DrawerRow
                             icon="chat-bubble-oval-left-ellipsis"
@@ -382,7 +418,7 @@ export default function PaperDrawer({
                     </DrawerSection>
 
                     <DrawerSection
-                        kicker="SETTINGS · 04"
+                        kicker="SETTINGS · 05"
                         title="系统 / 设置">
                         <DrawerRow
                             icon="javascript"
@@ -460,7 +496,7 @@ export default function PaperDrawer({
                     </DrawerSection>
 
                     <DrawerSection
-                        kicker="SOFTWARE · 05"
+                        kicker="SOFTWARE · 06"
                         title="软件">
                         <DrawerRow
                             icon="arrow-up-tray"

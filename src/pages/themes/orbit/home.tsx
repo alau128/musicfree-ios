@@ -19,6 +19,8 @@ import {
 import useAiDailyAutoTrigger from "@/pages/aiDaily/useAiDailyAutoTrigger";
 import { useInfiniteAutoExtend } from "@/pages/aiDaily/infiniteService";
 import { useOnlineSheets } from "@/hooks/useOnlineSheets";
+import { neteaseAccountAtom } from "@/core/netease/session";
+import { neteaseDailyAtom } from "@/core/netease/state";
 import {
     Cover,
     O,
@@ -96,6 +98,24 @@ export default function OrbitHome() {
     useAtomValue(aiDailyStatusAtom);
     const latestRecord = getLatestRecord();
     const online = useOnlineSheets(6);
+    const neteaseAccount = useAtomValue(neteaseAccountAtom);
+    const neteaseDaily = useAtomValue(neteaseDailyAtom);
+
+    let neteaseSub = "登录后同步每日推荐与我的歌单";
+    if (neteaseAccount) {
+        if (neteaseDaily.state === "loading") {
+            neteaseSub = "正在读取今日推荐…";
+        } else if (
+            neteaseDaily.state === "done" &&
+            neteaseDaily.songs.length
+        ) {
+            neteaseSub = `${neteaseDaily.songs.length} 首 · ${neteaseDaily.date}`;
+        } else if (neteaseDaily.state === "error") {
+            neteaseSub = "加载失败，点开重试";
+        } else {
+            neteaseSub = `已登录 · ${neteaseAccount.nickname} · 每日 30 首`;
+        }
+    }
 
     const paused = musicIsPaused(state);
     const percent =
@@ -251,6 +271,34 @@ export default function OrbitHome() {
             <View style={styles.progress}>
                 <View style={[styles.progressFill, { width: `${percent}%` }]} />
             </View>
+
+            <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="打开网易云每日推荐"
+                onPress={() => navigate(ROUTE_PATH.NETEASE_DAILY)}
+                style={({ pressed }) => [
+                    styles.netease,
+                    pressed && PRESSED,
+                ]}>
+                <View style={styles.neteaseIcon}>
+                    <Icon name="user" size={13} color={O.white} />
+                </View>
+                <View style={styles.neteaseCopy}>
+                    <Text style={styles.neteaseTitle}>
+                        {neteaseAccount
+                            ? `网易云每日推荐 · ${neteaseAccount.nickname}`
+                            : "网易云每日推荐"}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.neteaseSub}>
+                        {neteaseSub}
+                    </Text>
+                </View>
+                <Icon
+                    name="arrow-right-end-on-rectangle"
+                    size={11}
+                    color={O.accent2}
+                />
+            </Pressable>
 
             <View style={styles.queue}>
                 <View style={styles.queueHead}>
@@ -519,6 +567,40 @@ const styles = StyleSheet.create({
         height: "100%",
         borderRadius: 3,
         backgroundColor: O.accent,
+    },
+    netease: {
+        marginTop: 10,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        paddingHorizontal: 10,
+        paddingVertical: 8,
+        borderRadius: 16,
+        backgroundColor: O.panel,
+        borderWidth: 1,
+        borderColor: O.line,
+    },
+    neteaseIcon: {
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: "#B3261E",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    neteaseCopy: {
+        flex: 1,
+        minWidth: 0,
+    },
+    neteaseTitle: {
+        color: O.text,
+        fontSize: 9.5,
+        fontWeight: "600",
+    },
+    neteaseSub: {
+        marginTop: 2,
+        color: O.text3,
+        fontSize: 7,
     },
     queue: {
         marginTop: 10,

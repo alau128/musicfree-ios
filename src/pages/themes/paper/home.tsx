@@ -25,6 +25,8 @@ import { useInfiniteAutoExtend } from "@/pages/aiDaily/infiniteService";
 import { confirmRegenerateToday } from "@/pages/aiDaily/regenerate";
 import Deck from "@/pages/aiDaily/components/deck";
 import { useOnlineSheets } from "@/hooks/useOnlineSheets";
+import { neteaseAccountAtom } from "@/core/netease/session";
+import { neteaseDailyAtom } from "@/core/netease/state";
 import {
     Cover,
     PRESSED,
@@ -47,6 +49,7 @@ const RAIL_ART = {
     created: "#B9862B",
     recent: "#2E5C54",
     daily: "#1B1610",
+    netease: "#A8322A",
 };
 
 export default function PaperHome() {
@@ -63,6 +66,8 @@ export default function PaperHome() {
     const dailySheet = useSheetItem(latestRecord?.sheetId ?? "__no_daily__");
     const online = useOnlineSheets(10);
     const modelStatus = useAtomValue(modelStatusAtom);
+    const neteaseAccount = useAtomValue(neteaseAccountAtom);
+    const neteaseDaily = useAtomValue(neteaseDailyAtom);
     const [drawerVisible, setDrawerVisible] = useState(false);
     const [deckVisible, setDeckVisible] = useState(false);
 
@@ -77,6 +82,27 @@ export default function PaperHome() {
     );
     const favoriteCount = favorite.musicList?.length ?? 0;
     const dailyCount = dailyList.length;
+
+    let neteaseSub = "未登录";
+    let neteaseBadge = "登录";
+    if (neteaseAccount) {
+        if (neteaseDaily.state === "loading") {
+            neteaseSub = "读取中…";
+            neteaseBadge = "…";
+        } else if (
+            neteaseDaily.state === "done" &&
+            neteaseDaily.songs.length
+        ) {
+            neteaseSub = `今日 ${neteaseDaily.songs.length} 首`;
+            neteaseBadge = `${neteaseDaily.songs.length} 首`;
+        } else if (neteaseDaily.state === "error") {
+            neteaseSub = "加载失败，点开重试";
+            neteaseBadge = "重试";
+        } else {
+            neteaseSub = neteaseAccount.nickname || "已登录";
+            neteaseBadge = "每日";
+        }
+    }
 
     const regenerate = () => {
         if (modelStatus.setup !== "installed") {
@@ -135,6 +161,17 @@ export default function PaperHome() {
             title: "AI 日推",
             sub: latestRecord ? "今日已生成" : "等待生成",
             onPress: () => navigate(ROUTE_PATH.AI_DAILY),
+        },
+        {
+            key: "netease",
+            color: RAIL_ART.netease,
+            code: "AL-05",
+            icon: "user" as const,
+            iconColor: "#F7EEDD",
+            badge: neteaseBadge,
+            title: "网易云日推",
+            sub: neteaseSub,
+            onPress: () => navigate(ROUTE_PATH.NETEASE_DAILY),
         },
     ];
 
