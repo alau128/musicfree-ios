@@ -27,6 +27,7 @@ const UPDATE_MANIFEST_URLS = [
 ].filter(Boolean);
 const UPDATE_HEADERS = { "User-Agent": USER_AGENT };
 const UPDATE_DIR = path.join(os.tmpdir(), "ALMusic-update");
+const coverCache = new Map();
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -855,6 +856,34 @@ async function handle(req, res) {
   if (req.method === "OPTIONS") { cors(res); res.writeHead(204); res.end(); return; }
 
   if (p === "/api/health") return json(res, 200, { ok: true, plugin: plugin.platform, version: plugin.version, loggedIn: !!session.account });
+
+  // Cover art proxy for canvas color extraction (album-tinted ambient light).
+  if (p === "/api/cover") {
+    const target = url.searchParams.get("url") || "";
+    let u = null;
+    try { u = new URL(target); } catch (e) {}
+    if (!u || !/^https?:$/.test(u.protocol) || !/(^|\.)126\.net$/i.test(u.hostname)) {
+      return json(res, 400, { error: "unsupported cover url" });
+    }
+    try {
+      let entry = coverCache.get(target);
+      if (!entry) {
+        const r = await axios.get(target, { responseType: "arraybuffer", timeout: 8000, headers: HEADERS, maxRedirects: 4, validateStatus: () => true });
+        if (r.status !== 200) return json(res, 502, { error: "cover fetch failed: " + r.status });
+        entry = { type: String(r.headers["content-type"] || "image/jpeg").split(";")[0], body: Buffer.from(r.data) };
+        if (coverCache.size >= 240) coverCache.delete(coverCache.keys().next().value);
+        coverCache.set(target, entry);
+      }
+      cors(res);
+      res.setHeader("Content-Type", entry.type);
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.writeHead(200);
+      res.end(entry.body);
+      return;
+    } catch (e) {
+      return json(res, 502, { error: "cover fetch failed" });
+    }
+  }
 
   if (p === "/api/update/status") {
     return json(res, 200, updateStatusPayload());

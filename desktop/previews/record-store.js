@@ -235,6 +235,8 @@ function applyMute() {
   }
   const v = $("volVal");
   if (v) v.textContent = state.muted ? "静音" : state.volume;
+  const vol = $("volume");
+  if (vol) vol.style.setProperty("--vol-fill", (state.muted ? 0 : state.volume) + "%");
 }
 function toggleMute() {
   state.muted = !state.muted;
@@ -312,6 +314,111 @@ function togglePlay() {
   if (!playing && currentRec.songId && !realStream) { startRealSource(currentRec); return; }
   setPlaying(!playing);
 }
+/* ---- ambient light from cover art (2026-12-22 visual refresh) ---- */
+let ambientSeq = 0;
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (mx + mn) / 2;
+  if (mx !== mn) {
+    const d = mx - mn;
+    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+    else if (mx === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h /= 6;
+  }
+  return { h, s, l };
+}
+function hslToRgb(h, s, l) {
+  if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const f = t => {
+    t = ((t % 1) + 1) % 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  return [Math.round(f(h + 1 / 3) * 255), Math.round(f(h) * 255), Math.round(f(h - 1 / 3) * 255)];
+}
+function resetAmbient() {
+  const root = document.documentElement;
+  root.style.removeProperty("--amb-1");
+  root.style.removeProperty("--amb-2");
+}
+// Deterministic warm-leaning palette when cover sampling is unavailable (offline / proxy down).
+function applyAmbientFallback(url) {
+  let h = 0;
+  const s = String(url || "al-music");
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  const hue = ((h % 360) / 360);
+  const c1 = hslToRgb(hue, 0.46, 0.5);
+  const c2 = hslToRgb((hue + 0.075) % 1, 0.54, 0.58);
+  const root = document.documentElement;
+  root.style.setProperty("--amb-1", c1.join(" "));
+  root.style.setProperty("--amb-2", c2.join(" "));
+}
+function applyAmbientFromCover(url) {
+  const seq = ++ambientSeq;
+  if (!url) { resetAmbient(); return; }
+  let abs;
+  try { abs = new URL(url, location.href).href; } catch (e) { resetAmbient(); return; }
+  if (!/^https?:/i.test(abs)) { resetAmbient(); return; }
+  let src = abs;
+  if (/music\.126\.net/i.test(abs)) src = abs + (abs.includes("?") ? "&" : "?") + "param=96y96";
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    if (seq !== ambientSeq) return;
+    try {
+      const N = 20;
+      const c = document.createElement("canvas");
+      c.width = c.height = N;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, N, N);
+      const px = ctx.getImageData(0, 0, N, N).data;
+      let sr = 0, sg = 0, sb = 0, sw = 0;
+      const bins = new Map();
+      for (let i = 0; i < px.length; i += 4) {
+        if (px[i + 3] < 200) continue;
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        const l = (mx + mn) / 510;
+        const sat = mx ? (mx - mn) / mx : 0;
+        const w = 0.12 + sat * 1.7 + (l > 0.08 && l < 0.92 ? 0.5 : 0);
+        sr += r * w; sg += g * w; sb += b * w; sw += w;
+        if (l < 0.07 || l > 0.94) continue;
+        const key = (r >> 5) + "," + (g >> 5) + "," + (b >> 5);
+        const bin = bins.get(key) || { n: 0, r: 0, g: 0, b: 0, score: 0 };
+        bin.n++; bin.r += r; bin.g += g; bin.b += b;
+        bin.score += 1 + sat * 3 + (0.4 - Math.abs(l - 0.5)) * 1.6;
+        bins.set(key, bin);
+      }
+      if (!sw) { resetAmbient(); return; }
+      let best = null;
+      bins.forEach(bin => { if (!best || bin.score > best.score) best = bin; });
+      let cr = sr / sw, cg = sg / sw, cb = sb / sw;
+      if (best) {
+        cr = cr * 0.45 + (best.r / best.n) * 0.55;
+        cg = cg * 0.45 + (best.g / best.n) * 0.55;
+        cb = cb * 0.45 + (best.b / best.n) * 0.55;
+      }
+      const hsl = rgbToHsl(cr, cg, cb);
+      hsl.s = Math.min(0.84, Math.max(0.36, hsl.s * 1.25 + 0.14));
+      hsl.l = Math.min(0.6, Math.max(0.42, hsl.l * 0.82 + 0.12));
+      const c1 = hslToRgb(hsl.h, hsl.s, hsl.l);
+      const c2 = hslToRgb((hsl.h + 0.075) % 1, Math.max(0.34, hsl.s * 0.92), Math.min(0.68, hsl.l + 0.1));
+      const root = document.documentElement;
+      root.style.setProperty("--amb-1", c1.join(" "));
+      root.style.setProperty("--amb-2", c2.join(" "));
+    } catch (e) { applyAmbientFallback(url); }
+  };
+  img.onerror = () => { if (seq === ambientSeq) applyAmbientFallback(url); };
+  img.src = API + "/api/cover?url=" + encodeURIComponent(src);
+}
 function updateNowPlaying(r) {
   $("deckTitle").textContent = r.title;
   $("deckArtist").textContent = r.short;
@@ -325,6 +432,7 @@ function updateNowPlaying(r) {
   $("miniTitle").textContent = r.title;
   $("miniArtist").textContent = r.short + " · " + metaOf(r).album;
   $("miniCover").src = r.cover || fallbackCover(0);
+  applyAmbientFromCover(r.cover);
   $("flCat").textContent = catLabel(r);
   $("lyricsTitle").textContent = r.title;
   $("lyricsArtist").textContent = r.artist;
