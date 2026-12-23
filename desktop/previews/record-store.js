@@ -53,8 +53,18 @@ function rememberRecord(rec) {
   if (inShelf) return;
   if (!state.importedTracks[rec.cat]) {
     state.importedTracks[rec.cat] = rec;
+    pruneImportedTracks(400);
     save();
   }
+}
+// Keep localStorage bounded: drop the oldest unreferenced imported tracks.
+function pruneImportedTracks(limit) {
+  const keys = Object.keys(state.importedTracks || {});
+  if (keys.length <= limit) return;
+  const keep = new Set([].concat(state.favorites || [], state.queue || [], state.history || []));
+  (state.playlists || []).forEach(p => (p.cats || []).forEach(c => keep.add(c)));
+  const dropCount = keys.length - limit;
+  keys.filter(k => !keep.has(k)).slice(0, dropCount).forEach(k => { delete state.importedTracks[k]; });
 }
 const catLabel = r => {
   const v = (r && (r.catalog || r.cat)) || "";
@@ -71,7 +81,7 @@ const $ = id => document.getElementById(id);
 document.addEventListener("error", e => {
   const img = e.target;
   if (!img || img.tagName !== "IMG" || img.dataset.fallback) return;
-  if (!img.closest(".sleeve,.trow,.search-rec,.ds-hero,.ds-album,.ne-pl,.mini-bar,.crate-card,.pl-mini")) return;
+  if (!img.closest(".sleeve,.trow,.search-rec,.ds-hero,.ds-album,.ne-pl,.mini-bar,.crate-card,.pl-mini,.search-artist,#neAvatar")) return;
   img.dataset.fallback = "1";
   img.src = fallbackCover(0);
 }, true);
@@ -115,10 +125,20 @@ try {
   }
 } catch (e) {}
 if (!state.chartName) state.chartName = "热歌榜";
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+let saveFailed = false;
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); saveFailed = false; }
+  catch (e) {
+    if (!saveFailed) {
+      saveFailed = true;
+      try { toast("本地存储已满，设置与歌单改动可能无法保存"); } catch (_) {}
+    }
+  }
+}
 
 let currentRec = recByCat(state.currentCat) || RECORDS[0];
 const API = "http://127.0.0.1:41234";
+const CLIENT_HEADERS = { "X-AL-Client": "1" };
 const audio = new Audio();
 audio.preload = "auto";
 let realStream = false, resolving = false, serverOnline = false;
@@ -460,6 +480,8 @@ function markPlayingRows() {
   document.querySelectorAll(".search-rec").forEach(el => el.classList.toggle("playing", el.dataset.cat === state.currentCat));
 }
 function stopRealPlayback() {
+  resolveSeq++;
+  resolving = false;
   realStream = false;
   try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) {}
 }
@@ -488,7 +510,7 @@ async function startRealSource(rec, opts) {
   });
   if (state.quality && state.quality !== "auto") params.set("quality", state.quality);
   try {
-    const res = await fetch(API + "/api/resolve?" + params.toString());
+    const res = await fetch(API + "/api/resolve?" + params.toString(), { headers: CLIENT_HEADERS });
     if (seq !== resolveSeq) return;
     if (!res.ok) throw new Error("resolve " + res.status);
     const data = await res.json();
@@ -1321,40 +1343,29 @@ function openPlaylist(id) {
 function openPlaylistCtx(id, x, y) {
   const pl = state.playlists.find(p => p.id === id);
   if (!pl) return;
-  const menu = $("ctxMenu");
-  menu.innerHTML = "";
-  const add = (label, fn) => {
-    const el = document.createElement("div");
-    el.className = "ctx-item";
-    el.textContent = label;
-    el.onclick = () => { menu.classList.remove("open"); fn(); };
-    menu.append(el);
-  };
-  const sep = () => { const d = document.createElement("div"); d.className = "ctx-sep"; menu.append(d); };
-  add("打开货架", () => openPlaylist(id));
-  add("播放全部", () => playAll(smartTracks(id), id));
-  add("随机播放", () => playAllShuffled(smartTracks(id), id));
-  sep();
-  add("重命名…", () => openPlaylistModal("重命名歌单", pl.name, v => {
-    const n = v.trim();
-    if (!n) return;
-    pl.name = n;
-    save();
-    renderPlaylists();
-    toast("已重命名");
-  }));
-  add("删除货架", () => {
-    if (!confirm("删除「" + pl.name + "」？只会删除歌单，不会删除本地唱片。")) return;
-    state.playlists = state.playlists.filter(p => p.id !== id);
-    if (state.playlistOpen === id) state.playlistOpen = null;
-    if (state.playlistSeen) delete state.playlistSeen[id];
-    save();
-    renderPlaylists();
-    toast("已删除歌单");
-  });
-  menu.classList.add("open");
-  menu.style.left = Math.min(x, window.innerWidth - 210) + "px";
-  menu.style.top = Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 10)) + "px";
+  openCtxMenu([
+    { label: "打开货架", fn: () => openPlaylist(id) },
+    { label: "播放全部", fn: () => playAll(smartTracks(id), id) },
+    { label: "随机播放", fn: () => playAllShuffled(smartTracks(id), id) },
+    { sep: true },
+    { label: "重命名…", fn: () => openPlaylistModal("重命名歌单", pl.name, v => {
+      const n = v.trim();
+      if (!n) return;
+      pl.name = n;
+      save();
+      renderPlaylists();
+      toast("已重命名");
+    }) },
+    { label: "删除货架", fn: () => {
+      if (!confirm("删除「" + pl.name + "」？只会删除歌单，不会删除本地唱片。")) return;
+      state.playlists = state.playlists.filter(p => p.id !== id);
+      if (state.playlistOpen === id) state.playlistOpen = null;
+      if (state.playlistSeen) delete state.playlistSeen[id];
+      save();
+      renderPlaylists();
+      toast("已删除歌单");
+    } }
+  ], x, y);
 }
 function playAllShuffled(tracks, id) {
   if (!tracks.length) { toast("歌单是空的"); return; }
@@ -1774,7 +1785,9 @@ function stopNeQrPolling() {
   neQrTimer = null;
 }
 async function apiFetch(path, opts) {
-  const res = await fetch(API + path, opts);
+  opts = opts || {};
+  const headers = Object.assign({}, CLIENT_HEADERS, opts.headers || {});
+  const res = await fetch(API + path, Object.assign({}, opts, { headers }));
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.error || ("HTTP " + res.status));
@@ -1789,7 +1802,7 @@ async function apiFetchTimeout(path, ms) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms || 10000);
   try {
-    const res = await fetch(API + path, { signal: ctrl.signal, cache: "no-store" });
+    const res = await fetch(API + path, { signal: ctrl.signal, cache: "no-store", headers: CLIENT_HEADERS });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(data.error || ("HTTP " + res.status));
@@ -1805,7 +1818,7 @@ async function apiFetchTimeout(path, ms) {
 }
 async function checkServer() {
   try {
-    const res = await fetch(API + "/api/health", { cache: "no-store" });
+    const res = await fetch(API + "/api/health", { cache: "no-store", headers: CLIENT_HEADERS });
     const data = await res.json();
     serverOnline = !!data.ok;
   } catch (e) { serverOnline = false; }
@@ -1962,6 +1975,7 @@ async function refreshShelf() {
     }
     name = currentChartName();
     migrateShelfState();
+    const hadCache = !!shelfCache;
     saveShelfCache(d.name || name);
     shelfCache = loadShelfCache();
     if (!playing) {
@@ -1981,7 +1995,7 @@ async function refreshShelf() {
     if (meta) meta.textContent = name + " · 18 张 · 悬停翻看 · 右键更多";
     const foot = $("shelfFootNote");
     if (foot) foot.textContent = name + " · 真实音源 · 点击即播";
-    if (!shelfCache) toast(name + "已更新 · " + (d.name || name));
+    if (!hadCache) toast(name + "已更新 · " + (d.name || name));
     return true;
   } catch (e) {
     const hasCache = !!(shelfCache && shelfCache.records && shelfCache.records.length >= 18);
@@ -2022,7 +2036,7 @@ function renderNeAccount(acc) {
   if (acc.avatar) $("neAvatar").src = acc.avatar;
 }
 async function openNetease() {
-  $("neMask").classList.add("open");
+  openDialog("neMask", () => $("neClose"));
   $("neHint").textContent = NE_HINT_DEFAULT;
   $("neQrWrap").hidden = true;
   $("neQr").hidden = true;
@@ -2369,7 +2383,7 @@ function renderUpdatePanel() {
     else if (st === "verifying") action = `<button class="pbtn" disabled>校验中…</button>`;
     else if (st === "installing") action = `<button class="pbtn" disabled>正在安装…</button>`;
     const bar = st === "downloading" || st === "verifying"
-      ? `<div class="upd-progress"><div class="upd-bar"><i style="width:${st === "verifying" ? 100 : pct}%"></i></div><span>${st === "verifying" ? "校验中…" : pct + "%"}</span></div>`
+      ? `<div class="upd-progress"><div class="upd-bar"><i></i></div><span>${st === "verifying" ? "校验中…" : pct + "%"}</span></div>`
       : "";
     card = `<div class="upd-card">
       <div class="upd-head"><b>新版本 ${escHtml(m.version)}</b><span>${fmtBytes(m.sizeBytes)}</span></div>
@@ -2383,6 +2397,8 @@ function renderUpdatePanel() {
     <div class="cache-row"><span>更新状态</span><b>${escHtml(statusText)}</b><button class="pbtn" id="updAuto">${state.updateAutoCheck === false ? "开启自动检查" : "关闭自动检查"}</button></div>
     ${card}
     <p class="set-note">更新包来自魔搭社区（ModelScope），下载后校验 SHA-256，再静默安装并自动重启。歌单、许可证与登录态不受影响。</p>`;
+  const updBar = root.querySelector(".upd-bar i");
+  if (updBar) updBar.style.width = (st === "verifying" ? 100 : pct) + "%";
   const check = $("updCheck");
   if (check) check.onclick = () => checkUpdate(true);
   const auto = $("updAuto");
@@ -2394,7 +2410,9 @@ function renderUpdatePanel() {
   const inst = $("updInstall");
   if (inst) inst.onclick = installUpdateNow;
   const verEl = $("setVersion");
-  if (verEl) verEl.textContent = "AL Music " + (current === "—" ? "" : current + " ") + "· 与手机 AL Music 备份互通 · 2026-12-06";
+  if (verEl) verEl.textContent = "AL Music " + (current === "—" ? "" : current + " ") + "· 与手机 AL Music 备份互通";
+  const headVer = $("setHeadVer");
+  if (headVer) headVer.textContent = current === "—" ? "本地优先" : current + " · 本地优先";
 }
 
 /* ---------- settings ---------- */
@@ -2415,7 +2433,7 @@ function renderSettings() {
       <p class="set-note">桌面人偶是独立透明置顶小窗，只显示鲸鱼娘与悬停控制；歌名气泡、播放/上一首/下一首/喜欢都在人偶上操作。人偶模型：小肥鱼 / 狐宫静 · CC BY-NC-SA 4.0（非商业同人素材）· Live2D Cubism Core</p>
     </div>` : "";
   root.innerHTML = `
-    <div class="shelf-head"><h2>SETTINGS</h2><span>1.0.5 · 本地优先</span></div>
+    <div class="shelf-head"><h2>SETTINGS</h2><span id="setHeadVer">${updateStatus.currentVersion ? escHtml(updateStatus.currentVersion) + " · 本地优先" : "本地优先"}</span></div>
     <div class="set-group"><h3>音质</h3><p>播放网易云曲目时的音质上限；源不可用会自动向下兼容。</p>
       <div class="quality-opts">${qs.map(([v, l]) => `<button class="qopt ${state.quality === v ? "on" : ""}" data-q="${v}">${l}</button>`).join("")}</div>
     </div>
@@ -2445,7 +2463,7 @@ function renderSettings() {
       <p>与手机端 AL Music 共用同一套备份格式。手机「设置 → 备份」导出的 JSON 可在这里直接导入；桌面端的歌单、收藏与最近播放也能导出回手机。</p>
       <div class="row"><button class="pbtn" id="setExportBackup">导出到手机</button><button class="pbtn" id="setImportBackup">从手机导入</button></div>
     </div>
-    <div class="set-about" id="setVersion">AL Music 1.0.5 · 与手机 AL Music 备份互通 · 2026-12-06</div>`;
+    <div class="set-about" id="setVersion">AL Music ${escHtml(updateStatus.currentVersion || "")} · 与手机 AL Music 备份互通</div>`;
   root.querySelectorAll(".qopt[data-q]").forEach(b => b.addEventListener("click", () => {
     setQuality(b.dataset.q);
     renderSettings();
@@ -2463,7 +2481,7 @@ function renderSettings() {
     }
   }));
   root.querySelector("#clearAudio").addEventListener("click", async () => {
-    try { await apiFetch("/api/cache/clear"); updateCacheStats(); toast("音频缓存已清理"); }
+    try { await apiFetch("/api/cache/clear", { method: "POST" }); updateCacheStats(); toast("音频缓存已清理"); }
     catch (e) { toast("清理失败：" + e.message); }
   });
   root.querySelector("#clearApp").addEventListener("click", () => {
@@ -3049,7 +3067,7 @@ function openDetail(type, name, opts) {
   $("dsCount").textContent = "";
   $("dsPlay").disabled = true;
   $("dsBody").innerHTML = '<div class="ds-loading"><i></i><span>正在从仓库取货…</span></div>';
-  $("detailSheet").classList.add("open");
+  openDialog("detailSheet", () => ($("dsBack").hidden ? null : $("dsBack")));
   updateDetailBack();
   if (opts.id) {
     if (type === "artist") loadArtistDetail(String(opts.id), name, seq, opts);
@@ -3079,12 +3097,12 @@ function detailBack() {
     __restoreScroll: snap.scrollTop
   }));
 }
-function closeDetail() {
+function closeDetail(opts) {
   detailSeq++;
   detailStack = [];
   currentDetail = null;
   detailPendingScroll = 0;
-  $("detailSheet").classList.remove("open");
+  closeDialog("detailSheet", opts);
   updateDetailBack();
 }
 function renderLocalDetail(type, name, seq, opts) {
@@ -3245,49 +3263,85 @@ function makeRow(rec, opts) {
 }
 
 /* ---------- context menu ---------- */
-function openCtx(rec, x, y) {
+let ctxReturnFocus = null;
+function closeCtxMenu(restoreFocus) {
+  const menu = $("ctxMenu");
+  if (!menu.classList.contains("open")) return;
+  menu.classList.remove("open");
+  const target = ctxReturnFocus;
+  ctxReturnFocus = null;
+  if (restoreFocus && target && target.isConnected && typeof target.focus === "function") {
+    try { target.focus(); } catch (e) {}
+  }
+}
+function openCtxMenu(items, x, y) {
   const menu = $("ctxMenu");
   menu.innerHTML = "";
-  const add = (label, fn) => {
+  menu.setAttribute("role", "menu");
+  ctxReturnFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  const focusables = [];
+  items.forEach(it => {
+    if (it.sep) { const d = document.createElement("div"); d.className = "ctx-sep"; d.setAttribute("role", "separator"); menu.append(d); return; }
+    if (it.header) { const d = document.createElement("div"); d.className = "ctx-label"; d.setAttribute("role", "presentation"); d.textContent = it.header; menu.append(d); return; }
     const el = document.createElement("div");
     el.className = "ctx-item";
-    el.textContent = label;
-    el.onclick = () => { menu.classList.remove("open"); fn(); };
+    el.setAttribute("role", "menuitem");
+    el.tabIndex = -1;
+    el.textContent = it.label;
+    el.addEventListener("click", () => { closeCtxMenu(false); it.fn(); });
     menu.append(el);
-  };
-  const sep = () => { const d = document.createElement("div"); d.className = "ctx-sep"; menu.append(d); };
-  const label = t => { const d = document.createElement("div"); d.className = "ctx-label"; d.textContent = t; menu.append(d); };
-  add("播放", () => playRecord(rec));
-  add("下一首播放", () => queueAdd(rec, true));
-  add("加入队列", () => queueAdd(rec, false));
-  sep();
-  add("查看歌手 · " + metaOf(rec).artist, () => openDetail("artist", metaOf(rec).artist, { id: rec.artistId, cover: rec.cover }));
-  add("查看专辑 · " + metaOf(rec).album, () => openDetail("album", metaOf(rec).album, { id: rec.albumId, cover: rec.cover, artist: metaOf(rec).artist }));
-  sep();
-  add(isFav(rec.cat) ? "取消喜欢" : "喜欢", () => toggleFavorite(rec));
-  sep();
-  label("加入歌单");
-  state.playlists.forEach(pl => add(pl.name, () => addToPlaylist(pl.id, rec.cat)));
-  add("＋ 新建歌单并加入…", () => openPlaylistModal("新建歌单", "", v => createPlaylist(v, rec.cat)));
+    focusables.push(el);
+  });
   menu.classList.add("open");
-  menu.style.left = Math.min(x, window.innerWidth - 210) + "px";
+  menu.style.left = Math.min(x, window.innerWidth - 230) + "px";
   menu.style.top = Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 10)) + "px";
+  if (focusables.length) { try { focusables[0].focus(); } catch (e) {} }
 }
-document.addEventListener("click", e => { if (!$("ctxMenu").contains(e.target)) $("ctxMenu").classList.remove("open"); });
+$("ctxMenu").addEventListener("keydown", e => {
+  const items = Array.from($("ctxMenu").querySelectorAll(".ctx-item"));
+  if (!items.length) return;
+  const idx = items.indexOf(document.activeElement);
+  if (e.key === "ArrowDown") { e.preventDefault(); items[(idx + 1 + items.length) % items.length].focus(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); items[(idx - 1 + items.length) % items.length].focus(); }
+  else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
+  else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (items[idx]) items[idx].click(); }
+  else if (e.key === "Tab") { e.preventDefault(); closeCtxMenu(true); }
+});
+function openCtx(rec, x, y) {
+  const items = [
+    { label: "播放", fn: () => playRecord(rec) },
+    { label: "下一首播放", fn: () => queueAdd(rec, true) },
+    { label: "加入队列", fn: () => queueAdd(rec, false) },
+    { sep: true },
+    { label: "查看歌手 · " + metaOf(rec).artist, fn: () => openDetail("artist", metaOf(rec).artist, { id: rec.artistId, cover: rec.cover }) },
+    { label: "查看专辑 · " + metaOf(rec).album, fn: () => openDetail("album", metaOf(rec).album, { id: rec.albumId, cover: rec.cover, artist: metaOf(rec).artist }) },
+    { sep: true },
+    { label: isFav(rec.cat) ? "取消喜欢" : "喜欢", fn: () => toggleFavorite(rec) },
+    { sep: true },
+    { header: "加入歌单" }
+  ];
+  state.playlists.forEach(pl => items.push({ label: pl.name, fn: () => addToPlaylist(pl.id, rec.cat) }));
+  items.push({ label: "＋ 新建歌单并加入…", fn: () => openPlaylistModal("新建歌单", "", v => createPlaylist(v, rec.cat)) });
+  openCtxMenu(items, x, y);
+}
+document.addEventListener("click", e => { if (!$("ctxMenu").contains(e.target)) closeCtxMenu(false); });
 
 /* ---------- modal ---------- */
 function openPlaylistModal(title, value, cb) {
   $("modalTitle").textContent = title;
   $("modalInput").value = value || "";
-  $("modalMask").classList.add("open");
   modalCallback = cb;
-  setTimeout(() => $("modalInput").focus(), 50);
+  openDialog("modalMask", () => $("modalInput"));
 }
-function closeModal() { $("modalMask").classList.remove("open"); modalCallback = null; }
+function closeModal() { closeDialog("modalMask"); modalCallback = null; }
 $("modalOk").addEventListener("click", () => { const v = $("modalInput").value; const cb = modalCallback; closeModal(); if (cb) cb(v); });
 $("modalCancel").addEventListener("click", closeModal);
 $("modalMask").addEventListener("click", e => { if (e.target === $("modalMask")) closeModal(); });
-$("modalInput").addEventListener("keydown", e => { if (e.key === "Enter") $("modalOk").click(); });
+$("modalInput").addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+  $("modalOk").click();
+});
 
 /* ---------- wall / crate ---------- */
 function renderWall() {
@@ -3460,7 +3514,7 @@ function over(el, ev) {
 function spawnGhost(rect, cover) {
   const g = document.createElement("div");
   g.className = "drag-ghost";
-  g.innerHTML = `<img src="${cover}" alt="">`;
+  g.innerHTML = `<img src="${escHtml(cover)}" alt="">`;
   g.style.left = (rect.left + rect.width / 2 - 75) + "px";
   g.style.top = (rect.top + rect.height / 2 - 75) + "px";
   document.body.append(g);
@@ -3469,7 +3523,7 @@ function spawnGhost(rect, cover) {
 function spawnDiscGhost(rect, r) {
   const g = document.createElement("div");
   g.className = "flying-disc";
-  g.innerHTML = `<span>${r.cat}</span>`;
+  g.innerHTML = `<span>${escHtml(r.cat)}</span>`;
   g.style.left = (rect.left + rect.width / 2 - 75) + "px";
   g.style.top = (rect.top + rect.height / 2 - 75) + "px";
   document.body.append(g);
@@ -3533,7 +3587,7 @@ function attachDrag(el, getRecord, kind, onPlay) {
 function setView(name, opts) {
   // The artist/album sheet lives above the views; close it before navigating,
   // otherwise the destination renders underneath and the tab looks dead.
-  if ($("detailSheet").classList.contains("open")) closeDetail();
+  if ($("detailSheet").classList.contains("open")) closeDetail({ noRestore: true });
   state.view = name;
   if (name === "playlists" && !(opts && opts.keepPlaylist)) state.playlistOpen = null;
   save();
@@ -3541,6 +3595,7 @@ function setView(name, opts) {
     const on = t.dataset.view === name;
     t.classList.toggle("on", on);
     t.setAttribute("aria-selected", on ? "true" : "false");
+    t.tabIndex = on ? 0 : -1;
   });
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.classList.contains("view-" + name)));
   if (name === "search") renderSearch();
@@ -3553,17 +3608,24 @@ function setView(name, opts) {
 }
 document.querySelectorAll(".tab").forEach((tab, i, tabs) => {
   tab.setAttribute("role", "tab");
-  tab.tabIndex = 0;
+  tab.id = "tab-" + tab.dataset.view;
+  tab.setAttribute("aria-controls", "view-" + tab.dataset.view);
+  tab.tabIndex = tab.classList.contains("on") ? 0 : -1;
   tab.setAttribute("aria-selected", tab.classList.contains("on") ? "true" : "false");
   tab.addEventListener("click", () => setView(tab.dataset.view));
   tab.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       setView(tab.dataset.view);
-    } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    } else if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home" || e.key === "End") {
       e.preventDefault();
-      const dir = e.key === "ArrowRight" ? 1 : -1;
-      tabs[(i + dir + tabs.length) % tabs.length].focus();
+      let n = i;
+      if (e.key === "ArrowRight") n = (i + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") n = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") n = 0;
+      else if (e.key === "End") n = tabs.length - 1;
+      tabs[n].focus();
+      setView(tabs[n].dataset.view);
     }
   });
 });
@@ -3583,8 +3645,8 @@ function toggleQueue() {
 }
 
 /* ---------- immersive ---------- */
-function openImmersive() { document.body.classList.add("immersive-open"); $("immersive").classList.add("open"); }
-function closeImmersive() { document.body.classList.remove("immersive-open"); $("immersive").classList.remove("open"); }
+function openImmersive() { document.body.classList.add("immersive-open"); openDialog("immersive", () => $("immClose")); }
+function closeImmersive() { document.body.classList.remove("immersive-open"); closeDialog("immersive"); }
 $("immOpen").addEventListener("click", openImmersive);
 $("immClose").addEventListener("click", closeImmersive);
 $("dsBack").addEventListener("click", detailBack);
@@ -4070,15 +4132,17 @@ $("queueAddBtn").addEventListener("click", () => {
   save(); renderQueue();
   toast("已移出待播箱 · " + recByCat(cat).title);
 });
-$("searchInput").addEventListener("input", () => {
+function handleSearchInput() {
   renderSearch();
   clearTimeout(searchTimer);
   const q = $("searchInput").value.trim();
   if (!q) { searchSeq++; remoteResults = []; remoteAlbums = []; remoteArtists = []; remoteQuery = ""; remotePage = 0; remoteEnds = { songs: true, albums: true, artists: true }; remoteLoadingMore = false; remoteState = "idle"; renderSearch(); return; }
   searchTimer = setTimeout(() => runRemoteSearch(q), 300);
-});
+}
+$("searchInput").addEventListener("input", e => { if (e && e.isComposing) return; handleSearchInput(); });
+$("searchInput").addEventListener("compositionend", handleSearchInput);
 $("searchInput").addEventListener("keydown", e => {
-  if (e.key !== "Enter") return;
+  if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
   clearTimeout(searchTimer);
   runRemoteSearch($("searchInput").value.trim());
 });
@@ -4154,9 +4218,9 @@ $("miniNext").addEventListener("click", () => nextTrack());
 $("miniQueue").addEventListener("click", toggleQueue);
 $("miniLike").addEventListener("click", () => toggleFavorite(currentRecord()));
 $("miniCover").addEventListener("click", openImmersive);
-$("helpBtn").addEventListener("click", () => $("helpMask").classList.add("open"));
-$("helpClose").addEventListener("click", () => $("helpMask").classList.remove("open"));
-$("helpMask").addEventListener("click", e => { if (e.target === $("helpMask")) $("helpMask").classList.remove("open"); });
+$("helpBtn").addEventListener("click", () => openDialog("helpMask", () => $("helpClose")));
+$("helpClose").addEventListener("click", () => closeDialog("helpMask"));
+$("helpMask").addEventListener("click", e => { if (e.target === $("helpMask")) closeDialog("helpMask"); });
 $("playlistsRoot").addEventListener("click", e => {
   if (e.target.id === "exportBackup") exportBackup();
   else if (e.target.id === "importBackup") $("importFile").click();
@@ -4172,12 +4236,12 @@ $("importFile").addEventListener("change", e => {
 });
 $("neClose").addEventListener("click", () => {
   stopNeQrPolling();
-  $("neMask").classList.remove("open");
+  closeDialog("neMask");
 });
 $("neMask").addEventListener("click", e => {
   if (e.target !== $("neMask")) return;
   stopNeQrPolling();
-  $("neMask").classList.remove("open");
+  closeDialog("neMask");
 });
 $("neLoginBtn").addEventListener("click", startNeQr);
 $("neCookieBtn").addEventListener("click", loginWithCookie);
@@ -4185,7 +4249,7 @@ $("neOpenWeb").addEventListener("click", openNeteaseWeb);
 $("nePasteCookie").addEventListener("click", pasteCookieFromClipboard);
 $("neExpiredBtn").addEventListener("click", startNeQr);
 $("neLogout").addEventListener("click", async () => {
-  try { await apiFetch("/api/netease/logout"); } catch (e) {}
+  try { await apiFetch("/api/netease/logout", { method: "POST" }); } catch (e) {}
   stopNeQrPolling();
   clearNeteaseExpired();
   resetDaily();
@@ -4208,15 +4272,106 @@ function toast(msg) {
   toastEl._h = setTimeout(() => toastEl.classList.remove("show"), 1600);
 }
 
-/* ---------- keyboard ---------- */
+/* ---------- dialog manager: focus trap, inert background, return focus ---------- */
+const dialogStack = [];
+const dialogReturnFocus = new Map();
+function focusableIn(root) {
+  return Array.from(root.querySelectorAll('button:not([disabled]):not([hidden]),[href],input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+    .filter(el => el.getClientRects().length > 0);
+}
+function applyDialogInert() {
+  const top = dialogStack[dialogStack.length - 1] || null;
+  const store = document.querySelector(".store");
+  if (!store) return;
+  const setInert = (els, on) => els.forEach(el => { if (!el) return; if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); });
+  if (!top) {
+    store.removeAttribute("inert");
+    setInert([...document.querySelectorAll(".view")], false);
+    setInert([document.querySelector(".band"), document.querySelector(".mini-bar"), document.querySelector(".deck-wrap")], false);
+    return;
+  }
+  if (top === "detailSheet") {
+    store.removeAttribute("inert");
+    setInert([...document.querySelectorAll(".view")], true);
+    setInert([document.querySelector(".band"), document.querySelector(".mini-bar"), document.querySelector(".deck-wrap")], true);
+  } else {
+    store.setAttribute("inert", "");
+  }
+}
+function openDialog(id, focusTarget) {
+  const mask = $(id);
+  if (!mask) return;
+  if (!dialogStack.includes(id)) {
+    let active = document.activeElement;
+    if (active && active.closest && active.closest("#ctxMenu")) active = ctxReturnFocus;
+    dialogReturnFocus.set(id, active && active !== document.body ? active : null);
+    dialogStack.push(id);
+  }
+  mask.classList.add("open");
+  if (id === "closeMask") mask.hidden = false;
+  applyDialogInert();
+  setTimeout(() => {
+    if (dialogStack[dialogStack.length - 1] !== id) return;
+    let target = typeof focusTarget === "function" ? focusTarget() : (focusTarget && $(focusTarget));
+    if (!target) target = focusableIn(mask)[0];
+    if (target) {
+      if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      try { target.focus(); } catch (e) {}
+    }
+  }, 30);
+}
+function closeDialog(id, opts) {
+  opts = opts || {};
+  const mask = $(id);
+  if (mask) { mask.classList.remove("open"); if (id === "closeMask") mask.hidden = true; }
+  const at = dialogStack.indexOf(id);
+  if (at >= 0) dialogStack.splice(at, 1);
+  applyDialogInert();
+  const prev = dialogReturnFocus.get(id);
+  dialogReturnFocus.delete(id);
+  if (!opts.noRestore && prev && prev.isConnected && typeof prev.focus === "function") {
+    try { prev.focus(); } catch (e) {}
+  }
+}
+function openDialogId() { return dialogStack[dialogStack.length - 1] || ""; }
 document.addEventListener("keydown", e => {
-  const typing = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA");
+  if (e.key !== "Tab") return;
+  const id = openDialogId();
+  if (!id) return;
+  const mask = $(id);
+  if (!mask) return;
+  const list = focusableIn(mask);
+  if (!list.length) { e.preventDefault(); return; }
+  const first = list[0], last = list[list.length - 1];
+  const active = document.activeElement;
+  if (!mask.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+  if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+}, true);
+
+/* ---------- keyboard ---------- */
+function shortcutContextBlocked(e) {
+  if (document.body.classList.contains("license-locked")) return true;
+  if (dialogStack.some(id => id !== "immersive")) return true;
+  const t = e.target;
+  if (!t || !t.closest) return false;
+  if (t.closest("input,textarea,select,button,a,[role=button],[role=tab],[role=slider],[role=menuitem],[contenteditable='true']")) return true;
+  return false;
+}
+document.addEventListener("keydown", e => {
+  if (e.isComposing || e.keyCode === 229) return;
   if (e.key === "Escape") {
-    stopNeQrPolling();
-    if ($("detailSheet").classList.contains("open")) {
-      if (detailStack.length) { e.preventDefault(); detailBack(); return; }
-      closeDetail();
+    const top = openDialogId();
+    if (top) {
       e.preventDefault();
+      if (top === "detailSheet") {
+        if (detailStack.length) detailBack(); else closeDetail();
+        return;
+      }
+      if (top === "immersive") { closeImmersive(); return; }
+      if (top === "modalMask") { closeModal(); return; }
+      if (top === "neMask") stopNeQrPolling();
+      closeDialog(top);
       return;
     }
     if (state.view === "playlists" && state.playlistOpen) {
@@ -4225,15 +4380,11 @@ document.addEventListener("keydown", e => {
       renderPlaylists();
       return;
     }
-    $("ctxMenu").classList.remove("open");
-    $("modalMask").classList.remove("open");
-    $("helpMask").classList.remove("open");
-    $("neMask").classList.remove("open");
-    if (lyricsPanelOpen()) setLyricsOpen(false);
-    closeImmersive();
+    if ($("ctxMenu").classList.contains("open")) { e.preventDefault(); closeCtxMenu(true); return; }
+    if (lyricsPanelOpen()) { e.preventDefault(); setLyricsOpen(false); return; }
     return;
   }
-  if (typing) return;
+  if (e.defaultPrevented) return;
   if (e.key === "Backspace" && $("detailSheet").classList.contains("open") && detailStack.length) {
     e.preventDefault();
     detailBack();
@@ -4245,6 +4396,7 @@ document.addEventListener("keydown", e => {
     renderPlaylists();
     return;
   }
+  if (shortcutContextBlocked(e)) return;
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.code === "Space") { e.preventDefault(); togglePlay(); }
   else if (e.code === "ArrowRight") nextTrack();
@@ -4254,7 +4406,7 @@ document.addEventListener("keydown", e => {
   else if (e.key.toLowerCase() === "m") setMini(!state.mini);
   else if (e.key.toLowerCase() === "p") togglePet();
   else if (e.key.toLowerCase() === "y") setFloatLyrics(!state.floatLyrics);
-  else if (e.key === "?") $("helpMask").classList.toggle("open");
+  else if (e.key === "?") { if ($("helpMask").classList.contains("open")) closeDialog("helpMask"); else openDialog("helpMask", () => $("helpClose")); }
   else if (e.key === "/") { e.preventDefault(); setView("search"); $("searchInput").focus(); }
 });
 
@@ -4447,13 +4599,11 @@ function setCloseBehavior(v) {
 function showClosePrompt() {
   const mask = $("closeMask");
   if (!mask) return;
-  mask.hidden = false;
   $("closeRemember").checked = false;
-  setTimeout(() => { const b = $("closeTray"); if (b) b.focus(); }, 30);
+  openDialog("closeMask", () => $("closeTray"));
 }
 function hideClosePrompt() {
-  const mask = $("closeMask");
-  if (mask) mask.hidden = true;
+  closeDialog("closeMask");
 }
 function hideToTray() {
   const core = tauriCore();

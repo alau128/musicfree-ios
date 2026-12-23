@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$version = "1.0.8"
+$version = "1.0.9"
 $appDir = "D:\AL Music"
 $stage = "D:\ALRecords-Dev\stage\ALMusic"
 $dist = "D:\ALRecords-Dev\dist"

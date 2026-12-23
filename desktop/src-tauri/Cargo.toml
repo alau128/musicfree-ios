@@ -1,6 +1,6 @@
 [package]
 name = "al-records"
-version = "1.0.8"
+version = "1.0.9"
 description = "AL Music desktop player"
 edition = "2021"
 

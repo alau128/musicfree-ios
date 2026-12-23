@@ -48,24 +48,24 @@
   </header>
   <main class="floor">
     <section class="shelves">
-      <div class="view view-shelf active">
+      <div class="view view-shelf active" id="view-shelf" role="tabpanel" aria-labelledby="tab-shelf">
         <div class="shelf-head"><h2>MY RECORDS</h2><div class="chart-picker" id="chartPicker" role="group" aria-label="切换榜单"></div><span id="shelfMeta">正在载入热歌榜…</span></div>
         <div class="daily-strip" id="dailyStrip" hidden></div>
         <div class="wall" id="wall"></div>
         <div class="store-foot"><span class="stamp-pick">STAFF PICK</span><span id="shelfFootNote">本周热歌榜 · 真实音源</span><span class="sig-small">—— 店主</span></div>
       </div>
-      <div class="view view-crate">
+      <div class="view view-crate" id="view-crate" role="tabpanel" aria-labelledby="tab-crate">
         <div class="shelf-head"><h2>待播箱</h2><span>队列里的唱片 · 滚轮 / ← → 翻箱 · 拖动清单排序</span></div>
         <div class="crate-work">
           <div class="crate-left">
             <div class="crate-stage" id="crateStage">
-              <button class="crate-arrow left" id="prevBtn">‹</button>
+              <button class="crate-arrow left" id="prevBtn" type="button" aria-label="上一张唱片">‹</button>
               <div class="crate">
                 <div class="crate-back"></div>
                 <div class="crate-records" id="crateRecords"></div>
                 <div class="crate-front"></div>
               </div>
-              <button class="crate-arrow right" id="nextBtn">›</button>
+              <button class="crate-arrow right" id="nextBtn" type="button" aria-label="下一张唱片">›</button>
             </div>
             <div class="crate-meta"><b id="crateTitle">夜航西飞</b><span id="crateArtist">林二汶 · 电影原声</span><em id="crateCat">0001</em></div>
             <div class="crate-actions">
@@ -88,11 +88,11 @@
           </aside>
         </div>
       </div>
-      <div class="view view-search">
+      <div class="view view-search" id="view-search" role="tabpanel" aria-labelledby="tab-search">
         <div class="search-hero">
           <div class="search-kicker">SEARCH THE CRATE</div>
           <h2>在唱片箱里翻找</h2>
-          <div class="search-box"><svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="searchInput" placeholder="歌名、歌手或专辑…"><kbd>/</kbd><button class="search-clear" id="searchClear" type="button" title="清空搜索" aria-label="清空搜索" hidden>×</button></div>
+          <div class="search-box"><svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="searchInput" aria-label="搜索歌名、歌手或专辑" placeholder="歌名、歌手或专辑…"><kbd>/</kbd><button class="search-clear" id="searchClear" type="button" title="清空搜索" aria-label="清空搜索" hidden>×</button></div>
           <div class="search-meta-row"><span id="searchMeta">输入关键词搜索本地货架与网易云</span><span class="search-hint">Enter 搜网易云 · 本地货架即时过滤</span></div>
           <div class="search-tabs" id="searchTabs" role="tablist" aria-label="搜索结果分类" hidden>
             <button type="button" class="search-tab on" data-search-tab="all" role="tab" aria-selected="true">综合</button>
@@ -103,21 +103,21 @@
         </div>
         <div class="search-results" id="searchResults"></div>
       </div>
-      <div class="view view-playlists">
+      <div class="view view-playlists" id="view-playlists" role="tabpanel" aria-labelledby="tab-playlists">
         <div id="playlistsRoot"></div>
       </div>
-      <div class="view view-liked">
+      <div class="view view-liked" id="view-liked" role="tabpanel" aria-labelledby="tab-liked">
         <div id="likedRoot"></div>
       </div>
-      <div class="view view-recent">
+      <div class="view view-recent" id="view-recent" role="tabpanel" aria-labelledby="tab-recent">
         <div id="recentRoot"></div>
       </div>
-      <div class="view view-settings">
+      <div class="view view-settings" id="view-settings" role="tabpanel" aria-labelledby="tab-settings">
         <div id="settingsRoot"></div>
       </div>
       <div class="drop-queue">松手加入队列</div>
-      <div class="detail-sheet" id="detailSheet">
-        <div class="ds-head"><button class="ds-back" id="dsBack" type="button" hidden>← 返回</button><span class="ds-kicker" id="dsKicker">ARTIST</span><h2 id="dsTitle"></h2><span class="count" id="dsCount"></span><span class="spacer"></span><button class="pbtn primary" id="dsPlay">播放全部</button><button class="ds-close" id="dsClose">×</button></div>
+      <div class="detail-sheet" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="dsTitle">
+        <div class="ds-head"><button class="ds-back" id="dsBack" type="button" hidden>← 返回</button><span class="ds-kicker" id="dsKicker">ARTIST</span><h2 id="dsTitle"></h2><span class="count" id="dsCount"></span><span class="spacer"></span><button class="pbtn primary" id="dsPlay">播放全部</button><button class="ds-close" id="dsClose" type="button" aria-label="关闭详情">×</button></div>
         <div class="ds-body" id="dsBody"></div>
       </div>
     </section>
@@ -173,7 +173,7 @@
                 <button class="util-btn" id="flipBtn">B 面</button>
               </div>
               <div class="label-queue" id="labelQueue"></div>
-              <div class="vol-row"><span>音量</span><input type="range" id="volume" min="0" max="100" value="72"><b id="volVal">72</b></div>
+              <div class="vol-row"><span>音量</span><input type="range" id="volume" min="0" max="100" value="72" aria-label="音量"><b id="volVal">72</b></div>
               <div class="quality-pop" id="qualityPop" hidden>
                 <button data-q="auto">自动</button><button data-q="master">母带</button><button data-q="super">无损</button><button data-q="high">320K</button><button data-q="standard">128K</button>
               </div>
@@ -231,7 +231,7 @@
     </div>
   </div>
   <div class="float-lyrics" id="floatLyrics">
-    <button class="fl-close" id="flClose">×</button>
+    <button class="fl-close" id="flClose" type="button" aria-label="关闭悬浮歌词">×</button>
     <div class="fl-kicker">LYRICS · <span id="flCat">0001</span></div>
     <div class="fl-lines" id="flLines"></div>
     <div class="fl-controls"><button id="flMinus" title="减小字号">A−</button><span id="flSize">16</span><button id="flPlus" title="增大字号">A+</button></div>
@@ -244,7 +244,7 @@
     <h1>激活这台设备</h1>
     <p class="license-copy">把设备码发给管理员，收到 <code>license.json</code> 后粘贴到下方。许可证离线校验，只保存在本机。</p>
     <div class="license-device"><span>设备码</span><b id="licenseDevice">读取中…</b><button id="licenseCopy" type="button">复制</button></div>
-    <textarea id="licenseInput" spellcheck="false" placeholder="在此粘贴许可证 JSON…"></textarea>
+    <textarea id="licenseInput" aria-label="许可证 JSON" spellcheck="false" placeholder="在此粘贴许可证 JSON…"></textarea>
     <div class="license-actions">
       <button class="pbtn primary" id="licenseActivate" type="button">激活</button>
       <button class="pbtn" id="licenseRetry" type="button">重新检测</button>
@@ -256,11 +256,11 @@
 
 <div class="ctx-menu" id="ctxMenu"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
-<div class="help-mask" id="helpMask">
+<div class="help-mask" id="helpMask" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="help-card">
-    <button class="help-close" id="helpClose">×</button>
+    <button class="help-close" id="helpClose" type="button" aria-label="关闭操作手册">×</button>
     <div class="help-kicker">RECORD STORE MANUAL</div>
-    <h2>操作手册</h2>
+    <h2 id="helpTitle">操作手册</h2>
     <div class="help-rows">
       <div><kbd>Space</kbd><span>播放 / 暂停</span></div>
       <div><kbd>← →</kbd><span>上一首 / 下一首</span></div>
@@ -276,10 +276,10 @@
     <p class="help-note">拖唱片到唱机 = 播放；拖到底部虚线框 = 入队；右键唱片 = 下一首播放、加入歌单、查看歌手/专辑。悬浮歌词可拖动，悬停右下角 A−/A+ 调字号；点唱机上的「歌词」打开全曲歌词界面，点歌词行可跳转。</p>
   </div>
 </div>
-<div class="modal-mask" id="neMask">
+<div class="modal-mask" id="neMask" role="dialog" aria-modal="true" aria-labelledby="neTitle">
   <div class="modal ne-modal">
-    <button class="help-close" id="neClose">×</button>
-    <h3>网易云账号</h3>
+    <button class="help-close" id="neClose" type="button" aria-label="关闭网易云账号">×</button>
+    <h3 id="neTitle">网易云账号</h3>
     <div id="neLoggedOut">
       <div class="ne-expired" id="neExpired" hidden>网易云登录已失效，请重新登录。<button type="button" id="neExpiredBtn">重新登录</button></div>
       <p class="ne-hint" id="neHint">扫码登录后，可一键导入你的网易云歌单；登录 Cookie 只保存在本机 desktop/server/.data。</p>
@@ -288,7 +288,7 @@
       <details class="ne-cookie" id="neCookieBox">
         <summary>扫码被风控？手动粘贴 Cookie 登录</summary>
         <p>在浏览器打开 <b>music.163.com</b> 并登录，按 F12 → Application（应用）→ Storage → Cookies → <b>https://music.163.com</b>，复制 <code>MUSIC_U</code> 的值（可连同 <code>__csrf</code>），按 <code>MUSIC_U=xxxx; __csrf=yyyy</code> 粘贴到下面。</p>
-        <textarea id="neCookieInput" rows="3" placeholder="MUSIC_U=...; __csrf=..." spellcheck="false"></textarea>
+        <textarea id="neCookieInput" rows="3" aria-label="网易云 Cookie" placeholder="MUSIC_U=...; __csrf=..." spellcheck="false"></textarea>
         <div class="row"><button class="pbtn" id="neOpenWeb">打开网易云网页版</button><button class="pbtn" id="nePasteCookie">从剪贴板粘贴</button><button class="pbtn primary" id="neCookieBtn">使用 Cookie 登录</button></div>
       </details>
     </div>
@@ -299,10 +299,10 @@
     </div>
   </div>
 </div>
-<div class="modal-mask" id="modalMask">
+<div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <h3 id="modalTitle">新建歌单</h3>
-    <input id="modalInput" placeholder="歌单名字">
+    <input id="modalInput" aria-label="歌单名字" placeholder="歌单名字">
     <div class="row"><button class="pbtn" id="modalCancel">取消</button><button class="pbtn primary" id="modalOk">确定</button></div>
   </div>
 </div>
@@ -318,8 +318,8 @@
     </div>
   </div>
 </div>
-<div class="immersive" id="immersive">
-  <button class="imm-close" id="immClose">×</button>
+<div class="immersive" id="immersive" role="dialog" aria-modal="true" aria-label="沉浸播放">
+  <button class="imm-close" id="immClose" type="button" aria-label="退出沉浸播放">×</button>
   <div class="imm-wrap">
     <div class="imm-record"><div class="imm-vinyl" id="immVinyl">
       <div class="imm-label"><span>AL MUSIC</span><b id="immLabelTitle">夜航西飞</b><em id="immLabelArtist">林二汶</em><span>33⅓ RPM · SIDE A</span></div>
@@ -339,7 +339,7 @@
     </div>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="pet-lyric.js"></script>
 <script src="record-store.js"></script>
 </body>

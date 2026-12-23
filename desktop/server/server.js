@@ -27,7 +27,17 @@ const UPDATE_MANIFEST_URLS = [
 ].filter(Boolean);
 const UPDATE_HEADERS = { "User-Agent": USER_AGENT };
 const UPDATE_DIR = path.join(os.tmpdir(), "ALMusic-update");
+const PLUGIN_UPDATE_URLS = [
+  process.env.ALRECORDS_PLUGIN_MANIFEST,
+  "https://modelscope.cn/models/again121212/almusic-desktop-builds/resolve/master/netease-clean.json"
+].filter(Boolean);
 const coverCache = new Map();
+const COVER_CACHE_MAX = 240;
+const COVER_CACHE_MAX_BYTES = 16 * 1024 * 1024;
+const COVER_MAX_ITEM_BYTES = 512 * 1024;
+let coverCacheBytes = 0;
+// Only the Tauri app shell and local dev preview may call the loopback API.
+const ALLOWED_ORIGIN_RE = /^https?:\/\/(tauri\.localhost|127\.0\.0\.1(:\d+)?|localhost(:\d+)?)$/i;
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -37,7 +47,77 @@ function loadPlugin() {
   new Function("require", "module", "exports", "console", code)(require, moduleObj, moduleObj.exports, console);
   return moduleObj.exports;
 }
-const plugin = loadPlugin();
+let plugin = loadPlugin();
+let pluginMtime = 0;
+try { pluginMtime = fs.statSync(PLUGIN_FILE).mtimeMs; } catch (e) {}
+// 插件热更新：发现 plugins/netease-clean.js 变化（本地替换或远程下载）时自动重新加载
+function maybeReloadPlugin() {
+  try {
+    const st = fs.statSync(PLUGIN_FILE);
+    if (st.mtimeMs !== pluginMtime) {
+      const next = loadPlugin();
+      if (!next || typeof next.getMediaSource !== "function") throw new Error("invalid plugin");
+      plugin = next;
+      pluginMtime = st.mtimeMs;
+      console.log("plugin reloaded:", plugin.platform, plugin.version);
+    }
+  } catch (e) {
+    console.error("plugin reload failed:", e && e.message);
+  }
+}
+function parseVersion(v) {
+  return String(v || "0").split(/[.\-+]/).map(x => parseInt(x, 10) || 0);
+}
+function isNewerVersion(a, b) {
+  const x = parseVersion(a), y = parseVersion(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] || 0) - (y[i] || 0);
+    if (d !== 0) return d > 0;
+  }
+  return false;
+}
+let pluginUpdating = false;
+// 远程插件清单（ModelScope）：{version,url,sha256,sizeBytes}；有新版则下载校验后原子替换并热加载
+async function checkPluginUpdate() {
+  if (pluginUpdating) return;
+  pluginUpdating = true;
+  try {
+    let manifest = null;
+    for (const u of PLUGIN_UPDATE_URLS) {
+      try {
+        const r = await axios.get(u, { headers: UPDATE_HEADERS, timeout: 12000 });
+        if (r.data && r.data.url && r.data.version) { manifest = r.data; break; }
+      } catch (e) {}
+    }
+    if (!manifest || !isNewerVersion(manifest.version, plugin.version)) return;
+    const r = await axios.get(manifest.url, { responseType: "arraybuffer", headers: UPDATE_HEADERS, timeout: 30000, maxContentLength: 2 * 1024 * 1024 });
+    const buf = Buffer.from(r.data);
+    if (manifest.sizeBytes && buf.length !== Number(manifest.sizeBytes)) throw new Error("size mismatch");
+    if (manifest.sha256) {
+      const h = crypto.createHash("sha256").update(buf).digest("hex");
+      if (h.toLowerCase() !== String(manifest.sha256).toLowerCase()) throw new Error("sha256 mismatch");
+    }
+    const tmp = PLUGIN_FILE + ".download";
+    fs.writeFileSync(tmp, buf);
+    try {
+      const moduleObj = { exports: {} };
+      new Function("require", "module", "exports", "console", buf.toString("utf8"))(require, moduleObj, moduleObj.exports, console);
+      if (!moduleObj.exports || moduleObj.exports.platform !== "网易云音乐自建" || typeof moduleObj.exports.getMediaSource !== "function") {
+        throw new Error("invalid plugin");
+      }
+    } catch (e) {
+      try { fs.unlinkSync(tmp); } catch (e2) {}
+      throw e;
+    }
+    fs.renameSync(tmp, PLUGIN_FILE);
+    maybeReloadPlugin();
+    console.log("plugin updated:", plugin.platform, plugin.version);
+  } catch (e) {
+    console.error("plugin update check failed:", e && e.message);
+  } finally {
+    pluginUpdating = false;
+  }
+}
 
 let session = { cookie: {}, account: null };
 try {
@@ -115,6 +195,7 @@ function licenseStatus() {
 }
 function requiresLicense(p) {
   return p.startsWith("/api/netease/") ||
+    p.startsWith("/api/cache/") ||
     p === "/api/search" ||
     p === "/api/search/all" ||
     p === "/api/album" ||
@@ -750,9 +831,21 @@ setInterval(() => {
 }, 60 * 1000).unref();
 
 function cors(res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Headers", "*");
+  if (res.__alOrigin) {
+    res.setHeader("Access-Control-Allow-Origin", res.__alOrigin);
+    res.setHeader("Vary", "Origin");
+  }
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-AL-Client");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+  res.setHeader("Access-Control-Max-Age", "600");
+}
+function hasClientHeader(req) {
+  return String((req && req.headers && req.headers["x-al-client"]) || "") === "1";
+}
+function requirePost(req, res) {
+  if (req.method !== "POST") { json(res, 405, { error: "POST required" }); return false; }
+  if (!hasClientHeader(req)) { json(res, 403, { error: "client header required" }); return false; }
+  return true;
 }
 function json(res, status, obj) {
   cors(res);
@@ -772,6 +865,7 @@ async function resolveStream(item, requested) {
     resolveCache.set(key, result);
     return result;
   }
+  maybeReloadPlugin();
   const ORDER = ["master", "super", "high", "standard"];
   const qi = ORDER.indexOf(requested);
   const order = qi >= 0 ? ORDER.slice(qi) : ORDER;
@@ -782,9 +876,10 @@ async function resolveStream(item, requested) {
       if (src && src.url) {
         const token = crypto.randomBytes(12).toString("hex");
         streamTokens.set(token, { url: src.url, headers: src.headers || {}, at: Date.now() });
-        const result = { token, quality: q, at: Date.now() };
+        const actualQ = ORDER.includes(src.quality) ? src.quality : q;
+        const result = { token, quality: actualQ, at: Date.now() };
         resolveCache.set(key, result);
-        cacheTrack(key, src.url, src.headers || {}, q).catch(() => {});
+        cacheTrack(key, src.url, src.headers || {}, actualQ).catch(() => {});
         return result;
       }
     } catch (e) { errors.push(q + ": " + (e && e.message)); }
@@ -811,7 +906,9 @@ function serveCachedFile(req, res, entry) {
     }
   }
   if (start > end || start >= size) {
-    res.writeHead(416, { "Content-Range": "bytes */" + size, "Access-Control-Allow-Origin": "*" });
+    cors(res);
+    res.setHeader("Content-Range", "bytes */" + size);
+    res.writeHead(416);
     res.end();
     return;
   }
@@ -851,8 +948,15 @@ async function proxyAudio(req, res, token) {
 }
 
 async function handle(req, res) {
+  maybeReloadPlugin();
   const url = new URL(req.url, "http://" + HOST);
   const p = url.pathname;
+  const origin = String((req.headers && req.headers.origin) || "");
+  if (origin && !ALLOWED_ORIGIN_RE.test(origin)) {
+    res.__alOrigin = "";
+    return json(res, 403, { error: "origin not allowed" });
+  }
+  res.__alOrigin = origin;
   if (req.method === "OPTIONS") { cors(res); res.writeHead(204); res.end(); return; }
 
   if (p === "/api/health") return json(res, 200, { ok: true, plugin: plugin.platform, version: plugin.version, loggedIn: !!session.account });
@@ -865,14 +969,28 @@ async function handle(req, res) {
     if (!u || !/^https?:$/.test(u.protocol) || !/(^|\.)126\.net$/i.test(u.hostname)) {
       return json(res, 400, { error: "unsupported cover url" });
     }
+    // Only serve small thumbnails; never proxy original multi-MB artwork.
+    if (!u.searchParams.has("param")) u.searchParams.set("param", "96y96");
+    const key = u.href;
     try {
-      let entry = coverCache.get(target);
+      let entry = coverCache.get(key);
       if (!entry) {
-        const r = await axios.get(target, { responseType: "arraybuffer", timeout: 8000, headers: HEADERS, maxRedirects: 4, validateStatus: () => true });
+        const r = await axios.get(key, { responseType: "arraybuffer", timeout: 8000, headers: HEADERS, maxRedirects: 4, validateStatus: () => true, maxContentLength: COVER_MAX_ITEM_BYTES + 1, maxBodyLength: COVER_MAX_ITEM_BYTES + 1 });
         if (r.status !== 200) return json(res, 502, { error: "cover fetch failed: " + r.status });
-        entry = { type: String(r.headers["content-type"] || "image/jpeg").split(";")[0], body: Buffer.from(r.data) };
-        if (coverCache.size >= 240) coverCache.delete(coverCache.keys().next().value);
-        coverCache.set(target, entry);
+        const type = String(r.headers["content-type"] || "image/jpeg").split(";")[0].trim().toLowerCase();
+        if (!type.startsWith("image/")) return json(res, 502, { error: "cover not an image" });
+        const body = Buffer.from(r.data);
+        if (body.length > COVER_MAX_ITEM_BYTES) return json(res, 502, { error: "cover too large" });
+        entry = { type, body };
+        coverCache.set(key, entry);
+        coverCacheBytes += body.length;
+        while (coverCache.size > COVER_CACHE_MAX || coverCacheBytes > COVER_CACHE_MAX_BYTES) {
+          const k = coverCache.keys().next().value;
+          if (k === undefined) break;
+          const v = coverCache.get(k);
+          coverCache.delete(k);
+          coverCacheBytes -= (v && v.body ? v.body.length : 0);
+        }
       }
       cors(res);
       res.setHeader("Content-Type", entry.type);
@@ -892,7 +1010,7 @@ async function handle(req, res) {
     return json(res, 200, await checkForUpdate());
   }
   if (p === "/api/update/download") {
-    if (req.method !== "POST") return json(res, 405, { error: "POST required" });
+    if (!requirePost(req, res)) return;
     if (updateDownloading) return json(res, 202, updateStatusPayload());
     startUpdateDownload().catch(e => {
       updateDownloading = false;
@@ -902,11 +1020,11 @@ async function handle(req, res) {
     return json(res, 202, updateStatusPayload());
   }
   if (p === "/api/update/cancel") {
-    if (req.method !== "POST") return json(res, 405, { error: "POST required" });
+    if (!requirePost(req, res)) return;
     return json(res, 200, cancelUpdateDownload());
   }
   if (p === "/api/update/install") {
-    if (req.method !== "POST") return json(res, 405, { error: "POST required" });
+    if (!requirePost(req, res)) return;
     try {
       return json(res, 200, await installUpdate());
     } catch (e) {
@@ -919,7 +1037,7 @@ async function handle(req, res) {
   }
 
   if (p === "/api/license/activate") {
-    if (req.method !== "POST") return json(res, 405, { error: "POST required" });
+    if (!requirePost(req, res)) return;
     try {
       const body = await readJsonBody(req);
       const raw = typeof body.license === "string" ? JSON.parse(body.license) : body.license;
@@ -1080,6 +1198,7 @@ async function handle(req, res) {
 
   if (p === "/api/cache/limit") {
     if (req.method === "POST") {
+      if (!requirePost(req, res)) return;
       const mb = Number(url.searchParams.get("mb"));
       if (!Number.isFinite(mb) || mb < 128 || mb > 8192) {
         return json(res, 400, { error: "缓存上限需在 128–8192 MB 之间" });
@@ -1096,6 +1215,7 @@ async function handle(req, res) {
     return json(res, 200, cacheStats());
   }
   if (p === "/api/cache/clear") {
+    if (!requirePost(req, res)) return;
     Object.values(cacheIndex).forEach(meta => { try { fs.unlinkSync(path.join(CACHE_DIR, meta.file)); } catch (e) {} });
     cacheIndex = {};
     saveCacheIndex();
@@ -1283,6 +1403,7 @@ async function handle(req, res) {
   }
 
   if (p === "/api/netease/logout") {
+    if (!requirePost(req, res)) return;
     session = { cookie: {}, account: null };
     saveSession();
     return json(res, 200, { ok: true });
@@ -1332,4 +1453,7 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   console.log("AL Music source server listening on http://" + HOST + ":" + PORT);
   console.log("plugin:", plugin.platform, plugin.version, "| logged in:", !!session.account);
+  // 启动后静默检查一次插件更新，之后每 6 小时一次（失败不打扰）
+  setTimeout(() => { checkPluginUpdate().catch(() => {}); }, 4000);
+  setInterval(() => { checkPluginUpdate().catch(() => {}); }, 6 * 60 * 60 * 1000).unref();
 });
