@@ -801,23 +801,45 @@ html,body{-webkit-font-smoothing:antialiased}
   border:1px solid rgba(84,56,26,.14);
   border-radius:14px;
   box-shadow:0 1px 2px rgba(58,36,14,.10),0 12px 24px -14px rgba(58,36,14,.45);
-  transition:transform .2s cubic-bezier(.2,.7,.3,1),box-shadow .2s ease,border-color .2s ease;
+  /* 只动合成层友好的 transform；阴影/描边瞬间切换，避免逐帧重绘大模糊阴影 */
+  transition:transform .14s cubic-bezier(.2,.7,.3,1);
+  transform:translateZ(0);
+  will-change:transform;
+  backface-visibility:hidden;
 }
+/* 悬停态挂在 .search-rec 上：封面抬升后光标仍在卡片内，不会边缘抖动 */
+.search-rec:hover .sr-cover,
 .sr-cover:hover{
-  transform:translateY(-5px);
+  transform:translate3d(0,-5px,0);
   border-color:rgb(var(--amb-1) / .5);
-  box-shadow:0 2px 4px rgba(58,36,14,.1),0 22px 34px -16px rgba(58,36,14,.55),0 0 0 4px rgb(var(--amb-1) / .12);
+  box-shadow:0 2px 4px rgba(58,36,14,.1),0 22px 34px -16px rgba(58,36,14,.55);
 }
-.sr-cover img{transition:transform .45s cubic-bezier(.2,.7,.3,1)}
+/* 高亮描边用伪元素透明度过渡，代替逐帧重绘 border-color */
+.sr-cover::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  box-shadow:inset 0 0 0 3px rgb(var(--amb-1) / .55);
+  opacity:0;
+  transition:opacity .14s ease;
+  pointer-events:none;
+  z-index:3;
+}
+.search-rec:hover .sr-cover::after{opacity:1}
+.sr-cover img{
+  transition:transform .22s cubic-bezier(.2,.7,.3,1);
+  backface-visibility:hidden;
+}
+.search-rec:hover .sr-cover img,
 .sr-cover:hover img{transform:scale(1.04)}
 .sr-cat,.sr-source{
-  background:rgba(28,18,10,.76);
+  background:rgba(28,18,10,.86);
   color:#FFE7C4;
   border:1px solid rgba(255,220,170,.28);
   border-radius:999px;
   padding:1px 6px;
   font-size:6.5px;
-  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
 }
 .search-rec.is-remote .sr-source,.search-album .sr-source{
   background:linear-gradient(180deg,var(--shop-hi),var(--shop));
