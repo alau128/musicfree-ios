@@ -22,6 +22,9 @@ import CupertinoSearch from "@/pages/themes/cupertino/search";
 import OrbitSearch from "@/pages/themes/orbit/search";
 import PalaceSearch from "@/pages/themes/palace/search";
 import PaperSearch from "@/pages/themes/paper/search";
+import DiscSearch from "@/pages/themes/disc/search";
+import PodSearch from "@/pages/themes/pod/search";
+import FolioSearch from "@/pages/themes/folio/search";
 
 export default function SearchPage() {
     const theme = Theme.useTheme();
@@ -36,6 +39,15 @@ export default function SearchPage() {
     }
     if (theme.id === "paper-record-store") {
         return <PaperSearch />;
+    }
+    if (theme.id === "al-disc") {
+        return <DiscSearch />;
+    }
+    if (theme.id === "al-pod") {
+        return <PodSearch />;
+    }
+    if (theme.id === "al-folio") {
+        return <FolioSearch />;
     }
     return <MonoSearchPage />;
 }

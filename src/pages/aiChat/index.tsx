@@ -26,6 +26,7 @@ import { useNavigation } from "@react-navigation/native";
 import InputBar from "./components/inputBar";
 import MessageBubble, { IChatMessage } from "./components/messageBubble";
 import ChatHeader from "./components/chatHeader";
+import { MiniPlayer as PodMiniPlayer } from "@/pages/themes/pod/components";
 import { useChatTheme } from "./chatTheme";
 import { aiReply, IChatTurn, testCloudConnection } from "./aiService";
 import { detectToolCalls } from "./toolRouter";
@@ -446,6 +447,11 @@ export default function AiChat() {
                             </View>
                         ) : null}
                         <InputBar onSend={onSend} disabled={loading} />
+                        {variant === "pod" ? (
+                            <View style={styles.podMiniWrap}>
+                                <PodMiniPlayer />
+                            </View>
+                        ) : null}
                     </>
                 ) : (
                     <View style={globalStyle.fullCenter}>
@@ -813,6 +819,11 @@ export default function AiChat() {
 }
 
 const styles = StyleSheet.create({
+    podMiniWrap: {
+        paddingHorizontal: 16,
+        paddingTop: 6,
+        paddingBottom: 8,
+    },
     chips: {
         flexDirection: "row",
         flexWrap: "wrap",

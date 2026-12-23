@@ -128,6 +128,32 @@ export default function MessageBubble(props: {
                     borderBottomLeftRadius: 0,
                 };
         }
+        if (variant === "disc") {
+            return isUser
+                ? {
+                    backgroundColor: "#3D474E",
+                    borderBottomRightRadius: rpx(8),
+                }
+                : {
+                    backgroundColor: "rgba(255,255,255,0.58)",
+                    borderWidth: 1,
+                    borderColor: "rgba(255,255,255,0.7)",
+                    borderBottomLeftRadius: rpx(8),
+                };
+        }
+        if (variant === "pod") {
+            return isUser
+                ? {
+                    backgroundColor: "#2E6BE6",
+                    borderBottomRightRadius: rpx(10),
+                }
+                : {
+                    backgroundColor: "#FFFFFF",
+                    borderWidth: 1,
+                    borderColor: "rgba(86,78,64,0.09)",
+                    borderBottomLeftRadius: rpx(10),
+                };
+        }
         return isUser
             ? {
                 backgroundColor: colors.primary,
@@ -149,6 +175,9 @@ export default function MessageBubble(props: {
             return { paddingHorizontal: rpx(22), paddingVertical: rpx(16) };
         case "paper":
             return { paddingHorizontal: rpx(20), paddingVertical: rpx(14) };
+        case "disc":
+        case "pod":
+            return { paddingHorizontal: rpx(24), paddingVertical: rpx(18) };
         default:
             return { paddingHorizontal: rpx(24), paddingVertical: rpx(16) };
         }
@@ -157,9 +186,13 @@ export default function MessageBubble(props: {
     const userTextColor =
         variant === "cupertino" || variant === "paper"
             ? scene.limeInk
-            : variant === "mono"
-                ? colors.onPrimary
-                : scene.text;
+            : variant === "disc"
+                ? "#DFE7EA"
+                : variant === "pod"
+                    ? "#FFFFFF"
+                    : variant === "mono"
+                        ? colors.onPrimary
+                        : scene.text;
     const aiTextColor = variant === "mono" ? colors.text : scene.text;
     const textFont =
         variant === "paper" && !isUser ? "NotoSerifSC" : undefined;
@@ -177,9 +210,13 @@ export default function MessageBubble(props: {
                             ? scene.lime
                             : variant === "cinema"
                                 ? scene.lime
-                                : variant === "paper"
-                                    ? scene.text3
-                                    : colors.textSecondary,
+                                : variant === "disc"
+                                    ? "#B8430A"
+                                    : variant === "pod"
+                                        ? "#245BD0"
+                                        : variant === "paper"
+                                            ? scene.text3
+                                            : colors.textSecondary,
                 },
             ]}>
             {variant === "orbit"

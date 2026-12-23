@@ -17,6 +17,7 @@ import com.facebook.soloader.SoLoader
 import `fun`.upup.musicfree.apkInstaller.ApkInstallerPackage
 import `fun`.upup.musicfree.lyricUtil.LyricUtilPackage
 import `fun`.upup.musicfree.mp3Util.Mp3UtilPackage
+import `fun`.upup.musicfree.podSound.PodSoundPackage
 import `fun`.upup.musicfree.utils.UtilsPackage
 
 class MainApplication : Application(), ReactApplication {
@@ -31,6 +32,7 @@ class MainApplication : Application(), ReactApplication {
               add(Mp3UtilPackage())
               add(LyricUtilPackage())
               add(ApkInstallerPackage())
+              add(PodSoundPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

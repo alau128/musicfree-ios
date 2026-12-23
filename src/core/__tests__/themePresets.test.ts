@@ -3,18 +3,32 @@ declare const describe: (name: string, fn: () => void) => void;
 declare const it: (name: string, fn: () => void) => void;
 declare const expect: (actual: any) => any;
 
-import { getThemePreset, THEME_PRESETS } from "../themePresets";
+import {
+    getThemePreset,
+    isRetiredThemeId,
+    RETIRED_FALLBACK_THEME_ID,
+    RETIRED_THEME_IDS,
+    THEME_PRESETS,
+} from "../themePresets";
 
 const PRESET_IDS = [
     "cupertino-records",
-    "after-hours-orbit",
-    "picture-palace",
-    "paper-record-store",
+    "al-disc",
+    "al-pod",
 ];
 
 describe("THEME_PRESETS", () => {
-    it("四套主题 ID 唯一且完整", () => {
+    it("三套主题 ID 唯一且完整", () => {
         expect(THEME_PRESETS.map(preset => preset.id)).toEqual(PRESET_IDS);
+    });
+
+    it("已下架主题不在列表且不可解析", () => {
+        RETIRED_THEME_IDS.forEach(id => {
+            expect(isRetiredThemeId(id)).toBe(true);
+            expect(getThemePreset(id)).toBe(undefined);
+            expect(PRESET_IDS.includes(id)).toBe(false);
+        });
+        expect(isRetiredThemeId(RETIRED_FALLBACK_THEME_ID)).toBe(false);
     });
 
     it("每个主题都有完整 scene 调色板 (主题不是单纯换色)", () => {

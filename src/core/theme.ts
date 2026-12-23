@@ -4,7 +4,12 @@ import { DarkTheme as _DarkTheme, DefaultTheme as _DefaultTheme } from "@react-n
 import { GlobalState } from "@/utils/stateMapper";
 import { CustomizedColors } from "@/hooks/useColors";
 import Color from "color";
-import { getThemePreset, IThemePreset } from "@/core/themePresets";
+import {
+    getThemePreset,
+    IThemePreset,
+    isRetiredThemeId,
+    RETIRED_FALLBACK_THEME_ID,
+} from "@/core/themePresets";
 import { applyScenePalette, resetScenePalette } from "@/pages/home/components/sceneHome/palette";
 
 export const lightTheme = {
@@ -96,7 +101,14 @@ function buildPresetTheme(preset: IThemePreset) {
 }
 
 function setup() {
-    const currentTheme = Config.getConfig("theme.selectedTheme") ?? "p-dark";
+    const savedTheme = Config.getConfig("theme.selectedTheme") ?? "p-dark";
+    // 已下架的典藏主题：自动回退到仍上线的主题，避免停留在无入口的旧主题
+    const currentTheme = isRetiredThemeId(savedTheme)
+        ? RETIRED_FALLBACK_THEME_ID
+        : savedTheme;
+    if (currentTheme !== savedTheme) {
+        Config.setConfig("theme.selectedTheme", currentTheme);
+    }
     const preset = getThemePreset(currentTheme);
 
     if (preset) {

@@ -38,6 +38,19 @@ interface IPersistStatus {
     "lyric.showTranslation": boolean;
     /** 歌词-详情页字体大小 */
     "lyric.detailFontSize": number;
+    /** 复古主题-歌词偏移（秒） */
+    "theme.lyricOffset": number;
+    /** 复古主题-歌词字号档位 0/1/2 */
+    "theme.lyricSize": number;
+    /** AL·POD 滚轮触感 */
+    "pod.wheelHaptic": boolean;
+    /** AL·POD 滚轮声（只用于滚轮过格「嗒」，默认开） */
+    "pod.wheelSound": boolean;
+    /** AL·POD 首次提示胶囊是否已收起 */
+    "pod.hintSeen": boolean;
+    "folio.wheelHaptic": boolean;
+    /** AL·POD 滚轮咔嗒声（旧键，保留兼容） */
+    "pod.wheelClick": boolean;
 }
 
 function set<K extends keyof IPersistStatus>(

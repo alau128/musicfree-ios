@@ -17,6 +17,9 @@ import CupertinoHome from "@/pages/themes/cupertino/home";
 import OrbitHome from "@/pages/themes/orbit/home";
 import PalaceHome from "@/pages/themes/palace/home";
 import PaperHome from "@/pages/themes/paper/home";
+import DiscHome from "@/pages/themes/disc/home";
+import PodHome from "@/pages/themes/pod/device";
+import FolioHome from "@/pages/themes/folio/home";
 
 function Home() {
     Theme.useThemeRevision();
@@ -50,6 +53,15 @@ export default function App() {
     }
     if (theme.id === "paper-record-store") {
         return <PaperHome />;
+    }
+    if (theme.id === "al-disc") {
+        return <DiscHome />;
+    }
+    if (theme.id === "al-pod") {
+        return <PodHome />;
+    }
+    if (theme.id === "al-folio") {
+        return <FolioHome />;
     }
     return (
         <LeftDrawer.Navigator

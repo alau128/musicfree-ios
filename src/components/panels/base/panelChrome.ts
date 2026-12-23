@@ -7,7 +7,9 @@ export type ChromeVariant =
     | "cupertino"
     | "orbit"
     | "cinema"
-    | "paper";
+    | "paper"
+    | "disc"
+    | "pod";
 
 export interface IPanelChrome {
     variant: ChromeVariant;
@@ -41,6 +43,12 @@ export function variantOf(themeId?: string | null): ChromeVariant {
     case "picture-palace":
         return "cinema";
     case "paper-record-store":
+        return "paper";
+    case "al-disc":
+        return "disc";
+    case "al-pod":
+        return "pod";
+    case "al-folio":
         return "paper";
     default:
         return "mono";
@@ -135,6 +143,48 @@ export function usePanelChrome(): IPanelChrome {
             dividerColor: colors.divider ?? "rgba(25,19,9,0.14)",
             accent: colors.primary,
             headerHeight: rpx(112),
+        };
+    case "disc":
+        return {
+            variant,
+            radius: rpx(16),
+            borderColor: colors.divider ?? "rgba(20,28,34,0.16)",
+            grabber: {
+                width: rpx(56),
+                height: rpx(4),
+                color: "#D9540F",
+            },
+            titleSize: rpx(36),
+            titleWeight: "700",
+            titleTracking: 2,
+            titleMark: {
+                width: rpx(12),
+                height: rpx(12),
+                color: colors.primary,
+            },
+            divider: "solid",
+            dividerColor: colors.divider ?? "rgba(20,28,34,0.16)",
+            accent: colors.primary,
+            headerHeight: rpx(108),
+        };
+    case "pod":
+        return {
+            variant,
+            radius: rpx(24),
+            borderColor: colors.divider ?? "rgba(58,54,46,0.12)",
+            grabber: {
+                width: rpx(56),
+                height: rpx(4),
+                color: "rgba(60,56,48,0.28)",
+            },
+            titleSize: rpx(38),
+            titleWeight: "700",
+            titleTracking: 0,
+            titleMark: null,
+            divider: "solid",
+            dividerColor: colors.divider ?? "rgba(58,54,46,0.12)",
+            accent: colors.primary,
+            headerHeight: rpx(108),
         };
     default:
         return {

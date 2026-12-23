@@ -283,6 +283,59 @@ export default function ChatHeader(props: IChatHeaderProps) {
         );
     }
 
+    if (variant === "disc" || variant === "pod") {
+        const isDisc = variant === "disc";
+        return (
+            <View
+                style={[
+                    styles.wrap,
+                    { paddingTop: top, backgroundColor: scene.bg },
+                ]}>
+                <View style={styles.row}>
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="返回"
+                        onPress={onBack}
+                        style={({ pressed }) => [
+                            isDisc ? styles.discBack : styles.podBack,
+                            pressed && styles.pressed,
+                        ]}>
+                        <Icon
+                            name="arrow-left"
+                            size={rpx(32)}
+                            color={isDisc ? "#141C21" : "#F2F4F8"}
+                        />
+                    </Pressable>
+                    <View style={styles.headCopy}>
+                        <Text
+                            style={[
+                                styles.kickerMono,
+                                { color: isDisc ? "#1F7A96" : "#245BD0" },
+                            ]}>
+                            {labels.kicker}
+                        </Text>
+                        <Text
+                            style={[
+                                styles.title,
+                                { color: scene.text },
+                            ]}>
+                            {labels.title}
+                        </Text>
+                    </View>
+                    {actions}
+                </View>
+                <Text
+                    style={[
+                        styles.subtitle,
+                        { color: scene.text2, marginTop: rpx(8) },
+                    ]}>
+                    {labels.subtitle}
+                    {cloudEnabled ? " · 云端已开" : ""}
+                </Text>
+            </View>
+        );
+    }
+
     return (
         <View style={[styles.wrap, { paddingTop: top, backgroundColor: scene.bg }]}>
             <View style={styles.row}>
@@ -499,5 +552,21 @@ const styles = StyleSheet.create({
     },
     pressed: {
         opacity: 0.62,
+    },
+    discBack: {
+        height: rpx(70),
+        paddingHorizontal: rpx(24),
+        borderRadius: rpx(10),
+        backgroundColor: "#DFE4E6",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    podBack: {
+        height: rpx(70),
+        paddingHorizontal: rpx(24),
+        borderRadius: rpx(18),
+        backgroundColor: "#262B33",
+        alignItems: "center",
+        justifyContent: "center",
     },
 });

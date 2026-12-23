@@ -14,10 +14,13 @@ const IDS: ThemeSpecId[] = [
     "after-hours-orbit",
     "picture-palace",
     "paper-record-store",
+    "al-disc",
+    "al-pod",
+    "al-folio",
 ];
 
 describe("getThemeSpec", () => {
-    it("四个主题 ID 映射到自身", () => {
+    it("七套主题 ID 映射到自身", () => {
         IDS.forEach(id => {
             expect(getThemeSpec(id).id).toBe(id);
         });
@@ -39,6 +42,9 @@ describe("getThemeSpec", () => {
         expect(getThemeSpec("paper-record-store").font.display).toBe(
             "NotoSerifSC",
         );
+        expect(getThemeSpec("al-disc").player.controls).toBe("disc");
+        expect(getThemeSpec("al-pod").player.controls).toBe("wheel");
+        expect(getThemeSpec("al-folio").player.controls).toBe("folio");
     });
 
     it("未知 / 空 ID 回退 mono", () => {

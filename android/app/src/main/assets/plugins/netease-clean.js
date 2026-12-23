@@ -1,5 +1,6 @@
 // 自建网易云插件：无混淆，搜索/歌词/歌单导入走网易云官方接口，
-// 播放取链先官方后海棠备源（支持 VIP 歌）。
+// 播放取链合并多路备源（官方 + 社区方案实测可用的 cxzja / dm.jfjt.cc / GD Studio），
+// 按文件头验证真实档位（母带 24bit/192kHz、无损 FLAC、320K、128K）。
 const axios = require("axios");
 
 const PLATFORM = "网易云音乐自建";
@@ -10,7 +11,14 @@ const HEADERS = {
     "User-Agent": USER_AGENT,
     Referer: OFFICIAL + "/",
 };
-const RELAY = "https://musicapi.haitangw.net/music/wy_song_kw.php";
+// 第三方直连源（不依赖音乐 App 运行环境，桌面/移动端通用）
+const RELAY_CXZJA = "https://api.cxzja.cn/api/wymusic";
+const RELAY_CXZJA_TOKEN = "8d5fb2894cf249e0f09e00f8e57e130c";
+const RELAY_DM = "https://dm.jfjt.cc/Song_V1";
+const RELAY_GD = "https://music-api.gdstudio.xyz/api.php";
+// 插件自身的外链（移动端 MusicFree「更新插件」会读取 srcUrl）
+const PLUGIN_SELF_URL =
+    "https://modelscope.cn/models/again121212/almusic-desktop-builds/resolve/master/netease-clean.js";
 
 // 登录态 Cookie：优先用插件自定义变量里的 cookie，其次由 App 注入当前网易云账号
 // （见 plugin.ts 的 env.getNeteaseCookie）。取链与登录态彻底解耦：
@@ -205,10 +213,297 @@ function parseSheetId(input) {
     throw new Error("无法识别歌单链接，请粘贴 music.163.com/playlist?id=数字 或纯数字 ID");
 }
 
+// ===== 合并取链核心 =====
+const TIER_RANK = { standard: 0, high: 1, lossless: 2, master: 3 };
+const TIER_KEYS = ["standard", "high", "lossless", "master"];
+const TIER_LABELS = {
+    master: "master",
+    lossless: "super",
+    high: "high",
+    standard: "standard",
+};
+const RELAY_LEVEL = {
+    master: "jymaster",
+    lossless: "lossless",
+    high: "exhigh",
+    standard: "standard",
+};
+
+function requestedTier(quality) {
+    const q = String(quality || "").toLowerCase();
+    if (q === "master" || q === "jymaster") return "master";
+    if (q === "super" || q === "lossless" || q === "flac" || q === "hires") {
+        return "lossless";
+    }
+    if (q === "high" || q === "exhigh" || q === "320k") return "high";
+    return "standard";
+}
+
+// 把 axios 的 arraybuffer 结果统一成 Uint8Array（兼容 Node Buffer / RN ArrayBuffer）
+function toBytes(data) {
+    if (!data) return new Uint8Array(0);
+    if (data instanceof Uint8Array) return data;
+    if (typeof ArrayBuffer !== "undefined" && data instanceof ArrayBuffer) {
+        return new Uint8Array(data);
+    }
+    if (data.buffer && typeof data.byteLength === "number") {
+        return new Uint8Array(data.buffer, data.byteOffset || 0, data.byteLength);
+    }
+    return new Uint8Array(0);
+}
+
+function parseFlacHeader(b) {
+    if (b.length < 42) return null;
+    // "fLaC"
+    if (!(b[0] === 0x66 && b[1] === 0x4c && b[2] === 0x61 && b[3] === 0x43)) {
+        return null;
+    }
+    const sampleRate = (b[18] << 12) | (b[19] << 4) | (b[20] >> 4);
+    const bitsPerSample = (((b[20] & 1) << 4) | (b[21] >> 4)) + 1;
+    const totalSamples =
+        (b[21] & 15) * 4294967296 +
+        b[22] * 16777216 +
+        b[23] * 65536 +
+        b[24] * 256 +
+        b[25];
+    return {
+        sampleRate,
+        bitsPerSample,
+        duration: sampleRate ? totalSamples / sampleRate : 0,
+    };
+}
+
+// 抓前 64 字节判定真实档位：
+//   返回 { ok:true, tier } / { ok:false }（不可播/加密/假档）；网络失败返回 null
+async function probeTier(url, headers, timeout, durationSec) {
+    try {
+        const res = await axios.get(url, {
+            responseType: "arraybuffer",
+            headers: Object.assign(
+                { Range: "bytes=0-63", "User-Agent": USER_AGENT },
+                headers || {},
+            ),
+            timeout: Math.max(4000, Math.min(timeout || 8000, 10000)),
+            validateStatus: () => true,
+        });
+        if (res.status !== 200 && res.status !== 206) return { ok: false };
+        const b = toBytes(res.data);
+        if (b.length < 4) return { ok: false };
+        const cr = res.headers && res.headers["content-range"];
+        const total = cr
+            ? Number(String(cr).split("/")[1] || 0)
+            : Number((res.headers && res.headers["content-length"]) || 0);
+        const si = parseFlacHeader(b);
+        if (si) {
+            if (durationSec > 0 && si.duration > 0 && Math.abs(si.duration - durationSec) > 8) {
+                return { ok: false }; // 时长对不上（错配/片段）
+            }
+            const hiRes = si.bitsPerSample >= 24 || si.sampleRate >= 96000;
+            return {
+                ok: true,
+                tier: hiRes ? "master" : "lossless",
+                kind: "flac",
+                sampleRate: si.sampleRate,
+                bitsPerSample: si.bitsPerSample,
+                total,
+            };
+        }
+        const isId3 = b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33;
+        const isMp3 = isId3 || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
+        if (isMp3) {
+            let tier = "high";
+            if (durationSec > 0 && total > 0) {
+                const kbps = (total * 8) / durationSec / 1000;
+                if (kbps < 256) tier = "standard";
+                if (total < Math.max(300, durationSec * 8)) return { ok: false }; // 片段
+            } else if (total > 0 && total < 1024 * 200) {
+                return { ok: false };
+            }
+            return { ok: true, tier, kind: "mp3", total };
+        }
+        // .mflac 或未知加密文件
+        return { ok: false };
+    } catch (e) {
+        return null;
+    }
+}
+
+async function candidateOfficial(id, tier, timeout) {
+    if (tier === "master") return null;
+    const br = tier === "lossless" ? 999000 : tier === "high" ? 320000 : 128000;
+    try {
+        const res = await axios.get(
+            OFFICIAL + "/api/song/enhance/player/url",
+            {
+                params: { ids: "[" + id + "]", br },
+                headers: HEADERS,
+                timeout,
+            },
+        );
+        const d = res.data && res.data.data && res.data.data[0];
+        if (!d || !d.url || d.freeTrialInfo) return null;
+        const actualBr = Number(d.br || 0);
+        // 官方匿名接口会把高码率静默降级，必须核对实际码率
+        const enough =
+            tier === "lossless"
+                ? actualBr >= 999000 || d.level === "lossless"
+                : tier === "high"
+                    ? actualBr >= 320000
+                    : true;
+        if (!enough) return null;
+        return {
+            url: d.url,
+            headers: { Referer: OFFICIAL + "/" },
+            source: "official",
+            declared: tier,
+        };
+    } catch (e) {
+        return null;
+    }
+}
+
+async function candidateCxzja(id, tier, timeout) {
+    try {
+        const res = await axios.get(RELAY_CXZJA, {
+            params: {
+                token: RELAY_CXZJA_TOKEN,
+                mode: "json",
+                rid: id,
+                br: RELAY_LEVEL[tier],
+            },
+            headers: { "User-Agent": USER_AGENT },
+            timeout,
+        });
+        const d = res.data && res.data.data;
+        if (!d || !d.url) return null;
+        return {
+            url: d.url,
+            headers: { "User-Agent": USER_AGENT },
+            source: "cxzja",
+            declared: tier,
+        };
+    } catch (e) {
+        return null;
+    }
+}
+
+async function candidateDm(id, tier, timeout) {
+    try {
+        const res = await axios.post(
+            RELAY_DM,
+            { url: id, level: RELAY_LEVEL[tier], type: "json" },
+            {
+                headers: {
+                    "Content-Type": "application/json",
+                    Referer: RELAY_DM + "/",
+                    "User-Agent": USER_AGENT,
+                },
+                timeout,
+            },
+        );
+        const d = res.data && res.data.data;
+        if (!res.data || !res.data.success || !d || !d.url) return null;
+        return {
+            url: d.url,
+            headers: { "User-Agent": USER_AGENT },
+            source: "dm",
+            declared: tier,
+        };
+    } catch (e) {
+        return null;
+    }
+}
+
+async function candidateGd(id, tier, timeout) {
+    if (tier === "master") return null;
+    const br = tier === "lossless" ? 999 : tier === "high" ? 320 : 128;
+    try {
+        const res = await axios.get(RELAY_GD, {
+            params: { types: "url", source: "netease", id, br },
+            headers: { "User-Agent": USER_AGENT },
+            timeout,
+        });
+        const d = res.data;
+        if (!d || !d.url) return null;
+        return {
+            url: d.url,
+            headers: { "User-Agent": USER_AGENT },
+            source: "gd",
+            declared: tier,
+        };
+    } catch (e) {
+        return null;
+    }
+}
+
+// 实测延迟：dm ~200ms，官方 ~60ms，gd ~500ms，cxzja ~1.5s；按速度排序，失败的自动跳下一个
+const RELAY_SOURCES = {
+    master: [candidateDm, candidateCxzja],
+    lossless: [candidateOfficial, candidateDm, candidateCxzja, candidateGd],
+    high: [candidateOfficial, candidateDm, candidateCxzja, candidateGd],
+    standard: [candidateOfficial, candidateDm, candidateCxzja, candidateGd],
+};
+
+// 合并解析：从请求档位开始逐档降级；每个候选都用文件头验证真实档位
+async function resolveMergedSource(id, quality, durationSec) {
+    const wanted = requestedTier(quality);
+    const wantedRank = TIER_RANK[wanted];
+    const deadline = Date.now() + 24000;
+    const tiers = TIER_KEYS.filter(t => TIER_RANK[t] <= wantedRank).sort(
+        (a, b) => TIER_RANK[b] - TIER_RANK[a],
+    );
+    const unverified = [];
+    const errors = [];
+    for (const tier of tiers) {
+        for (const fn of RELAY_SOURCES[tier]) {
+            const remain = deadline - Date.now();
+            if (remain < 1500) break;
+            const cand = await fn(id, tier, Math.min(12000, remain));
+            if (!cand || !cand.url) {
+                errors.push(tier + ":" + fn.name + ":- ");
+                continue;
+            }
+            const pr = await probeTier(
+                cand.url,
+                cand.headers,
+                Math.min(8000, Math.max(2000, remain)),
+                durationSec,
+            );
+            if (pr && pr.ok && TIER_RANK[pr.tier] >= TIER_RANK[tier]) {
+                return {
+                    url: cand.url,
+                    headers: cand.headers,
+                    quality: TIER_LABELS[pr.tier],
+                    source: cand.source,
+                };
+            }
+            if (pr === null) {
+                unverified.push(cand);
+            } else {
+                errors.push(
+                    tier + ":" + cand.source + ":" + (pr.ok ? "got-" + pr.tier : "bad"),
+                );
+            }
+        }
+    }
+    if (unverified.length) {
+        const u = unverified[0];
+        return {
+            url: u.url,
+            headers: u.headers,
+            quality: TIER_LABELS[wanted],
+            source: u.source,
+            unverified: true,
+        };
+    }
+    throw new Error("网易云取链失败（官方与备源均不可用）");
+}
+
 module.exports = {
     platform: PLATFORM,
-    version: "1.5.1",
+    version: "2.0.0",
     author: "local",
+    srcUrl: PLUGIN_SELF_URL,
     cacheControl: "no-cache",
     supportedSearchType: ["music", "sheet", "artist", "album"],
     hints: {
@@ -448,87 +743,8 @@ module.exports = {
 
     async getMediaSource(musicItem, quality) {
         const id = String(musicItem.id);
-        const isMaster = quality === "master" || quality === "jymaster";
-        const isLossless =
-            quality === "super" ||
-            quality === "lossless" ||
-            quality === "flac";
-        const isHigh =
-            quality === "high" ||
-            quality === "exhigh" ||
-            quality === "320k";
-        const br = isLossless ? 999000 : isHigh ? 320000 : 128000;
-
-        // 母带（24bit/192kHz）只有第三方 relay 提供，官方匿名接口不支持
-        if (!isMaster) {
-            try {
-                const res = await axios.get(
-                    OFFICIAL + "/api/song/enhance/player/url",
-                    {
-                        params: { ids: "[" + id + "]", br },
-                        headers: HEADERS,
-                        timeout: 12000,
-                    },
-                );
-                const data = res.data && res.data.data && res.data.data[0];
-                const actualBr = Number((data && data.br) || 0);
-                // 官方匿名接口会把 999000 静默降级成 320k，必须校验实际码率
-                const brEnough = isLossless
-                    ? actualBr >= 999000 || data.level === "lossless"
-                    : isHigh
-                        ? actualBr >= 320000
-                        : true;
-                if (data && data.url && !data.freeTrialInfo && brEnough) {
-                    return {
-                        url: data.url,
-                        headers: { Referer: OFFICIAL + "/" },
-                    };
-                }
-            } catch (e) {}
-        }
-
-        // 官方匿名接口没取到（VIP 曲 / 无版权 / 码率不足）时走 relay 兜底
-        // （与是否登录、是否会员无关）
-        const level = isMaster
-            ? "jymaster"
-            : isLossless
-                ? "lossless"
-                : isHigh
-                    ? "exhigh"
-                    : "standard";
-        let relay = null;
-        try {
-            relay = await axios.get(RELAY, {
-                params: { type: "json", level, id },
-                headers: { "User-Agent": USER_AGENT },
-                timeout: 15000,
-            });
-        } catch (e) {
-            relay = null;
-        }
-        const payload = relay && relay.data && relay.data.data;
-        // relay 可能把不可用的音质降级返回；母带/无损必须核对返回的档位描述
-        const relayQuality = String((payload && payload.quality) || "");
-        const relayQualityOk = isMaster
-            ? /母带|master/i.test(relayQuality)
-            : isLossless
-                ? /无损|hi-?res|flac/i.test(relayQuality)
-                : true;
-        if (
-            relay &&
-            relay.data &&
-            relay.data.code === 200 &&
-            payload &&
-            payload.url &&
-            relayQualityOk
-        ) {
-            return { url: payload.url, headers: { "User-Agent": USER_AGENT } };
-        }
-        throw new Error(
-            isMaster
-                ? "网易云母带取链失败（该曲可能无母带版本）"
-                : "网易云取链失败（可能无版权或需 VIP）",
-        );
+        const durationSec = Number(musicItem.duration || 0);
+        return await resolveMergedSource(id, quality, durationSec);
     },
 
     async getLyric(musicItem) {

@@ -17,9 +17,8 @@ import { SCENE_PRESS_OPACITY } from "@/pages/home/components/sceneHome/palette";
 
 const AUTO_TILES = [
     "cupertino-records",
-    "after-hours-orbit",
-    "picture-palace",
-    "paper-record-store",
+    "al-disc",
+    "al-pod",
 ];
 
 export default function SplashSetting() {

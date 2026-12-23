@@ -22,6 +22,7 @@ import { ImgAsset } from "@/constants/assetsConst";
 
 const MONO_FONT = Platform.select({ ios: "Menlo", android: "monospace" });
 const SERIF_FONT = Platform.select({ ios: "Georgia", android: "serif" });
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 function Rise({
     children,
@@ -494,6 +495,270 @@ export function PalaceSplash() {
     );
 }
 
+/* ---------------- AL·DISC · CD 随身听 ---------------- */
+
+export function DiscSplash() {
+    return (
+        <View style={styles.root}>
+            <LinearGradient
+                colors={["#E7EAE8", "#CDD2D1", "#B3B9B8"]}
+                style={StyleSheet.absoluteFill}
+            />
+            <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+                <Defs>
+                    <RadialGradient id="discSplashWash" cx="50%" cy="32%" r="64%">
+                        <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.7" />
+                        <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+                    </RadialGradient>
+                </Defs>
+                <Rect width="100%" height="100%" fill="url(#discSplashWash)" />
+            </Svg>
+
+            <View style={styles.discStage}>
+                <Pop delay={60}>
+                    <Spin duration={16000} style={styles.discSpin}>
+                        <LinearGradient
+                            colors={["#5A6873", "#222C33", "#0C1216"]}
+                            style={styles.discBody}>
+                            <View style={styles.discRing1} />
+                            <View style={styles.discRing2} />
+                            <View style={styles.discRing3} />
+                            <LinearGradient
+                                colors={["#3A444B", "#151B20"]}
+                                style={styles.discLabel}>
+                                <Text style={styles.discLabelText}>AL</Text>
+                            </LinearGradient>
+                        </LinearGradient>
+                    </Spin>
+                </Pop>
+            </View>
+
+            <Rise delay={320} style={styles.discCopy}>
+                <Text style={styles.discKicker}>
+                    COMPACT DISC DIGITAL AUDIO
+                </Text>
+                <Text style={styles.discName}>AL·DISC</Text>
+                <Text style={styles.discBrand}>ALmusic</Text>
+            </Rise>
+
+            <View style={styles.splashProgressWrap}>
+                <SplashProgress
+                    accent="#2F9BBF"
+                    label="2.4S · DISC LOADED"
+                    labelColor="#5A666C"
+                    trackColor="rgba(18,26,31,0.18)"
+                />
+            </View>
+            <Text style={styles.discFoot}>
+                ALMUSIC · PORTABLE CD PLAYER · MODEL AL
+            </Text>
+        </View>
+    );
+}
+
+/* ---------------- AL·POD · 滚轮随身听 ---------------- */
+
+export function PodSplash() {
+    const arc = useRef(new Animated.Value(0)).current;
+    const alIn = useRef(new Animated.Value(0)).current;
+    const prog = useRef(new Animated.Value(0)).current;
+    useEffect(() => {
+        Animated.parallel([
+            Animated.timing(arc, {
+                toValue: 1,
+                duration: 1200,
+                easing: Easing.out(Easing.cubic),
+                useNativeDriver: false,
+            }),
+            Animated.timing(alIn, {
+                toValue: 1,
+                duration: 420,
+                delay: 120,
+                easing: Easing.out(Easing.cubic),
+                useNativeDriver: true,
+            }),
+            Animated.timing(prog, {
+                toValue: 1,
+                duration: 1600,
+                delay: 360,
+                easing: Easing.out(Easing.cubic),
+                useNativeDriver: false,
+            }),
+        ]).start();
+    }, [arc, alIn, prog]);
+
+    const dashOffset = arc.interpolate({
+        inputRange: [0, 1],
+        outputRange: [741.4, 290],
+    });
+    const alScale = alIn.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0.94, 1],
+    });
+    const progWidth = prog.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0, 93],
+    });
+
+    return (
+        <View style={styles.root}>
+            <LinearGradient
+                colors={["#FFFFFF", "#F8F6F2", "#F1EFEA", "#E6E2DA"]}
+                locations={[0, 0.34, 0.64, 1]}
+                style={StyleSheet.absoluteFill}
+            />
+            <LinearGradient
+                colors={[
+                    "rgba(255,255,255,0.62)",
+                    "rgba(255,255,255,0)",
+                    "rgba(255,255,255,0)",
+                    "rgba(255,255,255,0.4)",
+                ]}
+                locations={[0, 0.24, 0.74, 1]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+            />
+            <View pointerEvents="none" style={styles.podSpDye}>
+                <Svg width={440} height={440}>
+                    <Defs>
+                        <RadialGradient id="podSplashDye" cx="50%" cy="42%" r="50%">
+                            <Stop offset="0" stopColor="#466EDC" stopOpacity="0.18" />
+                            <Stop offset="0.6" stopColor="#466EDC" stopOpacity="0.06" />
+                            <Stop offset="1" stopColor="#466EDC" stopOpacity="0" />
+                        </RadialGradient>
+                    </Defs>
+                    <Rect x={0} y={0} width={440} height={440} fill="url(#podSplashDye)" />
+                </Svg>
+            </View>
+
+            <View style={styles.podSpBody}>
+                <View style={styles.podSpRing}>
+                    <Svg width={248} height={248} viewBox="0 0 248 248">
+                        <Circle
+                            cx={124}
+                            cy={124}
+                            r={118}
+                            fill="none"
+                            stroke="rgba(58,54,46,0.12)"
+                            strokeWidth={2}
+                        />
+                        <AnimatedCircle
+                            cx={124}
+                            cy={124}
+                            r={118}
+                            fill="none"
+                            stroke="#2E6BE6"
+                            strokeWidth={2.5}
+                            strokeLinecap="round"
+                            strokeDasharray="741.4"
+                            strokeDashoffset={dashOffset}
+                            transform="rotate(-90 124 124)"
+                        />
+                        <Circle
+                            cx={124}
+                            cy={124}
+                            r={103}
+                            fill="none"
+                            stroke="rgba(94,86,72,0.1)"
+                            strokeWidth={1}
+                        />
+                    </Svg>
+                    <Animated.View
+                        style={[
+                            styles.podSpCenter,
+                            {
+                                opacity: alIn,
+                                transform: [{ scale: alScale }],
+                            },
+                        ]}>
+                        <LinearGradient
+                            colors={["#FFFFFF", "#F6F4F0", "#E3E0D9"]}
+                            style={styles.podSpCenterBg}>
+                            <Text style={styles.podSpAl}>AL</Text>
+                        </LinearGradient>
+                    </Animated.View>
+                </View>
+
+                <Rise delay={420} distance={10} duration={360} style={styles.podSpCopy}>
+                    <Text style={styles.podSpKicker}>DIGITAL MUSIC PLAYER</Text>
+                </Rise>
+                <Rise delay={490} distance={10} duration={360} style={styles.podSpCopy}>
+                    <Text style={styles.podSpName}>AL·POD</Text>
+                </Rise>
+                <Rise delay={560} distance={10} duration={360} style={styles.podSpCopy}>
+                    <Text style={styles.podSpBrand}>ALmusic · 滚轮随身听</Text>
+                </Rise>
+
+                <View style={styles.podSpProg}>
+                    <Animated.View style={[styles.podSpProgFill, { width: progWidth }]} />
+                </View>
+                <Rise delay={700} distance={6} duration={320}>
+                    <Text style={styles.podSpNote}>正在唤醒滚轮…</Text>
+                </Rise>
+            </View>
+
+            <Text style={styles.podSpFoot}>
+                ALMUSIC · CLICK-WHEEL PLAYER · MODEL AL
+            </Text>
+        </View>
+    );
+}
+
+export function FolioSplash() {
+    return (
+        <View style={styles.root}>
+            <LinearGradient
+                colors={["#F2EFE7", "#EAE5DA", "#DFD9CB"]}
+                style={StyleSheet.absoluteFill}
+            />
+            <View style={styles.folioTopBar}>
+                <Text style={styles.folioTopText}>
+                    ALMUSIC · ISSUE 07 · EDITORIAL MUSIC
+                </Text>
+            </View>
+            <View style={styles.folioStage}>
+                <Pop delay={40}>
+                    <Text style={styles.folioBig}>AL</Text>
+                </Pop>
+                <Rise delay={160}>
+                    <View style={styles.folioRow}>
+                        <Text style={styles.folioName}>FOLIO</Text>
+                        <View style={styles.folioRedBlock}>
+                            <Text style={styles.folioRedGlyph}>✳</Text>
+                        </View>
+                    </View>
+                </Rise>
+                <Rise delay={280}>
+                    <Text style={styles.folioKicker}>
+                        DYNAMIC TYPE · 动态乐志
+                    </Text>
+                </Rise>
+                <Rise delay={360}>
+                    <View style={styles.folioRule} />
+                </Rise>
+                <Rise delay={440}>
+                    <Text style={styles.folioDesc}>
+                        纸白 · 墨黑 · 信号朱红
+                    </Text>
+                </Rise>
+            </View>
+
+            <View style={styles.splashProgressWrap}>
+                <SplashProgress
+                    accent="#FF3B1F"
+                    label="2.4S · FOLIO READY"
+                    labelColor="#64625B"
+                    trackColor="rgba(17,17,17,0.16)"
+                />
+            </View>
+            <Text style={styles.folioFoot}>
+                ALMUSIC · FOLIO — 排版、节奏与唱片
+            </Text>
+        </View>
+    );
+}
+
 const styles = StyleSheet.create({
     root: {
         ...StyleSheet.absoluteFillObject,
@@ -893,4 +1158,390 @@ const styles = StyleSheet.create({
         color: "#A2998A",
     },
 
+    /* AL·DISC */
+    discStage: {
+        position: "absolute",
+        top: 150,
+        left: 0,
+        right: 0,
+        alignItems: "center",
+    },
+    discSpin: {
+        width: 224,
+        height: 224,
+    },
+    discBody: {
+        width: 224,
+        height: 224,
+        borderRadius: 112,
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: 3,
+        borderColor: "#F26722",
+        shadowColor: "#0A1218",
+        shadowOpacity: 0.4,
+        shadowRadius: 22,
+        shadowOffset: { width: 0, height: 14 },
+        elevation: 10,
+    },
+    discRing1: {
+        position: "absolute",
+        width: 176,
+        height: 176,
+        borderRadius: 88,
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.14)",
+    },
+    discRing2: {
+        position: "absolute",
+        width: 136,
+        height: 136,
+        borderRadius: 68,
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.1)",
+    },
+    discRing3: {
+        position: "absolute",
+        width: 96,
+        height: 96,
+        borderRadius: 48,
+        borderWidth: 1,
+        borderColor: "rgba(0,0,0,0.3)",
+    },
+    discLabel: {
+        width: 74,
+        height: 74,
+        borderRadius: 37,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    discLabelText: {
+        fontFamily: SERIF_FONT,
+        fontSize: 26,
+        fontWeight: "700",
+        color: "#8FE9FF",
+    },
+    discCopy: {
+        position: "absolute",
+        top: 420,
+        left: 0,
+        right: 0,
+        alignItems: "center",
+    },
+    discKicker: {
+        fontFamily: MONO_FONT,
+        fontSize: 9,
+        letterSpacing: 2.6,
+        color: "rgba(24,33,38,0.6)",
+    },
+    discName: {
+        marginTop: 12,
+        fontSize: 34,
+        fontWeight: "700",
+        letterSpacing: 5,
+        color: "#182126",
+    },
+    discBrand: {
+        marginTop: 6,
+        fontSize: 13,
+        letterSpacing: 7,
+        color: "rgba(24,33,38,0.66)",
+    },
+    splashProgressWrap: {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 80,
+    },
+    discFoot: {
+        position: "absolute",
+        bottom: 26,
+        left: 0,
+        right: 0,
+        textAlign: "center",
+        fontFamily: MONO_FONT,
+        fontSize: 7,
+        letterSpacing: 2,
+        color: "rgba(24,33,38,0.45)",
+    },
+
+    /* AL·POD */
+    podStage: {
+        position: "absolute",
+        top: 170,
+        left: 0,
+        right: 0,
+        alignItems: "center",
+    },
+    podWheel: {
+        width: 228,
+        height: 228,
+        borderRadius: 114,
+        backgroundColor: "#FAF9F7",
+        borderWidth: 1,
+        borderColor: "rgba(86,78,64,0.18)",
+        alignItems: "center",
+        justifyContent: "center",
+        shadowColor: "#544C3E",
+        shadowOpacity: 0.22,
+        shadowRadius: 22,
+        shadowOffset: { width: 0, height: 14 },
+        elevation: 10,
+    },
+    podWheelInner: {
+        width: 104,
+        height: 104,
+        borderRadius: 52,
+        backgroundColor: "#FFFFFF",
+        borderWidth: 1,
+        borderColor: "rgba(86,78,64,0.16)",
+        alignItems: "center",
+        justifyContent: "center",
+        shadowColor: "#544C3E",
+        shadowOpacity: 0.16,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 4,
+    },
+    podMono: {
+        fontFamily: SERIF_FONT,
+        fontSize: 26,
+        fontWeight: "700",
+        color: "#2B3038",
+    },
+    podDot: {
+        position: "absolute",
+        top: 7,
+        left: 107,
+        width: 14,
+        height: 14,
+        borderRadius: 7,
+        backgroundColor: "#2E6BE6",
+        shadowColor: "#2E6BE6",
+        shadowOpacity: 0.5,
+        shadowRadius: 8,
+    },
+    podCopy: {
+        position: "absolute",
+        top: 430,
+        left: 0,
+        right: 0,
+        alignItems: "center",
+    },
+    podKicker: {
+        fontFamily: MONO_FONT,
+        fontSize: 9,
+        letterSpacing: 2.6,
+        color: "rgba(24,27,32,0.55)",
+    },
+    podName: {
+        marginTop: 12,
+        fontSize: 34,
+        fontWeight: "700",
+        letterSpacing: 5,
+        color: "#17191D",
+    },
+    podBrand: {
+        marginTop: 6,
+        fontSize: 13,
+        letterSpacing: 7,
+        color: "rgba(24,27,32,0.6)",
+    },
+    podFoot: {
+        position: "absolute",
+        bottom: 26,
+        left: 0,
+        right: 0,
+        textAlign: "center",
+        fontFamily: MONO_FONT,
+        fontSize: 7,
+        letterSpacing: 2,
+        color: "rgba(24,27,32,0.42)",
+    },
+    folioTopBar: {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: "#E2FF3F",
+        borderBottomWidth: 2,
+        borderBottomColor: "#111111",
+        paddingVertical: 7,
+        paddingHorizontal: 16,
+    },
+    folioTopText: {
+        fontFamily: MONO_FONT,
+        fontSize: 8,
+        fontWeight: "700",
+        letterSpacing: 1.4,
+        color: "#111111",
+    },
+    folioStage: {
+        flex: 1,
+        justifyContent: "center",
+        paddingHorizontal: 22,
+        marginTop: 40,
+    },
+    folioBig: {
+        fontSize: 124,
+        lineHeight: 118,
+        fontWeight: "900",
+        letterSpacing: -4,
+        color: "#111111",
+    },
+    folioRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+    },
+    folioName: {
+        fontSize: 54,
+        lineHeight: 60,
+        fontWeight: "900",
+        letterSpacing: 1,
+        color: "#111111",
+    },
+    folioRedBlock: {
+        width: 46,
+        height: 46,
+        backgroundColor: "#FF3B1F",
+        borderWidth: 2,
+        borderColor: "#111111",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    folioRedGlyph: {
+        fontSize: 26,
+        lineHeight: 30,
+        fontWeight: "900",
+        color: "#FFFFFF",
+    },
+    folioKicker: {
+        marginTop: 14,
+        fontFamily: MONO_FONT,
+        fontSize: 10,
+        fontWeight: "700",
+        letterSpacing: 2.2,
+        color: "#FF3B1F",
+    },
+    folioRule: {
+        marginTop: 14,
+        height: 6,
+        width: 96,
+        backgroundColor: "#111111",
+    },
+    folioDesc: {
+        marginTop: 12,
+        fontSize: 13,
+        letterSpacing: 2.4,
+        color: "#3B3A36",
+    },
+    folioFoot: {
+        position: "absolute",
+        bottom: 26,
+        left: 0,
+        right: 0,
+        textAlign: "center",
+        fontFamily: MONO_FONT,
+        fontSize: 7,
+        letterSpacing: 2,
+        color: "rgba(17,17,17,0.46)",
+    },
+    podSpDye: {
+        position: "absolute",
+        top: "18%",
+        left: "50%",
+        width: 440,
+        height: 440,
+        marginLeft: -220,
+    },
+    podSpBody: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        marginBottom: 30,
+    },
+    podSpRing: {
+        width: 248,
+        height: 248,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    podSpCenter: {
+        width: 118,
+        height: 118,
+        borderRadius: 59,
+        overflow: "hidden",
+        elevation: 4,
+        shadowColor: "#514A3E",
+        shadowOpacity: 0.22,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 6 },
+    },
+    podSpCenterBg: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    podSpAl: {
+        fontFamily: SERIF_FONT,
+        fontSize: 40,
+        fontWeight: "700",
+        letterSpacing: 1,
+        color: "#23272F",
+    },
+    podSpCopy: {
+        alignItems: "center",
+    },
+    podSpKicker: {
+        marginTop: 38,
+        fontSize: 10,
+        fontWeight: "700",
+        letterSpacing: 3,
+        color: "#5A616C",
+    },
+    podSpName: {
+        marginTop: 10,
+        fontSize: 30,
+        fontWeight: "800",
+        letterSpacing: 1.8,
+        color: "#14171C",
+    },
+    podSpBrand: {
+        marginTop: 6,
+        fontSize: 12,
+        fontWeight: "500",
+        letterSpacing: 0.96,
+        color: "#5A616C",
+    },
+    podSpProg: {
+        marginTop: 34,
+        width: 150,
+        height: 3,
+        borderRadius: 2,
+        backgroundColor: "rgba(25,27,32,0.12)",
+        overflow: "hidden",
+    },
+    podSpProgFill: {
+        height: "100%",
+        borderRadius: 2,
+        backgroundColor: "#2E6BE6",
+    },
+    podSpNote: {
+        marginTop: 10,
+        fontSize: 10.5,
+        fontWeight: "500",
+        color: "#5A616C",
+    },
+    podSpFoot: {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 28,
+        textAlign: "center",
+        fontSize: 10,
+        fontWeight: "600",
+        letterSpacing: 1.8,
+        color: "#5A616C",
+    },
 });

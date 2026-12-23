@@ -13,7 +13,7 @@ import { atom, getDefaultStore, useAtomValue } from "jotai";
 import { nanoid } from "nanoid";
 import path from "path-browserify";
 import { useEffect, useState } from "react";
-import { copyFile, downloadFile, exists, unlink } from "react-native-fs";
+import { copyFile, downloadFile, exists, stopDownload, unlink } from "react-native-fs";
 import LocalMusicSheet from "./localMusicSheet";
 import { IPluginManager } from "@/types/core/pluginManager";
 
@@ -28,7 +28,9 @@ export enum DownloadStatus {
     // 下载完成
     Completed,
     // 下载失败
-    Error
+    Error,
+    // 已暂停（可继续：重新排队，从头下载）
+    Paused
 }
 
 
@@ -99,6 +101,9 @@ class Downloader extends EventEmitter<IEvents> implements IInjectable {
 
     private downloadingCount = 0;
 
+    /** 已暂停任务的 key（stopDownload 触发的 promise reject 不记为错误） */
+    private pausedKeys = new Set<string>();
+
     private static generateFilename(musicItem: IMusic.IMusicItem) {
         return `${escapeCharacter(musicItem.platform)}@${escapeCharacter(
             musicItem.id,
@@ -145,6 +150,14 @@ class Downloader extends EventEmitter<IEvents> implements IInjectable {
             errorReason: reason,
         });
         this.emit(DownloaderEvent.DownloadTaskError, reason, musicItem, error);
+    }
+
+    private markTaskAsPaused(musicItem: IMusic.IMusicItem) {
+        this.downloadingCount--;
+        this.updateDownloadTask(musicItem, {
+            status: DownloadStatus.Paused,
+            jobId: undefined,
+        });
     }
 
     /** 匹配文件后缀 */
@@ -341,7 +354,13 @@ class Downloader extends EventEmitter<IEvents> implements IInjectable {
 
             this.markTaskAsCompleted(musicItem);
         } catch (e: any) {
-            this.markTaskAsError(musicItem, DownloadFailReason.Unknown, e);
+            const pausedKey = getMediaUniqueKey(musicItem);
+            if (this.pausedKeys.has(pausedKey)) {
+                this.pausedKeys.delete(pausedKey);
+                this.markTaskAsPaused(musicItem);
+            } else {
+                this.markTaskAsError(musicItem, DownloadFailReason.Unknown, e);
+            }
         }
 
         // 清理工作
@@ -409,6 +428,40 @@ class Downloader extends EventEmitter<IEvents> implements IInjectable {
         this.downloadNextPendingTask();
     }
 
+    /** 暂停下载中的任务（只对正在下载且有 jobId 的任务生效） */
+    pause(musicItem: IMusic.IMusicItem) {
+        const key = getMediaUniqueKey(musicItem);
+        const task = downloadTasks.get(key);
+        if (!task || task.status !== DownloadStatus.Downloading || !task.jobId) {
+            return false;
+        }
+        this.pausedKeys.add(key);
+        try {
+            stopDownload(task.jobId);
+        } catch {
+            this.pausedKeys.delete(key);
+            return false;
+        }
+        return true;
+    }
+
+    /** 继续已暂停的任务（重新排队，从头下载） */
+    resume(musicItem: IMusic.IMusicItem) {
+        const key = getMediaUniqueKey(musicItem);
+        const task = downloadTasks.get(key);
+        if (!task || task.status !== DownloadStatus.Paused) {
+            return false;
+        }
+        this.updateDownloadTask(musicItem, {
+            status: DownloadStatus.Pending,
+            jobId: undefined,
+            downloadedSize: 0,
+            fileSize: undefined,
+        });
+        this.downloadNextPendingTask();
+        return true;
+    }
+
     remove(musicItem: IMusic.IMusicItem) {
         // 删除下载任务
         const key = getMediaUniqueKey(musicItem);
@@ -416,7 +469,8 @@ class Downloader extends EventEmitter<IEvents> implements IInjectable {
         if (!task) {
             return false;
         }
-        if (task.status === DownloadStatus.Pending || task.status === DownloadStatus.Error) {
+        if (task.status === DownloadStatus.Pending || task.status === DownloadStatus.Error || task.status === DownloadStatus.Paused) {
+            this.pausedKeys.delete(key);
             downloadTasks.delete(key);
             const queue = getDefaultStore().get(downloadQueueAtom);
             const newDownloadQueue = queue.filter(item => !isSameMediaItem(item, musicItem));

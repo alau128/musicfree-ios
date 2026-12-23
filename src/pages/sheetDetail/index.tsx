@@ -10,6 +10,9 @@ import CupertinoSheetDetail from "@/pages/themes/cupertino/sheetDetail";
 import OrbitSheetDetail from "@/pages/themes/orbit/sheetDetail";
 import PalaceSheetDetail from "@/pages/themes/palace/sheetDetail";
 import PaperSheetDetail from "@/pages/themes/paper/sheetDetail";
+import DiscSheetDetail from "@/pages/themes/disc/sheetDetail";
+import PodSheetDetail from "@/pages/themes/pod/sheetDetail";
+import FolioSheetDetail from "@/pages/themes/folio/sheetDetail";
 
 export default function SheetDetail() {
     const theme = Theme.useTheme();
@@ -24,6 +27,15 @@ export default function SheetDetail() {
     }
     if (theme.id === "paper-record-store") {
         return <PaperSheetDetail />;
+    }
+    if (theme.id === "al-disc") {
+        return <DiscSheetDetail />;
+    }
+    if (theme.id === "al-pod") {
+        return <PodSheetDetail />;
+    }
+    if (theme.id === "al-folio") {
+        return <FolioSheetDetail />;
     }
     return <MonoSheetDetail />;
 }

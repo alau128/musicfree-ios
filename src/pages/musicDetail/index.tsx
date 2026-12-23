@@ -16,6 +16,9 @@ import OrbitPlayer from "@/pages/themes/orbit/player";
 import PalacePlayer from "@/pages/themes/palace/player";
 import PaperWebPlayer from "@/pages/themes/paper/webPlayer";
 import PaperPlayer from "@/pages/themes/paper/player";
+import DiscPlayer from "@/pages/themes/disc/player";
+import { PodPlayerRoute } from "@/pages/themes/pod/device";
+import FolioPlayer from "@/pages/themes/folio/player";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 
 export default function MusicDetail() {
@@ -35,6 +38,15 @@ export default function MusicDetail() {
         ) : (
             <PaperWebPlayer />
         );
+    }
+    if (theme.id === "al-disc") {
+        return <DiscPlayer />;
+    }
+    if (theme.id === "al-pod") {
+        return <PodPlayerRoute />;
+    }
+    if (theme.id === "al-folio") {
+        return <FolioPlayer />;
     }
     return <MonoMusicDetail />;
 }

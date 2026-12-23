@@ -8,7 +8,14 @@ import {
     useThemeSpec,
 } from "@/pages/themes/shared/themeSpec";
 
-export type ChatVariant = "cupertino" | "orbit" | "cinema" | "paper" | "mono";
+export type ChatVariant =
+    | "cupertino"
+    | "orbit"
+    | "cinema"
+    | "paper"
+    | "disc"
+    | "pod"
+    | "mono";
 
 interface IChatLabels {
     kicker: string;
@@ -44,6 +51,16 @@ const LABELS: Record<ChatVariant, IChatLabels> = {
         title: "店员 AI",
         subtitle: "本机推荐 · 不联网",
     },
+    disc: {
+        kicker: "AI · 点唱台",
+        title: "点唱台",
+        subtitle: "AI 聊天 · 本地模型优先 · 0 流量",
+    },
+    pod: {
+        kicker: "AI CHAT · LOCAL",
+        title: "AI 聊天",
+        subtitle: "本地模型优先 · 0 流量",
+    },
     mono: {
         kicker: "AI",
         title: "AI 聊天",
@@ -60,6 +77,12 @@ function variantOf(themeId?: string): ChatVariant {
     case "picture-palace":
         return "cinema";
     case "paper-record-store":
+        return "paper";
+    case "al-disc":
+        return "disc";
+    case "al-pod":
+        return "pod";
+    case "al-folio":
         return "paper";
     default:
         return "mono";

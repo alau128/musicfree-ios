@@ -103,7 +103,7 @@ export default function Background() {
                 fontSize="description"
                 fontColor="textSecondary"
                 style={style.subheader}>
-                四套主题配色、字体、专属启动页与独家布局，全部已上线
+                三套主题配色、字体、专属启动页与独家布局，全部已上线
             </ThemeText>
             <View style={style.sectionWrapper}>
                 {THEME_PRESETS.map(preset => (
@@ -118,7 +118,7 @@ export default function Background() {
                                 if (preset.id !== "cupertino-records") {
                                     Alert.alert(
                                         "主题已切换",
-                                        "配色、字体与专属启动页已保存。四套独家布局已就绪，完整配色需重启 App 后应用。",
+                                        "配色、字体与专属启动页已保存。三套独家布局已就绪，完整配色需重启 App 后应用。",
                                         [
                                             { text: "稍后", style: "cancel" },
                                             {
@@ -138,7 +138,7 @@ export default function Background() {
                 fontSize="description"
                 fontColor="textSecondary"
                 style={style.presetHint}>
-                Cupertino 可即时切换；其余三套主题需重启后应用完整配色与独家布局，启动页「跟随主题」在下次启动生效
+                Cupertino 可即时切换；其余两套主题需重启后应用完整配色与独家布局，启动页「跟随主题」在下次启动生效
             </ThemeText>
         </View>
     );

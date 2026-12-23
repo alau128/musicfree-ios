@@ -5,7 +5,10 @@ export type ThemePresetId =
     | "cupertino-records"
     | "after-hours-orbit"
     | "picture-palace"
-    | "paper-record-store";
+    | "paper-record-store"
+    | "al-disc"
+    | "al-pod"
+    | "al-folio";
 
 export interface IThemePreset {
     id: ThemePresetId;
@@ -18,7 +21,7 @@ export interface IThemePreset {
     scene: IScenePalette;
 }
 
-export const THEME_PRESETS: IThemePreset[] = [
+const ALL_PRESETS: IThemePreset[] = [
     {
         id: "cupertino-records",
         name: "Cupertino Records",
@@ -285,7 +288,229 @@ export const THEME_PRESETS: IThemePreset[] = [
             onRail: "#FFF6E7",
         },
     },
+    {
+        id: "al-disc",
+        name: "AL·DISC · CD 随身听",
+        kicker: "RETRO · CD PLAYER",
+        description: "钛银拉丝 · 橙色环标 · 冷水蓝背光 LCD",
+        mode: "light",
+        accent: "#D9540F",
+        colors: {
+            text: "#182126",
+            textSecondary: "rgba(24,33,38,0.62)",
+            textHighlight: "#B8430A",
+            primary: "#D9540F",
+            onPrimary: "#FFFFFF",
+            surface: "#E8EBE9",
+            raised: "#F4F6F5",
+            pageBackground: "#DDE1DF",
+            shadow: "#000",
+            appBar: "#DDE1DF",
+            appBarText: "#182126",
+            musicBar: "#E8EBE9",
+            musicBarText: "#182126",
+            divider: "rgba(20,28,34,0.16)",
+            listActive: "rgba(255,255,255,0.32)",
+            mask: "rgba(12,18,22,0.5)",
+            backdrop: "#F4F6F5",
+            tabBar: "#E8EBE9",
+            placeholder: "#C5CBC9",
+            success: "#2C8A5A",
+            danger: "#D9540F",
+            info: "#1F7A96",
+            card: "#F2F4F3",
+            notification: "#F4F6F5",
+        },
+        scene: {
+            bg: "#DDE1DF",
+            surface: "#E8EBE9",
+            raised: "#F3F5F4",
+            raised2: "#CFD5D3",
+            line: "rgba(20,28,34,0.16)",
+            lineStrong: "rgba(20,28,34,0.28)",
+            text: "#182126",
+            text2: "#4A555B",
+            text3: "#748085",
+            lime: "#D9540F",
+            limeInk: "#FFFFFF",
+            limeLine: "rgba(217,84,15,0.32)",
+            limeSubtle: "rgba(217,84,15,0.1)",
+            scrim: "rgba(12,18,22,0.5)",
+            scrimStrong: "rgba(12,18,22,0.8)",
+            ai: "#1F7A96",
+            aiSubtle: "rgba(31,122,150,0.1)",
+            aiLine: "rgba(31,122,150,0.3)",
+            limeTag: "rgba(217,84,15,0.12)",
+            pink: "#C94F0E",
+            teal: "#1F7A96",
+            danger: "#C94F0E",
+            success: "#2C8A5A",
+            rail: {
+                starred: "#D9540F",
+                created: "#1F7A96",
+                history: "#4A555B",
+                daily: "#22353F",
+                netease: "#C94F0E",
+            },
+            onRail: "#DFE7EA",
+        },
+    },
+    {
+        id: "al-pod",
+        name: "AL·POD · 滚轮随身听",
+        kicker: "RETRO · CLICK WHEEL",
+        description: "质感白陶瓷机身 · 珍珠白拉丝滚轮 · 高对比石墨字",
+        mode: "light",
+        accent: "#2E6BE6",
+        colors: {
+            text: "#191B20",
+            textSecondary: "rgba(25,27,32,0.62)",
+            textHighlight: "#245BD0",
+            primary: "#2E6BE6",
+            onPrimary: "#FFFFFF",
+            surface: "#F4F2EE",
+            raised: "#FFFFFF",
+            pageBackground: "#ECE9E3",
+            shadow: "#000",
+            appBar: "#F1EFEA",
+            appBarText: "#191B20",
+            musicBar: "#F4F2EE",
+            musicBarText: "#191B20",
+            divider: "rgba(58,54,46,0.12)",
+            listActive: "rgba(46,107,230,0.08)",
+            mask: "rgba(20,22,26,0.42)",
+            backdrop: "#FFFFFF",
+            tabBar: "#F4F2EE",
+            placeholder: "#E0DCD4",
+            success: "#2F9A68",
+            danger: "#E0485C",
+            info: "#2E6BE6",
+            card: "#FFFFFF",
+            notification: "#FFFFFF",
+        },
+        scene: {
+            bg: "#EEECE7",
+            surface: "#F8F6F2",
+            raised: "#FFFFFF",
+            raised2: "#E6E2DA",
+            line: "rgba(58,54,46,0.1)",
+            lineStrong: "rgba(58,54,46,0.18)",
+            text: "#191B20",
+            text2: "#5A616C",
+            text3: "#818892",
+            lime: "#2E6BE6",
+            limeInk: "#FFFFFF",
+            limeLine: "rgba(46,107,230,0.26)",
+            limeSubtle: "rgba(46,107,230,0.08)",
+            scrim: "rgba(20,22,26,0.45)",
+            scrimStrong: "rgba(20,22,26,0.72)",
+            ai: "#245BD0",
+            aiSubtle: "rgba(46,107,230,0.1)",
+            aiLine: "rgba(46,107,230,0.24)",
+            limeTag: "rgba(46,107,230,0.1)",
+            pink: "#D23F55",
+            teal: "#2F9A68",
+            danger: "#E0485C",
+            success: "#2F9A68",
+            rail: {
+                starred: "#2E6BE6",
+                created: "#2F9A68",
+                history: "#5A616C",
+                daily: "#5B97FF",
+                netease: "#E0485C",
+            },
+            onRail: "#FFFFFF",
+        },
+    },
+    {
+        id: "al-folio",
+        name: "AL·FOLIO · 动态乐志",
+        kicker: "EDITORIAL · KINETIC TYPE",
+        description: "纸白墨黑 · 信号朱红 · 瑞士海报排版",
+        mode: "light",
+        accent: "#FF3B1F",
+        colors: {
+            text: "#111111",
+            textSecondary: "rgba(17,17,17,0.64)",
+            textHighlight: "#D42A10",
+            primary: "#FF3B1F",
+            onPrimary: "#FFFFFF",
+            surface: "#F2EFE7",
+            raised: "#FBF9F3",
+            pageBackground: "#EAE5DA",
+            shadow: "#000",
+            appBar: "#F2EFE7",
+            appBarText: "#111111",
+            musicBar: "#111111",
+            musicBarText: "#F2EFE7",
+            divider: "rgba(17,17,17,0.16)",
+            listActive: "rgba(255,59,31,0.09)",
+            mask: "rgba(9,9,8,0.5)",
+            backdrop: "#F2EFE7",
+            tabBar: "#F2EFE7",
+            placeholder: "#DFD9CB",
+            success: "#1E8F55",
+            danger: "#FF3B1F",
+            info: "#2A3CFF",
+            card: "#FBF9F3",
+            notification: "#FBF9F3",
+        },
+        scene: {
+            bg: "#F2EFE7",
+            surface: "#FBF9F3",
+            raised: "#FFFFFF",
+            raised2: "#E7E2D6",
+            line: "rgba(17,17,17,0.16)",
+            lineStrong: "rgba(17,17,17,0.36)",
+            text: "#111111",
+            text2: "#3B3A36",
+            text3: "#64625B",
+            lime: "#FF3B1F",
+            limeInk: "#FFFFFF",
+            limeLine: "rgba(255,59,31,0.34)",
+            limeSubtle: "rgba(255,59,31,0.1)",
+            scrim: "rgba(9,9,8,0.5)",
+            scrimStrong: "rgba(9,9,8,0.8)",
+            ai: "#2A3CFF",
+            aiSubtle: "rgba(42,60,255,0.09)",
+            aiLine: "rgba(42,60,255,0.3)",
+            limeTag: "rgba(255,59,31,0.1)",
+            pink: "#D42A10",
+            teal: "#2A3CFF",
+            danger: "#FF3B1F",
+            success: "#1E8F55",
+            rail: {
+                starred: "#FF3B1F",
+                created: "#2A3CFF",
+                history: "#3B3A36",
+                daily: "#111111",
+                netease: "#D42A10",
+            },
+            onRail: "#F2EFE7",
+        },
+    },
 ];
+
+/**
+ * 已下架典藏主题：暂时从主题列表移除（源码保留，随时可恢复）。
+ * 已选中这些主题的用户在启动时自动回退到 RETIRED_FALLBACK_THEME_ID。
+ */
+export const RETIRED_THEME_IDS: string[] = [
+    "after-hours-orbit",
+    "picture-palace",
+    "paper-record-store",
+    "al-folio",
+];
+
+export const RETIRED_FALLBACK_THEME_ID: ThemePresetId = "cupertino-records";
+
+export function isRetiredThemeId(id?: string): boolean {
+    return !!id && RETIRED_THEME_IDS.includes(id);
+}
+
+export const THEME_PRESETS: IThemePreset[] = ALL_PRESETS.filter(
+    preset => !RETIRED_THEME_IDS.includes(preset.id),
+);
 
 const presetMap = new Map(THEME_PRESETS.map(preset => [preset.id, preset]));
 

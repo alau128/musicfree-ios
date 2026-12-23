@@ -3,6 +3,9 @@ export type ThemeSpecId =
     | "after-hours-orbit"
     | "picture-palace"
     | "paper-record-store"
+    | "al-disc"
+    | "al-pod"
+    | "al-folio"
     | "mono";
 
 export interface IThemeTypeToken {
@@ -52,7 +55,7 @@ export interface IThemeSpec {
     player: {
         downloadMode: "chooser" | "direct";
         progress: "bar" | "line" | "waveform";
-        controls: "circle" | "glass" | "brass" | "hud" | "paper";
+        controls: "circle" | "glass" | "brass" | "hud" | "paper" | "disc" | "wheel" | "folio";
         seekable: boolean;
     };
 }
@@ -160,6 +163,48 @@ export const THEME_SPECS: Record<ThemeSpecId, IThemeSpec> = {
             downloadMode: "direct",
             progress: "bar",
             controls: "paper",
+            seekable: true,
+        },
+    },
+    "al-disc": {
+        ...MONO_SPEC,
+        id: "al-disc",
+        font: { display: "sans-serif", body: "sans-serif" },
+        space: { ...BASE_SPACE, pageX: 16, sheetX: 16 },
+        radius: { ...BASE_RADIUS, sm: 5, md: 9, lg: 12, cover: 4 },
+        motion: { ...BASE_MOTION, spin: 3600 },
+        player: {
+            downloadMode: "direct",
+            progress: "bar",
+            controls: "disc",
+            seekable: true,
+        },
+    },
+    "al-pod": {
+        ...MONO_SPEC,
+        id: "al-pod",
+        font: { display: "sans-serif", body: "sans-serif" },
+        space: { ...BASE_SPACE, pageX: 16, sheetX: 16 },
+        radius: { ...BASE_RADIUS, sm: 8, md: 12, lg: 20, cover: 12 },
+        motion: { ...BASE_MOTION, spin: 18000 },
+        player: {
+            downloadMode: "direct",
+            progress: "bar",
+            controls: "wheel",
+            seekable: true,
+        },
+    },
+    "al-folio": {
+        ...MONO_SPEC,
+        id: "al-folio",
+        font: { display: "sans-serif-condensed", body: "sans-serif" },
+        space: { ...BASE_SPACE, pageX: 16, sheetX: 16 },
+        radius: { ...BASE_RADIUS, sm: 0, md: 0, lg: 0, cover: 0 },
+        motion: { ...BASE_MOTION, spin: 12000 },
+        player: {
+            downloadMode: "direct",
+            progress: "bar",
+            controls: "folio",
             seekable: true,
         },
     },

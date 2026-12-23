@@ -36,7 +36,9 @@ export default function InputBar(props: IInputBarProps) {
                 ? "告诉礼宾你想看哪一场…"
                 : variant === "paper"
                     ? "写一张点唱单…"
-                    : "想听什么歌？说说你现在的心情…";
+                    : variant === "disc" || variant === "pod"
+                        ? "说一句话点歌…"
+                        : "想听什么歌？说说你现在的心情…";
 
     const wrapperBg = variant === "mono" ? colors.pageBackground ?? colors.background : scene.bg;
     const inputBoxStyle =
@@ -77,19 +79,51 @@ export default function InputBar(props: IInputBarProps) {
                             paddingHorizontal: rpx(20),
                             minHeight: rpx(80),
                         }
-                        : {
-                            backgroundColor: colors.placeholder,
-                            borderRadius: rpx(36),
-                            paddingHorizontal: rpx(20),
-                            minHeight: rpx(72),
-                        };
+                        : variant === "disc"
+                            ? {
+                                backgroundColor: "#06141B",
+                                borderWidth: 1,
+                                borderColor: "rgba(127,230,255,0.3)",
+                                borderRadius: rpx(18),
+                                paddingHorizontal: rpx(24),
+                                minHeight: rpx(84),
+                            }
+                            : variant === "pod"
+                                ? {
+                                    backgroundColor: "#ECE9E3",
+                                    borderWidth: 1,
+                                    borderColor: "rgba(86,78,64,0.08)",
+                                    borderRadius: rpx(20),
+                                    paddingHorizontal: rpx(24),
+                                    minHeight: rpx(84),
+                                }
+                                : {
+                                    backgroundColor: colors.placeholder,
+                                    borderRadius: rpx(36),
+                                    paddingHorizontal: rpx(20),
+                                    minHeight: rpx(72),
+                                };
 
-    const inputColor = variant === "mono" ? colors.text : scene.text;
+    const inputColor =
+        variant === "mono"
+            ? colors.text
+            : variant === "disc"
+                ? "#C8F4FF"
+                : scene.text;
     const placeholderColor =
         variant === "mono"
             ? Color(colors.text).alpha(0.5).toString()
-            : scene.text3;
-    const sendColor = variant === "mono" ? colors.textHighlight ?? colors.primary : scene.lime;
+            : variant === "disc"
+                ? "rgba(143,232,255,0.45)"
+                : scene.text3;
+    const sendColor =
+        variant === "mono"
+            ? colors.textHighlight ?? colors.primary
+            : variant === "disc"
+                ? "#7FE6FF"
+                : variant === "pod"
+                    ? "#2E6BE6"
+                    : scene.lime;
 
     return (
         <View

@@ -12,6 +12,9 @@ import CupertinoSettings from "@/pages/themes/cupertino/settings";
 import OrbitSettings from "@/pages/themes/orbit/settings";
 import PalaceSettings from "@/pages/themes/palace/settings";
 import PaperSettings from "@/pages/themes/paper/settings";
+import DiscSettings from "@/pages/themes/disc/settings";
+import PodSettings from "@/pages/themes/pod/settings";
+import FolioSettings from "@/pages/themes/folio/settings";
 import ThemeSetting from "./settingTypes/themeSetting";
 import SettingsSubHeader from "@/pages/themes/shared/SettingsSubHeader";
 import { variantOf } from "@/components/panels/base/panelChrome";
@@ -36,6 +39,18 @@ export default function Setting() {
 
     if (theme.id === "paper-record-store" && (!type || type === "root")) {
         return <PaperSettings />;
+    }
+
+    if (theme.id === "al-disc" && (!type || type === "root")) {
+        return <DiscSettings />;
+    }
+
+    if (theme.id === "al-pod" && (!type || type === "root")) {
+        return <PodSettings />;
+    }
+
+    if (theme.id === "al-folio" && (!type || type === "root")) {
+        return <FolioSettings />;
     }
 
     const settingItem = settingTypes[type];

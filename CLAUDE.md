@@ -40,3 +40,11 @@ cd C:\MusicFree\android
 - `src/core/license/` 仍在 `.gitignore` 中；现在只含 Ed25519 公钥与校验逻辑，不再含签名私钥。私钥在 `.ai-train/license/ed25519_private.hex`，**严禁外传**；生成器 APK 内嵌私钥，同样不能分享。
 - 授权码生成器 APK：`C:\MusicFree\.ai-train\license\html-app\app\build\outputs\apk\release\app-release.apk`（包名 `fun.upup.licensegen`，无网络权限，内嵌私钥，禁止分享）。
 - 线上更新清单仍是 0.7.8，本地是 0.8.8，别把线上当最新版。
+
+## UI 设计门禁（2026-12-18 新增）
+
+- UI 改动前先读 `DESIGN.md`、`src/core/themePresets.ts` 和对应主题的 `theme.ts` / `components.tsx`。当前上线主题只有 `cupertino-records`、`al-disc`、`al-pod`；`RETIRED_THEME_IDS` 中的主题不要碰。
+- **Design Gate**：任何 UI 改动先产出设计 brief / 状态表 / 390×860 原型，等待用户明确确认后才能修改 `src/`。使用 `.claude/skills/al-design-gate/SKILL.md` 编排（主：`mobile-design-brief`；辅：`design-md`、`ui-states`）。
+- **Visual Gate**：必须用真机或 `tmp/fidelity/` 截图，调用 `mobile-screen-review` 只读审查，结合 `ui-states` 检查状态完整性并按 rubric 迭代，最多 3 轮；不得仅凭代码声称通过。
+- 现有 skill 优先级：`react-native-design` 保留作 RN token/对比度/平台约束库；`react-native-best-practices` 管性能；`review-frontend-production` 仅用于代码/Web 审查；**`design-taste-frontend` 不用于 ALmusic 移动端 UI**。
+- 调用 fluxnative skills 时把路由视为 React Navigation 6（`src/pages` / `src/core/router`），不采用 Expo Router 示例；RN 0.76.5 旧架构，不新增依赖。

@@ -62,6 +62,9 @@ import CupertinoAiDaily from "@/pages/themes/cupertino/aiDaily";
 import OrbitAiDaily from "@/pages/themes/orbit/aiDaily";
 import PalaceAiDaily from "@/pages/themes/palace/aiDaily";
 import PaperAiDaily from "@/pages/themes/paper/aiDaily";
+import DiscAiDaily from "@/pages/themes/disc/aiDaily";
+import PodAiDaily from "@/pages/themes/pod/aiDaily";
+import FolioAiDaily from "@/pages/themes/folio/aiDaily";
 import { confirmRegenerateToday } from "./regenerate";
 import Deck from "./components/deck";
 import SongRow from "./components/songRow";
@@ -96,6 +99,15 @@ export default function AiDaily() {
     }
     if (theme.id === "paper-record-store") {
         return <PaperAiDaily />;
+    }
+    if (theme.id === "al-disc") {
+        return <DiscAiDaily />;
+    }
+    if (theme.id === "al-pod") {
+        return <PodAiDaily />;
+    }
+    if (theme.id === "al-folio") {
+        return <FolioAiDaily />;
     }
     return <MonoAiDaily />;
 }

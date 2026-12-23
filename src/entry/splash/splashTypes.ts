@@ -2,7 +2,10 @@ export type SplashId =
     | "pressed-ink"
     | "theme-cupertino"
     | "theme-orbit"
-    | "theme-palace";
+    | "theme-palace"
+    | "theme-disc"
+    | "theme-pod"
+    | "theme-folio";
 
 export interface ISplashOption {
     id: SplashId | "auto";
@@ -29,15 +32,15 @@ export const SPLASH_OPTIONS: ISplashOption[] = [
         themeId: "cupertino-records",
     },
     {
-        id: "theme-orbit",
-        name: "After Hours Orbit",
-        description: "深夜轨道 · Orbit",
-        themeId: "after-hours-orbit",
+        id: "theme-disc",
+        name: "AL·DISC · CD 随身听",
+        description: "钛银拉丝 · 光盘环 · 冷水蓝",
+        themeId: "al-disc",
     },
     {
-        id: "theme-palace",
-        name: "AL Cinema",
-        description: "现代影院 · 黑金 LED",
-        themeId: "picture-palace",
+        id: "theme-pod",
+        name: "AL·POD · 滚轮随身听",
+        description: "质感白 · 珍珠白滚轮",
+        themeId: "al-pod",
     },
 ];

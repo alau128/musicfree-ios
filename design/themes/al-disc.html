@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALmusic · 主题 05 · AL·DISC · CD 随身听 · 全流程原型</title>
+<style>
+/* ============ board shell (shared by al-disc / al-pod prototypes) ============ */
+:root{
+  --ink:#0a0c0f;--surface:#12151a;--raised:#181c22;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.15);
+  --text:#f2f4f6;--text-2:#a8b0b8;--text-3:#6c7680;--acc:#f26722;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Segoe UI",sans-serif;
+  --shadow-phone:0 46px 120px rgba(0,0,0,.7),0 10px 36px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--ink);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body:before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:0;
+  background:radial-gradient(820px 520px at 86% 0%,rgba(242,103,34,.12),transparent 65%),radial-gradient(900px 640px at 0% 38%,rgba(127,230,255,.06),transparent 62%),radial-gradient(560px 440px at 92% 76%,rgba(255,255,255,.035),transparent 70%)}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;padding:0}
+input{font-family:inherit}
+a{color:inherit;text-decoration:none}
+.ic{width:18px;height:18px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sprite{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden}
+.page{position:relative;z-index:1;max-width:1720px;margin:0 auto;padding:38px 40px 80px}
+
+/* masthead */
+.masthead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:12px}
+.eyebrow{margin:0 0 9px;color:var(--acc);font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+.masthead h1{margin:0;font-size:38px;line-height:1.1;letter-spacing:-.035em;font-weight:650}
+.masthead h1 em{font-style:normal;color:var(--acc)}
+.masthead p.lede{margin:14px 0 0;max-width:860px;color:var(--text-2);font-size:13.5px;line-height:1.8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:rgba(255,255,255,.03);color:var(--text-2);border-radius:999px;padding:6px 13px;font-size:11.5px}
+.pill.accent{color:var(--acc);border-color:rgba(242,103,34,.36);background:rgba(242,103,34,.08)}
+.pill.aqua{color:#7fe6ff;border-color:rgba(127,230,255,.3);background:rgba(127,230,255,.07)}
+.masthead-meta{flex:none;text-align:right;color:var(--text-3);font-size:11.5px;line-height:1.9}
+.masthead-meta b{display:block;color:var(--text);font-size:13px;font-weight:600}
+
+/* sticky jump nav */
+.nav{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:22px -6px 0;padding:10px 6px;background:rgba(10,12,15,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav span.lbl{color:var(--text-3);font-size:10.5px;letter-spacing:.14em;margin:0 8px 0 4px;text-transform:uppercase}
+.nav a{padding:6px 11px;border-radius:8px;font-size:12px;color:var(--text-2);border:1px solid transparent}
+.nav a:hover{color:var(--text);border-color:var(--line-strong);background:rgba(255,255,255,.04)}
+
+/* sections */
+.row-section{margin-top:34px;scroll-margin-top:76px}
+.row-head{display:flex;align-items:baseline;gap:12px;margin:0 0 2px 2px}
+.row-head h2{margin:0;font-size:19px;letter-spacing:-.02em;font-weight:650}
+.row-head span{color:var(--text-3);font-size:11px}
+.row-head .line{flex:1;height:1px;background:var(--line);align-self:center}
+.row-note{margin:6px 2px 0;color:var(--text-3);font-size:11.5px;line-height:1.7}
+.stage{display:flex;gap:38px;align-items:flex-start;overflow-x:auto;padding:22px 4px 16px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.phone-block{flex:none;width:390px;scroll-margin-top:88px}
+.phone-label{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;font-weight:600;color:var(--text)}
+.phone-label i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px rgba(242,103,34,.7);flex:none}
+.phone-label span{color:var(--text-3);font-weight:500;font-size:11px}
+.phone-caption{margin:12px 2px 0;color:var(--text-3);font-size:11px;line-height:1.7}
+.phone-caption b{color:var(--text-2);font-weight:600}
+.phone{position:relative;width:390px;height:860px;border-radius:46px;background:#111;border:1px solid rgba(255,255,255,.15);box-shadow:var(--shadow-phone),inset 0 0 0 2px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.phone:after{content:"";position:absolute;left:5px;top:5px;right:5px;bottom:5px;border-radius:41px;border:1px solid rgba(255,255,255,.06);pointer-events:none;z-index:75}
+.sbar{height:44px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 8px;font-size:12px;font-weight:600;position:relative;z-index:30;letter-spacing:.01em}
+.sbar .s-ic{display:flex;align-items:center;gap:6px}
+.sbar .ic{width:14px;height:14px}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.toast{position:absolute;left:50%;bottom:92px;-webkit-transform:translate(-50%,8px);transform:translate(-50%,8px);max-width:78%;padding:9px 16px;border-radius:999px;background:rgba(10,14,18,.92);color:#f2f6f8;font-size:12px;line-height:1.4;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.toast.on{opacity:1;-webkit-transform:translate(-50%,0);transform:translate(-50%,0)}
+
+/* footer */
+.foot{margin-top:44px;padding:20px 24px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);color:var(--text-2);font-size:12.5px;line-height:1.85}
+.foot b{color:var(--text)}
+.foot .k{color:var(--acc);font-weight:600}
+@media (max-width:760px){
+  .page{padding:24px 16px 60px}
+  .masthead h1{font-size:28px}
+  .stage{gap:22px}
+}
+/* ============ E · AL·DISC · CD 随身听 (390×860 theme prototype) ============ */
+.E .phone{background:#dfe3e1}
+.E .sbar{color:#141c21}
+.scr-e{--e-aq:#7FE6FF;--e-or:#F26722;flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden;color:#1c2429;
+  font-family:-apple-system,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 3px),linear-gradient(180deg,#e3e6e4 0%,#cdd2d1 46%,#b7bdbc 100%)}
+.scr-e:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 22px rgba(30,40,45,.26);pointer-events:none;z-index:70}
+.scr-e>*{position:relative;z-index:5}
+.scr-e .toast{bottom:96px}
+
+/* top bar */
+.e-top{height:56px;flex:none;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid rgba(20,28,34,.22);background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(0,0,0,.04))}
+.e-mono{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#3a444b,#151b20);color:#8FE9FF;display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:13px;box-shadow:0 0 0 2px var(--e-or),0 2px 5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25);margin-right:12px}
+.e-top-tt{flex:1;min-width:0}
+.e-top-tt b{display:block;font-size:14px;font-weight:700;letter-spacing:.22em;color:#182126;line-height:1.2}
+.e-top-tt b em{font-style:normal;color:#d9540f}
+.e-top-tt span{display:block;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8px;letter-spacing:.16em;color:rgba(24,33,38,.6);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-top-r{flex:none;text-align:right;margin-left:10px}
+.e-top-r span{display:block;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8px;letter-spacing:.18em;color:rgba(24,33,38,.55)}
+.e-top-r em{display:block;font-style:normal;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:9.5px;letter-spacing:.16em;color:#c94f0e;font-weight:700;margin-top:3px}
+.e-back{flex:none;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;padding:7px 11px;border-radius:5px;background:linear-gradient(180deg,#dfe4e6,#a9b1b5);color:#141c21;box-shadow:inset 0 1px 0 #fff,0 2px 0 #5c6468;margin-right:11px}
+.e-back:active{-webkit-transform:translateY(1px);transform:translateY(1px)}
+.e-subtt{flex:1;min-width:0}
+.e-subtt b{display:block;font-size:14.5px;font-weight:700;letter-spacing:.04em;color:#182126;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-subtt span{display:block;font-size:9.5px;letter-spacing:.06em;color:rgba(24,33,38,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-btn{flex:none;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.1em;padding:7px 10px;border-radius:5px;background:linear-gradient(180deg,#3d474e,#1c2328);color:#8FE8FF;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 #6f7679;margin-left:8px}
+.e-btn:active{-webkit-transform:translateY(1px);transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 #6f7679}
+.e-btn.light{background:linear-gradient(180deg,#dfe4e6,#a9b1b5);color:#141c21;box-shadow:inset 0 1px 0 #fff,0 2px 0 #5c6468}
+
+/* scroll body */
+.e-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 26px;scrollbar-width:none}
+.e-body::-webkit-scrollbar{display:none}
+.e-hsect{display:flex;align-items:baseline;justify-content:space-between;padding:10px 18px 4px;flex:none;line-height:1.2}
+.e-hsect span{font-size:12px;font-weight:700;letter-spacing:.05em;color:#182126}
+.e-hsect i{font-style:normal;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8.5px;letter-spacing:.14em;color:rgba(24,33,38,.55)}
+.e-note{font-size:11.5px;color:rgba(24,33,38,.62);padding:12px 18px 6px;line-height:1.65}
+.e-empty{padding:44px 24px;text-align:center;font-size:12.5px;color:rgba(24,33,38,.58);line-height:1.9}
+
+/* jewel case */
+.e-case{position:relative;display:block;flex:none;background:linear-gradient(180deg,#f8f9f9,#dde2e3);border-radius:4px;padding:4px 4px 4px 10px;box-shadow:0 2px 6px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,255,255,.85);overflow:hidden}
+.e-case-cover{position:relative;display:block;overflow:hidden;background:#111;width:100%;height:100%;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.e-case-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.e-case-gloss{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(112deg,rgba(255,255,255,.4) 0 18%,rgba(255,255,255,0) 19% 55%,rgba(255,255,255,.16) 56% 61%,rgba(255,255,255,0) 62%);pointer-events:none}
+.e-case-spine{position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(90deg,#aab0b4 0%,#f4f5f6 45%,#c2c7cb 100%);box-shadow:inset -1px 0 0 rgba(0,0,0,.2);pointer-events:none}
+.e-case-lg{width:142px;height:130px;padding:4px 4px 4px 12px}
+.e-case-lg .e-case-spine{width:10px}
+.e-case-md{width:118px;height:108px;padding:4px 4px 4px 12px}
+.e-case-md .e-case-spine{width:10px}
+.e-case-sm{width:88px;height:82px}
+
+/* home */
+.e-feat{display:flex;align-items:center;flex:none;margin:0 16px 2px;padding:9px 11px;text-align:left;border-radius:11px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 0 rgba(0,0,0,.18),0 6px 12px rgba(30,40,45,.16)}
+.e-feat-txt{flex:1;min-width:0;margin-left:18px}
+.e-feat-txt b{display:block;font-size:21px;font-weight:700;letter-spacing:.02em;color:#182126;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-feat-txt i{display:block;font-style:normal;font-size:10.5px;color:rgba(24,33,38,.64);margin-top:4px;line-height:1.5}
+.e-feat-txt em{display:inline-block;font-style:normal;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#c94f0e;margin-top:7px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(201,79,14,.4)}
+.e-feat.loaded{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 1.5px #f26722,0 6px 12px rgba(30,40,45,.16)}
+.e-grid{display:flex;flex-wrap:wrap;justify-content:space-between;padding:0 16px;flex:none}
+.e-disc{display:flex;flex-direction:column;align-items:center;width:84px;margin-bottom:8px;text-align:center}
+.e-disc .e-case{width:84px;height:74px}
+.e-disc-t{display:block;width:100%;margin-top:5px;font-size:11.5px;font-weight:600;color:#182126;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em;line-height:1.3}
+.e-disc-s{display:block;width:100%;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:7.5px;letter-spacing:.04em;color:rgba(24,33,38,.55);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-disc.loaded .e-case{box-shadow:0 0 0 1.5px #f26722,0 2px 5px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,255,255,.85)}
+.e-disc.loaded .e-disc-t{color:#b8430a}
+.e-special{display:flex;flex:none;padding:0 16px;margin-top:2px}
+.e-sp>span:first-child{flex:1;min-width:0}
+.e-sp{flex:1;height:52px;margin-right:8px;display:flex;align-items:center;padding:0 12px;border-radius:9px;background:linear-gradient(180deg,#3a444b,#1a2126);color:#dfe7ea;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #767d80,0 4px 6px rgba(0,0,0,.22);text-align:left}
+.e-sp:last-child{margin-right:0}
+.e-sp:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 1px 0 #767d80}
+.e-sp-b{display:block;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8px;font-weight:700;letter-spacing:.13em;color:#7FE6FF}
+.e-sp-t{display:block;font-size:12.5px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-sp-r{flex:none;margin-left:auto;width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,#4a545c,#242c32);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 2px rgba(127,230,255,.35);display:flex;align-items:center;justify-content:center;color:#7FE6FF}
+.e-sp-r .ic{width:14px;height:14px}
+.e-decal{flex:none;text-align:center;margin-top:auto;padding:8px 0 2px;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8px;letter-spacing:.24em;color:rgba(24,33,38,.4)}
+.e-footmark{margin-top:auto;flex:none;text-align:center;padding:2px 0 10px;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8px;letter-spacing:.22em;color:rgba(24,33,38,.46)}
+
+/* player */
+.e-lid-wrap{display:flex;justify-content:center;flex:none;padding:10px 0 2px}
+.e-lid{position:relative;width:284px;height:284px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:radial-gradient(circle at 50% 36%,#f7f8f8 0%,#d8dcdc 36%,#a8aeb0 68%,#7d8487 100%);box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -4px 8px rgba(0,0,0,.35),0 4px 0 #6f7679,0 10px 18px rgba(0,0,0,.36),0 0 0 1px rgba(0,0,0,.28)}
+.e-lid:before{content:"";position:absolute;left:17px;top:17px;right:17px;bottom:17px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22),inset 0 0 0 4px rgba(255,255,255,.35),inset 0 2px 8px rgba(0,0,0,.26);pointer-events:none}
+.e-lid:active{-webkit-transform:translateY(1px);transform:translateY(1px)}
+.e-disc-rot{position:relative;width:232px;height:232px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 5px 12px rgba(0,0,0,.45);animation:e-spin 3.6s linear infinite;animation-play-state:paused}
+.e-disc-rot img{width:100%;height:100%;object-fit:cover;display:block;opacity:.94}
+.e-disc-rings{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 0 19%,rgba(255,255,255,.2) 20% 21%,transparent 22% 38%,rgba(255,255,255,.14) 39% 40%,transparent 41% 57%,rgba(0,0,0,.14) 58% 59%,transparent 60% 74%,rgba(255,255,255,.16) 75% 76%,transparent 77%),linear-gradient(125deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 54%,rgba(255,255,255,.16) 66%,rgba(255,255,255,0) 80%);pointer-events:none}
+.e-disc-hole{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle,#dfe3e3 0 7px,#8b9295 8px 10px,#f2f3f3 11px 18px,#b1b6b8 19px 22px);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.3);pointer-events:none}
+.e-lid-glass{position:absolute;left:28px;top:20px;width:140px;height:80px;border-radius:50%;background:linear-gradient(120deg,rgba(255,255,255,.65),rgba(255,255,255,0) 72%);-webkit-transform:rotate(-22deg);transform:rotate(-22deg);pointer-events:none;z-index:3}
+@keyframes e-spin{from{-webkit-transform:rotate(0deg);transform:rotate(0deg)}to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
+.scr-e.playing .e-disc-rot{animation-play-state:running}
+.e-lcd{position:relative;flex:none;margin:8px 16px 0;height:118px;border-radius:8px;padding:10px 13px;background:linear-gradient(180deg,#06141b 0%,#0a1d26 100%);color:#8FE8FF;box-shadow:inset 0 2px 7px #000,0 0 0 1px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.55);overflow:hidden;font-family:"SF Mono",Menlo,Consolas,monospace}
+.e-lcd-info{height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.e-lcd-r1{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.08em;color:rgba(143,232,255,.75);white-space:nowrap}
+.e-lcd-r1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.e-lcd-st{color:#FFB86B;font-weight:700;letter-spacing:.1em;flex:none;margin-right:6px}
+.e-lcd-r1 span:nth-child(2){flex:1;text-align:center}
+.e-lcd-r1 span:last-child{flex:none;margin-left:6px}
+.e-lcd-r2{display:flex;align-items:baseline;justify-content:space-between;line-height:1}
+.e-lcd-time{font-size:28px;font-weight:600;letter-spacing:.03em;color:#C8F4FF;text-shadow:0 0 8px rgba(127,230,255,.45)}
+.e-lcd-rem{font-size:11px;color:rgba(143,232,255,.6);letter-spacing:.06em}
+.e-bar{position:relative;height:7px;border-radius:4px;background:#12313d;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);cursor:pointer;margin:3px 0}
+.e-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:linear-gradient(90deg,#3fb7da,#8FE8FF);box-shadow:0 0 6px rgba(127,230,255,.55)}
+.e-bar b{position:absolute;top:50%;left:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#E9FDFF;box-shadow:0 0 0 1px #0a1d26,0 0 6px rgba(127,230,255,.8)}
+.e-lcd-r3{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.04em;color:#A9ECFF;white-space:nowrap;overflow:hidden}
+.e-lcd-r3 span:first-child{font-family:-apple-system,"Helvetica Neue","PingFang SC",sans-serif;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.e-lcd-r3 span:last-child{color:rgba(143,232,255,.62);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38%}
+.e-lcd-lyr{display:none;height:100%;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.scr-e.lcdlyr .e-lcd-info{display:none}
+.scr-e.lcdlyr .e-lcd-lyr{display:flex}
+.e-ll1,.e-ll3{font-family:-apple-system,"Helvetica Neue","PingFang SC",sans-serif;font-size:11px;color:rgba(143,232,255,.42);line-height:1.5;max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-ll2{font-family:-apple-system,"Helvetica Neue","PingFang SC",sans-serif;font-size:16px;font-weight:600;color:#D4F7FF;line-height:1.45;margin:4px 0;max-width:336px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 8px rgba(127,230,255,.4)}
+.e-lltr{font-size:10px;font-style:italic;color:rgba(143,232,255,.55);margin-top:5px;max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-keys{display:flex;flex:none;padding:0 16px;margin-top:14px}
+.e-rk{flex:1;height:74px;margin-right:8px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#3d464d 0%,#232b31 55%,#151b20 100%);color:#dde6e9;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 #737b7f,0 5px 8px rgba(0,0,0,.28);font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8.5px;letter-spacing:.12em}
+.e-rk:last-child{margin-right:0}
+.e-rk:active,.e-rk.on{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 #737b7f,0 2px 4px rgba(0,0,0,.3)}
+.e-rk .ic{color:#c9d4d8;margin-bottom:5px}
+.e-rk-play{background:linear-gradient(180deg,#3f5964 0%,#20343e 55%,#0f2029 100%);color:#8FE8FF;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(127,230,255,.35),0 3px 0 #5d696e,0 5px 8px rgba(0,0,0,.28)}
+.e-rk-play .ic{color:#8FE8FF}
+.e-rk.on .ic,.e-rk.on .e-rk-glyph{color:#8FE8FF}
+.e-rk-glyph{display:flex;align-items:center;justify-content:center;height:20px;margin-bottom:5px;font-family:"Songti SC","SimSun",serif;font-size:17px;font-weight:700;color:#c9d4d8;line-height:1}
+.e-glyph-open{position:relative;display:block;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:9px solid #c9d4d8;margin-top:4px}
+.e-glyph-open:after{content:"";position:absolute;left:-8px;top:11px;width:16px;height:2px;background:#c9d4d8}
+.e-rk.on .e-glyph-open{border-bottom-color:#8FE8FF}
+.e-rk.on .e-glyph-open:after{background:#8FE8FF}
+.e-ticker{display:flex;align-items:center;flex:none;margin:14px 16px 0;padding:10px 13px;border-radius:6px;background:rgba(18,26,31,.84);color:rgba(223,231,234,.55);font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:9.5px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 rgba(255,255,255,.35)}
+.e-tk-l{flex:none;color:#7FE6FF;font-weight:700;margin-right:8px;letter-spacing:.16em}
+.e-tk-v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#dbe6e9}
+.e-tk-r{flex:none;margin-left:8px;font-size:8px;color:rgba(223,231,234,.45);letter-spacing:.1em}
+
+/* dark overlays (deck / func / open / lyric / search-in-overlay / model) */
+.e-ov{position:absolute;left:0;top:0;right:0;bottom:0;z-index:60;background:linear-gradient(180deg,#141c21 0%,#0a1014 100%);color:#dfe7ea;display:flex;flex-direction:column;-webkit-transform:translateY(100%);transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.e-ov.show{-webkit-transform:translateY(0);transform:translateY(0)}
+.e-ov-head{height:56px;flex:none;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.09)}
+.e-ov-back{flex:none;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;padding:7px 11px;border-radius:5px;background:linear-gradient(180deg,#dfe4e6,#a9b1b5);color:#141c21;box-shadow:inset 0 1px 0 #fff,0 2px 0 #5c6468}
+.e-ov-back:active{-webkit-transform:translateY(1px);transform:translateY(1px)}
+.e-ov-title{flex:1;text-align:center;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.24em;color:#7FE6FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.e-ov-r{flex:none;width:76px;text-align:right;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:9px;letter-spacing:.06em;color:rgba(223,231,234,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-ov-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 28px;scrollbar-width:none}
+.e-ov-body::-webkit-scrollbar{display:none}
+.e-ov .e-note{color:rgba(223,231,234,.55);padding:2px 4px 10px}
+.e-trow{display:flex;align-items:center;width:100%;text-align:left;padding:12px 6px;border-bottom:1px solid rgba(255,255,255,.07);color:#dfe7ea}
+.e-trow:active{background:rgba(255,255,255,.05)}
+.e-trow.cur{color:#7FE6FF}
+.e-tidx{flex:none;width:30px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:10.5px;color:rgba(223,231,234,.4)}
+.e-trow.cur .e-tidx{color:#7FE6FF}
+.e-tmain{flex:1;min-width:0}
+.e-tt{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-ts{display:block;font-size:10.5px;color:rgba(223,231,234,.45);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-tdur{flex:none;margin-left:8px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:10px;color:rgba(223,231,234,.4)}
+.e-sep{height:1px;background:rgba(255,255,255,.09);margin:12px 0 4px}
+.e-opt{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:14px 8px;border-bottom:1px solid rgba(255,255,255,.07);color:#dfe7ea}
+.e-opt:active{background:rgba(255,255,255,.05)}
+.e-opt-l{font-size:14px}
+.e-opt-v{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;color:#7FE6FF;display:flex;align-items:center;gap:6px}
+.e-opt-v .ic{width:15px;height:15px}
+.e-search{display:block;width:100%;height:44px;border-radius:6px;background:#06141b;border:0;color:#C8F4FF;font-size:15px;padding:0 14px;outline:none;margin-bottom:12px;box-shadow:inset 0 1px 4px #000,0 0 0 1px rgba(127,230,255,.3)}
+.e-deck{margin:4px 2px 0;background:#06141b;border-radius:8px;padding:18px 16px 16px;text-align:center;box-shadow:inset 0 0 0 1px rgba(127,230,255,.15)}
+.e-deck-c{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.18em;color:#7FE6FF;margin-bottom:12px}
+.e-deck img{width:150px;height:150px;object-fit:cover;margin:0 auto 12px;border-radius:3px;box-shadow:0 8px 18px rgba(0,0,0,.6)}
+.e-deck-t{font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-deck-a{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:10px;letter-spacing:.16em;color:rgba(223,231,234,.5);margin-top:5px}
+.e-deck-note{font-size:11px;color:rgba(223,231,234,.45);margin-top:9px;line-height:1.6}
+.e-deck-btns{display:flex;justify-content:center;margin-top:14px}
+.e-deck-btns button{flex:1;height:48px;margin:0 5px;border-radius:7px;background:linear-gradient(180deg,#dfe4e6,#a9b1b5);color:#141c21;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;box-shadow:inset 0 1px 0 #fff,0 2px 0 #5c6468}
+.e-deck-btns button:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:inset 0 1px 0 #fff,0 0 0 #5c6468}
+.e-deck-btns button.enq{background:linear-gradient(180deg,#9ff0ff,#4fcbe8);color:#06202a;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 #1f6f85}
+.e-deck-empty{text-align:center;padding:56px 20px;font-size:12.5px;color:rgba(223,231,234,.6);line-height:1.9}
+.e-deck-restart{display:inline-block;margin-top:12px;height:44px;padding:0 20px;border-radius:7px;background:linear-gradient(180deg,#dfe4e6,#a9b1b5);color:#141c21;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.12em;box-shadow:inset 0 1px 0 #fff,0 2px 0 #5c6468}
+.e-mcard{margin:6px 2px 0;padding:16px;border-radius:9px;background:#06141b;box-shadow:inset 0 0 0 1px rgba(127,230,255,.15)}
+.e-mcard-h{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:9px;font-weight:700;letter-spacing:.18em;color:#7FE6FF;margin-bottom:8px}
+.e-mcard-t{font-size:16px;font-weight:600}
+.e-mcard-s{font-size:11px;color:rgba(223,231,234,.55);margin-top:6px;line-height:1.7}
+.e-mbtns{display:flex;margin-top:14px}
+.e-mbtns button{flex:1;height:44px;margin-right:8px;border-radius:6px;background:linear-gradient(180deg,#3d474e,#1c2328);color:#8FE8FF;font-size:11px;font-weight:700;letter-spacing:.06em;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #6f7679}
+.e-mbtns button:last-child{margin-right:0}
+.e-mbtns button.light{background:linear-gradient(180deg,#dfe4e6,#a9b1b5);color:#141c21;box-shadow:inset 0 1px 0 #fff,0 2px 0 #5c6468}
+
+/* light in-page rows */
+.e-lrow{display:flex;align-items:center;width:100%;text-align:left;padding:12px 18px;border-bottom:1px solid rgba(20,28,34,.13);color:#182126}
+.e-lrow:active{background:rgba(255,255,255,.32)}
+.e-lrow.cur .e-ltt{color:#b8430a}
+.e-lidx{flex:none;width:30px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:10.5px;color:rgba(24,33,38,.5)}
+.e-lmain{flex:1;min-width:0}
+.e-ltt{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-lts{display:block;font-size:10.5px;color:rgba(24,33,38,.62);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-ldur{flex:none;margin-left:10px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:10px;color:rgba(24,33,38,.5)}
+.e-lcov{flex:none;width:46px;height:46px;border-radius:3px;object-fit:cover;margin-right:12px;box-shadow:0 2px 5px rgba(0,0,0,.3);background:#111}
+.e-ltag{flex:none;margin-left:8px;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8px;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:4px;background:rgba(242,103,34,.14);color:#b8430a;box-shadow:inset 0 0 0 1px rgba(201,79,14,.35)}
+.e-ltag.nc{background:rgba(20,28,34,.1);color:#182126;box-shadow:inset 0 0 0 1px rgba(20,28,34,.25)}
+.e-ltag.ai{background:rgba(127,230,255,.2);color:#0f5b72;box-shadow:inset 0 0 0 1px rgba(31,122,150,.35)}
+
+/* light sheet / hero blocks */
+.e-shero{display:flex;align-items:center;margin:16px 16px 4px;padding:12px;border-radius:11px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 0 rgba(0,0,0,.18),0 6px 12px rgba(30,40,45,.16)}
+.e-shero-txt{flex:1;min-width:0;margin-left:16px}
+.e-shero-txt .k{display:inline-block;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8.5px;font-weight:700;letter-spacing:.12em;color:#b8430a;margin-bottom:5px}
+.e-shero-txt b{display:block;font-size:21px;font-weight:700;color:#182126;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-shero-txt i{display:block;font-style:normal;font-size:11px;color:rgba(24,33,38,.62);margin-top:5px;line-height:1.5}
+.e-sbtns{display:flex;flex-wrap:wrap;margin:12px 16px 2px}
+.e-pbtn{height:44px;padding:0 18px;margin:0 8px 8px 0;border-radius:8px;background:linear-gradient(180deg,#3d474e,#1c2328);color:#8FE8FF;font-size:12px;font-weight:700;letter-spacing:.05em;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 #6f7679;display:inline-flex;align-items:center;gap:7px}
+.e-pbtn:active{-webkit-transform:translateY(1px);transform:translateY(1px)}
+.e-pbtn .ic{width:15px;height:15px}
+.e-pbtn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.26));color:#182126;box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(0,0,0,.2)}
+.e-pbtn.ghost.on{color:#b8430a;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1.5px rgba(201,79,14,.5),0 1px 0 rgba(0,0,0,.2)}
+.e-lsec{padding:14px 18px 6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:rgba(24,33,38,.68);display:flex;justify-content:space-between;align-items:baseline}
+.e-lsec i{font-style:normal;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8px;letter-spacing:.14em;color:rgba(24,33,38,.45);font-weight:400}
+
+/* AI daily */
+.e-tabs{display:flex;flex:none;margin:12px 16px 0;padding:4px;border-radius:10px;background:rgba(18,26,31,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.e-tab{flex:1;height:38px;border-radius:7px;font-size:12.5px;font-weight:600;color:rgba(24,33,38,.66)}
+.e-tab.on{background:linear-gradient(180deg,#3d474e,#1c2328);color:#8FE8FF;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 5px rgba(0,0,0,.3)}
+.e-dwrap{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 24px;scrollbar-width:none}
+.e-dwrap::-webkit-scrollbar{display:none}
+.e-hero{margin:12px 16px 0;border-radius:11px;padding:14px;background:linear-gradient(135deg,#22353f,#0c171d 72%);color:#dfe7ea;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px rgba(15,25,30,.35)}
+.e-hero-top{display:flex;align-items:center}
+.e-hero-stack{position:relative;width:96px;height:84px;flex:none;margin-right:14px}
+.e-hero-stack img{position:absolute;width:64px;height:64px;object-fit:cover;border-radius:3px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.e-hero-stack img:nth-child(1){left:0;top:10px;transform:rotate(-6deg);opacity:.8}
+.e-hero-stack img:nth-child(2){left:14px;top:6px;transform:rotate(-1deg);opacity:.92}
+.e-hero-stack img:nth-child(3){left:30px;top:12px;transform:rotate(5deg)}
+.e-hero-txt{flex:1;min-width:0}
+.e-hero-k{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8.5px;font-weight:700;letter-spacing:.18em;color:#7FE6FF}
+.e-hero-txt b{display:block;font-size:21px;font-weight:700;color:#f4f8fa;margin-top:3px;letter-spacing:.01em}
+.e-hero-txt i{display:block;font-style:normal;font-size:10.5px;color:rgba(223,231,234,.6);margin-top:3px;line-height:1.5}
+.e-hero-btns{display:flex;margin-top:12px}
+.e-hbtn{flex:1;height:42px;border-radius:7px;background:linear-gradient(180deg,#9ff0ff,#4fcbe8);color:#06202a;font-size:12px;font-weight:700;letter-spacing:.04em;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 #1f6f85;margin-right:8px;display:flex;align-items:center;justify-content:center;gap:6px}
+.e-hbtn:last-child{margin-right:0}
+.e-hbtn.dark{background:linear-gradient(180deg,#3d474e,#1c2328);color:#8FE8FF;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 #0c1216}
+.e-hbtn .ic{width:15px;height:15px}
+.e-songrow{display:flex;align-items:center;width:100%;padding:10px 16px;text-align:left;border-bottom:1px solid rgba(20,28,34,.12);color:#182126}
+.e-songrow:active{background:rgba(255,255,255,.3)}
+.e-sidx{flex:none;width:24px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:10px;color:rgba(24,33,38,.45)}
+.e-smotion{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#3d474e,#1c2328);color:#8FE8FF;display:flex;align-items:center;justify-content:center;margin-right:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 3px rgba(0,0,0,.3)}
+.e-smotion .ic{width:14px;height:14px}
+.e-smotion.playing{background:linear-gradient(180deg,#3f5964,#0f2029);box-shadow:inset 0 0 0 1px rgba(127,230,255,.4),0 1px 3px rgba(0,0,0,.3)}
+.e-smain{flex:1;min-width:0}
+.e-srow-t{display:flex;align-items:center}
+.e-stt{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-why{flex:none;margin-left:7px;font-size:8.5px;font-weight:600;padding:2px 6px;border-radius:4px;background:rgba(18,26,31,.1);color:rgba(24,33,38,.66);white-space:nowrap}
+.e-why.ai{background:rgba(127,230,255,.24);color:#0f5b72}
+.e-why.sheet{background:rgba(242,103,34,.16);color:#b8430a}
+.e-ssub{display:block;font-size:10.5px;color:rgba(24,33,38,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-sdur{flex:none;margin-left:8px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:10px;color:rgba(24,33,38,.5)}
+.e-sfav{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(24,33,38,.5);margin-left:2px}
+.e-sfav .ic{width:17px;height:17px}
+.e-sfav.on{color:#e2531a}
+.e-sfav.off{color:#2c6c86}
+.e-sfav:active{background:rgba(255,255,255,.35)}
+.e-infhero{margin:12px 16px 0;border-radius:11px;padding:14px;background:linear-gradient(135deg,#22353f,#0c171d 72%);color:#dfe7ea;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px rgba(15,25,30,.35)}
+.e-infh{display:flex;align-items:center}
+.e-infh img{width:92px;height:92px;object-fit:cover;border-radius:4px;box-shadow:0 8px 16px rgba(0,0,0,.5);flex:none;margin-right:14px}
+.e-infh-txt{flex:1;min-width:0}
+.e-infh-txt .k{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8.5px;font-weight:700;letter-spacing:.16em;color:#7FE6FF}
+.e-infh-txt b{display:block;font-size:19px;font-weight:700;color:#f4f8fa;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-infh-txt i{display:block;font-style:normal;font-size:11px;color:rgba(223,231,234,.6);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-inftabs{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.e-mood{padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:600;color:rgba(223,231,234,.72);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.e-mood.on{color:#06202a;background:linear-gradient(180deg,#9ff0ff,#4fcbe8);box-shadow:none}
+
+/* chat */
+.e-chat{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 8px;display:flex;flex-direction:column;scrollbar-width:none}
+.e-chat::-webkit-scrollbar{display:none}
+.e-msg{max-width:84%;margin-bottom:12px;padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.6;text-align:left}
+.e-msg.user{align-self:flex-end;background:linear-gradient(180deg,#3d474e,#1c2328);color:#dfe7ea;border-bottom-right-radius:4px;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.e-msg.ai{align-self:flex-start;background:rgba(255,255,255,.58);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.14);color:#182126;border-bottom-left-radius:4px}
+.e-src{display:block;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8.5px;font-weight:700;letter-spacing:.1em;color:#b8430a;margin-bottom:4px}
+.e-src.tool{color:#0f5b72}
+.e-songchip{display:flex;align-items:center;width:100%;text-align:left;margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(18,26,31,.08);box-shadow:inset 0 0 0 1px rgba(20,28,34,.1)}
+.e-songchip img{width:38px;height:38px;border-radius:3px;object-fit:cover;margin-right:10px;flex:none}
+.e-songchip b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-songchip i{display:block;font-style:normal;font-size:10px;color:rgba(24,33,38,.6);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-songchip .sc-r{margin-left:auto;flex:none;color:#b8430a;display:flex;align-items:center}
+.e-chips{flex:none;display:flex;overflow-x:auto;padding:8px 16px 4px;scrollbar-width:none}
+.e-chips::-webkit-scrollbar{display:none}
+.e-chip{flex:none;margin-right:8px;padding:8px 13px;border-radius:999px;font-size:11.5px;font-weight:600;color:#182126;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.26));box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(0,0,0,.2)}
+.e-chip:active{-webkit-transform:translateY(1px);transform:translateY(1px)}
+.e-inputbar{flex:none;display:flex;align-items:center;padding:8px 14px 16px}
+.e-winput{flex:1;height:44px;border-radius:9px;border:0;outline:none;padding:0 14px;font-size:15px;color:#C8F4FF;background:#06141b;box-shadow:inset 0 1px 4px #000,0 0 0 1px rgba(127,230,255,.3);min-width:0}
+.e-winput::placeholder{color:rgba(143,232,255,.45)}
+.e-sendbtn{flex:none;height:44px;margin-left:8px;padding:0 16px;border-radius:9px;background:linear-gradient(180deg,#9ff0ff,#4fcbe8);color:#06202a;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 #1f6f85}
+.e-sendbtn:active{-webkit-transform:translateY(1px);transform:translateY(1px)}
+
+/* library / search / lists */
+.e-searchbox{display:flex;align-items:center;margin:14px 16px 0;height:46px;border-radius:9px;padding:0 12px;background:#06141b;box-shadow:inset 0 1px 4px #000,0 0 0 1px rgba(127,230,255,.3)}
+.e-searchbox .ic{color:#7FE6FF;margin-right:8px}
+.e-searchbox input{flex:1;min-width:0;height:100%;border:0;outline:none;background:transparent;color:#C8F4FF;font-size:15px}
+.e-searchbox input::placeholder{color:rgba(143,232,255,.45)}
+.e-xbtn{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(143,232,255,.7)}
+.e-xbtn .ic{width:14px;height:14px}
+.e-hotrow{display:flex;flex-wrap:wrap;padding:10px 16px 0}
+.e-hot{margin:0 7px 7px 0;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:600;color:#182126;background:rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 0 rgba(0,0,0,.15)}
+.e-cards{display:flex;flex-wrap:wrap;justify-content:space-between;padding:4px 16px 0}
+.e-card{width:170px;margin-bottom:14px;text-align:left;border-radius:10px;padding:9px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 0 rgba(0,0,0,.18),0 5px 10px rgba(30,40,45,.14)}
+.e-card .e-case{width:100%;height:152px;margin-bottom:8px}
+.e-card-t{display:block;font-size:13.5px;font-weight:700;color:#182126;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-card-s{display:block;font-size:10px;color:rgba(24,33,38,.6);margin-top:3px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-card-btns{display:flex;margin-top:8px}
+.e-mini{flex:1;height:32px;margin-right:6px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#8FE8FF;background:linear-gradient(180deg,#3d474e,#1c2328);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #6f7679}
+.e-mini:last-child{margin-right:0}
+.e-mini.ghost{color:#182126;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.26));box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(0,0,0,.2)}
+.e-librow{display:flex;align-items:center;width:100%;text-align:left;padding:11px 16px;border-bottom:1px solid rgba(20,28,34,.13);color:#182126}
+.e-librow:active{background:rgba(255,255,255,.32)}
+.e-librow .e-lcov{width:48px;height:48px}
+.e-libt{flex:1;min-width:0}
+.e-librow b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-librow i{display:block;font-style:normal;font-size:10.5px;color:rgba(24,33,38,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-chev{flex:none;color:rgba(24,33,38,.4);margin-left:8px;display:flex}
+.e-chev .ic{width:16px;height:16px}
+.e-entry{display:flex;align-items:center;width:100%;text-align:left;padding:12px 16px;border-bottom:1px solid rgba(20,28,34,.13);color:#182126}
+.e-entry:active{background:rgba(255,255,255,.32)}
+.e-ico{flex:none;width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#3d474e,#1c2328);color:#8FE8FF;margin-right:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 4px rgba(0,0,0,.25)}
+.e-ico .ic{width:17px;height:17px}
+.e-entry-t{flex:1;min-width:0}
+.e-entry-t b{display:block;font-size:14.5px;font-weight:600}
+.e-entry-t i{display:block;font-style:normal;font-size:10.5px;color:rgba(24,33,38,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-more{display:block;width:100%;text-align:left;padding:11px 18px;font-size:11.5px;font-weight:700;color:#b8430a;letter-spacing:.04em}
+
+/* account */
+.e-acc{margin:14px 16px 0;padding:16px;border-radius:11px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 0 rgba(0,0,0,.18),0 6px 12px rgba(30,40,45,.16)}
+.e-acc-top{display:flex;align-items:center}
+.e-avatar{width:52px;height:52px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#ffb36b,#c94f0e 70%);display:flex;align-items:center;justify-content:center;color:#fff7ef;font-family:Georgia,serif;font-weight:700;font-size:20px;box-shadow:0 3px 8px rgba(0,0,0,.3);margin-right:13px}
+.e-acc-t{flex:1;min-width:0}
+.e-acc-t b{display:block;font-size:17px;font-weight:700;color:#182126}
+.e-acc-t i{display:block;font-style:normal;font-size:11px;color:rgba(24,33,38,.62);margin-top:3px}
+.e-kpis{display:flex;margin-top:14px}
+.e-kpi{flex:1;text-align:center;padding:9px 4px;border-radius:8px;background:rgba(18,26,31,.08);margin-right:8px}
+.e-kpi:last-child{margin-right:0}
+.e-kpi b{display:block;font-size:19px;font-weight:700;color:#182126}
+.e-kpi i{display:block;font-style:normal;font-size:9.5px;color:rgba(24,33,38,.6);margin-top:2px;letter-spacing:.04em}
+.e-acc-btns{display:flex;flex-wrap:wrap;margin-top:12px}
+
+/* settings */
+.e-sg{margin:14px 16px 0}
+.e-sg-h{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.14em;color:rgba(24,33,38,.55);padding:0 4px 6px}
+.e-scard{border-radius:11px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 0 rgba(0,0,0,.18),0 5px 10px rgba(30,40,45,.12)}
+.e-srow{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:14px 14px;border-bottom:1px solid rgba(20,28,34,.1);color:#182126;font-size:14px}
+.e-srow:last-child{border-bottom:0}
+.e-srow:active{background:rgba(255,255,255,.35)}
+.e-sv{font-size:12px;font-weight:700;color:#b8430a;letter-spacing:.02em;text-align:right;margin-left:10px}
+.e-sw{flex:none;width:46px;height:27px;border-radius:14px;background:#9aa3a6;position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,.4);margin-left:10px;transition:background .18s}
+.e-sw i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:linear-gradient(180deg,#fdfdfd,#d6dadb);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .18s}
+.e-sw.on{background:linear-gradient(180deg,#3fb7da,#1f7a96)}
+.e-sw.on i{-webkit-transform:translateX(19px);transform:translateX(19px)}
+
+/* lyric overlay */
+.e-lyrbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+.e-lyrbtn{padding:6px 11px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:rgba(223,231,234,.75);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.e-lyrbtn.on{color:#06202a;background:linear-gradient(180deg,#9ff0ff,#4fcbe8)}
+.e-lyrlines{padding:6px 2px 20px}
+.e-lyrline{display:block;width:100%;text-align:left;padding:7px 6px;border-radius:6px;color:rgba(223,231,234,.55);font-size:14.5px;line-height:1.55}
+.e-lyrline small{display:block;font-size:11px;color:rgba(223,231,234,.36);margin-top:2px}
+.e-lyrline.cur{color:#8FE8FF;font-size:18px;font-weight:700}
+.e-lyrline.cur small{color:rgba(143,232,255,.6)}
+.scr-e.lyrsize-s .e-lyrline{font-size:12.5px}
+.scr-e.lyrsize-s .e-lyrline.cur{font-size:15px}
+.scr-e.lyrsize-l .e-lyrline{font-size:17px}
+.scr-e.lyrsize-l .e-lyrline.cur{font-size:22px}
+
+/* download / misc */
+.e-dl{margin:12px 16px 0;padding:12px 14px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 0 rgba(0,0,0,.18)}
+.e-dl-top{display:flex;align-items:center}
+.e-dl-top img{width:46px;height:46px;border-radius:3px;object-fit:cover;margin-right:12px;flex:none}
+.e-dl-t{flex:1;min-width:0}
+.e-dl-t b{display:block;font-size:14px;font-weight:600;color:#182126;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-dl-t i{display:block;font-style:normal;font-size:10.5px;color:rgba(24,33,38,.6);margin-top:2px}
+.e-dl-bar{position:relative;height:6px;border-radius:3px;background:rgba(18,26,31,.22);margin-top:10px;overflow:hidden}
+.e-dl-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3fb7da,#8FE8FF);border-radius:3px}
+.e-dl-p{flex:none;height:34px;padding:0 12px;border-radius:6px;font-size:10.5px;font-weight:700;color:#8FE8FF;background:linear-gradient(180deg,#3d474e,#1c2328);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #6f7679;margin-left:10px}
+
+/* splash */
+.scr-e.e-splash{align-items:center;justify-content:center;cursor:pointer}
+.e-splash-disc{width:224px;height:224px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 42% 32%,#5a6873 0%,#222c33 42%,#0c1216 78%);box-shadow:0 0 0 3px #f26722,0 0 0 10px rgba(255,255,255,.35),0 18px 40px rgba(10,18,24,.5),inset 0 2px 6px rgba(255,255,255,.25);animation:e-spin 16s linear infinite}
+.e-splash-disc:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 0 24%,rgba(255,255,255,.12) 25% 26%,transparent 27% 44%,rgba(255,255,255,.09) 45% 46%,transparent 47% 64%,rgba(0,0,0,.25) 65% 66%,transparent 67%)}
+.e-splash-disc span{position:relative;z-index:2;width:74px;height:74px;border-radius:50%;background:linear-gradient(180deg,#3a444b,#151b20);display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:26px;color:#8FE9FF;box-shadow:0 0 0 2px #f26722,inset 0 1px 0 rgba(255,255,255,.25)}
+.e-splash-kicker{margin-top:34px;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.32em;color:rgba(24,33,38,.6)}
+.e-splash-name{margin-top:10px;font-size:34px;font-weight:700;letter-spacing:.16em;color:#182126;text-indent:.16em}
+.e-splash-brand{margin-top:4px;font-size:13px;letter-spacing:.5em;color:rgba(24,33,38,.66);text-indent:.5em}
+.e-splash-line{width:168px;height:4px;border-radius:2px;background:rgba(18,26,31,.2);margin-top:38px;overflow:hidden}
+.e-splash-line i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#3fb7da,#8FE8FF);animation:e-load 2.2s ease-out forwards}
+@keyframes e-load{to{width:78%}}
+.e-splash-hint{margin-top:14px;font-size:11px;letter-spacing:.14em;color:rgba(24,33,38,.55)}
+.e-splash-foot{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-size:8px;letter-spacing:.24em;color:rgba(24,33,38,.45)}
+
+/* download progress animation etc. */
+.e-dlrow{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(20,28,34,.13)}
+.e-dlrow img{width:46px;height:46px;border-radius:3px;object-fit:cover;margin-right:12px;flex:none}
+.e-dlrow .e-lmain{flex:1;min-width:0}
+.e-dlbar{position:relative;height:5px;border-radius:3px;background:rgba(18,26,31,.2);margin-top:7px;overflow:hidden}
+.e-dlbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3fb7da,#8FE8FF);border-radius:3px}
+.e-dlrow .e-dl-p{margin-left:10px}
+
+/* artist tabs */
+.e-atabs{display:flex;flex:none;margin:12px 16px 0;padding:4px;border-radius:10px;background:rgba(18,26,31,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.e-atab{flex:1;height:36px;border-radius:7px;font-size:12.5px;font-weight:600;color:rgba(24,33,38,.66)}
+.e-atab.on{background:linear-gradient(180deg,#3d474e,#1c2328);color:#8FE8FF;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 5px rgba(0,0,0,.3)}
+</style>
+</head>
+<body class="E">
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="i-sig" viewBox="0 0 24 24"><path d="M4 18v-3M9 18v-6M14 18v-9M19 18V6"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 10a13 13 0 0 1 16 0M7 13.5a8.5 8.5 0 0 1 10 0M10.5 17a4 4 0 0 1 3 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-batt" viewBox="0 0 24 24"><rect x="2.5" y="8" width="17" height="8" rx="2"/><rect x="5" y="10.2" width="9" height="3.6" rx=".8" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.5" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="13.5" y="5.5" width="3.5" height="13" rx="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-prev2" viewBox="0 0 24 24"><path d="M6.5 5.5v13"/><path d="M18.5 6.5v11L9 12z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-next2" viewBox="0 0 24 24"><path d="M17.5 5.5v13"/><path d="M5.5 6.5v11L15 12z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+<symbol id="i-deck" viewBox="0 0 24 24"><rect x="4" y="6" width="12" height="14" rx="2"/><path d="M8 6V4h12v14h-4"/><path d="M8 11h4M8 15h4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="i-chevl" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+<symbol id="i-chevr" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.7-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.3 12 20 12 20z"/></symbol>
+<symbol id="i-thumb" viewBox="0 0 24 24"><path d="M7 10.5v9H4v-9zM7 10.5l3.6-6.3a1.6 1.6 0 0 1 3 1.1L13 9.5h4.6a2 2 0 0 1 2 2.4l-1.2 5.6a2 2 0 0 1-2 1.6H7"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c1.5 0 2.6-.9 3.5-2M14 9c.9-1.1 2-2 3-2h3M17 4l3 3-3 3M17 14l3 3-3 3"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 11V9a3 3 0 0 1 3-3h11M16 3l3 3-3 3M19 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3.5v3.5M14 3.5v3.5M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.2A3.4 3.4 0 0 1 17 18z"/></symbol>
+<symbol id="i-lib" viewBox="0 0 24 24"><path d="M5 4.5h3v15H5zM10 4.5h3v15h-3zM15.5 6l2.8-.7 3.4 13.2-2.8.7z"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7M6.5 10.5V20h11v-9.5"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.7z"/></symbol>
+<symbol id="i-auto" viewBox="0 0 24 24"><path d="M6 12a6 6 0 0 1 10-4.5M18 12a6 6 0 0 1-10 4.5M16 4v4h-4M8 20v-4h4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5c3-1 5.5-.5 8 1.5 2.5-2 5-2.5 8-1.5V19c-3-1-5.5-.5-8 1.5-2.5-2-5-2.5-8-1.5zM12 7v13"/></symbol>
+<symbol id="i-display" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="12" rx="2"/><path d="M8 20h8M12 17v3"/></symbol>
+<symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></symbol>
+</defs>
+</svg>
+<div class="page">
+<!-- ===================== E · AL·DISC · CD 随身听 · 全流程原型 ===================== -->
+<header class="masthead">
+  <div>
+    <p class="eyebrow">ALmusic · Theme 05 · AL·DISC</p>
+    <h1>AL·DISC · <em>CD 随身听</em></h1>
+    <p class="lede">取 1984 / 90 年代 Discman 的圆形机盖、旋转盘面与背光 LCD，做成 ALmusic 自己的第 5 套主题。390×860 全流程原型：启动页、首页碟架、抽屉、播放器、AI 选碟（AI 日推 + 整晚放送）、搜索、点唱台（AI 聊天）、资料库、歌单详情、9 个二级页、网易云账号与设置全部可点可拖；主 App 原有功能（含本地 AI 与网易云每日推荐）一个不少，只换硬件语言的外壳。系统状态栏保留，底色随主题机身。</p>
+    <div class="chips">
+      <span class="pill accent">主题 05 / 06 · 安卓主 App</span>
+      <span class="pill aqua">钛银拉丝 + 橙色环标 + 冷水蓝背光 LCD</span>
+      <span class="pill">整机隐喻 · 全部签名手势保留</span>
+      <span class="pill">AI 选碟 / 整晚放送 / 点唱台</span>
+      <span class="pill">无死按钮 · 演示数据 8 首</span>
+    </div>
+  </div>
+  <div class="masthead-meta"><b>AL·DISC · CD 随身听</b>原型规格 390×860 · 20 屏<br>对应现有四主题同规格全量页面<br>确认后按保真度管线落 RN（0.13.0）</div>
+</header>
+
+<nav class="nav">
+  <span class="lbl">跳转</span>
+  <a href="#eSplash">启动页</a>
+  <a href="#eHome">首页</a>
+  <a href="#ePlayer">播放器</a>
+  <a href="#eDaily">AI 选碟</a>
+  <a href="#eSearch">搜索</a>
+  <a href="#eChat">点唱台</a>
+  <a href="#eLibrary">资料库</a>
+  <a href="#eSheet">歌单详情</a>
+  <a href="#eDrawer">抽屉</a>
+  <a href="#eNetease">网易云账号</a>
+  <a href="#eSecondary">二级页</a>
+  <a href="#eSettings">设置</a>
+</nav>
+
+<!-- ============ 1. 启动与入口 ============ -->
+<section class="row-section" id="eSecStart">
+  <div class="row-head"><h2>启动与入口</h2><span>启动页 · 首页碟架 · 抽屉</span><div class="line"></div></div>
+  <p class="row-note">首页保留概念板的碟架骨架，并把主 App 功能按隐喻塞进槽位：AI 日推 = 「AI 选碟」大碟，网易云每日推荐 = 「每日推荐」大碟，下面是歌单 / 榜单 / 最近播放小碟，底排是试听卡组 / 搜索碟 / FUNC（点唱台、本地模型、网易云、设置）。</p>
+  <div class="stage">
+
+    <section class="phone-block" id="eSplash">
+      <div class="phone-label"><i></i>启动页 · 主题默认 <span>银灰拉丝 + 光盘环 + AL·DISC</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e e-splash" id="eSplashScr" data-e="enterhome">
+          <div class="e-splash-disc"><span>AL</span></div>
+          <div class="e-splash-kicker">COMPACT DISC DIGITAL AUDIO</div>
+          <div class="e-splash-name">AL·DISC</div>
+          <div class="e-splash-brand">ALmusic</div>
+          <div class="e-splash-line"><i></i></div>
+          <div class="e-splash-hint">正在装入碟片 · 轻触进入</div>
+          <div class="e-splash-foot">ALMUSIC · PORTABLE CD PLAYER · MODEL AL</div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>主题启动页</b>：切换 AL·DISC 主题后首次进入的默认启动页，淡出后进入碟架首页；点按可跳到首页。</div>
+    </section>
+
+    <section class="phone-block" id="eHome">
+      <div class="phone-label"><i></i>① 首页 · 碟架 <span>AI 选碟 / 每日推荐碟 / 歌单 / 榜单 / 试听卡组 / 搜索 / FUNC</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eHomeScr">
+          <div class="e-top">
+            <span class="e-mono">AL</span>
+            <div class="e-top-tt"><b>AL<em>·</em>MUSIC</b><span>PORTABLE CD PLAYER · AL·DISC</span></div>
+            <div class="e-top-r"><span>MODEL AL</span><em>DISC SHELF</em></div>
+          </div>
+
+          <div class="e-hsect"><span>今日选碟</span><i>TODAY'S DISCS · AI + 网易云</i></div>
+          <button class="e-feat" data-e="go" data-target="eDaily" data-key="ai">
+            <span class="e-case e-case-lg">
+              <span class="e-case-cover"><img src="../assets/covers/cover5.jpg" alt=""><span class="e-case-gloss"></span></span>
+              <span class="e-case-spine"></span>
+            </span>
+            <span class="e-feat-txt"><b>AI 选碟</b><i>AI 日推 · 今日 30 首（演示 8 首）· 本地模型 · 0 流量</i><em>打开 AI 日推 ▶</em></span>
+          </button>
+          <button class="e-feat" data-e="load" data-key="daily" style="margin-top:6px">
+            <span class="e-case e-case-lg">
+              <span class="e-case-cover"><img src="../assets/covers/cover1.jpg" alt=""><span class="e-case-gloss"></span></span>
+              <span class="e-case-spine"></span>
+            </span>
+            <span class="e-feat-txt"><b>每日推荐</b><i>网易云每日推荐 · 30 首（演示 8 首）· 实时云端</i><em data-ef="featTag">装入播放 ▶</em></span>
+          </button>
+
+          <div class="e-hsect"><span>我的碟架</span><i>MY DISCS · PLAYLISTS &amp; CHARTS</i></div>
+          <div class="e-grid">
+            <button class="e-disc" data-e="load" data-key="night">
+              <span class="e-case"><span class="e-case-cover"><img src="../assets/covers/cover6.jpg" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>
+              <span class="e-disc-t">夜晚兜风</span><span class="e-disc-s">我创建 · 8 首</span>
+            </button>
+            <button class="e-disc" data-e="load" data-key="focus">
+              <span class="e-case"><span class="e-case-cover"><img src="../assets/covers/cover7.jpg" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>
+              <span class="e-disc-t">学习专注</span><span class="e-disc-s">我创建 · 6 首</span>
+            </button>
+            <button class="e-disc" data-e="load" data-key="recent">
+              <span class="e-case"><span class="e-case-cover"><img src="../assets/covers/cover2.jpg" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>
+              <span class="e-disc-t">最近播放</span><span class="e-disc-s">6 首</span>
+            </button>
+            <button class="e-disc" data-e="load" data-key="local">
+              <span class="e-case"><span class="e-case-cover"><img src="../assets/covers/cover3.jpg" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>
+              <span class="e-disc-t">本地音乐</span><span class="e-disc-s">离线 · 8 首</span>
+            </button>
+            <button class="e-disc" data-e="load" data-key="chart1">
+              <span class="e-case"><span class="e-case-cover"><img src="../assets/covers/cover1.jpg" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>
+              <span class="e-disc-t">飙升榜</span><span class="e-disc-s">网易云 · 4 首</span>
+            </button>
+            <button class="e-disc" data-e="load" data-key="chart2">
+              <span class="e-case"><span class="e-case-cover"><img src="../assets/covers/cover2.jpg" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>
+              <span class="e-disc-t">热歌榜</span><span class="e-disc-s">网易云 · 4 首</span>
+            </button>
+            <button class="e-disc" data-e="load" data-key="chart3">
+              <span class="e-case"><span class="e-case-cover"><img src="../assets/covers/cover3.jpg" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>
+              <span class="e-disc-t">新歌榜</span><span class="e-disc-s">网易云 · 4 首</span>
+            </button>
+            <button class="e-disc" data-e="go" data-target="eTopList">
+              <span class="e-case"><span class="e-case-cover"><img src="../assets/covers/cover4.jpg" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>
+              <span class="e-disc-t">全部榜单</span><span class="e-disc-s">榜单 ›</span>
+            </button>
+          </div>
+
+          <div class="e-hsect"><span>试听与工具</span><i>SPECIAL · FUNC</i></div>
+          <div class="e-special">
+            <button class="e-sp" data-e="opendeck" data-ov="eHOv">
+              <span><span class="e-sp-b">DECK · 30s</span><span class="e-sp-t">试听卡组</span></span>
+              <span class="e-sp-r"><svg class="ic"><use xlink:href="#i-deck"/></svg></span>
+            </button>
+            <button class="e-sp" data-e="go" data-target="eSearch">
+              <span><span class="e-sp-b">SEARCH</span><span class="e-sp-t">搜索碟</span></span>
+              <span class="e-sp-r"><svg class="ic"><use xlink:href="#i-search"/></svg></span>
+            </button>
+            <button class="e-sp" data-e="openfunc" data-ov="eHOv">
+              <span><span class="e-sp-b">FUNC</span><span class="e-sp-t">更多入口</span></span>
+              <span class="e-sp-r"><svg class="ic"><use xlink:href="#i-menu"/></svg></span>
+            </button>
+          </div>
+
+          <div class="e-decal">G-PROTECTION · 1-BIT DAC · 20mW OUTPUT</div>
+          <div class="e-footmark">ALMUSIC · COMPACT DISC DIGITAL AUDIO · MODEL AL</div>
+
+          <div class="e-ov" id="eHOv">
+            <div class="e-ov-head"><button class="e-ov-back" data-e="closeov">◀ 返回</button><span class="e-ov-title" id="eHOvTitle">DECK</span><span class="e-ov-r" id="eHOvRight"></span></div>
+            <div class="e-ov-body" id="eHOvBody"></div>
+          </div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：点任意大碟 / 小碟即装入播放（AI 选碟打开 AI 日推页）；底排 试听卡组（30 秒倒计时挑歌）/ 搜索碟 / FUNC（点唱台 · 本地模型 · 网易云账号 · 设置 · 关于）。</div>
+    </section>
+
+    <section class="phone-block" id="eDrawer">
+      <div class="phone-label"><i></i>② 抽屉 · 全部入口 <span>歌单 / 音乐库 / AI / 网易云 / 设置 / 软件</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eDrawerScr">
+          <div class="e-top">
+            <span class="e-mono">AL</span>
+            <div class="e-top-tt"><b>AL<em>·</em>MUSIC</b><span>0.12.1 · LOCAL FIRST · 0 TRAFFIC</span></div>
+            <div class="e-top-r"><span>DRAWER</span><em>全部入口</em></div>
+          </div>
+          <div class="e-body">
+            <div class="e-lsec">全部歌单 <i>ALL PLAYLISTS</i></div>
+            <button class="e-librow" data-e="opensheet" data-key="fav"><img class="e-lcov" src="../assets/covers/cover4.jpg" alt=""><span class="e-libt"><b>我喜欢</b><i>收藏 · 32 首</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-librow" data-e="opensheet" data-key="daily"><img class="e-lcov" src="../assets/covers/cover1.jpg" alt=""><span class="e-libt"><b>网易云每日推荐</b><i>网易云 · 30 首 · 每日更新</i></span><span class="e-ltag nc">网易云</span></button>
+            <button class="e-librow" data-e="opensheet" data-key="night"><img class="e-lcov" src="../assets/covers/cover6.jpg" alt=""><span class="e-libt"><b>夜晚兜风</b><i>我创建 · 8 首</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-librow" data-e="opensheet" data-key="focus"><img class="e-lcov" src="../assets/covers/cover7.jpg" alt=""><span class="e-libt"><b>学习专注</b><i>我创建 · 6 首</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-librow" data-e="opensheet" data-key="sleep"><img class="e-lcov" src="../assets/covers/cover8.jpg" alt=""><span class="e-libt"><b>助眠低保</b><i>我创建 · 4 首</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-more" data-e="go" data-target="eLibrary">查看全部歌单 ›</button>
+
+            <div class="e-lsec">音乐库 <i>LIBRARY</i></div>
+            <button class="e-entry" data-e="go" data-target="eLocal"><span class="e-ico"><svg class="ic"><use xlink:href="#i-note"/></svg></span><span class="e-entry-t"><b>本地音乐</b><i>8 首 · 离线可播</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-entry" data-e="go" data-target="eDownload"><span class="e-ico"><svg class="ic"><use xlink:href="#i-dl"/></svg></span><span class="e-entry-t"><b>下载管理</b><i>2 首已完成 · 1 首下载中</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-entry" data-e="go" data-target="eHistory"><span class="e-ico"><svg class="ic"><use xlink:href="#i-clock"/></svg></span><span class="e-entry-t"><b>最近播放</b><i>6 首</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+
+            <div class="e-lsec">AI <i>LOCAL AI · 0 TRAFFIC</i></div>
+            <button class="e-entry" data-e="go" data-target="eDaily"><span class="e-ico"><svg class="ic"><use xlink:href="#i-cpu"/></svg></span><span class="e-entry-t"><b>AI 选碟</b><i>AI 日推 · 今日 30 首</i></span><span class="e-ltag ai">LOCAL</span></button>
+            <button class="e-entry" data-e="go" data-target="eDaily" data-tab="inf"><span class="e-ico"><svg class="ic"><use xlink:href="#i-repeat"/></svg></span><span class="e-entry-t"><b>整晚放送</b><i>无限听 · AI 连续放送</i></span><span class="e-ltag ai">LOCAL</span></button>
+            <button class="e-entry" data-e="go" data-target="eChat"><span class="e-ico"><svg class="ic"><use xlink:href="#i-chat"/></svg></span><span class="e-entry-t"><b>点唱台</b><i>AI 聊天 · 自然语言点歌</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-entry" data-e="openmodel" data-ov="eDrawOv"><span class="e-ico"><svg class="ic"><use xlink:href="#i-cloud"/></svg></span><span class="e-entry-t"><b>本地模型</b><i>Qwen2.5-3B · Q4_K_M · 已安装</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+
+            <div class="e-lsec">网易云音乐 <i>NETEASE</i></div>
+            <button class="e-entry" data-e="go" data-target="eNetease"><span class="e-ico"><svg class="ic"><use xlink:href="#i-cloud"/></svg></span><span class="e-entry-t"><b>账号与每日推荐</b><i>Again0128 · 已登录</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+
+            <div class="e-lsec">系统设置 <i>SYSTEM</i></div>
+            <button class="e-entry" data-e="go" data-target="eSettings"><span class="e-ico"><svg class="ic"><use xlink:href="#i-set"/></svg></span><span class="e-entry-t"><b>系统设置</b><i>主题 · 播放 · 歌词 · 存储 · 插件</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+
+            <div class="e-lsec">软件 <i>ABOUT</i></div>
+            <button class="e-entry" data-e="toast" data-msg="已是最新版本 0.12.1"><span class="e-ico"><svg class="ic"><use xlink:href="#i-dl"/></svg></span><span class="e-entry-t"><b>检查更新</b><i>当前 0.12.1 · 国内直连</i></span></button>
+            <button class="e-entry" data-e="toast" data-msg="ALmusic 0.12.1 · 本地优先 · 0 流量"><span class="e-ico"><svg class="ic"><use xlink:href="#i-star"/></svg></span><span class="e-entry-t"><b>关于 ALmusic</b><i>本地优先 · 无账号 · AGPL-3.0</i></span></button>
+            <div class="e-footmark" style="margin-top:14px">ALMUSIC · PORTABLE CD PLAYER · MODEL AL</div>
+          </div>
+
+          <div class="e-ov" id="eDrawOv">
+            <div class="e-ov-head"><button class="e-ov-back" data-e="closeov">◀ 返回</button><span class="e-ov-title" id="eDrawOvTitle">LOCAL MODEL</span><span class="e-ov-r" id="eDrawOvRight"></span></div>
+            <div class="e-ov-body" id="eDrawOvBody"></div>
+          </div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：歌单行打开歌单详情并跳到对应屏幕；音乐库 / AI / 网易云 / 设置 行会滚到对应原型屏；本地模型打开模型卡（重新校验 / 切换档位都有反馈）。</div>
+    </section>
+
+  </div>
+</section>
+
+<!-- ============ 2. 核心播放 ============ -->
+<section class="row-section" id="eSecPlay">
+  <div class="row-head"><h2>核心播放</h2><span>播放器机身 · 背光 LCD · 歌词册页</span><div class="line"></div></div>
+  <p class="row-note">播放器就是一台钛银 CD 随身听的正面：点机盖播放 / 暂停，盘面真的在转；LCD 键在「曲目信息（可拖进度条）/ 三行歌词」间切换；OPEN 拉出本碟曲目，FUNC 里是收藏 / 下载 / 音质 / 倍速 / 定时 / 循环 / 歌词册页 / 清缓存。</p>
+  <div class="stage">
+
+    <section class="phone-block" id="ePlayer">
+      <div class="phone-label"><i></i>③ 播放器 · 机身 <span>点机盖播放暂停 · 拖 LCD 进度条 · LCD 词 · OPEN · FUNC</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="ePlayerScr">
+          <div class="e-top">
+            <span class="e-mono">AL</span>
+            <div class="e-top-tt"><b>AL<em>·</em>MUSIC</b><span>PORTABLE CD PLAYER · MODEL AL</span></div>
+            <button class="e-btn" data-e="func">FUNC ≡</button>
+          </div>
+
+          <div class="e-lid-wrap">
+            <div class="e-lid" data-e="toggleplay">
+              <div class="e-disc-rot">
+                <img data-ef="cover" src="../assets/covers/cover1.jpg" alt="">
+                <span class="e-disc-rings"></span>
+                <span class="e-disc-hole"></span>
+              </div>
+              <span class="e-lid-glass"></span>
+            </div>
+          </div>
+
+          <div class="e-lcd">
+            <div class="e-lcd-info">
+              <div class="e-lcd-r1"><span class="e-lcd-st" data-ef="status">❚❚ PAUSE</span><span data-ef="discname">每日推荐</span><span data-ef="trk">TRACK 01/08</span></div>
+              <div class="e-lcd-r2"><span class="e-lcd-time" data-ef="cur">0:00</span><span class="e-lcd-rem" data-ef="remain">−3:50</span></div>
+              <div class="e-bar" data-e="seekbar"><i data-ef="fill"></i><b data-ef="knob"></b></div>
+              <div class="e-lcd-r3"><span data-ef="title">Starboy</span><span data-ef="artist">The Weeknd</span></div>
+            </div>
+            <div class="e-lcd-lyr">
+              <div class="e-ll1" data-ef="s0"></div>
+              <div class="e-ll2" data-ef="s1"></div>
+              <div class="e-ll3" data-ef="s2"></div>
+              <div class="e-lltr" data-ef="s1tr"></div>
+            </div>
+          </div>
+
+          <div class="e-keys">
+            <button class="e-rk" data-e="prev"><svg class="ic" width="17" height="17"><use xlink:href="#i-prev2"/></svg><span>PREV</span></button>
+            <button class="e-rk e-rk-play" data-e="play"><svg class="ic" width="18" height="18" data-ef="playicon"><use xlink:href="#i-play"/></svg><span>PLAY</span></button>
+            <button class="e-rk" data-e="next"><svg class="ic" width="17" height="17"><use xlink:href="#i-next2"/></svg><span>NEXT</span></button>
+            <button class="e-rk" data-e="lcd"><span class="e-rk-glyph">词</span><span>LCD</span></button>
+            <button class="e-rk" data-e="eject"><span class="e-rk-glyph"><span class="e-glyph-open"></span></span><span>OPEN</span></button>
+          </div>
+
+          <div class="e-ticker"><span class="e-tk-l">NEXT</span><span class="e-tk-v" data-ef="next">夜曲 — 周杰伦</span><span class="e-tk-r" data-ef="mode">8 首</span></div>
+
+          <div class="e-footmark">ALMUSIC · COMPACT DISC DIGITAL AUDIO · MODEL AL</div>
+
+          <div class="e-ov" id="ePOv">
+            <div class="e-ov-head"><button class="e-ov-back" data-e="closeov">◀ 返回</button><span class="e-ov-title" id="ePOvTitle">OPEN</span><span class="e-ov-r" id="ePOvRight"></span></div>
+            <div class="e-ov-body" id="ePOvBody"></div>
+          </div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：点机盖 / PLAY / 上一首 / 下一首 / LCD（信息↔三行歌词）/ OPEN（曲目单）/ FUNC（功能叠层，含歌词册页与偏移校准）；拖 LCD 进度条调位置。</div>
+    </section>
+
+  </div>
+</section>
+
+<!-- ============ 3. AI 与发现 ============ -->
+<section class="row-section" id="eSecAI">
+  <div class="row-head"><h2>AI 与发现</h2><span>AI 选碟（AI 日推 + 整晚放送）· 搜索 · 点唱台（AI 聊天）</span><div class="line"></div></div>
+  <p class="row-note">主 App 的本地 AI 全部保留，用 CD 机的语言重新命名：AI 日推 = 「AI 选碟」，无限听 = 「整晚放送」，AI 聊天 = 「点唱台」；副标题保留原功能名。试听卡组与重新生成都在 AI 选碟页里。</p>
+  <div class="stage">
+
+    <section class="phone-block" id="eDaily">
+      <div class="phone-label"><i></i>④ AI 选碟 · AI 日推 / 整晚放送 <span>每日 30 首 · 重新生成 · 试听卡组 · 无限听</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eDailyScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eHome">◀ 碟架</button>
+            <div class="e-subtt"><b>AI 选碟 <span style="font-size:9px;color:#b8430a;letter-spacing:.08em;font-weight:700">AI 日推</span></b><span>本地模型 · 0 流量 · 今日 30 首（演示 8 首）</span></div>
+            <button class="e-btn" data-e="regen">重新生成</button>
+          </div>
+          <div class="e-tabs">
+            <button class="e-tab on" data-e="dtab" data-tab="daily">每日 30 首</button>
+            <button class="e-tab" data-e="dtab" data-tab="inf">整晚放送</button>
+          </div>
+          <div class="e-dwrap" id="eDailyWrap">
+            <div id="eDailyPane">
+              <div class="e-hero">
+                <div class="e-hero-top">
+                  <div class="e-hero-stack"><img src="../assets/covers/cover5.jpg" alt=""><img src="../assets/covers/cover1.jpg" alt=""><img src="../assets/covers/cover2.jpg" alt=""></div>
+                  <div class="e-hero-txt"><span class="e-hero-k">AI 选碟 · TODAY'S PICK</span><b>今日 30 首</b><i>根据你的常听歌手、歌单共现与近期跳过生成</i></div>
+                </div>
+                <div class="e-hero-btns">
+                  <button class="e-hbtn" data-e="playkey" data-key="ai"><svg class="ic"><use xlink:href="#i-play"/></svg>播放全部</button>
+                  <button class="e-hbtn dark" data-e="opendeck" data-ov="eDOv"><svg class="ic"><use xlink:href="#i-deck"/></svg>试听卡组</button>
+                </div>
+              </div>
+              <div class="e-lsec">今日碟单 <i>30 TRACKS · DEMO 8</i></div>
+              <div id="eDailyList"></div>
+            </div>
+            <div id="eInfPane" style="display:none"></div>
+          </div>
+          <div class="e-ov" id="eDOv">
+            <div class="e-ov-head"><button class="e-ov-back" data-e="closeov">◀ 返回</button><span class="e-ov-title" id="eDOvTitle">DECK</span><span class="e-ov-r" id="eDOvRight"></span></div>
+            <div class="e-ov-body" id="eDOvBody"></div>
+          </div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：两个 tab 真实切换；播全部 / 点行即播；每行 ❤️ / 👎 可点；重新生成有确认反馈并打乱顺序；试听卡组 30 秒倒计时自动翻下一张（跳过 / 入队 / 收藏 / 再挑一组）；整晚放送页可 换一组 / 保存歌单 / 结束。</div>
+    </section>
+
+    <section class="phone-block" id="eSearch">
+      <div class="phone-label"><i></i>⑤ 搜索 <span>实时过滤 · 单曲 / 专辑 / 歌手 · 热门词</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eSearchScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eHome">◀ 碟架</button>
+            <div class="e-subtt"><b>搜索碟</b><span>SEARCH · 单曲 · 专辑 · 歌手</span></div>
+            <div class="e-top-r"><span>0.12.1</span><em>SEARCH</em></div>
+          </div>
+          <div class="e-searchbox">
+            <svg class="ic"><use xlink:href="#i-search"/></svg>
+            <input id="eSearchInput" data-e-search type="search" placeholder="搜索歌名、艺人、专辑" autocomplete="off">
+            <button class="e-xbtn" data-e="searchclear" aria-label="清空"><svg class="ic"><use xlink:href="#i-x"/></svg></button>
+          </div>
+          <div class="e-hotrow">
+            <button class="e-hot" data-e="hot" data-q="周杰伦">周杰伦</button>
+            <button class="e-hot" data-e="hot" data-q="R&amp;B">R&amp;B</button>
+            <button class="e-hot" data-e="hot" data-q="SZA">SZA</button>
+            <button class="e-hot" data-e="hot" data-q="night">night</button>
+            <button class="e-hot" data-e="hot" data-q="晴天">晴天</button>
+          </div>
+          <div class="e-tabs">
+            <button class="e-tab on" data-e="stab" data-tab="track">单曲</button>
+            <button class="e-tab" data-e="stab" data-tab="album">专辑</button>
+            <button class="e-tab" data-e="stab" data-tab="artist">歌手</button>
+          </div>
+          <div class="e-body" id="eSearchRes"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：输入即过滤演示曲库；点热门词填入并过滤；切 单曲 / 专辑 / 歌手；点单曲行直接入碟播放；专辑 / 歌手结果会跳到对应详情屏。</div>
+    </section>
+
+    <section class="phone-block" id="eChat">
+      <div class="phone-label"><i></i>⑥ 点唱台 · AI 聊天 <span>本地 AI / 云端 AI / 本机指令 · 多轮输入</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eChatScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eHome">◀ 碟架</button>
+            <span class="e-mono">AL</span>
+            <div class="e-subtt"><b>点唱台</b><span>AI 聊天 · 本地模型优先 · 0 流量</span></div>
+            <button class="e-btn" data-e="chattobottom">↓ 最新</button>
+          </div>
+          <div class="e-chat" id="eChatBody">
+            <div class="e-msg user">来点适合深夜通勤的歌</div>
+            <div class="e-msg ai">
+              <span class="e-src">本地 AI · Qwen2.5-3B</span>
+              给你挑了三首适合夜里在路上的：一点合成器、一点 City Pop 味，音量别开太大。
+              <button class="e-songchip" data-e="songchip" data-id="0"><img src="../assets/covers/cover1.jpg" alt=""><span><b>Starboy</b><i>The Weeknd · Starboy</i></span><span class="sc-r"><svg class="ic" width="15" height="15"><use xlink:href="#i-play"/></svg></span></button>
+              <button class="e-songchip" data-e="songchip" data-id="4"><img src="../assets/covers/cover5.jpg" alt=""><span><b>As It Was</b><i>Harry Styles · Harry's House</i></span><span class="sc-r"><svg class="ic" width="15" height="15"><use xlink:href="#i-play"/></svg></span></button>
+              <button class="e-songchip" data-e="songchip" data-id="2"><img src="../assets/covers/cover3.jpg" alt=""><span><b>Snooze</b><i>SZA · SOS</i></span><span class="sc-r"><svg class="ic" width="15" height="15"><use xlink:href="#i-play"/></svg></span></button>
+            </div>
+            <div class="e-msg user">next</div>
+            <div class="e-msg ai"><span class="e-src tool">本机指令</span>已帮你切到下一首。</div>
+          </div>
+          <div class="e-chips">
+            <button class="e-chip" data-e="chip" data-text="来点周杰伦">来点周杰伦</button>
+            <button class="e-chip" data-e="chip" data-text="适合专注的歌">适合专注的歌</button>
+            <button class="e-chip" data-e="chip" data-text="放松一下">放松一下</button>
+            <button class="e-chip" data-e="chip" data-text="pause">暂停播放</button>
+          </div>
+          <div class="e-inputbar">
+            <input class="e-winput" id="eChatInput" type="text" placeholder="说一句话点歌…" autocomplete="off">
+            <button class="e-sendbtn" data-e="send">SEND</button>
+          </div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：输入文字或点快捷词发送会追加真实对话（本地 AI 气泡带 3 张可播歌卡）；点歌卡即入碟播放；「pause / next」这类短指令走「本机指令」回复。</div>
+    </section>
+
+  </div>
+</section>
+
+<!-- ============ 4. 资料库与账号 ============ -->
+<section class="row-section" id="eSecLib">
+  <div class="row-head"><h2>资料库与账号</h2><span>资料库 · 歌单详情 · 本地 / 下载 / 最近 · 网易云账号</span><div class="line"></div></div>
+  <p class="row-note">云歌单（网易云每日推荐、我的网易云歌单）与本地歌单在同一份资料库里，网易云标签用「网易云」小牌区分；每日推荐是常驻置顶虚拟歌单，点开按需拉取。</p>
+  <div class="stage">
+
+    <section class="phone-block" id="eLibrary">
+      <div class="phone-label"><i></i>⑦ 资料库 <span>我喜欢 / 网易云日推 / 自建 / 网易云歌单 / 音乐库入口</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eLibraryScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eHome">◀ 碟架</button>
+            <div class="e-subtt"><b>资料库</b><span>LIBRARY · 歌单与本地音乐</span></div>
+            <button class="e-btn light" data-e="go" data-target="eDrawer">全部入口</button>
+          </div>
+          <div class="e-body">
+            <div class="e-lsec">我的歌单 <i>MY PLAYLISTS · 7</i></div>
+            <button class="e-librow" data-e="opensheet" data-key="fav"><img class="e-lcov" src="../assets/covers/cover4.jpg" alt=""><span class="e-libt"><b>我喜欢</b><i>收藏 · 32 首</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-librow" data-e="opensheet" data-key="daily"><img class="e-lcov" src="../assets/covers/cover1.jpg" alt=""><span class="e-libt"><b>网易云每日推荐</b><i>云端 · 30 首 · 今日 已更新</i></span><span class="e-ltag nc">网易云</span></button>
+            <button class="e-librow" data-e="opensheet" data-key="night"><img class="e-lcov" src="../assets/covers/cover6.jpg" alt=""><span class="e-libt"><b>夜晚兜风</b><i>我创建 · 8 首</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-librow" data-e="opensheet" data-key="focus"><img class="e-lcov" src="../assets/covers/cover7.jpg" alt=""><span class="e-libt"><b>学习专注</b><i>我创建 · 6 首</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-librow" data-e="opensheet" data-key="sleep"><img class="e-lcov" src="../assets/covers/cover8.jpg" alt=""><span class="e-libt"><b>助眠低保</b><i>我创建 · 4 首</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-librow" data-e="opensheet" data-key="ne_rnb"><img class="e-lcov" src="../assets/covers/cover1.jpg" alt=""><span class="e-libt"><b>我常听的 R&amp;B</b><i>云端 · 4 首 · 网易云歌单</i></span><span class="e-ltag nc">网易云</span></button>
+            <button class="e-librow" data-e="opensheet" data-key="ne_classic"><img class="e-lcov" src="../assets/covers/cover4.jpg" alt=""><span class="e-libt"><b>华语经典</b><i>云端 · 4 首 · 网易云歌单</i></span><span class="e-ltag nc">网易云</span></button>
+
+            <div class="e-lsec">音乐库 <i>LIBRARY</i></div>
+            <button class="e-entry" data-e="go" data-target="eLocal"><span class="e-ico"><svg class="ic"><use xlink:href="#i-note"/></svg></span><span class="e-entry-t"><b>本地音乐</b><i>8 首 · 离线可播</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-entry" data-e="go" data-target="eDownload"><span class="e-ico"><svg class="ic"><use xlink:href="#i-dl"/></svg></span><span class="e-entry-t"><b>下载管理</b><i>2 首已完成 · 1 首下载中</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-entry" data-e="go" data-target="eHistory"><span class="e-ico"><svg class="ic"><use xlink:href="#i-clock"/></svg></span><span class="e-entry-t"><b>最近播放</b><i>6 首</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+            <button class="e-entry" data-e="go" data-target="eNetease"><span class="e-ico"><svg class="ic"><use xlink:href="#i-cloud"/></svg></span><span class="e-entry-t"><b>网易云账号</b><i>Again0128 · 已登录 · 每日推荐已并入</i></span><span class="e-chev"><svg class="ic"><use xlink:href="#i-chevr"/></svg></span></button>
+          </div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：点歌单行更新歌单详情屏并滚过去；音乐库四个入口滚到对应屏。</div>
+    </section>
+
+    <section class="phone-block" id="eSheet">
+      <div class="phone-label"><i></i>⑧ 歌单详情 <span>封面 / 播放全部 / 收藏 / 曲目列表 · 支持云歌单</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eSheetScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eLibrary">◀ 资料库</button>
+            <div class="e-subtt"><b data-ef="sheetTitle">网易云每日推荐</b><span data-ef="sheetSub">云端 · 今日更新 · 30 首（演示 8 首）</span></div>
+            <span class="e-ltag nc" data-ef="sheetTag" style="margin-left:8px">网易云</span>
+          </div>
+          <div class="e-body" id="eSheetBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：播放全部 / 收藏切换 / 每行点播；在资料库或抽屉里点其他歌单，这块会随之更新（含网易云云歌单与自建歌单）。</div>
+    </section>
+
+    <section class="phone-block" id="eLocal">
+      <div class="phone-label"><i></i>⑨ 本地音乐 <span>扫描 · 本地文件列表 · 音质小牌</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eLocalScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eLibrary">◀ 资料库</button>
+            <div class="e-subtt"><b>本地音乐</b><span>LOCAL FILES · 8 首 · 离线可播</span></div>
+            <button class="e-btn" data-e="scan">扫描</button>
+          </div>
+          <div class="e-body" id="eLocalBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：点行播放本地曲目；点「扫描」重新扫描并更新列表（有反馈）。</div>
+    </section>
+
+    <section class="phone-block" id="eDownload">
+      <div class="phone-label"><i></i>⑩ 下载管理 <span>已完成 · 下载中（进度真实推进 / 暂停 / 继续）</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eDownloadScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eLibrary">◀ 资料库</button>
+            <div class="e-subtt"><b>下载管理</b><span>DOWNLOADING · 缓存与离线</span></div>
+            <div class="e-top-r"><span>320K · FLAC</span><em>OFFLINE</em></div>
+          </div>
+          <div class="e-body" id="eDownloadBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：下载中的那首进度条会持续推进；点「暂停 / 继续」真实启停；完成后自动进已完成区并可点播。</div>
+    </section>
+
+    <section class="phone-block" id="eHistory">
+      <div class="phone-label"><i></i>⑪ 最近播放 <span>历史曲目 · 点行即播</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eHistoryScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eLibrary">◀ 资料库</button>
+            <div class="e-subtt"><b>最近播放</b><span>HISTORY · 最近 6 首</span></div>
+            <button class="e-btn light" data-e="playkey" data-key="recent">播放全部</button>
+          </div>
+          <div class="e-body" id="eHistoryBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：点行即播；「播放全部」把最近播放整列装入碟。</div>
+    </section>
+
+    <section class="phone-block" id="eNetease">
+      <div class="phone-label"><i></i>⑫ 网易云账号 <span>已登录 / 未登录两态 · 同步 · 歌单入口 · 退出</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eNeteaseScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eLibrary">◀ 资料库</button>
+            <div class="e-subtt"><b>网易云账号</b><span>NETEASE · 只用于歌单与每日推荐</span></div>
+            <div class="e-top-r"><span>ACCOUNT</span><em data-ef="ncState">已登录</em></div>
+          </div>
+          <div class="e-body" id="eNeteaseBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：同步歌单有刷新反馈；每日推荐 / 我的网易云歌单行打开歌单详情并滚过去；退出登录切到未登录态，再点登录恢复。</div>
+    </section>
+
+  </div>
+</section>
+
+<!-- ============ 5. 二级页 ============ -->
+<section class="row-section" id="eSecondary">
+  <div class="row-head"><h2>二级页 · 九个</h2><span>榜单 · 榜单详情 · 推荐歌单 · 歌手 · 专辑 · 插件歌单详情（另 本地 / 下载 / 最近 见上）</span><div class="line"></div></div>
+  <div class="stage">
+
+    <section class="phone-block" id="eTopList">
+      <div class="phone-label"><i></i>⑬ 榜单 <span>飙升榜 / 热歌榜 / 新歌榜</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eTopListScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eHome">◀ 碟架</button>
+            <div class="e-subtt"><b>榜单</b><span>CHARTS · 网易云精选榜单</span></div>
+            <div class="e-top-r"><span>NETEASE</span><em>3 榜</em></div>
+          </div>
+          <div class="e-body" id="eTopListBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：打开 → 更新榜单详情屏并滚过去；播放 → 直接装入碟。</div>
+    </section>
+
+    <section class="phone-block" id="eChartDetail">
+      <div class="phone-label"><i></i>⑭ 榜单详情 <span>动态标题 · 播放全部 · 曲目</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eChartDetailScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eTopList">◀ 榜单</button>
+            <div class="e-subtt"><b data-ef="chartTitle">飙升榜</b><span data-ef="chartSub">网易云 · 今日上升最快 · 演示 4 首</span></div>
+            <span class="e-ltag nc" style="margin-left:8px">网易云</span>
+          </div>
+          <div class="e-body" id="eChartDetailBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：播放全部 / 点行即播；在榜单屏点不同榜单，这里随之更新。</div>
+    </section>
+
+    <section class="phone-block" id="eRec">
+      <div class="phone-label"><i></i>⑮ 推荐歌单 <span>卡片 · 播放 / 打开</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eRecScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eHome">◀ 碟架</button>
+            <div class="e-subtt"><b>推荐歌单</b><span>RECOMMENDED · 网易云推荐</span></div>
+            <div class="e-top-r"><span>NETEASE</span><em>3 张</em></div>
+          </div>
+          <div class="e-body" id="eRecBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：卡片内「播放」直接入碟；「打开」把该歌单装入歌单详情屏并滚过去。</div>
+    </section>
+
+    <section class="phone-block" id="eArtist">
+      <div class="phone-label"><i></i>⑯ 歌手 <span>热门歌曲 / 专辑 两 tab · 播放全部</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eArtistScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eSearch">◀ 搜索</button>
+            <div class="e-subtt"><b>周杰伦</b><span>ARTIST · 单曲 3 首 · 专辑 3 张（演示）</span></div>
+            <div class="e-top-r"><span>ARTIST</span><em>歌手</em></div>
+          </div>
+          <div class="e-body" id="eArtistBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：切「热门歌曲 / 专辑」；点歌曲即播；点专辑卡更新专辑详情屏并滚过去。</div>
+    </section>
+
+    <section class="phone-block" id="eAlbum">
+      <div class="phone-label"><i></i>⑰ 专辑 <span>封面 / 播放全部 / 曲目</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eAlbumScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eArtist">◀ 歌手</button>
+            <div class="e-subtt"><b data-ef="albumTitle">叶惠美</b><span data-ef="albumSub">周杰伦 · 2003 · 演示 1 首</span></div>
+            <div class="e-top-r"><span>ALBUM</span><em>专辑</em></div>
+          </div>
+          <div class="e-body" id="eAlbumBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：播放全部 / 点行即播；在歌手屏点不同专辑，这里更新。</div>
+    </section>
+
+    <section class="phone-block" id="ePluginSheet">
+      <div class="phone-label"><i></i>⑱ 插件歌单详情 · 网易云 <span>云端标签 · 刷新 · 播放全部</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="ePluginSheetScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eLibrary">◀ 资料库</button>
+            <div class="e-subtt"><b data-ef="pluginTitle">我常听的 R&amp;B</b><span data-ef="pluginSub">网易云歌单 · 云端同步 · 4 首（演示）</span></div>
+            <span class="e-ltag nc" style="margin-left:8px">网易云</span>
+          </div>
+          <div class="e-body" id="ePluginBody"></div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：刷新云端曲目（有反馈）；播放全部 / 点行即播。</div>
+    </section>
+
+  </div>
+</section>
+
+<!-- ============ 6. 设置 ============ -->
+<section class="row-section" id="eSecSet">
+  <div class="row-head"><h2>设置</h2><span>主题 · 播放 · 歌词 · 存储 · 一般 · 关于</span><div class="line"></div></div>
+  <p class="row-note">设置页沿用主 App 的分组（主题 / 播放 / 歌词 / 存储 / 一般），主题与启动页显示当前 AL·DISC；开关与循环项都是真实状态。</p>
+  <div class="stage">
+
+    <section class="phone-block" id="eSettings">
+      <div class="phone-label"><i></i>⑲ 设置 <span>分组与开关 · 清缓存 · 关于</span></div>
+      <div class="phone">
+        <div class="sbar"><span>9:41</span><span class="s-ic"><svg class="ic"><use xlink:href="#i-sig"/></svg><svg class="ic"><use xlink:href="#i-wifi"/></svg><svg class="ic"><use xlink:href="#i-batt"/></svg></span></div>
+        <div class="screen scr-e" id="eSettingsScr">
+          <div class="e-top">
+            <button class="e-back" data-e="go" data-target="eDrawer">◀ 抽屉</button>
+            <div class="e-subtt"><b>设置</b><span>SETTINGS · AL·DISC 主题</span></div>
+            <div class="e-top-r"><span>0.12.1</span><em>SET</em></div>
+          </div>
+          <div class="e-body">
+            <div class="e-sg">
+              <div class="e-sg-h">主题 THEME</div>
+              <div class="e-scard">
+                <button class="e-srow" data-e="toast" data-msg="当前主题 · AL·DISC · CD 随身听"><span>主题</span><span class="e-sv">AL·DISC · CD 随身听 ›</span></button>
+                <button class="e-srow" data-e="toast" data-msg="启动页 · 跟随主题（AL·DISC）"><span>启动页</span><span class="e-sv">跟随主题 ›</span></button>
+              </div>
+            </div>
+            <div class="e-sg">
+              <div class="e-sg-h">播放 PLAYBACK</div>
+              <div class="e-scard">
+                <button class="e-srow" data-e="cycle" data-opt="defquality"><span>默认音质</span><span class="e-sv" data-ef="defquality">极高</span></button>
+                <button class="e-srow" data-e="toggle" data-set="fade"><span>淡入淡出</span><span class="e-sw on" data-sw="fade"><i></i></span></button>
+                <button class="e-srow" data-e="toggle" data-set="keep"><span>播放时保持唤醒</span><span class="e-sw on" data-sw="keep"><i></i></span></button>
+              </div>
+            </div>
+            <div class="e-sg">
+              <div class="e-sg-h">歌词 LYRICS</div>
+              <div class="e-scard">
+                <button class="e-srow" data-e="toggle" data-set="tr"><span>显示翻译</span><span class="e-sw on" data-sw="tr"><i></i></span></button>
+                <button class="e-srow" data-e="cycle" data-opt="lyrsize"><span>歌词字号</span><span class="e-sv" data-ef="lyrsize">中</span></button>
+              </div>
+            </div>
+            <div class="e-sg">
+              <div class="e-sg-h">存储 STORAGE</div>
+              <div class="e-scard">
+                <button class="e-srow" data-e="clear"><span>清除缓存</span><span class="e-sv" data-ef="cache">128 MB</span></button>
+                <button class="e-srow" data-e="toast" data-msg="下载目录 · 私有目录 / 可改公共目录"><span>下载与缓存位置</span><span class="e-sv">私有目录 ›</span></button>
+              </div>
+            </div>
+            <div class="e-sg">
+              <div class="e-sg-h">一般 GENERAL</div>
+              <div class="e-scard">
+                <button class="e-srow" data-e="go" data-target="eNetease"><span>网易云账号</span><span class="e-sv">Again0128 ›</span></button>
+                <button class="e-srow" data-e="toast" data-msg="已启用 1 个插件 · 网易云音乐自建 1.5.1"><span>插件管理</span><span class="e-sv">1 个 ›</span></button>
+                <button class="e-srow" data-e="toast" data-msg="已导出备份 · 歌单与设置"><span>备份与恢复</span><span class="e-sv">导出 ›</span></button>
+                <button class="e-srow" data-e="toast" data-msg="当前语言 · 简体中文"><span>语言</span><span class="e-sv">简体中文 ›</span></button>
+                <button class="e-srow" data-e="toast" data-msg="ALmusic 0.12.1 · 本地优先 · 无账号 · AGPL-3.0"><span>关于 ALmusic</span><span class="e-sv">0.12.1 ›</span></button>
+              </div>
+            </div>
+            <div class="e-footmark" style="margin-top:18px">ALMUSIC · COMPACT DISC DIGITAL AUDIO · MODEL AL</div>
+          </div>
+          <div class="toast" data-toast></div>
+        </div>
+      </div>
+      <div class="phone-caption"><b>可操作</b>：三个开关真实拨动；默认音质 / 歌词字号循环切换；清除缓存清零并提示；其余行给真实反馈或跳转。</div>
+    </section>
+
+  </div>
+</section>
+
+<div class="foot">
+  <b>说明</b>：本文件是 <span class="k">AL·DISC · CD 随身听</span> 作为安卓 ALmusic 主 App 第 5 套主题的 390×860 全流程高保真原型（20 屏）。演示数据为 8 首曲目 + 本地封面 + 原创演示歌词；播放 / 进度为模拟，AI 与网易云为交互模拟（真机走本地模型与网易云接口）。所有可点控件都有真实行为，无死按钮。主页保留整机隐喻，系统状态栏与手势条保留并随主题机身配色；签名手势（点盖播放暂停、盘面旋转、LCD 切曲目/歌词、拖进度条、拉出曲目册、滚轮环拖动）全部保留。<br>
+  <b>下一步</b>：确认这套原型后，按现有保真度管线落 RN（0.13.0，五套主题）；随后再做 AL·POD · 滚轮随身听（0.14.0，六套主题）。
+</div>
+</div>
+<script>
+(function(){
+'use strict';
+/* ================= DATA ================= */
+var COV = '../assets/covers/cover';
+var TRACKS = [
+  {title:'Starboy', artist:'The Weeknd', album:'Starboy', dur:230, cover:COV+'1.jpg', lang:'en'},
+  {title:'夜曲', artist:'周杰伦', album:'十一月的萧邦', dur:226, cover:COV+'2.jpg', lang:'zh'},
+  {title:'Snooze', artist:'SZA', album:'SOS', dur:201, cover:COV+'3.jpg', lang:'en'},
+  {title:'晴天', artist:'周杰伦', album:'叶惠美', dur:269, cover:COV+'4.jpg', lang:'zh'},
+  {title:'As It Was', artist:'Harry Styles', album:"Harry's House", dur:167, cover:COV+'5.jpg', lang:'en'},
+  {title:'Anti-Hero', artist:'Taylor Swift', album:'Midnights', dur:200, cover:COV+'6.jpg', lang:'en'},
+  {title:'稻香', artist:'周杰伦', album:'魔杰座', dur:223, cover:COV+'7.jpg', lang:'zh'},
+  {title:'Flowers', artist:'Miley Cyrus', album:'Endless Summer Vacation', dur:200, cover:COV+'8.jpg', lang:'en'}
+];
+var LYR_A = [
+  ['霓虹落在午夜的街口','Neon spills across the midnight street'],
+  ['车窗外的风把名字吹皱','The wind outside blurs every name'],
+  ['我把音量又拧高了一点','I turn the volume up a little more'],
+  ['让鼓点盖过没说完的抱歉','Let the drums cover the words left unsaid'],
+  ['你走的时候灯还亮着','The lights were still on when you walked away'],
+  ['像一首没播完的歌','Like a song that never finished playing'],
+  ['副歌响起就当我还在','When the chorus hits, pretend I am still here'],
+  ['这座城市替我们记得','This city remembers for the both of us'],
+  ['慢一点 再慢一点','Slow down, just a little slower'],
+  ['让这一夜停在此刻','Let this night stay right here'],
+  ['路灯把影子拉得很长','Streetlights pull our shadows long'],
+  ['我数着拍子等天亮','I count the beats until morning'],
+  ['如果明天还会有回声','If tomorrow still has an echo'],
+  ['就当是我还给你的歌','Then take it as the song I give back'],
+  ['（间奏）','(interlude)']
+];
+var LYR_B = [
+  ['故事的开头总是很轻','Stories always begin so quietly'],
+  ['风穿过旧教室的窗棂','The wind slips through the old classroom window'],
+  ['你在纸上写下我的名字','You wrote my name down on the paper'],
+  ['阳光刚好落在第三行','And sunlight landed on the third line'],
+  ['后来我们都走了很远','Later we all walked very far away'],
+  ['远到记不清那年的夏天','So far the summer is blurring out'],
+  ['可旋律一响 又回到原地','But when the melody starts, we are back again'],
+  ['连心跳都跟着对上了拍','Even my heartbeat falls into time'],
+  ['再唱一遍 把时间放慢','Sing it once more, slow the time down'],
+  ['别让最后一秒太早到来','Do not let the last second come too soon'],
+  ['如果回忆也有音量','If memories had a volume knob'],
+  ['我想把它调到刚好','I would set it just right'],
+  ['刚好能听见 刚好不心痛','Loud enough to hear, soft enough not to hurt'],
+  ['刚好够我陪你走完这一段','Just enough to walk this part with you'],
+  ['（尾奏）','(outro)']
+];
+var LYR_FRAC = [0,.06,.12,.18,.24,.30,.36,.42,.48,.54,.60,.66,.72,.78,.86];
+var _lyrCache = {};
+function lyrics(t){
+  if(_lyrCache[t.lang]) return _lyrCache[t.lang];
+  var src = t.lang==='zh' ? LYR_B : LYR_A, out=[];
+  for(var i=0;i<src.length;i++) out.push({at: Math.round(t.dur*LYR_FRAC[i]), text:src[i][0], tr:src[i][1]});
+  _lyrCache[t.lang]=out; return out;
+}
+var QUALITIES = ['标准','高','极高','无损','母带'];
+var SPEEDS = [1,1.25,1.5,0.75];
+var TIMERS = ['关','15 分钟','30 分钟','60 分钟'];
+var LOOPS = ['列表循环','单曲循环','随机播放'];
+var LYR_SIZES = ['小','中','大'];
+var DECK_IDS = [2,0,4,1,5,3,6,7];
+var AI_WHY = ['常听','歌单共现','常听','探索','常听','歌单共现','探索','常听'];
+
+var LISTS = {
+  ai:{name:'AI 选碟 · 今日 30 首', sub:'AI 日推 · 本地模型 · 0 流量 · 30 首（演示 8 首）', tag:'AI', ids:[5,7,4,0,2,6,3,1]},
+  daily:{name:'网易云每日推荐', sub:'网易云每日推荐 · 30 首（演示 8 首）· 实时云端', tag:'云', ids:[0,1,2,3,4,5,6,7]},
+  night:{name:'夜晚兜风', sub:'我创建 · 8 首', ids:[5,6,4,2,7,0,3,1]},
+  focus:{name:'学习专注', sub:'我创建 · 6 首', ids:[6,3,1,4,5,2]},
+  sleep:{name:'助眠低保', sub:'我创建 · 4 首', ids:[7,5,2,0]},
+  fav:{name:'我喜欢', sub:'收藏 · 32 首（演示 6 首）', ids:[0,2,4,6,7,1]},
+  recent:{name:'最近播放', sub:'最近 6 首', ids:[0,3,1,2,4,6]},
+  local:{name:'本地音乐', sub:'本地文件 · 8 首 · 离线可播', ids:[0,1,2,3,4,5,6,7], local:true},
+  downloaded:{name:'下载管理 · 已完成', sub:'离线缓存 · 本地可播', ids:[5,2]},
+  chart1:{name:'飙升榜', sub:'网易云榜单 · 今日上升最快 · 演示 4 首', tag:'云', ids:[0,1,2,3]},
+  chart2:{name:'热歌榜', sub:'网易云榜单 · 全站热度 · 演示 4 首', tag:'云', ids:[4,5,6,7]},
+  chart3:{name:'新歌榜', sub:'网易云榜单 · 今日上新 · 演示 4 首', tag:'云', ids:[1,2,4,5]},
+  rec1:{name:'欧美 R&B 趋势', sub:'推荐歌单 · 播放 12.8 万 · 演示 4 首', tag:'云', ids:[0,2,4,6]},
+  rec2:{name:'华语流行精选', sub:'推荐歌单 · 播放 9.4 万 · 演示 4 首', tag:'云', ids:[1,3,6,5]},
+  rec3:{name:'深夜开车', sub:'推荐歌单 · 播放 6.1 万 · 演示 4 首', tag:'云', ids:[5,7,0,2]},
+  ne_rnb:{name:'我常听的 R&B', sub:'网易云歌单 · 云端同步 · 4 首（演示）', tag:'云', ids:[0,4,5,7]},
+  ne_classic:{name:'华语经典', sub:'网易云歌单 · 云端同步 · 4 首（演示）', tag:'云', ids:[1,3,6,2]},
+  infinite:{name:'整晚放送', sub:'无限听 · AI 连续放送 · 0 流量', ids:[4,0,2,6,7,5,1,3]}
+};
+var ALBUMS = {
+  album_ye:{name:'叶惠美', artist:'周杰伦', artistKey:'jay', year:'2003', cover:COV+'4.jpg', ids:[3]},
+  album_nov:{name:'十一月的萧邦', artist:'周杰伦', artistKey:'jay', year:'2005', cover:COV+'2.jpg', ids:[1]},
+  album_mojito:{name:'魔杰座', artist:'周杰伦', artistKey:'jay', year:'2008', cover:COV+'7.jpg', ids:[6]},
+  album_starboy:{name:'Starboy', artist:'The Weeknd', artistKey:'weeknd', year:'2016', cover:COV+'1.jpg', ids:[0]},
+  album_sos:{name:'SOS', artist:'SZA', artistKey:'sza', year:'2022', cover:COV+'3.jpg', ids:[2]},
+  album_midnights:{name:'Midnights', artist:'Taylor Swift', artistKey:'taylor', year:'2022', cover:COV+'6.jpg', ids:[5]},
+  album_harry:{name:"Harry's House", artist:'Harry Styles', artistKey:'harry', year:'2022', cover:COV+'5.jpg', ids:[4]},
+  album_endless:{name:'Endless Summer Vacation', artist:'Miley Cyrus', artistKey:'miley', year:'2023', cover:COV+'8.jpg', ids:[7]}
+};
+var ARTISTS = {
+  jay:{name:'周杰伦', cover:COV+'4.jpg', tracks:[1,3,6], albums:['album_nov','album_ye','album_mojito']},
+  weeknd:{name:'The Weeknd', cover:COV+'1.jpg', tracks:[0], albums:['album_starboy']},
+  sza:{name:'SZA', cover:COV+'3.jpg', tracks:[2], albums:['album_sos']},
+  taylor:{name:'Taylor Swift', cover:COV+'6.jpg', tracks:[5], albums:['album_midnights']},
+  harry:{name:'Harry Styles', cover:COV+'5.jpg', tracks:[4], albums:['album_harry']},
+  miley:{name:'Miley Cyrus', cover:COV+'8.jpg', tracks:[7], albums:['album_endless']}
+};
+var MODEL_TIERS = [
+  {name:'Q4_K_M', note:'推荐 · 8GB 内存', size:'1.9 GB', state:'已安装 · 校验通过'},
+  {name:'Q2_K', note:'轻量 · 6GB 内存', size:'1.2 GB', state:'未安装 · 可下载'},
+  {name:'Q6_K', note:'高质量 · 16GB 内存', size:'2.5 GB', state:'未安装 · 可下载'}
+];
+function listInfo(key){
+  if(LISTS[key]) return LISTS[key];
+  if(ALBUMS[key]){ var a=ALBUMS[key]; return {name:a.name, sub:a.artist+' · '+a.year+' · 演示 '+a.ids.length+' 首', ids:a.ids, tag:'专辑'}; }
+  if(key.indexOf('artist:')===0){ var k=key.slice(7), ar=ARTISTS[k]; if(ar) return {name:ar.name+' · 热门歌曲', sub:'歌手 · 演示 '+ar.tracks.length+' 首', ids:ar.tracks, tag:'歌手'}; }
+  return null;
+}
+
+/* ================= STATE ================= */
+var E = {
+  listKey:'daily', listName:'每日推荐', queue:LISTS.daily.ids.slice(), qi:0, cur:0, pos:0, playing:false, lcdLyr:false,
+  favs:{3:true}, disliked:{}, favSheet:{}, qualityIdx:2, speedIdx:0, speed:1, timerIdx:0, loopIdx:0,
+  downloaded:{5:true,2:true}, dlPaused:false, dlProg:64, dlDone:false,
+  ovs:{eHOv:null,eDOv:null,ePOv:null,eDrawOv:null}, deckIdx:0, deckStart:0, deckOv:null,
+  dtab:'daily', q:'', stab:'track', searchIds:[0,1,2,3,4,5,6,7],
+  sheetKey:'daily', chartKey:'chart1', albumKey:'album_ye', pluginKey:'ne_rnb', artistKey:'jay', artistTab:'songs',
+  aiIds:LISTS.ai.ids.slice(), infIdx:0, infPlaying:false, mood:'深夜',
+  lyrOff:0, lyricSizeIdx:1, defQualityIdx:2, cacheMB:128,
+  set:{fade:true, keep:true, tr:true}, ncLogged:true, modelTier:0, scanText:'上次扫描 · 刚刚', regenCount:0
+};
+
+/* ================= HELPERS ================= */
+function $(s,r){ return (r||document).querySelector(s); }
+function $all(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function pad2(n){ return (n<10?'0':'')+n; }
+function fmt(s){ s=Math.max(0,Math.round(s)); var m=Math.floor(s/60), r=s%60; return m+':'+(r<10?'0':'')+r; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function ic(id, sz){ sz=sz||18; return '<svg class="ic" width="'+sz+'" height="'+sz+'"><use xlink:href="#'+id+'"/></svg>'; }
+function useIcon(svg, id){
+  if(!svg) return;
+  svg.innerHTML = '<use xlink:href="#'+id+'"></use>';
+  var u = svg.firstChild;
+  if(u && u.setAttributeNS) u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href','#'+id);
+}
+function speedLabel(v){ return (v===0.75?'0.75':v===1.25?'1.25':v.toFixed(1))+'x'; }
+function lyricIndex(t,pos){ var a=lyrics(t), idx=0; for(var i=0;i<a.length;i++){ if(pos>=a[i].at) idx=i; } return idx; }
+function toast(screen, msg){
+  if(!screen) return; var el = screen.querySelector('.toast'); if(!el) return;
+  el.textContent = msg; el.className = 'toast on';
+  clearTimeout(el._t); el._t = setTimeout(function(){ el.className = 'toast'; }, 1400);
+}
+var SCRUB = false;
+function bindDrag(el, onFrac){
+  if(!el) return;
+  function set(e){
+    var r = el.getBoundingClientRect();
+    var cx = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+    var f = (cx - r.left) / r.width; if(f<0) f=0; if(f>1) f=1;
+    onFrac(f);
+  }
+  var down = false;
+  el.addEventListener('mousedown', function(e){ down=true; SCRUB=true; set(e); e.preventDefault(); });
+  document.addEventListener('mousemove', function(e){ if(down) set(e); });
+  document.addEventListener('mouseup', function(){ if(down){ down=false; SCRUB=false; } });
+  el.addEventListener('touchstart', function(e){ down=true; SCRUB=true; set(e); }, {passive:true});
+  el.addEventListener('touchmove', function(e){ if(down){ set(e); if(e.preventDefault) e.preventDefault(); } }, {passive:false});
+  el.addEventListener('touchend', function(){ down=false; SCRUB=false; });
+  el.addEventListener('touchcancel', function(){ down=false; SCRUB=false; });
+}
+function jumpTo(id, focusSel){
+  var target = document.getElementById(id); if(!target) return;
+  var blk = target.closest ? target.closest('.phone-block') : null;
+  (blk || target).scrollIntoView({behavior:'smooth', block:'center', inline:'nearest'});
+  if(focusSel) setTimeout(function(){ var f=$(focusSel); if(f){ try{ f.focus(); }catch(e){} } }, 480);
+}
+function openSheetJump(key){
+  E.sheetKey = key; renderSheetE(); jumpTo('eSheet');
+}
+
+/* ================= CORE LOAD ================= */
+function ePlayFromIds(ids, name, key, idx){
+  if(!ids || !ids.length) return;
+  E.listKey = key || 'custom'; E.listName = name || '播放'; E.queue = ids.slice();
+  idx = Math.max(0, Math.min(ids.length-1, idx||0)); E.qi = idx; E.cur = E.queue[idx]; E.pos = 0; E.playing = true; E.lcdLyr = false;
+}
+function ePlayKey(key, screen){
+  var info = listInfo(key); if(!info) return false;
+  ePlayFromIds(info.ids, info.name, key, 0);
+  renderPlayerE(); renderHomeE(); renderDailyE(); renderHistoryE(); refreshPlayerOv();
+  toast(screen, '正在播放 · ' + TRACKS[E.cur].title);
+  return true;
+}
+function eAdvance(dt){
+  var t = TRACKS[E.cur]; E.pos += dt * E.speed;
+  if(E.pos >= t.dur){
+    if(LOOPS[E.loopIdx] === '单曲循环'){ E.pos = 0; }
+    else if(LOOPS[E.loopIdx] === '随机播放'){ E.qi = Math.floor(Math.random()*E.queue.length); E.cur = E.queue[E.qi]; E.pos = 0; }
+    else { E.qi = (E.qi+1) % E.queue.length; E.cur = E.queue[E.qi]; E.pos = 0; }
+  }
+}
+
+/* ================= RENDER · PLAYER ================= */
+function renderPlayerE(){
+  var t = TRACKS[E.cur], lyr = lyrics(t), li = lyricIndex(t, E.pos + E.lyrOff);
+  var pct = Math.max(0, Math.min(1, E.pos / t.dur)), n = E.queue.length;
+  $all('.E [data-ef="cover"]').forEach(function(el){ el.src = t.cover; el.alt = t.title; });
+  $all('.E [data-ef="title"]').forEach(function(el){ el.textContent = t.title; });
+  $all('.E [data-ef="artist"]').forEach(function(el){ el.textContent = t.artist; });
+  $all('.E [data-ef="discname"]').forEach(function(el){ el.textContent = E.listName; });
+  $all('.E [data-ef="trk"]').forEach(function(el){ el.textContent = 'TRACK ' + pad2(E.qi+1) + '/' + pad2(n); });
+  $all('.E [data-ef="cur"]').forEach(function(el){ el.textContent = fmt(E.pos); });
+  $all('.E [data-ef="remain"]').forEach(function(el){ el.textContent = '−' + fmt(t.dur - E.pos); });
+  $all('.E [data-ef="fill"]').forEach(function(el){ el.style.width = (pct*100)+'%'; });
+  $all('.E [data-ef="knob"]').forEach(function(el){ el.style.left = (pct*100)+'%'; });
+  $all('.E [data-ef="status"]').forEach(function(el){ el.textContent = E.playing ? '▶ PLAY' : '❚❚ PAUSE'; });
+  $all('.E [data-ef="playicon"]').forEach(function(el){ useIcon(el, E.playing ? 'i-pause' : 'i-play'); });
+  $all('.E [data-e="play"]').forEach(function(el){ el.classList.toggle('on', E.playing); });
+  $all('.E [data-e="lcd"]').forEach(function(el){ el.classList.toggle('on', E.lcdLyr); });
+  var prev = li>0 ? lyr[li-1].text : '', cur = lyr[li] ? lyr[li].text : '', nxt = li<lyr.length-1 ? lyr[li+1].text : '';
+  $all('.E [data-ef="s0"]').forEach(function(el){ el.textContent = prev; });
+  $all('.E [data-ef="s1"]').forEach(function(el){ el.textContent = cur; });
+  $all('.E [data-ef="s2"]').forEach(function(el){ el.textContent = nxt; });
+  $all('.E [data-ef="s1tr"]').forEach(function(el){ el.textContent = E.set.tr && lyr[li] ? lyr[li].tr : ''; });
+  var nt = TRACKS[E.queue[(E.qi+1) % n]];
+  $all('.E [data-ef="next"]').forEach(function(el){ el.textContent = nt.title + ' — ' + nt.artist; });
+  var total = 0; for(var i=0;i<n;i++) total += TRACKS[E.queue[i]].dur;
+  $all('.E [data-ef="mode"]').forEach(function(el){ el.textContent = n + ' 首 · ' + fmt(total); });
+  var pl = $('#ePlayerScr');
+  if(pl){
+    pl.classList.toggle('playing', E.playing);
+    pl.classList.toggle('lcdlyr', E.lcdLyr);
+    pl.classList.toggle('lyrsize-s', E.lyricSizeIdx === 0);
+    pl.classList.toggle('lyrsize-l', E.lyricSizeIdx === 2);
+  }
+}
+
+/* ================= RENDER · HOME ================= */
+function renderHomeE(){
+  $all('#eHomeScr [data-key]').forEach(function(el){
+    el.classList.toggle('loaded', el.getAttribute('data-key') === E.listKey);
+  });
+  var tag = $('#eHomeScr [data-ef="featTag"]');
+  if(tag) tag.textContent = E.listKey === 'daily' ? (E.playing ? '播放中 ▶' : '已装入 ▶') : '装入播放 ▶';
+}
+
+/* ================= RENDER · AI DAILY / INFINITE ================= */
+function renderDailyE(){
+  var tabs = $all('#eDailyScr .e-tab');
+  tabs.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === E.dtab); });
+  var paneDaily = $('#eDailyPane'), paneInf = $('#eInfPane');
+  if(!paneDaily || !paneInf) return;
+  paneDaily.style.display = E.dtab === 'daily' ? '' : 'none';
+  paneInf.style.display = E.dtab === 'inf' ? '' : 'none';
+
+  // daily rows
+  var h = '';
+  for(var i=0;i<E.aiIds.length;i++){
+    var id = E.aiIds[i], t = TRACKS[id];
+    var isCur = (E.listKey === 'ai' && E.cur === id && E.qi === i);
+    var fav = !!E.favs[id], dis = !!E.disliked[id];
+    h += '<div class="e-songrow" data-e="rowplay" data-qi="'+i+'">'
+      + '<span class="e-sidx">'+pad2(i+1)+'</span>'
+      + '<span class="e-smotion'+(isCur && E.playing ? ' playing' : '')+'">'+ic(isCur && E.playing ? 'i-pause' : 'i-play', 14)+'</span>'
+      + '<span class="e-smain"><span class="e-srow-t"><span class="e-stt">'+esc(t.title)+'</span><span class="e-why'+(i%2===0?'':' sheet')+'">'+AI_WHY[i % AI_WHY.length]+'</span></span>'
+      + '<span class="e-ssub">'+esc(t.artist)+' · '+esc(t.album)+'</span></span>'
+      + '<span class="e-sdur">'+fmt(t.dur)+'</span>'
+      + '<button class="e-sfav'+(fav?' on':'')+'" data-e="whyfav" data-id="'+id+'" aria-label="收藏">'+ic('i-heart',17)+'</button>'
+      + '<button class="e-sfav'+(dis?' off':'')+'" data-e="whydis" data-id="'+id+'" aria-label="不喜欢">'+ic('i-thumb',17)+'</button>'
+      + '</div>';
+  }
+  $('#eDailyList').innerHTML = h || '<div class="e-empty">今日碟单为空</div>';
+
+  // infinite pane (整晚放送)
+  var infIds = LISTS.infinite.ids, it = TRACKS[infIds[E.infIdx % infIds.length]];
+  var ih = '<div class="e-infhero">'
+    + '<div class="e-infh"><img src="'+it.cover+'" alt=""><div class="e-infh-txt"><span class="k">整晚放送 · 无限听</span><b>'+esc(it.title)+'</b><i>'+esc(it.artist)+' · '+esc(it.album)+'</i></div></div>'
+    + '<div class="e-inftabs">'
+    + ['深夜','通勤','专注','放空'].map(function(m){ return '<button class="e-mood'+(E.mood===m?' on':'')+'" data-e="mood" data-m="'+m+'">'+m+'</button>'; }).join('')
+    + '</div>'
+    + '<div class="e-hero-btns" style="margin-top:12px">'
+    + '<button class="e-hbtn" data-e="infplay">'+ic(E.infPlaying?'i-pause':'i-play',15)+(E.infPlaying?'暂停放送':'开始放送')+'</button>'
+    + '<button class="e-hbtn dark" data-e="infnext">换一组</button>'
+    + '<button class="e-hbtn dark" data-e="infsave">保存歌单</button>'
+    + '</div>'
+    + '<div class="e-hero-btns" style="margin-top:8px"><button class="e-hbtn dark" data-e="infstop" style="flex:0 0 auto;padding:0 18px">结束</button><span style="flex:1;text-align:right;font-size:10px;color:rgba(223,231,234,.5);align-self:center">剩 5 首自动续批 · 0 流量</span></div>'
+    + '</div>';
+  ih += '<div class="e-lsec">接下来 <i>UP NEXT · 整晚放送</i></div>';
+  for(var k=0;k<infIds.length;k++){
+    var iid = infIds[(E.infIdx + k) % infIds.length], tt = TRACKS[iid];
+    ih += '<button class="e-lrow'+(E.listKey==='infinite'&&E.cur===iid&&E.qi===k?' cur':'')+'" data-e="infrow" data-qi="'+k+'"><span class="e-lidx">'+pad2(k+1)+'</span><span class="e-lmain"><span class="e-ltt">'+esc(tt.title)+'</span><span class="e-lts">'+esc(tt.artist)+' · '+esc(tt.album)+'</span></span><span class="e-ldur">'+fmt(tt.dur)+'</span></button>';
+  }
+  paneInf.innerHTML = ih;
+  // header hero copy count
+  $all('#eDailyScr .e-top .e-subtt span').forEach(function(el){ /* static */ });
+}
+
+/* ================= RENDER · SEARCH ================= */
+function renderSearchTabsE(){
+  $all('#eSearchScr .e-tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === E.stab); });
+}
+function renderSearchResE(){
+  var host = $('#eSearchRes'); if(!host) return;
+  var q = (E.q || '').trim().toLowerCase(), h = '';
+  if(E.stab === 'track'){
+    var ids = [];
+    for(var i=0;i<TRACKS.length;i++){
+      var t = TRACKS[i];
+      if(!q || (t.title+' '+t.artist+' '+t.album).toLowerCase().indexOf(q) >= 0) ids.push(i);
+    }
+    E.searchIds = ids;
+    for(var j=0;j<ids.length;j++){
+      var id = ids[j], tr = TRACKS[id];
+      h += '<button class="e-lrow'+(id===E.cur?' cur':'')+'" data-e="picksearch" data-id="'+id+'"><img class="e-lcov" src="'+tr.cover+'" alt=""><span class="e-lmain"><span class="e-ltt">'+esc(tr.title)+'</span><span class="e-lts">'+esc(tr.artist)+' · '+esc(tr.album)+'</span></span><span class="e-ldur">'+fmt(tr.dur)+'</span></button>';
+    }
+    if(!h) h = '<div class="e-empty">没有找到「'+esc(E.q)+'」<br>换个歌名、艺人或专辑试试</div>';
+  } else if(E.stab === 'album'){
+    for(var ak in ALBUMS){
+      var a = ALBUMS[ak];
+      if(!q || (a.name+' '+a.artist).toLowerCase().indexOf(q) >= 0){
+        h += '<button class="e-librow" data-e="openalbum" data-key="'+ak+'"><img class="e-lcov" src="'+a.cover+'" alt=""><span class="e-libt"><b>'+esc(a.name)+'</b><i>'+esc(a.artist)+' · '+a.year+' · 演示 '+a.ids.length+' 首</i></span><span class="e-chev">'+ic('i-chevr',16)+'</span></button>';
+      }
+    }
+    if(!h) h = '<div class="e-empty">没有找到「'+esc(E.q)+'」相关专辑</div>';
+  } else {
+    for(var kk in ARTISTS){
+      var ar = ARTISTS[kk];
+      if(!q || ar.name.toLowerCase().indexOf(q) >= 0){
+        h += '<button class="e-librow" data-e="gotoartist" data-key="'+kk+'"><img class="e-lcov" src="'+ar.cover+'" alt=""><span class="e-libt"><b>'+esc(ar.name)+'</b><i>单曲 '+ar.tracks.length+' 首 · 专辑 '+ar.albums.length+' 张（演示）</i></span><span class="e-chev">'+ic('i-chevr',16)+'</span></button>';
+      }
+    }
+    if(!h) h = '<div class="e-empty">没有找到「'+esc(E.q)+'」相关歌手</div>';
+  }
+  host.innerHTML = h;
+}
+
+/* ================= RENDER · SHEET DETAIL ================= */
+function sheetTitleEls(){
+  $all('#eSheetScr [data-ef="sheetTitle"]').forEach(function(el){ el.textContent = (listInfo(E.sheetKey)||{}).name || '歌单'; });
+  $all('#eSheetScr [data-ef="sheetSub"]').forEach(function(el){ el.textContent = (listInfo(E.sheetKey)||{}).sub || ''; });
+  var tag = $('#eSheetScr [data-ef="sheetTag"]');
+  var info = listInfo(E.sheetKey) || {};
+  if(tag){
+    var cloud = info.tag === '云';
+    tag.className = 'e-ltag ' + (cloud ? 'nc' : (info.tag === 'AI' ? 'ai' : ''));
+    tag.textContent = cloud ? '网易云' : (info.tag === 'AI' ? 'AI' : (info.tag || '本地'));
+  }
+}
+function renderSheetE(){
+  sheetTitleEls();
+  var host = $('#eSheetBody'); if(!host) return;
+  var info = listInfo(E.sheetKey) || {name:'', sub:'', ids:[]};
+  var ids = info.ids, first = TRACKS[ids[0]];
+  var favOn = !!E.favSheet[E.sheetKey];
+  var h = '<div class="e-shero">'
+    + '<span class="e-case e-case-md"><span class="e-case-cover"><img src="'+first.cover+'" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>'
+    + '<span class="e-shero-txt"><span class="k">'+(info.tag==='云'?'网易云 · 云端歌单':(info.tag==='AI'?'AI 日推':(info.tag==='专辑'?'专辑':(info.tag==='歌手'?'歌手':'本地歌单'))))+'</span><b>'+esc(info.name||'')+'</b><i>'+esc(info.sub||'')+'</i></span></div>'
+    + '<div class="e-sbtns"><button class="e-pbtn" data-e="playkey" data-key="'+E.sheetKey+'">'+ic('i-play',15)+'播放全部</button>'
+    + '<button class="e-pbtn ghost'+(favOn?' on':'')+'" data-e="favsheet" data-key="'+E.sheetKey+'">'+ic('i-heart',15)+(favOn?'已收藏':'收藏')+'</button></div>';
+  for(var i=0;i<ids.length;i++){
+    var t = TRACKS[ids[i]];
+    h += '<button class="e-lrow'+(E.listKey===E.sheetKey && E.qi===i ? ' cur':'')+'" data-e="picksheet" data-key="'+E.sheetKey+'" data-qi="'+i+'"><span class="e-lidx">'+pad2(i+1)+'</span><span class="e-lmain"><span class="e-ltt">'+esc(t.title)+'</span><span class="e-lts">'+esc(t.artist)+' · '+esc(t.album)+'</span></span><span class="e-ldur">'+fmt(t.dur)+'</span></button>';
+  }
+  host.innerHTML = h;
+}
+function refreshSheetIfOpen(){ renderSheetE(); }
+
+/* ================= RENDER · LOCAL / HISTORY / DOWNLOAD ================= */
+function renderLocalE(){
+  var host = $('#eLocalBody'); if(!host) return;
+  var ids = LISTS.local.ids, h = '<div class="e-note">'+esc(E.scanText)+' · 共 '+ids.length+' 首 · 本地可离线播放</div>';
+  for(var i=0;i<ids.length;i++){
+    var t = TRACKS[ids[i]];
+    h += '<button class="e-lrow'+(E.listKey==='local' && E.cur===ids[i] ? ' cur':'')+'" data-e="playsong" data-key="local" data-qi="'+i+'"><img class="e-lcov" src="'+t.cover+'" alt=""><span class="e-lmain"><span class="e-ltt">'+esc(t.title)+'</span><span class="e-lts">'+esc(t.artist)+' · '+esc(t.album)+'</span></span><span class="e-ltag">'+(i%3===0?'FLAC':'MP3')+'</span><span class="e-ldur" style="margin-left:8px">'+fmt(t.dur)+'</span></button>';
+  }
+  host.innerHTML = h;
+}
+function renderHistoryE(){
+  var host = $('#eHistoryBody'); if(!host) return;
+  var ids = LISTS.recent.ids, h = '<div class="e-note">最近播放 · 演示 '+ids.length+' 首</div>';
+  for(var i=0;i<ids.length;i++){
+    var t = TRACKS[ids[i]];
+    h += '<button class="e-lrow'+(E.listKey==='recent' && E.qi===i ? ' cur':'')+'" data-e="playsong" data-key="recent" data-qi="'+i+'"><img class="e-lcov" src="'+t.cover+'" alt=""><span class="e-lmain"><span class="e-ltt">'+esc(t.title)+'</span><span class="e-lts">'+esc(t.artist)+' · '+esc(t.album)+'</span></span><span class="e-ldur">'+fmt(t.dur)+'</span></button>';
+  }
+  host.innerHTML = h;
+}
+function renderDownloadE(){
+  var host = $('#eDownloadBody'); if(!host) return;
+  var doneIds = LISTS.downloaded.ids, h = '';
+  if(!E.dlDone){
+    var dt = TRACKS[7];
+    h += '<div class="e-note">下载中 1 首 · 已完成 '+doneIds.length+' 首</div>';
+    h += '<div class="e-dlrow"><img src="'+dt.cover+'" alt=""><div class="e-lmain"><span class="e-ltt">'+esc(dt.title)+'</span><span class="e-lts">'+esc(dt.artist)+' · 母带 · 下载中 '+Math.floor(E.dlProg)+'%</span><div class="e-dlbar"><i style="width:'+Math.min(100,E.dlProg)+'%"></i></div></div><button class="e-dl-p" data-e="dlpause">'+(E.dlPaused?'继续':'暂停')+'</button></div>';
+  } else {
+    h += '<div class="e-note">已完成 '+doneIds.length+' 首 · 离线可播</div>';
+  }
+  h += '<div class="e-lsec">已完成 <i>DOWNLOADED</i></div>';
+  for(var i=0;i<doneIds.length;i++){
+    var t = TRACKS[doneIds[i]];
+    h += '<button class="e-lrow'+(E.listKey==='downloaded' && E.qi===i ? ' cur':'')+'" data-e="playsong" data-key="downloaded" data-qi="'+i+'"><img class="e-lcov" src="'+t.cover+'" alt=""><span class="e-lmain"><span class="e-ltt">'+esc(t.title)+'</span><span class="e-lts">'+esc(t.artist)+' · '+(i===0?'无损':'母带')+' · 本地可离线</span></span><span class="e-ltag">已下载</span><span class="e-ldur" style="margin-left:8px">'+fmt(t.dur)+'</span></button>';
+  }
+  host.innerHTML = h;
+}
+
+/* ================= RENDER · NETEASE ================= */
+function renderNeteaseE(){
+  $all('#eNeteaseScr [data-ef="ncState"]').forEach(function(el){ el.textContent = E.ncLogged ? '已登录' : '未登录'; });
+  var host = $('#eNeteaseBody'); if(!host) return;
+  var h = '';
+  if(E.ncLogged){
+    h += '<div class="e-acc"><div class="e-acc-top"><span class="e-avatar">A</span><div class="e-acc-t"><b>Again0128</b><i>已登录 · Cookie 只保存在本机 · 每日推荐已并入我的歌单</i></div></div>'
+      + '<div class="e-kpis"><div class="e-kpi"><b>30</b><i>每日推荐</i></div><div class="e-kpi"><b>2</b><i>我的歌单</i></div><div class="e-kpi"><b>实时</b><i>云端同步</i></div></div>'
+      + '<div class="e-acc-btns"><button class="e-pbtn" data-e="accsync">'+ic('i-repeat',15)+'同步歌单</button><button class="e-pbtn ghost" data-e="opensheet" data-key="daily">'+ic('i-cloud',15)+'打开每日推荐</button><button class="e-pbtn ghost" data-e="acclogout">退出登录</button></div></div>';
+    h += '<div class="e-lsec">我的网易云歌单 <i>NETEASE PLAYLISTS</i></div>';
+    h += '<button class="e-librow" data-e="opensheet" data-key="ne_rnb"><img class="e-lcov" src="'+COV+'1.jpg" alt=""><span class="e-libt"><b>我常听的 R&amp;B</b><i>云端 · 4 首（演示）</i></span><span class="e-ltag nc">网易云</span></button>';
+    h += '<button class="e-librow" data-e="opensheet" data-key="ne_classic"><img class="e-lcov" src="'+COV+'4.jpg" alt=""><span class="e-libt"><b>华语经典</b><i>云端 · 4 首（演示）</i></span><span class="e-ltag nc">网易云</span></button>';
+    h += '<div class="e-note">账号只用于读取歌单与每日推荐；取链与是否登录无关。</div>';
+  } else {
+    h += '<div class="e-acc"><div class="e-acc-top"><span class="e-avatar" style="background:linear-gradient(180deg,#9aa3a6,#6c757a)">?</span><div class="e-acc-t"><b>未登录网易云</b><i>登录后可获取每日推荐与你的网易云歌单（实时云端）</i></div></div>'
+      + '<div class="e-acc-btns"><button class="e-pbtn" data-e="acclogin">'+ic('i-cloud',15)+'扫码 / Cookie 登录</button></div></div>';
+    h += '<div class="e-empty">未登录 · 每日推荐与网易云歌单暂不可用<br>登录后自动出现在「我的歌单」里</div>';
+  }
+  host.innerHTML = h;
+}
+
+/* ================= RENDER · CHARTS / RECS / ARTIST / ALBUM / PLUGIN ================= */
+function renderTopListE(){
+  var host = $('#eTopListBody'); if(!host) return;
+  var keys = ['chart1','chart2','chart3'], h = '<div class="e-note">网易云精选榜单 · 演示数据</div><div class="e-cards">';
+  for(var i=0;i<keys.length;i++){
+    var k = keys[i], L = LISTS[k], t = TRACKS[L.ids[0]];
+    h += '<div class="e-card"><span class="e-case"><span class="e-case-cover"><img src="'+t.cover+'" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>'
+      + '<span class="e-card-t">'+esc(L.name)+'</span><span class="e-card-s">'+esc(L.sub)+'</span>'
+      + '<span class="e-card-btns"><button class="e-mini" data-e="openchart" data-key="'+k+'">打开</button><button class="e-mini ghost" data-e="playkey" data-key="'+k+'">播放</button></span></div>';
+  }
+  h += '</div>';
+  host.innerHTML = h;
+}
+function renderChartDetailE(){
+  var info = listInfo(E.chartKey) || LISTS.chart1;
+  $all('#eChartDetailScr [data-ef="chartTitle"]').forEach(function(el){ el.textContent = info.name; });
+  $all('#eChartDetailScr [data-ef="chartSub"]').forEach(function(el){ el.textContent = info.sub; });
+  var host = $('#eChartDetailBody'); if(!host) return;
+  var ids = info.ids, first = TRACKS[ids[0]];
+  var h = '<div class="e-shero"><span class="e-case e-case-md"><span class="e-case-cover"><img src="'+first.cover+'" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>'
+    + '<span class="e-shero-txt"><span class="k">网易云榜单 · 实时</span><b>'+esc(info.name)+'</b><i>'+esc(info.sub)+'</i></span></div>'
+    + '<div class="e-sbtns"><button class="e-pbtn" data-e="playkey" data-key="'+E.chartKey+'">'+ic('i-play',15)+'播放全部</button></div>';
+  for(var i=0;i<ids.length;i++){
+    var t = TRACKS[ids[i]];
+    h += '<button class="e-lrow'+(E.listKey===E.chartKey && E.qi===i ? ' cur':'')+'" data-e="picksheet" data-key="'+E.chartKey+'" data-qi="'+i+'"><span class="e-lidx">'+pad2(i+1)+'</span><span class="e-lmain"><span class="e-ltt">'+esc(t.title)+'</span><span class="e-lts">'+esc(t.artist)+' · '+esc(t.album)+'</span></span><span class="e-ldur">'+fmt(t.dur)+'</span></button>';
+  }
+  host.innerHTML = h;
+}
+function renderRecE(){
+  var host = $('#eRecBody'); if(!host) return;
+  var keys = ['rec1','rec2','rec3'], h = '<div class="e-note">网易云推荐歌单 · 演示数据</div><div class="e-cards">';
+  for(var i=0;i<keys.length;i++){
+    var k = keys[i], L = LISTS[k], t = TRACKS[L.ids[0]];
+    h += '<div class="e-card"><span class="e-case"><span class="e-case-cover"><img src="'+t.cover+'" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>'
+      + '<span class="e-card-t">'+esc(L.name)+'</span><span class="e-card-s">'+esc(L.sub)+'</span>'
+      + '<span class="e-card-btns"><button class="e-mini" data-e="playkey" data-key="'+k+'">播放</button><button class="e-mini ghost" data-e="openrec" data-key="'+k+'">打开</button></span></div>';
+  }
+  h += '</div>';
+  host.innerHTML = h;
+}
+function renderArtistE(){
+  var ar = ARTISTS[E.artistKey] || ARTISTS.jay;
+  var host = $('#eArtistBody'); if(!host) return;
+  var h = '<div class="e-shero"><span class="e-case e-case-md"><span class="e-case-cover"><img src="'+ar.cover+'" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>'
+    + '<span class="e-shero-txt"><span class="k">歌手 · ARTIST</span><b>'+esc(ar.name)+'</b><i>单曲 '+ar.tracks.length+' 首 · 专辑 '+ar.albums.length+' 张（演示）</i></span></div>'
+    + '<div class="e-sbtns"><button class="e-pbtn" data-e="playkey" data-key="artist:'+E.artistKey+'">'+ic('i-play',15)+'播放全部</button></div>'
+    + '<div class="e-atabs"><button class="e-atab'+(E.artistTab==='songs'?' on':'')+'" data-e="artisttab" data-tab="songs">热门歌曲</button><button class="e-atab'+(E.artistTab==='albums'?' on':'')+'" data-e="artisttab" data-tab="albums">专辑</button></div>';
+  if(E.artistTab === 'songs'){
+    for(var i=0;i<ar.tracks.length;i++){
+      var t = TRACKS[ar.tracks[i]];
+      h += '<button class="e-lrow" data-e="playartist" data-qi="'+i+'"><span class="e-lidx">'+pad2(i+1)+'</span><span class="e-lmain"><span class="e-ltt">'+esc(t.title)+'</span><span class="e-lts">'+esc(t.album)+' · '+esc(t.artist)+'</span></span><span class="e-ldur">'+fmt(t.dur)+'</span></button>';
+    }
+  } else {
+    h += '<div class="e-cards" style="padding-top:12px">';
+    for(var j=0;j<ar.albums.length;j++){
+      var ak = ar.albums[j], a = ALBUMS[ak];
+      h += '<div class="e-card"><span class="e-case"><span class="e-case-cover"><img src="'+a.cover+'" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>'
+        + '<span class="e-card-t">'+esc(a.name)+'</span><span class="e-card-s">'+a.year+' · 演示 '+a.ids.length+' 首</span>'
+        + '<span class="e-card-btns"><button class="e-mini" data-e="openalbum" data-key="'+ak+'">打开专辑</button></span></div>';
+    }
+    h += '</div>';
+  }
+  host.innerHTML = h;
+}
+function renderAlbumE(){
+  var a = ALBUMS[E.albumKey] || ALBUMS.album_ye;
+  $all('#eAlbumScr [data-ef="albumTitle"]').forEach(function(el){ el.textContent = a.name; });
+  $all('#eAlbumScr [data-ef="albumSub"]').forEach(function(el){ el.textContent = a.artist + ' · ' + a.year + ' · 演示 ' + a.ids.length + ' 首'; });
+  var host = $('#eAlbumBody'); if(!host) return;
+  var h = '<div class="e-shero"><span class="e-case e-case-md"><span class="e-case-cover"><img src="'+a.cover+'" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>'
+    + '<span class="e-shero-txt"><span class="k">专辑 · ALBUM</span><b>'+esc(a.name)+'</b><i>'+esc(a.artist)+' · '+a.year+' · 演示 '+a.ids.length+' 首</i></span></div>'
+    + '<div class="e-sbtns"><button class="e-pbtn" data-e="playkey" data-key="'+E.albumKey+'">'+ic('i-play',15)+'播放全部</button></div>';
+  for(var i=0;i<a.ids.length;i++){
+    var t = TRACKS[a.ids[i]];
+    h += '<button class="e-lrow'+(E.listKey===E.albumKey && E.qi===i ? ' cur':'')+'" data-e="picksheet" data-key="'+E.albumKey+'" data-qi="'+i+'"><span class="e-lidx">'+pad2(i+1)+'</span><span class="e-lmain"><span class="e-ltt">'+esc(t.title)+'</span><span class="e-lts">'+esc(t.artist)+' · '+esc(t.album)+'</span></span><span class="e-ldur">'+fmt(t.dur)+'</span></button>';
+  }
+  host.innerHTML = h;
+}
+function renderPluginE(){
+  var L = LISTS[E.pluginKey] || LISTS.ne_rnb;
+  $all('#ePluginSheetScr [data-ef="pluginTitle"]').forEach(function(el){ el.textContent = L.name; });
+  $all('#ePluginSheetScr [data-ef="pluginSub"]').forEach(function(el){ el.textContent = L.sub; });
+  var host = $('#ePluginBody'); if(!host) return;
+  var ids = L.ids, first = TRACKS[ids[0]];
+  var h = '<div class="e-shero"><span class="e-case e-case-md"><span class="e-case-cover"><img src="'+first.cover+'" alt=""><span class="e-case-gloss"></span></span><span class="e-case-spine"></span></span>'
+    + '<span class="e-shero-txt"><span class="k">网易云歌单 · 云端同步</span><b>'+esc(L.name)+'</b><i>'+esc(L.sub)+'</i></span></div>'
+    + '<div class="e-sbtns"><button class="e-pbtn" data-e="playkey" data-key="'+E.pluginKey+'">'+ic('i-play',15)+'播放全部</button><button class="e-pbtn ghost" data-e="ncrefresh">'+ic('i-repeat',15)+'刷新</button></div>';
+  for(var i=0;i<ids.length;i++){
+    var t = TRACKS[ids[i]];
+    h += '<button class="e-lrow'+(E.listKey===E.pluginKey && E.qi===i ? ' cur':'')+'" data-e="picksheet" data-key="'+E.pluginKey+'" data-qi="'+i+'"><span class="e-lidx">'+pad2(i+1)+'</span><span class="e-lmain"><span class="e-ltt">'+esc(t.title)+'</span><span class="e-lts">'+esc(t.artist)+' · '+esc(t.album)+'</span></span><span class="e-ldur">'+fmt(t.dur)+'</span></button>';
+  }
+  host.innerHTML = h;
+}
+
+/* ================= RENDER · SETTINGS ================= */
+function renderSettingsE(){
+  $all('.E [data-sw]').forEach(function(el){
+    var k = el.getAttribute('data-sw'); el.classList.toggle('on', !!E.set[k]);
+  });
+  $all('.E [data-ef="defquality"]').forEach(function(el){ el.textContent = QUALITIES[E.defQualityIdx]; });
+  $all('.E [data-ef="lyrsize"]').forEach(function(el){ el.textContent = LYR_SIZES[E.lyricSizeIdx]; });
+  $all('.E [data-ef="cache"]').forEach(function(el){ el.textContent = E.cacheMB + ' MB'; });
+  $all('.E [data-sw="tr"]').forEach(function(el){ el.classList.toggle('on', !!E.set.tr); });
+}
+
+/* ================= OVERLAYS ================= */
+function ovIds(id){ return { body:'#'+id+'Body', title:'#'+id+'Title', right:'#'+id+'Right', screen:'#'+(id==='eHOv'?'eHomeScr':id==='eDOv'?'eDailyScr':id==='ePOv'?'ePlayerScr':'eDrawerScr') }; }
+function showOv(id, view){
+  E.ovs[id] = view;
+  var o = document.getElementById(id); if(!o) return;
+  if(view === 'deck'){ E.deckOv = id; E.deckIdx = 0; E.deckStart = Date.now(); }
+  if(view === 'lyric' && id === 'ePOv'){ /* keep */ }
+  o.classList.add('show');
+  renderOv(id, view);
+}
+function hideOv(id){ E.ovs[id] = null; var o = document.getElementById(id); if(o) o.classList.remove('show'); if(E.deckOv === id) E.deckOv = null; }
+function hideAllOv(){ ['eHOv','eDOv','ePOv','eDrawOv'].forEach(hideOv); }
+function ovEl(sel, id){ return $(sel, document.getElementById(id)); }
+
+function eTrow(id, qi){
+  var t = TRACKS[id];
+  return '<button class="e-trow'+(id===E.cur?' cur':'')+'" data-e="pickqi" data-qi="'+qi+'"><span class="e-tidx">'+pad2(qi+1)+'</span><span class="e-tmain"><span class="e-tt">'+esc(t.title)+'</span><span class="e-ts">'+esc(t.artist)+' · '+esc(t.album)+'</span></span><span class="e-tdur">'+fmt(t.dur)+'</span></button>';
+}
+function eDeckHTML(ovId){
+  if(E.deckIdx >= DECK_IDS.length){
+    return '<div class="e-deck-empty">这一组已经挑完了<br><button class="e-deck-restart" data-e="deckrestart" data-ov="'+ovId+'">再挑一组</button></div>';
+  }
+  var dt = TRACKS[DECK_IDS[E.deckIdx]];
+  return '<div class="e-deck"><div class="e-deck-c"><span data-edeck-left>试听 0:30</span> · '+pad2(E.deckIdx+1)+' / '+pad2(DECK_IDS.length)+'</div>'
+    + '<img src="'+dt.cover+'" alt=""><div class="e-deck-t">'+esc(dt.title)+'</div><div class="e-deck-a">'+esc(dt.artist)+'</div>'
+    + '<div class="e-deck-note">出现即播 30 秒试听 · 选择这张怎么处理</div>'
+    + '<div class="e-deck-btns"><button data-e="deckact" data-act="skip" data-ov="'+ovId+'">跳过</button><button class="enq" data-e="deckact" data-act="enq" data-ov="'+ovId+'">入队</button><button data-e="deckact" data-act="keep" data-ov="'+ovId+'">收藏</button></div></div>';
+}
+function eModelHTML(){
+  var m = MODEL_TIERS[E.modelTier];
+  return '<div class="e-mcard"><div class="e-mcard-h">LOCAL MODEL · 本地模型</div><div class="e-mcard-t">Qwen2.5-3B-music · '+m.name+'</div>'
+    + '<div class="e-mcard-s">'+m.note+' · 模型大小 '+m.size+'<br>状态：'+m.state+'<br>只在本机运行 · 不消耗流量 · 不上传歌单</div>'
+    + '<div class="e-mbtns"><button data-e="modelcheck">重新校验</button><button class="light" data-e="modelcycle">切换档位</button></div></div>'
+    + '<div class="e-note">点击「重新校验」会校验 SHA-256 与文件大小；「切换档位」在 Q4_K_M / Q2_K / Q6_K 间切换。</div>';
+}
+function eLyricHTML(){
+  var t = TRACKS[E.cur], lyr = lyrics(t), li = lyricIndex(t, E.pos + E.lyrOff);
+  var h = '<div class="e-lyrbar">'
+    + '<button class="e-lyrbtn'+(E.set.tr?' on':'')+'" data-e="lyrtr">翻译 '+(E.set.tr?'开':'关')+'</button>'
+    + '<button class="e-lyrbtn" data-e="lyrsize">字号 '+LYR_SIZES[E.lyricSizeIdx]+'</button>'
+    + '<button class="e-lyrbtn" data-e="lyroff" data-d="-0.2">−0.2s</button>'
+    + '<button class="e-lyrbtn" data-e="lyroff" data-d="0.2">+0.2s</button>'
+    + '<button class="e-lyrbtn" data-e="lyrcal">校准 '+(E.lyrOff>=0?'+':'')+E.lyrOff.toFixed(1)+'s</button>'
+    + '</div><div class="e-lyrlines">';
+  for(var i=0;i<lyr.length;i++){
+    h += '<button class="e-lyrline'+(i===li?' cur':'')+'" data-e="lyricseek" data-t="'+lyr[i].at+'">'+esc(lyr[i].text)+(E.set.tr?'<small>'+esc(lyr[i].tr)+'</small>':'')+'</button>';
+  }
+  h += '</div>';
+  return h;
+}
+function renderOv(id, view){
+  var ids = ovIds(id), body = $(ids.body), titleEl = $(ids.title), rightEl = $(ids.right);
+  if(!body) return;
+  var h = '', title = '', right = '';
+  if(view === 'deck'){
+    title = 'DECK'; right = pad2(Math.min(E.deckIdx+1, DECK_IDS.length)) + ' / ' + pad2(DECK_IDS.length);
+    h = eDeckHTML(id);
+  } else if(view === 'func' && id === 'eHOv'){
+    title = 'FUNC'; right = 'AL·DISC';
+    h = '<div class="e-note">ALmusic 0.12.1 · 本地优先 · 0 流量</div>'
+      + '<button class="e-opt" data-e="ovjump" data-target="eChat"><span class="e-opt-l">点唱台 · AI 聊天</span><span class="e-opt-v">本地 AI '+ic('i-chevr',14)+'</span></button>'
+      + '<button class="e-opt" data-e="ovmodel"><span class="e-opt-l">本地模型</span><span class="e-opt-v">'+MODEL_TIERS[E.modelTier].name+' '+ic('i-chevr',14)+'</span></button>'
+      + '<button class="e-opt" data-e="ovjump" data-target="eNetease"><span class="e-opt-l">网易云账号</span><span class="e-opt-v">Again0128 '+ic('i-chevr',14)+'</span></button>'
+      + '<button class="e-opt" data-e="ovjump" data-target="eSettings"><span class="e-opt-l">系统设置</span><span class="e-opt-v">主题 · 播放 '+ic('i-chevr',14)+'</span></button>'
+      + '<button class="e-opt" data-e="toast" data-msg="ALmusic 0.12.1 · 本地优先 · 无账号 · AGPL-3.0"><span class="e-opt-l">关于 ALmusic</span><span class="e-opt-v">0.12.1</span></button>';
+  } else if(view === 'model'){
+    title = 'LOCAL MODEL'; right = MODEL_TIERS[E.modelTier].name;
+    h = eModelHTML();
+  } else if(view === 'tracks' && id === 'ePOv'){
+    title = 'OPEN'; right = E.listName;
+    h = '<div class="e-note">当前碟 · '+esc(E.listName)+' · '+E.queue.length+' 首</div>';
+    for(var i=0;i<E.queue.length;i++) h += eTrow(E.queue[i], i);
+  } else if(view === 'func' && id === 'ePOv'){
+    title = 'FUNC'; right = TRACKS[E.cur].title;
+    var fav = !!E.favs[E.cur], dl = !!E.downloaded[E.cur];
+    h = '<div class="e-note">当前碟 · '+esc(E.listName)+' · 曲目在 OPEN 里选</div>'
+      + '<button class="e-opt" data-e="opt" data-opt="fav"><span class="e-opt-l">收藏</span><span class="e-opt-v">'+(fav?'已收藏':'未收藏')+'</span></button>'
+      + '<button class="e-opt" data-e="opt" data-opt="download"><span class="e-opt-l">下载</span><span class="e-opt-v">'+(dl?'已下载':'未下载')+'</span></button>'
+      + '<button class="e-opt" data-e="opt" data-opt="quality"><span class="e-opt-l">音质</span><span class="e-opt-v">'+QUALITIES[E.qualityIdx]+'</span></button>'
+      + '<button class="e-opt" data-e="opt" data-opt="speed"><span class="e-opt-l">倍速</span><span class="e-opt-v">'+speedLabel(E.speed)+'</span></button>'
+      + '<button class="e-opt" data-e="opt" data-opt="timer"><span class="e-opt-l">定时关闭</span><span class="e-opt-v">'+TIMERS[E.timerIdx]+'</span></button>'
+      + '<button class="e-opt" data-e="opt" data-opt="loop"><span class="e-opt-l">循环模式</span><span class="e-opt-v">'+LOOPS[E.loopIdx]+'</span></button>'
+      + '<button class="e-opt" data-e="ovlyric"><span class="e-opt-l">歌词册页</span><span class="e-opt-v">打开 '+ic('i-chevr',14)+'</span></button>'
+      + '<button class="e-opt" data-e="opt" data-opt="clear"><span class="e-opt-l">清除缓存</span><span class="e-opt-v">'+E.cacheMB+' MB</span></button>';
+  } else if(view === 'lyric' && id === 'ePOv'){
+    title = 'LYRICS'; right = TRACKS[E.cur].title;
+    h = eLyricHTML();
+  }
+  if(titleEl) titleEl.textContent = title;
+  if(rightEl) rightEl.textContent = right;
+  body.innerHTML = h; body.scrollTop = 0;
+}
+function refreshPlayerOv(){
+  if(E.ovs.ePOv){ renderOv('ePOv', E.ovs.ePOv); }
+}
+function updateDeckLeft(){
+  if(!E.deckOv) return;
+  var el = $('[data-edeck-left]', document.getElementById(E.deckOv));
+  if(el){ var left = 30 - (Date.now() - E.deckStart) / 1000; el.textContent = '试听 ' + fmt(Math.max(0, left)); }
+}
+
+/* ================= CHAT ================= */
+function eSongChips(ids){
+  return ids.map(function(id){
+    var t = TRACKS[id];
+    return '<button class="e-songchip" data-e="songchip" data-id="'+id+'"><img src="'+t.cover+'" alt=""><span><b>'+esc(t.title)+'</b><i>'+esc(t.artist)+' · '+esc(t.album)+'</i></span><span class="sc-r">'+ic('i-play',15)+'</span></button>';
+  }).join('');
+}
+function eSendChat(text, scr){
+  text = String(text||'').trim();
+  if(!text){ toast(scr, '说一句话再发送'); return; }
+  var body = $('#eChatBody'); if(!body) return;
+  body.insertAdjacentHTML('beforeend', '<div class="e-msg user">'+esc(text)+'</div>');
+  var lower = text.toLowerCase(), reply = '';
+  if(lower === 'next' || text === '下一首' || text === '切歌'){
+    E.qi = (E.qi + 1) % E.queue.length; E.cur = E.queue[E.qi]; E.pos = 0; E.playing = true;
+    renderPlayerE(); renderHomeE(); renderDailyE(); refreshPlayerOv();
+    reply = '<span class="e-src tool">本机指令</span>已帮你切到下一首：' + esc(TRACKS[E.cur].title) + '。';
+  } else if(lower === 'pause' || text === '暂停' || text === '暂停播放'){
+    E.playing = false; renderPlayerE(); refreshPlayerOv();
+    reply = '<span class="e-src tool">本机指令</span>已暂停播放。';
+  } else if(lower === 'resume' || text === '继续' || text === '播放'){
+    E.playing = true; renderPlayerE(); refreshPlayerOv();
+    reply = '<span class="e-src tool">本机指令</span>继续播放 · ' + esc(TRACKS[E.cur].title) + '。';
+  } else {
+    var ids, say;
+    if(text.indexOf('周杰伦') >= 0){ ids = [1,3,6]; say = '周杰伦的三首经典，从《夜曲》开始，夜里听正合适。'; }
+    else if(text.indexOf('专注') >= 0){ ids = [6,3,1]; say = '专注的时候别放太吵的，给你排了三首旋律干净的。'; }
+    else if(text.indexOf('放松') >= 0){ ids = [7,2,4]; say = '放松一点：先听 Flowers，再慢慢滑到 Snooze。'; }
+    else { ids = [0,4,2]; say = '收到，给你挑了三首最近常听的，点头像的播放就能直接入碟。'; }
+    reply = '<span class="e-src">本地 AI · Qwen2.5-3B</span>' + esc(say) + eSongChips(ids);
+  }
+  body.insertAdjacentHTML('beforeend', '<div class="e-msg ai">'+reply+'</div>');
+  body.scrollTop = body.scrollHeight;
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(!t || !t.closest) return;
+  var el = t.closest('[data-e]');
+  if(!el || !el.closest('.E')) return;
+  handleE(el);
+});
+document.addEventListener('input', function(e){
+  var t = e.target; if(!t || !t.hasAttribute) return;
+  if(t.hasAttribute('data-e-search')){ E.q = t.value; renderSearchResE(); }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && e.target && e.target.id === 'eChatInput'){
+    var v = e.target.value; if(!v.trim()) return; e.target.value = ''; eSendChat(v, $('#eChatScr'));
+  }
+});
+
+function handleE(el){
+  var act = el.getAttribute('data-e'), scr = el.closest('.screen');
+  var ov = el.closest('.e-ov'), ovId = ov ? ov.id : null;
+  switch(act){
+    case 'enterhome': jumpTo('eHome'); break;
+    case 'go': {
+      var target = el.getAttribute('data-target');
+      if(target === 'eDaily'){ E.dtab = el.getAttribute('data-tab') || 'daily'; renderDailyE(); }
+      jumpTo(target, target === 'eSearch' ? '#eSearchInput' : null);
+      break;
+    }
+    case 'load': {
+      var key = el.getAttribute('data-key');
+      if(key === 'ai'){ jumpTo('eDaily'); break; }
+      var info = listInfo(key); if(!info) break;
+      ePlayFromIds(info.ids, info.name, key, 0);
+      renderPlayerE(); renderHomeE(); renderDailyE(); renderHistoryE(); refreshPlayerOv();
+      toast(scr, '已入碟 · ' + info.name);
+      break;
+    }
+    case 'playkey': ePlayKey(el.getAttribute('data-key'), scr); break;
+    case 'opendeck': showOv(el.getAttribute('data-ov') || 'eHOv', 'deck'); break;
+    case 'openfunc': showOv(el.getAttribute('data-ov') || 'eHOv', 'func'); break;
+    case 'openmodel': showOv(el.getAttribute('data-ov') || 'eDrawOv', 'model'); break;
+    case 'ovmodel': if(ovId) showOv(ovId, 'model'); break;
+    case 'ovlyric': if(ovId) showOv(ovId, 'lyric'); break;
+    case 'closeov': if(ovId) hideOv(ovId); break;
+    case 'ovjump': { var tg = el.getAttribute('data-target'); if(ovId) hideOv(ovId); jumpTo(tg, tg === 'eSearch' ? '#eSearchInput' : null); break; }
+    case 'toggleplay': case 'play': E.playing = !E.playing; renderPlayerE(); refreshPlayerOv(); break;
+    case 'lcd': E.lcdLyr = !E.lcdLyr; renderPlayerE(); break;
+    case 'prev': { var n = E.queue.length; E.qi = (E.qi - 1 + n) % n; E.cur = E.queue[E.qi]; E.pos = 0; E.playing = true; renderPlayerE(); renderDailyE(); refreshPlayerOv(); break; }
+    case 'next': { var n2 = E.queue.length; E.qi = (E.qi + 1) % n2; E.cur = E.queue[E.qi]; E.pos = 0; E.playing = true; renderPlayerE(); renderDailyE(); refreshPlayerOv(); break; }
+    case 'eject': E.playing = false; E.lcdLyr = false; renderPlayerE(); showOv('ePOv', 'tracks'); break;
+    case 'func': showOv('ePOv', 'func'); break;
+    case 'pickqi': {
+      var qi = +el.getAttribute('data-qi'); E.qi = qi; E.cur = E.queue[qi]; E.pos = 0; E.playing = true;
+      hideOv('ePOv'); renderPlayerE(); renderDailyE(); renderHomeE(); toast(scr, '正在播放 · ' + TRACKS[E.cur].title); break;
+    }
+    case 'opt': {
+      var opt = el.getAttribute('data-opt');
+      if(opt === 'fav'){ E.favs[E.cur] = !E.favs[E.cur]; toast(scr, E.favs[E.cur] ? '已收藏' : '已取消收藏'); }
+      else if(opt === 'download'){ E.downloaded[E.cur] = !E.downloaded[E.cur]; toast(scr, E.downloaded[E.cur] ? '已下载 · 本地可离线' : '已取消下载'); }
+      else if(opt === 'quality'){ E.qualityIdx = (E.qualityIdx + 1) % QUALITIES.length; toast(scr, '音质 · ' + QUALITIES[E.qualityIdx]); }
+      else if(opt === 'speed'){ E.speedIdx = (E.speedIdx + 1) % SPEEDS.length; E.speed = SPEEDS[E.speedIdx]; toast(scr, '倍速 · ' + speedLabel(E.speed)); }
+      else if(opt === 'timer'){ E.timerIdx = (E.timerIdx + 1) % TIMERS.length; toast(scr, '定时关闭 · ' + TIMERS[E.timerIdx]); }
+      else if(opt === 'loop'){ E.loopIdx = (E.loopIdx + 1) % LOOPS.length; toast(scr, '循环模式 · ' + LOOPS[E.loopIdx]); }
+      else if(opt === 'clear'){ E.cacheMB = 0; renderSettingsE(); toast(scr, '缓存已清除'); }
+      refreshPlayerOv(); break;
+    }
+    case 'lyrtr': E.set.tr = !E.set.tr; renderSettingsE(); renderPlayerE(); renderOv('ePOv', 'lyric'); break;
+    case 'lyrsize': E.lyricSizeIdx = (E.lyricSizeIdx + 1) % 3; renderSettingsE(); renderPlayerE(); renderOv('ePOv', 'lyric'); toast(scr, '歌词字号 · ' + LYR_SIZES[E.lyricSizeIdx]); break;
+    case 'lyroff': E.lyrOff = Math.max(-2, Math.min(2, E.lyrOff + parseFloat(el.getAttribute('data-d')))); renderPlayerE(); renderOv('ePOv', 'lyric'); toast(scr, '歌词偏移 ' + (E.lyrOff >= 0 ? '+' : '') + E.lyrOff.toFixed(1) + 's'); break;
+    case 'lyrcal': E.lyrOff = 0; renderPlayerE(); renderOv('ePOv', 'lyric'); toast(scr, '已自动校准 · 偏移 0.0s'); break;
+    case 'lyricseek': { var at = +el.getAttribute('data-t'); E.pos = Math.max(0, Math.min(TRACKS[E.cur].dur - 0.5, at - E.lyrOff)); renderPlayerE(); renderOv('ePOv', 'lyric'); break; }
+    case 'dtab': E.dtab = el.getAttribute('data-tab'); renderDailyE(); break;
+    case 'regen': {
+      E.regenCount++; var a = E.aiIds.slice(1).concat(E.aiIds.slice(0, 1)); E.aiIds = a; LISTS.ai.ids = a.slice();
+      renderDailyE(); toast(scr, '已重新生成 · 今日 30 首（演示 8 首）'); break;
+    }
+    case 'rowplay': {
+      var rqi = +el.getAttribute('data-qi'); ePlayFromIds(E.aiIds, 'AI 选碟 · 今日 30 首', 'ai', rqi);
+      renderPlayerE(); renderDailyE(); refreshPlayerOv(); toast(scr, '正在播放 · ' + TRACKS[E.cur].title); break;
+    }
+    case 'whyfav': { var fid = +el.getAttribute('data-id'); E.favs[fid] = !E.favs[fid]; if(E.favs[fid]) delete E.disliked[fid]; renderDailyE(); toast(scr, E.favs[fid] ? '已收藏 · ' + TRACKS[fid].title : '已取消收藏'); break; }
+    case 'whydis': { var did = +el.getAttribute('data-id'); E.disliked[did] = !E.disliked[did]; if(E.disliked[did]) delete E.favs[did]; renderDailyE(); toast(scr, E.disliked[did] ? '不喜欢 · 将减少同类推荐' : '已取消不喜欢'); break; }
+    case 'mood': E.mood = el.getAttribute('data-m'); renderDailyE(); toast(scr, '心情 · ' + E.mood); break;
+    case 'infplay': {
+      E.infPlaying = !E.infPlaying;
+      if(E.infPlaying){ ePlayFromIds(LISTS.infinite.ids, '整晚放送', 'infinite', 0); renderPlayerE(); }
+      else { E.playing = false; renderPlayerE(); }
+      renderDailyE(); toast(scr, E.infPlaying ? '整晚放送 · 已开始' : '整晚放送 · 已暂停'); break;
+    }
+    case 'infnext': { var b = LISTS.infinite.ids; LISTS.infinite.ids = b.slice(1).concat(b.slice(0, 1)); if(E.infPlaying){ ePlayFromIds(LISTS.infinite.ids, '整晚放送', 'infinite', 0); renderPlayerE(); } renderDailyE(); toast(scr, '换一组 · 整晚放送'); break; }
+    case 'infsave': toast(scr, '已保存为歌单 · 无限听 · 今晚'); break;
+    case 'infstop': E.infPlaying = false; E.playing = false; renderPlayerE(); renderDailyE(); toast(scr, '已结束整晚放送'); break;
+    case 'infrow': { var iqi = +el.getAttribute('data-qi'); if(E.listKey === 'infinite' && iqi === 0) break; ePlayFromIds(LISTS.infinite.ids, '整晚放送', 'infinite', iqi); E.infPlaying = true; renderPlayerE(); renderDailyE(); toast(scr, '正在播放 · ' + TRACKS[E.cur].title); break; }
+    case 'stab': E.stab = el.getAttribute('data-tab'); renderSearchTabsE(); renderSearchResE(); break;
+    case 'hot': E.q = el.getAttribute('data-q'); var hi = $('#eSearchInput'); if(hi) hi.value = E.q; renderSearchResE(); break;
+    case 'searchclear': E.q = ''; var hc = $('#eSearchInput'); if(hc){ hc.value = ''; try{ hc.focus(); }catch(e){} } renderSearchResE(); break;
+    case 'picksearch': {
+      var sid = +el.getAttribute('data-id'), sidx = E.searchIds.indexOf(sid); if(sidx < 0) sidx = 0;
+      ePlayFromIds(E.searchIds, '搜索 · ' + TRACKS[sid].title, 'search', sidx);
+      renderPlayerE(); refreshPlayerOv(); toast(scr, '正在播放 · ' + TRACKS[sid].title); break;
+    }
+    case 'opensheet': openSheetJump(el.getAttribute('data-key')); break;
+    case 'picksheet': { var pk = el.getAttribute('data-key'), pqi = +el.getAttribute('data-qi'), pinfo = listInfo(pk); if(!pinfo) break; ePlayFromIds(pinfo.ids, pinfo.name, pk, pqi); renderPlayerE(); refreshSheetIfOpen(); renderChartDetailE(); renderAlbumE(); renderPluginE(); refreshPlayerOv(); toast(scr, '正在播放 · ' + TRACKS[E.cur].title); break; }
+    case 'favsheet': { var fk = el.getAttribute('data-key'); E.favSheet[fk] = !E.favSheet[fk]; renderSheetE(); toast(scr, E.favSheet[fk] ? '已收藏 · ' + (listInfo(fk)||{}).name : '已取消收藏'); break; }
+    case 'scan': E.scanText = '上次扫描 · 刚刚'; renderLocalE(); toast(scr, '已扫描 · 8 首本地音乐'); break;
+    case 'playsong': { var lk = el.getAttribute('data-key'), lqi = +el.getAttribute('data-qi'), linfo = listInfo(lk); if(!linfo) break; ePlayFromIds(linfo.ids, linfo.name, lk, lqi); renderPlayerE(); renderLocalE(); renderHistoryE(); renderDownloadE(); refreshPlayerOv(); toast(scr, '正在播放 · ' + TRACKS[E.cur].title); break; }
+    case 'dlpause': E.dlPaused = !E.dlPaused; renderDownloadE(); toast(scr, E.dlPaused ? '已暂停下载' : '继续下载'); break;
+    case 'accsync': renderNeteaseE(); toast(scr, '已同步 · 2 张网易云歌单 · 每日推荐已更新'); break;
+    case 'acclogout': E.ncLogged = false; renderNeteaseE(); toast(scr, '已退出网易云账号'); break;
+    case 'acclogin': E.ncLogged = true; renderNeteaseE(); toast(scr, '已登录 · Again0128'); break;
+    case 'openchart': E.chartKey = el.getAttribute('data-key'); renderChartDetailE(); jumpTo('eChartDetail'); break;
+    case 'openrec': openSheetJump(el.getAttribute('data-key')); break;
+    case 'gotoartist': E.artistKey = el.getAttribute('data-key'); E.artistTab = 'songs'; renderArtistE(); jumpTo('eArtist'); break;
+    case 'artisttab': E.artistTab = el.getAttribute('data-tab'); renderArtistE(); break;
+    case 'playartist': { var aqi = +el.getAttribute('data-qi'), arr = ARTISTS[E.artistKey] || ARTISTS.jay; ePlayFromIds(arr.tracks, arr.name + ' · 热门歌曲', 'artist:' + E.artistKey, aqi); renderPlayerE(); refreshPlayerOv(); toast(scr, '正在播放 · ' + TRACKS[E.cur].title); break; }
+    case 'openalbum': E.albumKey = el.getAttribute('data-key'); renderAlbumE(); jumpTo('eAlbum'); break;
+    case 'ncrefresh': renderPluginE(); toast(scr, '已刷新 · 云端曲目 4 首'); break;
+    case 'modelcheck': toast(scr, '校验通过 · ' + MODEL_TIERS[E.modelTier].name + ' · ' + MODEL_TIERS[E.modelTier].size); break;
+    case 'modelcycle': E.modelTier = (E.modelTier + 1) % MODEL_TIERS.length; if(ovId) renderOv(ovId, E.ovs[ovId]); toast(scr, '模型档位 · ' + MODEL_TIERS[E.modelTier].name); break;
+    case 'toggle': {
+      var sk = el.getAttribute('data-set'); E.set[sk] = !E.set[sk]; renderSettingsE();
+      var lbl = sk === 'fade' ? '淡入淡出' : sk === 'keep' ? '播放时保持唤醒' : '显示翻译';
+      toast(scr, lbl + (E.set[sk] ? ' · 开' : ' · 关')); break;
+    }
+    case 'cycle': {
+      var ok = el.getAttribute('data-opt');
+      if(ok === 'defquality'){ E.defQualityIdx = (E.defQualityIdx + 1) % QUALITIES.length; renderSettingsE(); toast(scr, '默认音质 · ' + QUALITIES[E.defQualityIdx]); }
+      else if(ok === 'lyrsize'){ E.lyricSizeIdx = (E.lyricSizeIdx + 1) % 3; renderSettingsE(); renderPlayerE(); toast(scr, '歌词字号 · ' + LYR_SIZES[E.lyricSizeIdx]); }
+      break;
+    }
+    case 'clear': E.cacheMB = 0; renderSettingsE(); toast(scr, '缓存已清除'); break;
+    case 'chattobottom': { var cb = $('#eChatBody'); if(cb) cb.scrollTop = cb.scrollHeight; break; }
+    case 'chip': eSendChat(el.getAttribute('data-text'), scr); break;
+    case 'send': { var inp = $('#eChatInput'); if(!inp) break; var v = inp.value; if(!v.trim()){ toast(scr, '说一句话再发送'); break; } inp.value = ''; eSendChat(v, scr); break; }
+    case 'songchip': { var scid = +el.getAttribute('data-id'); ePlayFromIds([0,1,2,3,4,5,6,7], '点唱台选歌', 'custom', scid); renderPlayerE(); renderHomeE(); refreshPlayerOv(); toast(scr, '正在播放 · ' + TRACKS[scid].title); break; }
+    case 'toast': toast(scr, el.getAttribute('data-msg') || ''); break;
+  }
+}
+
+/* ================= DRAG · E progress bars ================= */
+$all('.E .e-bar').forEach(function(el){
+  bindDrag(el, function(f){ E.pos = f * TRACKS[E.cur].dur; renderPlayerE(); });
+});
+
+/* ================= TICK ================= */
+var lastTick = Date.now(), lastDlInt = Math.floor(E.dlProg);
+setInterval(function(){
+  var now = Date.now(), dt = (now - lastTick) / 1000; lastTick = now; if(dt > 2) dt = 0.4;
+  if(!SCRUB && E.playing){ eAdvance(dt); renderPlayerE(); }
+  if(!E.dlDone && !E.dlPaused){
+    E.dlProg += dt * 1.6;
+    if(E.dlProg >= 100){
+      E.dlProg = 100; E.dlDone = true; LISTS.downloaded.ids.push(7); renderDownloadE();
+      toast($('#eDownloadScr'), '下载完成 · Flowers');
+    } else if(Math.floor(E.dlProg) !== lastDlInt){
+      lastDlInt = Math.floor(E.dlProg); renderDownloadE();
+    }
+  }
+  if(E.deckOv && E.ovs[E.deckOv] === 'deck' && E.deckIdx < DECK_IDS.length){
+    var left = 30 - (now - E.deckStart) / 1000;
+    if(left <= 0){
+      E.deckIdx++; E.deckStart = now; renderOv(E.deckOv, 'deck');
+      var host = document.getElementById(E.deckOv === 'eHOv' ? 'eHomeScr' : 'eDailyScr');
+      toast(host, E.deckIdx >= DECK_IDS.length ? '这组挑完了' : '30 秒试听结束 · 下一张');
+    } else updateDeckLeft();
+  }
+}, 400);
+
+/* ================= INIT ================= */
+E.queue = LISTS.daily.ids.slice(); E.cur = E.queue[0];
+renderPlayerE(); renderHomeE(); renderDailyE(); renderSearchTabsE(); renderSearchResE();
+renderSheetE(); renderLocalE(); renderDownloadE(); renderHistoryE(); renderNeteaseE();
+renderTopListE(); renderChartDetailE(); renderRecE(); renderArtistE(); renderAlbumE(); renderPluginE(); renderSettingsE();
+})();
+</script>
+</body>
+</html>
